@@ -1,7 +1,7 @@
 name: Web
 
 # Site + admin + API (api/). PR e push na main: testes e build.
-# Deploy é sempre manual: qa.yml e prod.yml (este chama web.yml como gate).
+# Deploy é manual: prod.yml (chama web.yml como gate). Não há ambiente de QA.
 on:
   push:
     branches: [main]
