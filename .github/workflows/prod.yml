@@ -68,7 +68,7 @@ jobs:
         MAIL_USERNAME=nao-responder@universaladesivos.com.br
         MAIL_ENCRYPTION=tls
         MAIL_FROM_ADDRESS=nao-responder@universaladesivos.com.br
-        MAIL_EHLO_DOMAIN=https://qa.universaladesivos.com.br
+        MAIL_EHLO_DOMAIN=universaladesivos.com.br
         MAIL_FROM_NAME="${APP_NAME}"
         PUSHER_APP_ID=1487911
         PUSHER_APP_KEY=17e2e73683ceae434217
