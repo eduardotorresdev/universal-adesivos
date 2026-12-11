@@ -69,3 +69,95 @@ jobs:
       - run: yarn install --prefer-offline --frozen-lockfile
       - run: yarn test:ts
       - run: yarn build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    env:
+      APP_PORT: "8081"
+    services:
+      db:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: mysql
+          MYSQL_DATABASE: docker
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pmysql"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, pdo_mysql, gd, intl, fileinfo, exif
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+          cache-dependency-path: api/yarn.lock
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: yarn install --prefer-offline --frozen-lockfile
+
+      - name: Prepare environment
+        run: |
+          cat > .env <<'ENV'
+          APP_NAME="Universal Adesivos"
+          APP_KEY=
+          APP_ENV=local
+          APP_DEBUG=true
+          APP_URL=http://localhost:8081
+          DB_CONNECTION=mysql
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_DATABASE=docker
+          DB_USERNAME=root
+          DB_PASSWORD=mysql
+          FILESYSTEM_DISK=public
+          CACHE_DRIVER=file
+          SESSION_DRIVER=file
+          QUEUE_CONNECTION=sync
+          MAIL_MAILER=log
+          VITE_API_URL=/api
+          LOGIN_POR_MINUTO=1000
+          API_POR_MINUTO=10000
+          ENV
+          php artisan key:generate
+
+      # Seed fictício versionado (database/seed/baseline.sql): nada de dado real no CI.
+      - name: Import seed and prepare app
+        run: |
+          mysql -h 127.0.0.1 -uroot -pmysql docker < ../database/seed/baseline.sql
+          php artisan migrate --force
+          php artisan storage:link
+          php artisan seed:images
+
+      - run: yarn build
+      - run: npx playwright install --with-deps chromium
+
+      - name: Serve app
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --host=127.0.0.1 --port=8081 > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8081/admin/login && exit 0; sleep 1; done
+          curl -si http://127.0.0.1:8081/admin/login | head -c 3000; tail -n 40 storage/logs/laravel.log || true
+          exit 1
+
+      # Serial e sem retry (playwright.config.ts): falha aqui é falha de verdade.
+      - run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            api/playwright-report
+            api/test-results

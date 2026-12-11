@@ -251,18 +251,16 @@ test("cadastro valida condição obrigatória e alterna variações de condiçã
     ).toBeVisible();
 });
 
-test("o campo de limite acompanha o público escolhido", async ({ page }) => {
+test("os limites por cliente e geral aparecem independentes do público (ADR 0011 §6)", async ({ page }) => {
     await login(page);
     await page.goto("/admin/brindes/cadastro");
 
-    // Público default "ambos" → limite total.
-    await expect(page.getByLabel("Limite total")).toBeVisible();
-    await expect(page.getByLabel("Limite por cliente")).toHaveCount(0);
+    const porCliente = page.getByLabel("Limite por cliente");
+    const geral = page.getByLabel("Limite geral da promoção");
 
-    // Trocar para "Só logado" → limite por cliente.
-    await page
-        .locator('select[name="publico"]')
-        .selectOption("logado");
-    await expect(page.getByLabel("Limite por cliente")).toBeVisible();
-    await expect(page.getByLabel("Limite total")).toHaveCount(0);
+    for (const publico of ["ambos", "convidado", "logado"]) {
+        await page.locator('select[name="publico"]').selectOption(publico);
+        await expect(porCliente).toBeVisible();
+        await expect(geral).toBeVisible();
+    }
 });

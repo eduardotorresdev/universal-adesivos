@@ -109,6 +109,9 @@ set_env_var api/.env MAIL_FROM_NAME   '"Universal Adesivos"'
 # Without this, `yarn build`/`yarn dev` bake in an undefined baseURL and every CMS
 # request silently 404s against the SPA route instead of the API.
 set_env_var api/.env VITE_API_URL    "/api"
+# E2E (Playwright) loga dezenas de vezes com o mesmo admin: sobe o teto dos throttles de login e da API só no dev local.
+set_env_var api/.env LOGIN_POR_MINUTO "1000"
+set_env_var api/.env API_POR_MINUTO   "10000"
 
 # Expo app -> points to THIS worktree's api/ backend via the LAN IP.
 [ -f app/.env ] || cp app/.env.example app/.env

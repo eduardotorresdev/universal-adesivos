@@ -48,12 +48,12 @@ class RouteServiceProvider extends ServiceProvider
     protected function configureRateLimiting()
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(config('auth.api_por_minuto'))->by($request->user()?->id ?: $request->ip());
         });
 
-        // Login (app, site e painel): 10 tentativas/min por IP+e-mail (#160).
+        // Login (app, site e painel): 10 tentativas/min por IP+e-mail (#160), ajustável por LOGIN_POR_MINUTO (só a E2E sobe).
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(10)
+            return Limit::perMinute(config('auth.login_por_minuto'))
                 ->by('login|'.self::chaveTentativa($request))
                 ->response(fn (Request $request, array $headers) => self::respostaThrottle($request, $headers, 'login'));
         });
