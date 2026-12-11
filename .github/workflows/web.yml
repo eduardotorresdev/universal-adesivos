@@ -112,6 +112,7 @@ jobs:
         run: |
           cat > .env <<'ENV'
           APP_NAME="Universal Adesivos"
+          APP_KEY=
           APP_ENV=local
           APP_DEBUG=true
           APP_URL=http://localhost:8081
