@@ -147,7 +147,8 @@ jobs:
         run: |
           PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --host=127.0.0.1 --port=8081 > serve.log 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8081/admin/login && exit 0; sleep 1; done
-          cat serve.log; exit 1
+          curl -si http://127.0.0.1:8081/admin/login | head -c 3000; tail -n 40 storage/logs/laravel.log || true
+          exit 1
 
       # Serial e sem retry (playwright.config.ts): falha aqui é falha de verdade.
       - run: npx playwright test
