@@ -251,13 +251,13 @@ jobs:
       run: |
         set -euo pipefail
         for path in / /api/produtos /admin /login; do
-          code=$(curl -sS -o /dev/null -w '%{http_code}' -m 30 --retry 3 --retry-delay 5 \
-                 "https://universaladesivos.com.br${path}")
-          echo "GET ${path} -> ${code}"
-          case "$code" in
-            2*|3*) ;;
-            *) echo "::error::Produção respondeu ${code} em ${path}"; exit 1 ;;
-          esac
+          # Segue redirects: a conta suspensa da HostGator responde 302 -> suspendedpage.cgi.
+          read -r code url < <(curl -sS -L -o /dev/null -w '%{http_code} %{url_effective}\n' -m 30 \
+                 --retry 3 --retry-delay 5 "https://universaladesivos.com.br${path}")
+          echo "GET ${path} -> ${code} ${url}"
+          if [ "$code" != 200 ] || [[ "$url" == *suspendedpage* ]]; then
+            echo "::error::Produção respondeu ${code} (${url}) em ${path}"; exit 1
+          fi
         done
 
     # Só quando o rsync falhou nas duas tentativas: nenhum código novo foi
