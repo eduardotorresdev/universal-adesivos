@@ -107,7 +107,7 @@ class Pedido extends Model
         }
 
         return Attribute::make(
-            get: fn () => $price,
+            get: fn () => round($price, 2),
         );
     }
 
@@ -127,7 +127,7 @@ class Pedido extends Model
         }
 
         return Attribute::make(
-            get: fn () => $price,
+            get: fn () => round($price, 2), // dinheiro com 2 casas: 3 × 56,77 não pode sair 170.29999999999998
         );
     }
 
@@ -149,7 +149,7 @@ class Pedido extends Model
         }
 
         return Attribute::make(
-            get: fn () => $total,
+            get: fn () => round($total, 2),
         );
     }
 

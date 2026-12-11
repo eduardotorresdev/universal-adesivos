@@ -108,9 +108,9 @@ class BrindeResolver
 
     private function somaCategoria(Collection $linhas, ?int $categoriaId): float
     {
-        return (float) $linhas
+        return round((float) $linhas
             ->filter(fn (array $linha) => $linha['categoria_id'] === $categoriaId)
-            ->sum(fn (array $linha) => $linha['price'] * $linha['quantidade']);
+            ->sum(fn (array $linha) => $linha['price'] * $linha['quantidade']), 2);
     }
 
     private function quantidadeProduto(Collection $linhas, ?int $produtoId): int
@@ -134,7 +134,7 @@ class BrindeResolver
     {
         $embalagem = $this->primeiraEmbalagem($brinde->produtoBrinde);
 
-        return $embalagem ? (float) $embalagem->price * $brinde->brinde_quantidade : 0.0;
+        return $embalagem ? round((float) $embalagem->price * $brinde->brinde_quantidade, 2) : 0.0;
     }
 
     private function primeiraEmbalagem(Produto $produto)

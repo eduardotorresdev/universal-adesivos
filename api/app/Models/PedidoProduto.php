@@ -83,7 +83,7 @@ class PedidoProduto extends Model
         $quantidade = $this->Quantidades()->first();
 
         return Attribute::make(
-            get: fn () => ($quantidade?->price ?? 0) * $this->quantidade,
+            get: fn () => round(($quantidade?->price ?? 0) * $this->quantidade, 2),
         );
     }
 
