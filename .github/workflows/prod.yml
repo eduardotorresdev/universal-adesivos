@@ -255,7 +255,7 @@ jobs:
                  "https://universaladesivos.com.br${path}")
           echo "GET ${path} -> ${code}"
           case "$code" in
-            2*|3*) ;;
+            2*) ;; # 3xx não vale: conta suspensa na HostGator redireciona (302) e passava
             *) echo "::error::Produção respondeu ${code} em ${path}"; exit 1 ;;
           esac
         done
