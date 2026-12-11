@@ -2,7 +2,7 @@
 
 # Estrutura do repo
 
-- **`api/` é o único app Laravel e a fonte da verdade.** Apesar do nome, serve **o site** (Blade + Vite/React) **e** a **API JSON** consumida pelo app mobile. É o que vai para produção (`.github/workflows/prod.yml`, `working-directory: ./api`, rsync + `make post-deploy`). O antigo `www/` (duplicata herdada) foi **removido** na consolidação — não recriar.
+- **`api/` é o único app Laravel e a fonte da verdade.** Apesar do nome, serve **o site** (Blade + Vite/React) **e** a **API JSON** consumida pelo app mobile. É o que vai para produção (`.github/workflows/prod.yml`, runbook em `docs/deploy-prod.md`, `working-directory: ./api`, rsync + `make post-deploy`). O antigo `www/` (duplicata herdada) foi **removido** na consolidação — não recriar.
 - **`app/`** é o app mobile Expo; consome o `api/` via `EXPO_PUBLIC_API_URL`. Distribuído manualmente por EAS (sem CI).
 - O stack Docker de dev é **único** (`api/docker-compose.yml`), orquestrado por `.superset/setup.sh` / `run.sh` / `teardown.sh` (projeto `ua-<hash>` por worktree).
 
