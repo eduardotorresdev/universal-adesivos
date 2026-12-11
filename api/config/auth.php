@@ -117,9 +117,9 @@ return [
     | (Playwright) loga dezenas de vezes com o mesmo admin e sobe o teto via LOGIN_POR_MINUTO.
     */
 
-    'login_por_minuto' => (int) env('LOGIN_POR_MINUTO', 10),
+    'login_por_minuto' => max(1, (int) env('LOGIN_POR_MINUTO', 10)),
 
     // Idem para o limite geral da API (60/min por usuário ou IP): a E2E faz centenas de chamadas por minuto.
-    'api_por_minuto' => (int) env('API_POR_MINUTO', 60),
+    'api_por_minuto' => max(1, (int) env('API_POR_MINUTO', 60)),
 
 ];
