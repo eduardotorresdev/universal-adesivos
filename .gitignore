@@ -7,8 +7,10 @@
 # fonte compartilhada). O Conductor gerencia este arquivo como symlink p/ o root checkout.
 .conductor/settings.local.toml
 
-# Dumps crus de produção nunca são versionados (anonimização via `php artisan seed:build`).
-# O baseline sanitizado (database/seed/baseline.sql) é o único artefato de seed versionado.
+# Dumps crus de produção nunca são versionados; o baseline real (repo privado universal-adesivos-seed) é baixado pelo setup.sh.
+# O único seed versionado aqui é o fictício (database/seed/baseline.sql); o real fica fora do repo.
+/database/seed/baseline.real.sql
+/database/seed/baseline.real.sql.tmp
 /database/dumps/
 
 # Scratch de memória de agentes (não versionar)
