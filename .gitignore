@@ -16,3 +16,7 @@
 # Scratch de memória de agentes (não versionar)
 app/.claude/agent-memory/
 .claude/agent-memory/
+
+# Config pessoal de agente (caminhos locais) não vai para o repo público
+/.claude/agents/
+/.claude/settings.local.json
