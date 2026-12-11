@@ -11,7 +11,7 @@ use Database\Seeders\QuantidadeTipoSeeder;
 use Database\Seeders\StatusSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -26,6 +26,9 @@ class SeedFicticio extends Command
     protected $signature = 'seed:ficticio';
 
     protected $description = 'Popula um banco migrado e vazio com dados 100% fictícios (catálogo em árvore, clientes, pedidos)';
+
+    /** bcrypt de "password" fixo: o dump não muda a cada regeração. */
+    private const SENHA = '$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym';
 
     private const BASE = '2025-03-10 09:00:00';
 
@@ -64,6 +67,7 @@ class SeedFicticio extends Command
 
             return self::FAILURE;
         }
+        Carbon::setTestNow(self::BASE); // created_at/updated_at dos seeders de referência também fixos
         foreach ([StatusSeeder::class, PermissionSeeder::class, CargoSeeder::class, EstadoSeeder::class, CidadeSeeder::class, QuantidadeTipoSeeder::class] as $s) {
             Schema::disableForeignKeyConstraints(); // os seeders de referência fazem truncate() (e o CargoSeeder religa)
             $this->call('db:seed', ['--class' => $s, '--force' => true]);
@@ -82,6 +86,9 @@ class SeedFicticio extends Command
             $arvore->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
         });
 
+        // Permissions semeadas por migration levam now(): fixa para o dump ser reproduzível.
+        DB::table('permissions')->update(['created_at' => self::BASE, 'updated_at' => self::BASE]);
+        Carbon::setTestNow();
         $this->info('Seed fictício gerado.');
 
         return self::SUCCESS;
@@ -105,6 +112,7 @@ class SeedFicticio extends Command
             $this->opcao["$filtro:$slug"] = DB::table('filtro_opcoes')->insertGetId($extra + ['filtro_id' => $f[$filtro], 'slug' => $slug, 'label' => $label,
                 'sort_order' => count($this->opcao) + 1, 'is_active' => 1, 'created_at' => $this->ts(), 'updated_at' => $this->ts()]);
         };
+        $add('marca_moto', 'Universal');
         foreach (self::MOTOS as $marca => $modelos) {
             $add('marca_moto', $marca);
             foreach ($modelos as $modelo => $cc) {
@@ -184,26 +192,26 @@ class SeedFicticio extends Command
 
         foreach ($modelos as $i => [$marca, $modelo, $cc]) {
             foreach ($temas as $j => $tema) {
-                $criar('tanque', "Tanque $modelo $tema", sprintf('TQ-%03d', $i * 2 + $j + 1), 24.9 + $j * 5, [$marca, $modelo, $cc], ['tema:'.Str::slug($tema), 'ano:'.($j ? '2018-a-2021' : 'ate-2017')]);
+                $criar('tanque', "Adesivo de Tanque $modelo $tema", sprintf('TQ-%03d', $i * 2 + $j + 1), 24.9 + $j * 5, [$marca, $modelo, $cc], ['tema:'.Str::slug($tema), 'ano:'.($j ? '2018-a-2021' : 'ate-2017')]);
             }
-            $criar('faixa', "Faixa $modelo Esportiva", sprintf('FX-%03d', $i + 1), 39.9 + $i * 2, [$marca, $modelo, $cc], ['acabamento:resinado'], [
+            $criar('faixa', "Faixa Adesiva $modelo Esportiva", sprintf('FX-%03d', $i + 1), 39.9 + $i * 2, [$marca, $modelo, $cc], ['acabamento:resinado'], [
                 ['versao' => 'Standard', 'cor' => ['nome' => $cores[$i % 5], 'hex' => self::CORES[$cores[$i % 5]]]],
                 ['versao' => 'Standard', 'cor' => ['nome' => $cores[($i + 1) % 5], 'hex' => self::CORES[$cores[($i + 1) % 5]]]],
                 ['versao' => 'Pro', 'cor' => ['nome' => $cores[($i + 2) % 5], 'hex' => self::CORES[$cores[($i + 2) % 5]]]],
             ]);
-            $criar('carenagem', "Kit Carenagem $modelo", sprintf('KC-%03d', $i + 1), 69.9 + $i * 3, [$marca, $modelo, $cc], ['acabamento:fosco'], [
+            $criar('carenagem', "Adesivo Kit Carenagem $modelo", sprintf('KC-%03d', $i + 1), 69.9 + $i * 3, [$marca, $modelo, $cc], ['acabamento:fosco'], [
                 ['versao' => null, 'cor' => ['nome' => 'Preto', 'hex' => '#1a1a1a']],
                 ['versao' => null, 'cor' => ['nome' => 'Branco', 'hex' => '#f5f5f5']],
             ]);
         }
         foreach (['Centauro', 'Vega', 'Jaguar', 'Falcão'] as $i => $modelo) {
             $marca = collect(self::MOTOS)->search(fn ($m) => isset($m[$modelo]));
-            $criar('emblema', "Emblema $modelo", sprintf('EM-%03d', $i + 1), 14.9 + $i, [$marca, $modelo, self::MOTOS[$marca][$modelo]]);
+            $criar('emblema', "Emblema Adesivo $modelo", sprintf('EM-%03d', $i + 1), 14.9 + $i, [$marca, $modelo, self::MOTOS[$marca][$modelo]]);
         }
         foreach (['Tribal', 'Listras', 'Chamas'] as $i => $t) {
-            $criar('retrovisor', "Protetor de Retrovisor $t", sprintf('PR-%03d', $i + 1), 9.9 + $i, null, ['tema:'.Str::slug($t)]);
+            $criar('retrovisor', "Protetor Adesivo de Retrovisor $t", sprintf('PR-%03d', $i + 1), 9.9 + $i, null, ['marca_moto:universal', 'tema:'.Str::slug($t)]);
         }
-        $criar('emblema', 'Kit Emblema Sirius', 'EM-765', 29.9, ['Aurora', 'Sirius', '160'], [], [], self::PRODUTO_E2E);
+        $criar('emblema', 'Kit Emblema Adesivo Sirius', 'EM-765', 29.9, ['Aurora', 'Sirius', '160'], [], [], self::PRODUTO_E2E);
     }
 
     private function segmentos(): void
@@ -220,7 +228,7 @@ class SeedFicticio extends Command
 
     private function clientesEPedidos(): void
     {
-        $senha = Hash::make('password');
+        $senha = self::SENHA;
         $cidades = DB::table('cidades')->orderBy('id')->limit(40)->pluck('id')->all();
         $usuarios = [[1, 'Admin', 'admin@local.test', 1], [2, 'Gerente Demo', 'user2@example.com', 1]];
         foreach (array_merge(self::CLIENTES, [4, 5]) as $n) {
@@ -267,10 +275,24 @@ class SeedFicticio extends Command
                 // Faixas são exclusivas do segmento: só o user13 (membro) as pede; os demais, itens abertos.
                 $lista = $uid === 13 ? $todos : $abertos;
                 $prod = $lista[($pid * 3 + $j * 7) % count($lista)];
-                DB::table('pedido_produtos')->insert(['title' => $this->produtos[$prod]['title'], 'quantidade' => 1 + ($pid + $j) % 5, 'categoria_id' => $this->tipo[$this->produtos[$prod]['tipo']],
+                $item = DB::table('pedido_produtos')->insertGetId(['title' => $this->produtos[$prod]['title'], 'quantidade' => 1 + ($pid + $j) % 5, 'categoria_id' => $this->tipo[$this->produtos[$prod]['tipo']],
                     'pedido_id' => $pid, 'original_id' => $prod, 'brinde' => 0, 'codigo' => $this->produtos[$prod]['codigo'], 'created_at' => $t, 'updated_at' => $t]);
+                $this->snapshot($item, $prod, $t, $pid === 27 && $j === 0);
             }
         }
+    }
+
+    /**
+     * Snapshot do checkout (PedidosController): foto e embalagem/preço copiados do produto para o item.
+     * $mudou: no pedido 27 um item guarda uma embalagem que o produto vivo não tem ("Qtd. mudou" do repetir pedido).
+     */
+    private function snapshot(int $item, int $prod, string $t, bool $mudou): void
+    {
+        $foto = DB::table('fotos')->where('foto_id', $prod)->where('foto_type', 'App\\Models\\Produto')->first();
+        DB::table('fotos')->insert(['hash' => $foto->hash, 'path' => $foto->path, 'thumb_path' => $foto->thumb_path, 'foto_id' => $item, 'foto_type' => 'App\\Models\\PedidoProduto', 'created_at' => $t, 'updated_at' => $t]);
+        $q = DB::table('quantidade_produtos')->where('produto_id', $prod)->where('produto_type', 'App\\Models\\Produto')->orderBy('id')->first();
+        DB::table('quantidade_produtos')->insert(['prev_price' => $q->prev_price, 'price' => $q->price, 'quantidade' => $mudou ? 10 : $q->quantidade,
+            'quantidade_tipo_id' => $mudou ? 3 : $q->quantidade_tipo_id, 'produto_id' => $item, 'produto_type' => 'App\\Models\\PedidoProduto', 'created_at' => $t, 'updated_at' => $t]);
     }
 
     /** CPF com dígitos verificadores válidos, derivado do índice (nunca de uma pessoa real: base 900.000.xxx). */

@@ -151,21 +151,22 @@ dc exec -T app chmod -R a+rwX storage bootstrap/cache
 SEED_REPO="${SEED_REPO:-eduardotorresdev/universal-adesivos-seed}"
 BASELINE="database/seed/baseline.sql"
 REAL_BASELINE="database/seed/baseline.real.sql" # gitignored
-if command -v gh >/dev/null 2>&1 && gh api "repos/$SEED_REPO/contents/baseline.sql" -H 'Accept: application/vnd.github.raw' > "$REAL_BASELINE.tmp" 2>/dev/null && [ -s "$REAL_BASELINE.tmp" ]; then
-  mv "$REAL_BASELINE.tmp" "$REAL_BASELINE"
-  BASELINE="$REAL_BASELINE"
-  echo "Seed: baseline REAL baixado de $SEED_REPO."
-else
-  rm -f "$REAL_BASELINE.tmp"
-  echo "Seed: sem acesso a $SEED_REPO (gh ausente/sem permissão) — usando o seed fictício versionado."
-fi
 TABLE_COUNT="$(dc exec -T db mysql -uroot -pmysql -N -e \
   "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='docker';" 2>/dev/null | tr -d '[:space:]' || echo 0)"
-if [ -f "$BASELINE" ] && [ "${TABLE_COUNT:-0}" = "0" ]; then
+if [ "${TABLE_COUNT:-0}" = "0" ]; then
+  # Só baixa o real com o banco vazio (modo raw: o arquivo passa de 1 MB, a contents API não o devolve no JSON).
+  if command -v gh >/dev/null 2>&1 && gh api "repos/$SEED_REPO/contents/baseline.sql" -H 'Accept: application/vnd.github.raw' > "$REAL_BASELINE.tmp" 2>/dev/null && [ -s "$REAL_BASELINE.tmp" ]; then
+    mv "$REAL_BASELINE.tmp" "$REAL_BASELINE"
+    BASELINE="$REAL_BASELINE"
+    echo "Seed: baseline REAL baixado de $SEED_REPO."
+  else
+    rm -f "$REAL_BASELINE.tmp"
+    echo "Seed: sem acesso a $SEED_REPO (gh ausente/sem permissão) — usando o seed fictício versionado."
+  fi
   echo "Importando baseline ($BASELINE)..."
   dc exec -T db mysql -uroot -pmysql docker < "$BASELINE"
 else
-  echo "Baseline já importado (ou ausente) — pulando import."
+  echo "Baseline já importado — pulando import."
 fi
 dc exec -T app php artisan migrate --force
 
