@@ -59,7 +59,7 @@ jobs:
         CACHE_DRIVER=database
         FILESYSTEM_DISK=public
         QUEUE_CONNECTION=database
-        BROADCAST_DRIVER=pusher
+        BROADCAST_DRIVER=null
         SESSION_DRIVER=database
         SESSION_LIFETIME=120
         MAIL_MAILER=smtp
@@ -70,8 +70,6 @@ jobs:
         MAIL_FROM_ADDRESS=nao-responder@universaladesivos.com.br
         MAIL_EHLO_DOMAIN=universaladesivos.com.br
         MAIL_FROM_NAME="${APP_NAME}"
-        PUSHER_APP_ID=1487911
-        PUSHER_APP_KEY=17e2e73683ceae434217
         ENV
         rm .env.example
     - uses: actions/setup-node@v4
@@ -226,6 +224,7 @@ jobs:
         }
         ensure_env APP_ENV production
         ensure_env APP_DEBUG false
+        ensure_env BROADCAST_DRIVER null # Pusher removido
         ensure_env MAIL_EHLO_DOMAIN universaladesivos.com.br
         ensure_env SENTRY_LARAVEL_DSN https://ef0ff225830f3954d93feb3e49e623d1@o4506892661751808.ingest.us.sentry.io/4511541901721600
         make post-deploy
