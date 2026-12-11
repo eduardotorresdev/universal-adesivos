@@ -3,11 +3,9 @@ import { useSession } from "@cms/hooks";
 import { Dropdown, DropdownItem, Logo } from "@components";
 import { faBars, faBell, faBolt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import Pusher from "pusher-js";
 import "./Topbar.sass";
-import { toast } from "react-toastify";
 
 interface TopbarProps {
     className?: string;
@@ -25,7 +23,7 @@ interface Notification {
 
 export const Topbar = ({ className }: TopbarProps) => {
     const { user, logout, loading } = useSession();
-    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [notifications] = useState<Notification[]>([]);
     const { sidebarShow, setLayout } = useContext(LayoutContext);
 
     const toggleSidebar = () => {
@@ -34,20 +32,6 @@ export const Topbar = ({ className }: TopbarProps) => {
             sidebarShow: !layout.sidebarShow,
         }));
     };
-
-    useEffect(() => {
-        const pusher = new Pusher("17e2e73683ceae434217", {
-            cluster: "sa1",
-        });
-
-        const channel = pusher.subscribe("notificacoes");
-        channel.bind("criada", function (data: Notification) {
-            setNotifications((notifications) => [...notifications, data]);
-            toast.info(data.message)
-        });
-
-        return () => pusher.unsubscribe("notificacoes");
-    }, []);
 
     return (
         <div
