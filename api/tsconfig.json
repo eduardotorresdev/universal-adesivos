@@ -1,0 +1,41 @@
+{
+    "compilerOptions": {
+        "module": "ES2020",
+        "target": "ES6",
+        "lib": [
+            "ES2020",
+            "DOM"
+        ],
+        "sourceMap": true,
+        "skipLibCheck": true,
+        "allowJs": true,
+        "allowSyntheticDefaultImports": true,
+        "jsx": "react-jsx",
+        "moduleResolution": "node",
+        "rootDir": "resources",
+        "noImplicitReturns": true,
+        "noImplicitThis": true,
+        "noImplicitAny": true,
+        "strictNullChecks": true,
+        "baseUrl": ".",
+        "paths": {
+            "@components": ["resources/@components/index.ts"],
+            "@cms/*": ["resources/cms/*"],
+            "@sass/*": ["resources/sass/*"],
+            "@ts/*": ["resources/ts/*"]
+        },
+        "types": ["vite/client"]
+    },
+    "include": [
+        "resources/**/*.tsx"
+    ],
+    "exclude": [
+        "node_modules",
+        "build",
+        "scripts",
+        "acceptance-tests",
+        "webpack",
+        "jest",
+        "src/setupTests.ts"
+    ],
+}

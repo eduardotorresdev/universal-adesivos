@@ -1,0 +1,36 @@
+# Guarda defensiva: fecha qualquer overlay do expo-dev-client que apareça por cima
+# do app (launcher, intro do dev-menu ou o próprio dev-menu em bottom sheet).
+#
+# Em build Release (o modo suportado para E2E — JS embutido, sem Metro) NADA disso
+# aparece, então todos os `when` falham e o subflow vira no-op. A guarda existe só
+# para impedir que um dev build acidental "trave" silenciosamente um flow: se o
+# overlay estiver na frente, ele é fechado antes de o flow seguir.
+#
+# Chamada via:  - runFlow: ../subflows/dismiss-dev-overlays.yaml  (logo após launchApp)
+appId: com.universaladesivos.app
+---
+# 1) Intro do dev-menu (primeira abertura): botão "Continue".
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+
+# 2) Launcher do dev-client (sem Metro alcançável): some via "Reload"/dev-menu.
+#    Se o dev-menu (bottom sheet) estiver aberto, arrasta p/ baixo para fechar.
+- runFlow:
+    when:
+      visible: "Reload"
+    commands:
+      - swipe:
+          start: "50%, 50%"
+          end: "50%, 95%"
+
+# 3) Última linha de defesa: se sobrou o título do dev-menu, arrasta de novo.
+- runFlow:
+    when:
+      visible: "Developer menu"
+    commands:
+      - swipe:
+          start: "50%, 50%"
+          end: "50%, 95%"

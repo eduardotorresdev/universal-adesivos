@@ -1,0 +1,12 @@
+# Guarda defensiva: fecha o diálogo nativo do SpringBoard "Abrir com 'app'?" que o
+# dev-client dispara ao abrir um deep link `app://` por scheme. Esse alerta de sistema
+# sobrevive ao `launchApp clearState`, então é fechado (Cancelar) logo após o launch
+# para não bloquear a tela inicial. Em build Release puro (sem dev-client) o diálogo
+# não aparece e o subflow vira no-op.
+appId: com.universaladesivos.app
+---
+- runFlow:
+    when:
+      visible: "Cancelar"
+    commands:
+      - tapOn: "Cancelar"

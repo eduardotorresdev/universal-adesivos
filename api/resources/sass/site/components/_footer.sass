@@ -1,0 +1,82 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.footer
+    background: $grey-950
+    border-top: 4px solid $primary-color
+    color: $grey-500
+    font-size: 0.875rem
+
+.footer__container.container
+    display: grid
+    grid-template-columns: 1.4fr 1fr 1fr 1.3fr
+    gap: 40px
+    padding-top: 56px
+    padding-bottom: 48px
+
+.footer__logo
+    max-width: 140px
+
+.footer__slogan
+    max-width: 260px
+    margin-top: 16px
+    line-height: 1.6
+
+.footer__titulo
+    margin-bottom: 16px
+    font-size: 0.75rem
+    font-weight: 700
+    letter-spacing: 0.1em
+    text-transform: uppercase
+    color: $white
+
+.footer__lista
+    display: grid
+    gap: 12px
+
+.footer__link
+    color: $grey-400
+
+    &:hover,
+    &:focus-visible
+        color: $primary-color
+
+.footer__canal
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    overflow-wrap: anywhere
+
+    i
+        width: 16px
+        text-align: center
+        color: $primary-color
+
+.footer__base
+    border-top: 1px solid rgba($white, 0.08)
+
+.footer__base-container.container
+    display: flex
+    flex-wrap: wrap
+    justify-content: space-between
+    gap: 8px 24px
+    padding-top: 20px
+    padding-bottom: 20px
+    font-size: 0.8125rem
+    line-height: 1.5
+    color: $grey-600
+
+@include medium
+    .footer__container.container
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+        gap: 32px
+        padding-top: 40px
+        padding-bottom: 32px
+
+@include smalle
+    .footer__container.container
+        grid-template-columns: minmax(0, 1fr)
+        gap: 28px
+
+    .footer__base-container.container
+        flex-direction: column

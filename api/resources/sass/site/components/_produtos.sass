@@ -1,0 +1,70 @@
+@use '@sass/responsive' as *
+
+.produtos
+    display: grid
+    grid-template-columns: 1fr
+    row-gap: 30px
+
+.produtos__header
+    display: grid
+    grid-template-columns: auto auto 1fr auto
+    align-items: center
+    column-gap: 20px
+    row-gap: 20px
+
+.produtos__filtrar
+    justify-self: end
+
+    .select__label
+        font-weight: 700
+        margin-right: 10px
+
+.produtos__list
+    display: grid
+    grid-template-columns: repeat(4, 1fr)
+    row-gap: 40px
+    column-gap: 60px
+
+@include larger
+    .produtos__list
+        column-gap: 40px
+        row-gap: 30px
+
+@include large
+    .produtos__list
+        grid-template-columns: repeat(3, 1fr)
+
+    .produtos__header .banners
+        padding: 0
+        grid-column: 1/5
+        grid-row: 1/2
+
+@include medium
+    .produtos__list
+        column-gap: 30px
+        row-gap: 20px
+
+@include small
+    .produtos__list
+        grid-template-columns: 1fr 1fr
+
+@include smalle
+    .produtos__list
+        column-gap: 10px
+        row-gap: 20px
+
+    .produtos__header
+        grid-template-columns: 1fr 1fr
+        row-gap: 15px
+        justify-items: start
+
+    .produtos__nav--next
+        justify-self: end
+
+    .produtos__filtrar
+        grid-column: 1/3
+        justify-self: start
+
+@include smallest
+    .produtos__list
+        grid-template-columns: 1fr

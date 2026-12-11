@@ -1,0 +1,21 @@
+@use '@sass/responsive' as *
+
+.content
+    padding: 60px 0
+
+@include medium
+    .content
+        padding: 40px 0
+
+@include smalle
+    .content
+        padding: 20px 0
+
+// Rodapé sempre no fim da tela, mesmo em páginas curtas.
+body
+    display: flex
+    flex-direction: column
+    min-height: 100vh
+
+.content
+    flex: 1 0 auto

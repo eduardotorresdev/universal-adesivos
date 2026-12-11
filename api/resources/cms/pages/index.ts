@@ -1,0 +1,17 @@
+import '../yup.locale';
+
+export * from './Login/Login'
+export * from './Login/EsqueciSenha'
+export * from './Login/AtualizarSenha'
+export * from './Home/Home'
+export * from './Clientes/ClientesCadastro'
+export * from './Usuarios/UsuariosCadastro'
+export * from './Categorias/CategoriasCadastro'
+export * from './Cargos/CargosCadastro'
+export * from './Banners/BannersCadastro'
+export * from './Produtos/ProdutosCadastro'
+export * from './Recomendacoes/RecomendacoesInterna'
+export * from './Cupons/CuponsInterna'
+export * from './Brindes/BrindesInterna'
+export * from './Campanhas/CampanhasInterna'
+export * from './Segmentos/SegmentosInterna'

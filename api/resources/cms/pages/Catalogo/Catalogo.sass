@@ -1,0 +1,81 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.catalogo__secao
+    margin-bottom: 28px
+
+.catalogo__topo
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+
+.catalogo__lista
+    list-style: none
+    margin: 0
+    padding: 0
+
+.catalogo__lista--filhos
+    margin-left: 28px
+
+.catalogo__linha
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    padding: 8px 0
+    border-bottom: 1px solid $grey-400
+
+.catalogo__linha--coluna
+    display: block
+
+.catalogo__linha--inativo .catalogo__nome
+    color: $grey-600
+    text-decoration: line-through
+
+.catalogo__nome
+    font-weight: 700
+    display: inline-flex
+    align-items: center
+    gap: 8px
+
+.catalogo__cor
+    width: 16px
+    height: 16px
+    border-radius: 50%
+    border: 1px solid $grey-400
+
+.catalogo__acoes
+    margin-left: auto
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+
+    button
+        min-height: 32px
+        padding: 0 10px
+        background: $white
+        border: 1px solid $grey-400
+        border-radius: 6px
+        font-family: $font-primary
+        font-size: 0.8rem
+        cursor: pointer
+
+.catalogo__perigo
+    color: #e55353
+
+.catalogo__chip,
+.catalogo__novo
+    min-height: 28px
+    padding: 0 10px
+    background: $white
+    border: 1px dashed $grey-600
+    border-radius: 14px
+    font-family: $font-primary
+    font-size: 0.8rem
+    cursor: pointer
+
+.catalogo__campo
+    display: block
+    margin: 8px 0
+    text-align: left

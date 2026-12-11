@@ -1,0 +1,24 @@
+# Catálogo: tocar no CÓDIGO/TÍTULO do card abre a tela interna do produto
+# (não a Lightbox). Entra como visitante para chegar no catálogo.
+appId: com.universaladesivos.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Toca o bloco código/título do primeiro card → tela interna (tem o "Subtotal" no rodapé).
+- tapOn:
+    id: "product-card-details"
+- extendedWaitUntil:
+    visible: "Subtotal"
+    timeout: 15000
+- assertVisible: "Adicionar"

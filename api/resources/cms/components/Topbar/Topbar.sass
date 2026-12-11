@@ -1,0 +1,140 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.topbar
+    display: grid
+    grid-template-columns: 1fr auto auto auto
+    column-gap: 20px
+    align-items: center
+    background: $grey-300
+    padding: 10px 25px
+
+.topbar__actions
+    justify-self: start
+
+.topbar__notifications .dropdown__button
+    position: relative
+    background: transparent
+    font-size: 1.2rem
+    color: $black
+
+    &:hover
+        background: $primary-color
+
+.topbar__count
+    content: ''
+    display: inline-block
+    position: absolute
+    top: 4px
+    right: 4px
+    background: $red-500
+    font-size: 0.7rem
+    color: $white
+    font-weight: 700
+    border-radius: 20px
+    padding: 2.5px 4px
+
+.topbar__profile .dropdown__button
+    background: transparent
+    padding: 0
+
+.topbar__avatar
+    display: flex
+    justify-content: center
+    align-items: center
+    background: $grey-800
+    width: 40px
+    height: 40px
+    border-radius: 40px
+    font-size: 1.25rem
+    color: $primary-color
+    font-weight: 700
+
+.topbar__menu
+    display: none
+
+.topbar__link
+    display: none
+
+.topbar__logo
+    display: none
+
+@include larger
+    .topbar
+        column-gap: 15px
+
+    .topbar__notifications .dropdown__button
+        font-size: 1rem
+
+    .topbar__count
+        padding: 0 2.5px
+    
+    .topbar__user
+        font-size: 0.9rem
+
+    .topbar__avatar
+        width: 35px
+        height: 35px
+
+@include large
+    .topbar
+        grid-template-columns: auto 1fr auto auto auto
+        will-change: transform
+        transition: transform 500ms ease
+        box-sizing: border-box
+
+    .topbar--offset
+        transform: translateX(300px)
+
+    .topbar__menu
+        display: block
+        justify-self: start
+        background: none
+        border: 0
+        font-size: 1.1rem
+        color: $black
+        cursor: pointer
+        margin-right: 15px
+
+@include medium
+    .topbar
+        min-width: 100vw
+
+
+@include smalle
+    .topbar
+        grid-template-columns: auto 1fr auto auto auto
+        min-width: 100vw
+        box-sizing: border-box
+
+    .topbar--offset
+        transform: translateX(80vw)
+        padding-left: 25px
+
+    .topbar__user
+        display: none
+
+    .topbar__link
+        display: flex
+
+    .topbar__logo
+        display: flex
+        max-width: 100px
+        justify-self: start
+
+    .topbar__menu
+        font-size: 1.25rem
+
+@include smaller
+    .topbar
+        grid-template-columns: auto 1fr auto auto
+
+    .topbar__actions
+        display: none
+
+@include smallest
+    .topbar__logo
+        max-width: 80px
+
+    .topbar__notifications
+        justify-self: end

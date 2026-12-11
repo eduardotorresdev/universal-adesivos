@@ -1,0 +1,66 @@
+# Login e-mail/senha real → tabs → Conta com identidade real → logout → despedida.
+appId: com.universaladesivos.app
+env:
+  EMAIL: user3@example.com
+  SENHA: password
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# Login real.
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- runFlow: ../subflows/dismiss-save-password.yaml
+
+# Chegou no catálogo (tabs) — avatar de conta visível.
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Conta reflete o Cliente logado (identidade real, não mock).
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-minha-conta"
+    timeout: 10000
+- tapOn:
+    id: "conta-minha-conta"
+- assertVisible:
+    id: "conta-identidade-nome"
+- assertVisible:
+    id: "conta-identidade-email"
+- tapOn:
+    id: "header-back"
+
+# Logout real → tela de despedida. (Voltar das tabs pode re-renderizar o header — espera.)
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 15000
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-logout"
+    timeout: 10000
+# Logout real → tela de despedida (CTA "Entrar novamente" só existe no variant=logout).
+# Asserção sem acento de propósito: o heading "Até logo" é um Text multi-filho cujo nó
+# combinado pode chegar ao Maestro em normalização Unicode (NFD) diferente do YAML (NFC).
+- tapOn:
+    id: "conta-logout"
+- extendedWaitUntil:
+    visible: "Entrar novamente"
+    timeout: 15000

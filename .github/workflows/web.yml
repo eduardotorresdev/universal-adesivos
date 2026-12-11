@@ -1,0 +1,71 @@
+name: Web
+
+# Site + admin + API (api/). PR e push na main: testes e build.
+# Deploy é sempre manual: qa.yml e prod.yml (este chama web.yml como gate).
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['app/**']
+  pull_request:
+    paths-ignore: ['app/**']
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.workflow_ref }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Pest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, sqlite3, pdo_sqlite, gd, intl, fileinfo, exif
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: api/vendor
+          key: composer-${{ hashFiles('api/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Pest
+        run: ./vendor/bin/pest --colors=always
+
+  front:
+    name: Vitest + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+          cache-dependency-path: api/yarn.lock
+      - run: yarn install --prefer-offline --frozen-lockfile
+      - run: yarn test:ts
+      - run: yarn build

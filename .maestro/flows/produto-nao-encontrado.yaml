@@ -1,0 +1,12 @@
+# Produto inexistente/ID inválido → estado "não encontrado". id 0 é não-positivo,
+# então a logic cai em notFound sem nem bater na API (mesma porta do 404/erro de rede).
+appId: com.universaladesivos.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- openLink: app://produto/0
+
+- extendedWaitUntil:
+    visible: "Produto não encontrado."
+    timeout: 30000

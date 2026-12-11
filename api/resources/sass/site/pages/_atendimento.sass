@@ -1,0 +1,223 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// Atendimento: cartões de canal (dados em config/empresa.php) + atalhos úteis.
+
+.canais
+    display: grid
+    grid-template-columns: 1.25fr 1fr 1fr
+    gap: 20px
+    // Sobe sobre o hero para amarrar as duas faixas.
+    margin-top: -88px
+    position: relative
+
+.canal
+    display: flex
+    flex-direction: column
+    gap: 6px
+    min-width: 0
+    padding: 28px
+    border: 1px solid $grey-300
+    border-radius: 20px
+    background: $white
+    box-shadow: 0 1px 2px rgba($black, 0.06)
+    color: $grey-700
+    transition: transform 200ms ease, border-color 200ms ease
+
+    &:hover,
+    &:focus-visible
+        transform: translateY(-4px)
+        border-color: rgba($primary-color, 0.5)
+        box-shadow: 0 1px 2px rgba($black, 0.06)
+        color: $grey-700
+
+        .canal__cta i
+            transform: translateX(4px)
+
+.canal__topo
+    display: flex
+    align-items: center
+    justify-content: space-between
+    margin-bottom: 14px
+
+.canal__icone
+    display: grid
+    place-items: center
+    width: 52px
+    height: 52px
+    border-radius: 16px
+    background: rgba($primary-color, 0.12)
+    font-size: 1.375rem
+    color: $primary-color
+
+.canal__badge
+    padding: 5px 10px
+    border-radius: 999px
+    background: rgba($white, 0.18)
+    font-size: 0.6875rem
+    font-weight: 700
+    letter-spacing: 0.06em
+    text-transform: uppercase
+    color: $white
+
+.canal__tipo
+    font-size: 0.75rem
+    font-weight: 700
+    letter-spacing: 0.08em
+    text-transform: uppercase
+    color: $grey-600
+
+.canal__valor
+    font-size: 1.25rem
+    font-weight: 800
+    line-height: 1.3
+    color: $black
+    overflow-wrap: break-word
+
+.canal__descricao
+    flex: 1
+    margin-top: 4px
+    font-size: 0.9375rem
+    line-height: 1.55
+    color: $grey-600
+
+.canal__cta
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    margin-top: 20px
+    font-size: 0.9375rem
+    font-weight: 700
+    color: $primary-color
+
+    i
+        transition: transform 150ms ease
+
+// WhatsApp é o canal principal: cartão em destaque, com a cor da marca.
+.canal--whatsapp
+    border-color: transparent
+    background: #1a9e4f
+    color: rgba($white, 0.85)
+
+    .canal__icone
+        background: rgba($white, 0.18)
+        font-size: 1.75rem
+        color: $white
+
+    .canal__tipo
+        color: rgba($white, 0.75)
+
+    .canal__valor
+        font-size: 1.625rem
+        color: $white
+
+    .canal__descricao
+        color: rgba($white, 0.85)
+
+    .canal__cta
+        align-self: flex-start
+        padding: 12px 20px
+        border-radius: 999px
+        background: $white
+        color: #128c4a
+
+    &:hover,
+    &:focus-visible
+        border-color: transparent
+        color: rgba($white, 0.85)
+
+// ---------------------------------------------------------------- Atalhos
+
+.atalhos
+    margin-top: 56px
+
+.atalhos__titulo
+    margin-bottom: 16px
+    font-size: 1.125rem
+    font-weight: 800
+    color: $black
+
+.atalhos__lista
+    display: grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+    gap: 16px
+
+.atalho
+    display: flex
+    align-items: center
+    gap: 14px
+    padding: 18px 20px
+    border: 1px solid $grey-300
+    border-radius: 16px
+    background: $white
+    color: $grey-700
+    transition: border-color 150ms ease
+
+    &:hover,
+    &:focus-visible
+        border-color: rgba($primary-color, 0.5)
+        color: $grey-700
+
+        .atalho__seta
+            transform: translateX(3px)
+            color: $primary-color
+
+.atalho__icone
+    display: grid
+    place-items: center
+    flex: none
+    width: 44px
+    height: 44px
+    border-radius: 12px
+    background: $grey-250
+    font-size: 1.125rem
+    color: $grey-800
+
+.atalho__texto
+    display: grid
+    gap: 2px
+    min-width: 0
+
+    strong
+        font-size: 0.9375rem
+        font-weight: 700
+        color: $black
+
+    span
+        font-size: 0.8125rem
+        color: $grey-600
+
+.atalho__seta
+    margin-left: auto
+    font-size: 0.75rem
+    color: $grey-500
+    transition: transform 150ms ease, color 150ms ease
+
+@include large
+    .canais
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+
+    .canal--whatsapp
+        grid-column: 1 / -1
+
+    .atalhos__lista
+        grid-template-columns: minmax(0, 1fr)
+
+@include medium
+    .canais
+        margin-top: -40px
+
+@include smalle
+    .canais
+        grid-template-columns: minmax(0, 1fr)
+        gap: 14px
+
+    .canal
+        padding: 22px
+
+    .canal--whatsapp .canal__valor
+        font-size: 1.375rem
+
+    .canal--whatsapp .canal__cta
+        align-self: stretch
+        justify-content: center

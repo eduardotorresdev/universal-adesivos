@@ -1,0 +1,23 @@
+# Catálogo: tocar na THUMB do card abre a Lightbox (não a tela interna).
+# Entra como visitante para chegar no catálogo (cards reais do seed).
+appId: com.universaladesivos.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Toca a imagem do primeiro card → Lightbox (tem o botão "Ver detalhes").
+- tapOn:
+    id: "product-card-image"
+- extendedWaitUntil:
+    visible: "Ver detalhes"
+    timeout: 15000

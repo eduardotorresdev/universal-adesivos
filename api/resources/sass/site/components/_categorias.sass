@@ -1,0 +1,93 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+@use 'sass:math'
+
+.categorias
+    margin: 15px 0 35px
+
+    .splide__pagination__page
+        display: none
+
+.categorias__slide--active
+    .categorias__media
+        border-color: $primary-color
+
+    .categorias__link
+        color: $black
+        font-weight: bold
+        pointer-events: none
+
+.cateogrias__link
+    display: flex
+    flex-direction: column
+
+.categorias__media
+    position: relative
+    width: 100%
+    background: $grey-250
+    border: 5px solid transparent
+    padding-top: math.div(17, 18) * 100%
+    border-radius: 20px
+    overflow: hidden
+
+.categorias__img
+    display: flex
+    justify-content: center
+    align-items: center
+    position: absolute
+    top: 0
+    left: 0
+    width: 100%
+    height: 100%
+    text-align: center
+
+.categorias__title
+    text-align: center
+    margin-top: 15px
+
+.categorias__arrow
+    position: absolute
+    top: 35%
+    left: -50px
+    background: transparent
+    font-size: 1.25rem
+    color: $primary-color
+    cursor: pointer
+    border: 0
+    transform: translateY(-50%)
+
+    &:hover
+        color: $grey-900
+
+.categorias__arrow--next
+    left: auto
+    right: -50px
+
+// Marca > modelo e filtros planos (ADR 0022)
+.arvore
+    margin: 0 auto 20px
+
+.arvore__lista
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    margin-bottom: 8px
+
+.arvore__link
+    display: inline-block
+    padding: 4px 10px
+    border: 1px solid $grey-400
+    border-radius: 14px
+
+.arvore__link--ativo
+    font-weight: bold
+    border-color: currentColor
+
+.arvore__planos
+    display: flex
+    flex-wrap: wrap
+    gap: 16px
+    align-items: flex-end
+
+.arvore__opcao
+    margin-right: 10px

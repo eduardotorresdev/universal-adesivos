@@ -1,0 +1,168 @@
+@use '@sass/variables' as *
+
+// ---------------------------------------------------------------------------
+// Listagem
+// ---------------------------------------------------------------------------
+.campanhas__acoes
+    display: flex
+    align-items: center
+    flex-wrap: nowrap
+    gap: 8px
+
+    .button
+        display: inline-flex
+        align-items: center
+        justify-content: center
+        margin: 0
+        padding: 8px 12px
+        font-size: 0.85rem
+        line-height: 1
+
+.campanhas__page-header
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: 16px
+    flex-wrap: wrap
+    margin-bottom: 24px
+
+.campanhas__page-header p
+    margin: 6px 0 0
+    color: $grey-600
+    max-width: 60ch
+
+.campanhas__empty
+    display: flex
+    flex-direction: column
+    align-items: center
+    text-align: center
+    gap: 8px
+    padding: 48px 16px
+
+    svg
+        font-size: 2rem
+        color: $grey-400
+        margin-bottom: 8px
+
+    p
+        color: $grey-600
+        max-width: 48ch
+
+// ---------------------------------------------------------------------------
+// Detalhe / cadastro
+// ---------------------------------------------------------------------------
+.campanhas__detalhe-header
+    display: flex
+    align-items: center
+    gap: 12px
+    margin-bottom: 16px
+
+.campanhas__layout
+    display: grid
+    grid-template-columns: 1fr
+    gap: 24px
+
+    @media (min-width: 900px)
+        grid-template-columns: 2fr 1fr
+
+.campanhas__form
+    display: flex
+    flex-direction: column
+    gap: 24px
+
+.campanhas__step
+    display: flex
+    flex-direction: column
+    gap: 12px
+
+    h4
+        margin: 0
+        font-size: 1rem
+
+.campanhas__grid
+    display: grid
+    grid-template-columns: 1fr
+    gap: 12px
+
+    @media (min-width: 900px)
+        grid-template-columns: 1fr 1fr
+
+.campanhas__canais,
+.campanhas__alvo
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+
+.campanhas__chip
+    border: 1px solid $grey-400
+    background: #fff
+    border-radius: 999px
+    padding: 8px 16px
+    cursor: pointer
+    font-size: 0.9rem
+    transition: all 0.15s ease
+
+    &--active
+        border-color: $primary-color
+        background: $primary-color
+        color: #fff
+
+.campanhas__nota
+    margin: 0
+    color: $grey-600
+    font-size: 0.85rem
+
+.campanhas__form-acoes
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+
+// ---------------------------------------------------------------------------
+// Prévia
+// ---------------------------------------------------------------------------
+.campanhas__preview
+    border: 1px solid $grey-300
+    border-radius: 12px
+    padding: 20px
+    background: $grey-250
+    display: flex
+    flex-direction: column
+    gap: 12px
+    height: fit-content
+
+.campanhas__preview-rotulo
+    font-size: 0.75rem
+    text-transform: uppercase
+    letter-spacing: 0.05em
+    color: $grey-500
+
+.campanhas__preview-titulo
+    margin: 0
+    font-size: 1.1rem
+
+.campanhas__preview-lista
+    margin: 0
+    display: flex
+    flex-direction: column
+    gap: 10px
+
+    div
+        display: flex
+        flex-direction: column
+        gap: 2px
+
+    dt
+        font-size: 0.75rem
+        color: $grey-500
+
+    dd
+        margin: 0
+        font-size: 0.9rem
+
+.campanhas__preview-status
+    align-self: flex-start
+    background: $grey-300
+    color: $grey-700
+    border-radius: 6px
+    padding: 4px 10px
+    font-size: 0.8rem

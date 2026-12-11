@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Services\Brinde;
+
+use App\Enums\CondicaoBrinde;
+use App\Enums\PublicoBrinde;
+use App\Models\Brinde;
+use App\Models\BrindeResgate;
+use App\Models\Produto;
+use App\Models\Usuario;
+use App\Services\Catalogo\LiveProdutoLookup;
+use Illuminate\Support\Collection;
+
+/**
+ * Fonte única de derivação de brinde — reutilizada pelo carrinho (view/auto-cura),
+ * validacoes e checkout. Ver ADR 0011. Brinde NUNCA lança exceção: regra que não
+ * qualifica simplesmente não entra.
+ */
+class BrindeResolver
+{
+    public function __construct(private LiveProdutoLookup $liveProdutoLookup)
+    {
+    }
+
+    /**
+     * @param  Collection  $linhas  cada item: ['produto'=>Produto,'quantidade'=>int,'price'=>float,'categoria_id'=>?int]
+     * @param  ?int  $clienteId  quem conta p/ `limite_por_cliente`: usuario_id do logado ou id do
+     *                           Contato (tipo 3) do convidado. Null (preview sem telefone) = não aplica.
+     * @return array{ganho:?ResolvedBrinde,proximo:?array,batidas:Collection<Brinde>}
+     */
+    public function avaliar(Collection $linhas, float $subtotalBruto, ?Usuario $user, ?int $clienteId = null): array
+    {
+        $candidatas = $this->candidatas($user, $clienteId ?? $user?->id);
+        $batidas = $candidatas->filter(fn (Brinde $brinde) => $this->gatilhoBatido($brinde, $linhas, $subtotalBruto));
+
+        $vencedora = $batidas
+            ->sort(fn (Brinde $a, Brinde $b) => $this->compararConflito($a, $b))
+            ->first();
+
+        $ganho = $vencedora
+            ? new ResolvedBrinde($vencedora, $vencedora->produtoBrinde, $vencedora->brinde_quantidade)
+            : null;
+
+        // `batidas` (candidatas cujo gatilho bateu) é exposto p/ a telemetria do funil
+        // (#95): 1 `disparo` por regra batida, 1 `servida` p/ a vencedora (`ganho`).
+        // Só amplia o retorno — nenhuma mudança de comportamento.
+        return [
+            'ganho' => $ganho,
+            'proximo' => $this->proximoHint($candidatas, $batidas, $subtotalBruto),
+            'batidas' => $batidas->values(),
+        ];
+    }
+
+    /**
+     * Candidatas: ativas/vigentes, público compatível com a identidade, produto-brinde
+     * vivo (D4) e com embalagem viva, e dentro do teto (global ou por-cliente).
+     */
+    private function candidatas(?Usuario $user, ?int $clienteId): Collection
+    {
+        $publicos = $user
+            ? [PublicoBrinde::Logado->value, PublicoBrinde::Ambos->value]
+            : [PublicoBrinde::Convidado->value, PublicoBrinde::Ambos->value];
+
+        $brindes = Brinde::disponiveis()->whereIn('publico', $publicos)->get();
+
+        if ($brindes->isEmpty()) {
+            return $brindes;
+        }
+
+        // Gate de exclusividade (ADR 0015): um brinde configurado sobre produto
+        // exclusivo só é candidato para quem é elegível a esse produto — evita
+        // vazar a existência do produto via oferta de brinde.
+        $produtosVivos = $this->liveProdutoLookup->porIds($brindes->pluck('brinde_produto_id')->all(), $user);
+
+        return $brindes
+            ->filter(fn (Brinde $brinde) => $produtosVivos->has($brinde->brinde_produto_id))
+            ->each(fn (Brinde $brinde) => $brinde->setRelation('produtoBrinde', $produtosVivos->get($brinde->brinde_produto_id)))
+            ->filter(fn (Brinde $brinde) => $brinde->produtoBrinde->Quantidades->isNotEmpty())
+            ->filter(fn (Brinde $brinde) => $this->dentroDoTeto($brinde, $clienteId))
+            ->values();
+    }
+
+    /** Limites independentes de público (ADR 0011 §6): total global e por cliente. */
+    private function dentroDoTeto(Brinde $brinde, ?int $clienteId): bool
+    {
+        if ($brinde->limite_total !== null
+            && BrindeResgate::where('brinde_id', $brinde->id)->count() >= $brinde->limite_total) {
+            return false;
+        }
+
+        if ($brinde->limite_por_cliente === null || $clienteId === null) {
+            return true;
+        }
+
+        return BrindeResgate::where('brinde_id', $brinde->id)
+            ->where('usuario_id', $clienteId)
+            ->count() < $brinde->limite_por_cliente;
+    }
+
+    private function gatilhoBatido(Brinde $brinde, Collection $linhas, float $subtotalBruto): bool
+    {
+        return match ($brinde->condicao_tipo) {
+            CondicaoBrinde::ValorTotal => $subtotalBruto >= (float) $brinde->condicao_valor,
+            CondicaoBrinde::ValorCategoria => $this->somaCategoria($linhas, $brinde->condicao_categoria_id) >= (float) $brinde->condicao_valor,
+            CondicaoBrinde::ProdutoGatilho => $this->quantidadeProduto($linhas, $brinde->condicao_produto_id) >= (int) $brinde->condicao_quantidade,
+        };
+    }
+
+    private function somaCategoria(Collection $linhas, ?int $categoriaId): float
+    {
+        return (float) $linhas
+            ->filter(fn (array $linha) => $linha['categoria_id'] === $categoriaId)
+            ->sum(fn (array $linha) => $linha['price'] * $linha['quantidade']);
+    }
+
+    private function quantidadeProduto(Collection $linhas, ?int $produtoId): int
+    {
+        return (int) $linhas
+            ->filter(fn (array $linha) => $linha['produto']->id === $produtoId)
+            ->sum('quantidade');
+    }
+
+    /**
+     * Conflito (D3): maior prioridade → maior produtoBrinde.price×brinde_quantidade → menor id.
+     */
+    private function compararConflito(Brinde $a, Brinde $b): int
+    {
+        return ($b->prioridade <=> $a->prioridade)
+            ?: ($this->valorBrinde($b) <=> $this->valorBrinde($a))
+            ?: ($a->id <=> $b->id);
+    }
+
+    private function valorBrinde(Brinde $brinde): float
+    {
+        $embalagem = $this->primeiraEmbalagem($brinde->produtoBrinde);
+
+        return $embalagem ? (float) $embalagem->price * $brinde->brinde_quantidade : 0.0;
+    }
+
+    private function primeiraEmbalagem(Produto $produto)
+    {
+        return $produto->Quantidades->first();
+    }
+
+    /**
+     * Hint (D1): entre as candidatas valor_total ainda não batidas, a de menor falta.
+     */
+    private function proximoHint(Collection $candidatas, Collection $batidas, float $subtotalBruto): ?array
+    {
+        $naoBatidas = $candidatas
+            ->where('condicao_tipo', CondicaoBrinde::ValorTotal)
+            ->reject(fn (Brinde $brinde) => $batidas->contains('id', $brinde->id));
+
+        $proxima = $naoBatidas
+            ->sortBy(fn (Brinde $brinde) => (float) $brinde->condicao_valor - $subtotalBruto)
+            ->first();
+
+        if (! $proxima) {
+            return null;
+        }
+
+        return [
+            'brinde_id' => $proxima->id,
+            'nome' => $proxima->nome,
+            'meta' => (float) $proxima->condicao_valor,
+            'falta' => round((float) $proxima->condicao_valor - $subtotalBruto, 2),
+            'produto' => $proxima->produtoBrinde,
+            'quantidade' => $proxima->brinde_quantidade,
+        ];
+    }
+}

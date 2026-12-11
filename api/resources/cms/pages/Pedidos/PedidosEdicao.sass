@@ -1,0 +1,32 @@
+@use '@sass/variables' as *
+
+.pedido-titlebar
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 12px
+    margin-bottom: 8px
+
+    &__title
+        margin: 0
+
+    // "Cancelar pedido" colado à extrema direita da row do título
+    &__cancelar.button
+        margin-left: auto
+        background: transparent
+        color: $danger-color
+        border: 1.5px solid rgba($danger-color, 0.4)
+        border-radius: 20px
+        font-size: 0.85rem
+        padding: 9px 16px
+
+        &:hover
+            background: $danger-color
+            color: $white
+            border-color: $danger-color
+
+        .button__spinner
+            background: $danger-color
+
+        svg
+            margin-right: 6px

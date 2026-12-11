@@ -1,0 +1,48 @@
+@use '@sass/variables' as *
+@import '@sass/fontawesome/fontawesome'
+
+.select
+    position: relative
+
+.select--inline
+    display: flex
+    align-items: center
+
+.select__wrap
+    display: flex
+    align-items: center
+    position: relative
+    @include fa-icon-solid($fa-var-chevron-down)
+
+    &:before
+        position: absolute
+        right: 20px
+        pointer-events: none
+
+    &--no-before:before
+        display: none
+
+    .select__icon
+        position: absolute
+        right: 20px
+        pointer-events: none
+
+.select__label
+    display: inline-block
+    font-weight: 700
+    margin-bottom: 5px
+
+.select__field
+    -moz-appearance: none
+    -webkit-appearance: none
+    appearance: none
+    width: 100%
+    font-family: $font-primary
+    font-size: 1rem
+    font-weight: 500
+    background: $grey-300
+    color: $grey-600
+    border: 0
+    cursor: pointer
+    border-radius: 6px
+    padding: 10px 50px 10px 20px

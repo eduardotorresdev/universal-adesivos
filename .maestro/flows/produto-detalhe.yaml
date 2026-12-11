@@ -1,0 +1,57 @@
+# Detalhe de produto (dados reais da api/): carrega da API, troca de quantidade e
+# adiciona ao carrinho. Entra direto na tela por deep link (app://produto/{id}), sem
+# depender do catálogo/lightbox. Galeria e troca de embalagem são exercitadas só
+# quando o produto tem 2ª foto/embalagem (o baseline amostrado costuma trazer 1 de
+# cada), então essas etapas são condicionais — o smoke central roda em qualquer caso.
+# Pré-requisito: produto 151 no seed baseline.
+appId: com.universaladesivos.app
+env:
+  PRODUTO_ID: "151"
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- runFlow: ../subflows/dismiss-open-with-app.yaml
+- openLink: app://produto/${PRODUTO_ID}
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+
+# Carregou o produto real (sai do skeleton).
+- extendedWaitUntil:
+    visible: "Cód. ${PRODUTO_ID}"
+    timeout: 30000
+- assertVisible: "Subtotal"
+
+# Galeria: se há 2ª thumb, troca a imagem principal (smoke, sem asserção visual).
+- runFlow:
+    when:
+      visible:
+        id: "thumb-1"
+    commands:
+      - tapOn:
+          id: "thumb-1"
+
+# Troca de embalagem: só quando há uma 2ª embalagem.
+- runFlow:
+    when:
+      visible:
+        id: "pkg-1"
+    commands:
+      - tapOn:
+          id: "pkg-1"
+      - assertVisible: "Subtotal"
+
+# Aumenta a quantidade para 2.
+- tapOn:
+    id: "qty-plus"
+- assertVisible: "2"
+
+# Adiciona ao carrinho → navega para o Carrinho.
+- tapOn: "Adicionar"
+- extendedWaitUntil:
+    visible: "Carrinho"
+    timeout: 15000
+- assertVisible: "Finalizar compra"

@@ -1,0 +1,155 @@
+@use '@sass/variables' as *
+
+.carrinho
+    display: grid
+    grid-template-rows: auto 1fr auto
+    position: fixed
+    top: 0
+    right: 0
+    background: $grey-900
+    width: 90vw
+    max-width: 400px
+    height: 100%
+    box-sizing: border-box
+    will-change: transform
+    transform: translateX(100%)
+    transition: transform 500ms ease
+
+.carrinho--open
+    transform: translateX(0%)
+
+.carrinho__header,
+.carrinho__body,
+.carrinho__footer
+    padding: 0 7.5%
+
+.carrinho__body
+    height: 100%
+    overflow-y: auto
+
+.carrinho__header
+    display: flex
+    justify-content: center
+    align-items: center
+    position: relative
+    border-bottom: 3px solid $grey-650
+
+.carrinho__title
+    font-size: 1.3rem
+    font-weight: 700
+    color: $primary-color
+    padding: 20px 0
+
+.carrinho__close
+    position: absolute
+    left: 4.5%
+    background: transparent
+    font-size: 1.75rem
+    color: $primary-color
+    border: 0
+    cursor: pointer
+    padding: 0 3%
+    transition: transform 300ms ease
+
+    &:hover
+        transform: rotate(180deg)
+
+.carrinho__list
+    display: grid
+    row-gap: 20px
+    padding: 40px 0
+
+.carrinho__item
+    display: grid
+    grid-template-areas: 'promocao promocao promocao' 'img title title' 'img quantidade preco' 'img pacote pacote'
+    grid-template-columns: 90px 80px 1fr
+    column-gap: 15px
+    justify-content: start
+    justify-items: start
+    align-items: center
+    position: relative
+    border: 0
+    padding: 0
+    background: transparent
+
+    &.produto--promo
+        .produto__promo
+            display: inline
+    
+    .produto__promo
+        display: none
+        grid-area: promocao
+        align-self: start
+        position: absolute
+        font-size: 0.8rem
+        font-style: normal
+        transform: translateY(-150%)
+
+    .produto__media
+        grid-area: img
+        width: 100%
+        margin-top: 0
+
+    .produto__title
+        grid-area: title
+        text-align: left
+        font-size: 1rem
+        color: $grey-500
+        font-weight: 500
+        margin-top: 0
+
+    .produto__preco
+        grid-area: preco
+        font-size: 1.25rem
+        justify-self: end
+
+    .produto__pacote
+        grid-area: pacote
+        font-size: 0.75rem
+        font-weight: 700
+        color: $grey-500
+        margin-top: 5px
+
+        strong
+            color: $primary-color
+
+    .produto__desatualizado
+        grid-column: 1 / -1
+        margin-top: 8px
+        color: $red-500
+        font-size: 0.75rem
+
+    &.produto--desatualizado
+        border: 1px solid $red-500
+        border-radius: 8px
+        padding: 8px
+
+.carrinho__footer
+    display: grid
+    row-gap: 15px
+    background: $grey-700
+    padding-top: 25px
+    padding-bottom: 25px
+
+.carrinho__quantidade
+    color: $white
+    font-size: 0.875rem
+    font-weight: 700
+
+.carrinho__total
+    font-size: 1.5rem
+    font-weight: 900
+    color: $primary-color
+
+.carrinho__action
+    text-align: center
+    margin-top: 15px
+
+.produto--brinde .produto__promo,
+.produto--brinde .produto__preco
+    color: $success-color
+
+.carrinho__brinde-hint
+    margin-top: 10px
+    font-size: 0.85rem
+    color: $grey-600

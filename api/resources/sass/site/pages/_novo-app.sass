@@ -1,0 +1,350 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// /novo-app: inscrição de testadores do app. Casca: site/institucional/layout.
+// Mobile first na prática: é o público principal da página.
+
+.novo-app-beneficios
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    max-width: 720px
+    margin-top: 24px
+
+    li
+        display: inline-flex
+        align-items: center
+        gap: 8px
+        padding: 8px 14px
+        border: 1px solid rgba($white, 0.1)
+        border-radius: 999px
+        background: rgba($white, 0.05)
+        font-size: 0.875rem
+        font-weight: 600
+        color: $grey-300
+
+    i
+        color: $primary-color
+
+.novo-app
+    display: grid
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr)
+    gap: 24px
+    align-items: start
+    // Sobe sobre o hero, como os cartões do Atendimento.
+    margin-top: -88px
+    position: relative
+
+.novo-app__card,
+.novo-app__como
+    padding: 32px
+    border: 1px solid $grey-300
+    border-radius: 20px
+    background: $white
+    box-shadow: 0 1px 2px rgba($black, 0.06)
+
+.novo-app__form
+    display: grid
+    row-gap: 22px
+
+.novo-app__titulo
+    font-size: 1.5rem
+    font-weight: 900
+    line-height: 1.2
+    color: $black
+
+.novo-app__subtitulo
+    margin-bottom: 16px
+    font-size: 1.125rem
+    font-weight: 800
+    color: $black
+
+// "Use o mesmo e-mail da conta Google": o erro mais comum, então é o destaque.
+.novo-app__destaque
+    display: flex
+    gap: 14px
+    padding: 16px 18px
+    border: 2px solid $primary-color
+    border-radius: 16px
+    background: rgba($primary-color, 0.1)
+    font-size: 0.9375rem
+    line-height: 1.5
+    color: $grey-700
+
+    i
+        flex: none
+        margin-top: 2px
+        font-size: 1.375rem
+        color: $primary-color
+
+    strong
+        display: block
+        margin-bottom: 2px
+        font-weight: 800
+        color: $black
+
+.novo-app__plataformas
+    display: flex
+    flex-wrap: wrap
+    gap: 10px
+    border: 0
+    padding: 0
+
+    legend
+        width: 100%
+        margin-bottom: 8px
+
+.novo-app__plataforma
+    flex: 1
+    cursor: pointer
+
+    input
+        position: absolute
+        opacity: 0
+
+    span
+        display: flex
+        align-items: center
+        justify-content: center
+        gap: 8px
+        min-height: 48px
+        border: 2px solid $grey-300
+        border-radius: 14px
+        font-weight: 700
+        color: $grey-700
+
+    input:checked + span
+        border-color: $primary-color
+        background: rgba($primary-color, 0.1)
+        color: $black
+
+    input:focus-visible + span
+        outline: 2px solid $primary-color
+        outline-offset: 2px
+
+// Honeypot: fora da tela (display: none alguns robôs detectam e pulam).
+.novo-app__hp
+    position: absolute
+    left: -10000px
+    width: 1px
+    height: 1px
+    overflow: hidden
+
+.novo-app__consentimento
+    position: relative
+
+.novo-app__check
+    display: flex
+    gap: 12px
+    font-size: 0.875rem
+    line-height: 1.5
+    color: $grey-600
+    cursor: pointer
+
+    input
+        flex: none
+        width: 22px
+        height: 22px
+        margin: 0
+        accent-color: $primary-color
+        cursor: pointer
+
+    a
+        font-weight: 700
+        color: $primary-color
+        text-decoration: underline
+
+.novo-app__consentimento .input__error
+    position: static
+    display: block
+    margin-top: 6px
+    padding-left: 34px
+
+.novo-app__erro
+    padding: 12px 16px
+    border-radius: 12px
+    background: rgba($danger-color, 0.08)
+    font-size: 0.875rem
+    font-weight: 600
+    color: $danger-color
+
+.novo-app__enviar.button
+    min-height: 54px
+    border-radius: 999px
+    font-size: 1.0625rem
+
+    .button__spinner
+        border-radius: 999px
+
+.novo-app__nota
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: 8px
+    font-size: 0.8125rem
+    color: $grey-600
+
+// ---------------------------------------------------------------- Sucesso
+
+.novo-app__sucesso
+    display: grid
+    row-gap: 20px
+
+    &:focus
+        outline: none
+
+    &[hidden]
+        display: none
+
+.novo-app__ok
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    font-size: 0.8125rem
+    font-weight: 800
+    letter-spacing: 0.08em
+    text-transform: uppercase
+    color: #128c4a
+
+.passos
+    display: grid
+    gap: 14px
+
+    &[hidden]
+        display: none
+
+.passo
+    display: flex
+    gap: 16px
+    padding: 20px
+    border: 1px solid $grey-300
+    border-radius: 16px
+    background: $grey-250
+
+.passo__numero
+    display: grid
+    place-items: center
+    flex: none
+    width: 40px
+    height: 40px
+    border-radius: 50%
+    background: $primary-color
+    font-size: 1.125rem
+    font-weight: 900
+    color: $white
+
+.passo__corpo
+    display: grid
+    gap: 8px
+    min-width: 0
+
+.passo__titulo
+    font-size: 1.0625rem
+    font-weight: 800
+    color: $black
+
+.passo__descricao
+    font-size: 0.9375rem
+    line-height: 1.5
+    color: $grey-600
+
+.passo__acao.button
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    gap: 10px
+    justify-self: start
+    min-height: 48px
+    margin-top: 4px
+    padding: 12px 22px
+    border-radius: 999px
+
+.passo__indisponivel
+    font-size: 0.875rem
+    font-weight: 700
+    color: $grey-500
+
+.novo-app__aviso
+    display: flex
+    gap: 12px
+    padding: 14px 16px
+    border-radius: 14px
+    background: rgba($info-color, 0.08)
+    font-size: 0.875rem
+    line-height: 1.5
+    color: $grey-700
+
+    i
+        margin-top: 3px
+        color: $info-color
+
+// ---------------------------------------------------------------- Como funciona
+
+.como
+    display: grid
+    gap: 14px
+    counter-reset: como
+    list-style: none
+
+    li
+        position: relative
+        padding-left: 40px
+        font-size: 0.9375rem
+        line-height: 1.5
+        color: $grey-600
+        counter-increment: como
+
+        &::before
+            content: counter(como)
+            position: absolute
+            left: 0
+            top: -2px
+            display: grid
+            place-items: center
+            width: 28px
+            height: 28px
+            border-radius: 50%
+            background: $grey-250
+            font-size: 0.8125rem
+            font-weight: 800
+            color: $grey-800
+
+    strong
+        color: $black
+
+.novo-app__rodape
+    margin-top: 20px
+    padding-top: 16px
+    border-top: 1px solid $grey-300
+    font-size: 0.875rem
+    color: $grey-600
+
+    a
+        font-weight: 700
+        color: $primary-color
+
+@include large
+    .novo-app
+        grid-template-columns: minmax(0, 1fr)
+
+@include medium
+    .novo-app
+        margin-top: -40px
+
+@include smalle
+    .novo-app-beneficios li
+        font-size: 0.8125rem
+
+    .novo-app__card,
+    .novo-app__como
+        padding: 22px 18px
+
+    .novo-app__titulo
+        font-size: 1.3125rem
+
+    .passo
+        padding: 16px
+        gap: 12px
+
+    .passo__acao.button
+        justify-self: stretch

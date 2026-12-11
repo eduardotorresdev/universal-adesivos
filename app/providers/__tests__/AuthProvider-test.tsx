@@ -1,0 +1,216 @@
+import React from 'react';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { ClienteProfile } from '@/types/customer';
+import { ClienteSession } from '@/types/auth';
+
+// O provider só guarda estado + status: a hidratação vem de `getSession` e as
+// mutations de `hooks/useAuth`. Mockamos as duas fronteiras.
+const mockGetSession = jest.fn();
+let mockClearedListener: (() => void) | null = null;
+jest.mock('@/lib/session', () => ({
+  getSession: () => mockGetSession(),
+  onSessionCleared: (listener: () => void) => {
+    mockClearedListener = listener;
+    return () => {};
+  },
+}));
+
+const mockLoginMutate = jest.fn();
+const mockLogoutMutate = jest.fn();
+const mockLoginSocialMutate = jest.fn();
+const mockExcluirContaMutate = jest.fn();
+jest.mock('@/hooks/useAuth', () => ({
+  useLoginCliente: () => ({ mutateAsync: (...args: unknown[]) => mockLoginMutate(...args) }),
+  useLoginClienteSocial: () => ({ mutateAsync: (...args: unknown[]) => mockLoginSocialMutate(...args) }),
+  useLogoutCliente: () => ({ mutateAsync: (...args: unknown[]) => mockLogoutMutate(...args) }),
+  useExcluirContaCliente: () => ({ mutateAsync: (...args: unknown[]) => mockExcluirContaMutate(...args) }),
+}));
+
+// Merge/reset de favoritos é exercido no teste do módulo favorites; aqui só
+// confirmamos que o provider os dispara sem acoplar o estado de sessão a eles.
+const mockMergeFavorites = jest.fn().mockResolvedValue(undefined);
+const mockResetFavorites = jest.fn().mockResolvedValue(undefined);
+jest.mock('@/modules/favorites/logic/merge', () => ({
+  useFavoritesMerge: () => mockMergeFavorites,
+  useFavoritesReset: () => mockResetFavorites,
+}));
+
+const cliente: ClienteProfile = {
+  id: 1,
+  nome: 'Cliente Teste',
+  nome_curto: 'Cliente',
+  email: 'cliente@example.test',
+};
+
+const session: ClienteSession = {
+  user: cliente,
+  token: 'access-token-1',
+  refreshToken: 'refresh-token-1',
+};
+
+const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
+
+beforeEach(() => {
+  mockGetSession.mockReset();
+  mockLoginMutate.mockReset();
+  mockLogoutMutate.mockReset();
+  mockLoginSocialMutate.mockReset();
+  mockExcluirContaMutate.mockReset();
+  mockMergeFavorites.mockClear();
+  mockResetFavorites.mockClear();
+});
+
+describe('AuthProvider', () => {
+  it('hidrata como autenticado quando há sessão persistida no boot', async () => {
+    mockGetSession.mockResolvedValue(session);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+    expect(result.current.cliente).toEqual(cliente);
+    expect(result.current.isAuthenticated).toBe(true);
+  });
+
+  it('hidrata como guest quando não há sessão persistida', async () => {
+    mockGetSession.mockResolvedValue(null);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+    expect(result.current.cliente).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+  });
+
+  it('cai para guest quando a leitura da sessão falha no boot', async () => {
+    mockGetSession.mockRejectedValue(new Error('storage indisponível'));
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+    expect(result.current.cliente).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+  });
+
+  it('login bem-sucedido popula o cliente e marca autenticado', async () => {
+    mockGetSession.mockResolvedValue(null);
+    mockLoginMutate.mockResolvedValue(session);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+
+    await act(async () => {
+      await result.current.login({ email: cliente.email, senha: 'password' });
+    });
+
+    expect(mockLoginMutate).toHaveBeenCalledWith({ email: cliente.email, senha: 'password' });
+    expect(result.current.cliente).toEqual(cliente);
+    expect(result.current.isAuthenticated).toBe(true);
+    // Buffer do convidado é mesclado na lista do Cliente no login.
+    expect(mockMergeFavorites).toHaveBeenCalledTimes(1);
+  });
+
+  it('login social com Conta social: abre a sessão e mescla favoritos', async () => {
+    mockGetSession.mockResolvedValue(null);
+    mockLoginSocialMutate.mockResolvedValue({ status: 'sessao', session });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+
+    let retorno;
+    await act(async () => {
+      retorno = await result.current.loginSocial({ provedor: 'google', id_token: 'jwt' });
+    });
+
+    expect(retorno).toEqual({ status: 'sessao', session });
+    expect(result.current.cliente).toEqual(cliente);
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(mockMergeFavorites).toHaveBeenCalledTimes(1);
+  });
+
+  it('login social no 1º uso (confirmação pendente): segue guest', async () => {
+    mockGetSession.mockResolvedValue(null);
+    const pendente = { status: 'confirmacao_pendente', message: 'Se houver uma conta…' };
+    mockLoginSocialMutate.mockResolvedValue(pendente);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+
+    let retorno;
+    await act(async () => {
+      retorno = await result.current.loginSocial({ provedor: 'google', id_token: 'jwt' });
+    });
+
+    expect(retorno).toEqual(pendente);
+    expect(result.current.status).toBe('guest');
+    expect(result.current.cliente).toBeNull();
+    expect(mockMergeFavorites).not.toHaveBeenCalled();
+  });
+
+  it('logout limpa o estado mesmo se a mutation falhar (finally)', async () => {
+    mockGetSession.mockResolvedValue(session);
+    mockLogoutMutate.mockRejectedValue(new Error('rede caiu'));
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+
+    await act(async () => {
+      await expect(result.current.logout()).rejects.toThrow('rede caiu');
+    });
+
+    expect(result.current.cliente).toBeNull();
+    expect(result.current.status).toBe('guest');
+    expect(result.current.isAuthenticated).toBe(false);
+    // Buffer recomeça vazio mesmo quando a revogação no servidor falha.
+    expect(mockResetFavorites).toHaveBeenCalledTimes(1);
+  });
+
+  it('excluirConta: exclui na API e encerra a sessão local sem passar pelo logout', async () => {
+    mockGetSession.mockResolvedValue(session);
+    mockExcluirContaMutate.mockResolvedValue({ message: 'Conta excluída.' });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+
+    await act(async () => {
+      await result.current.excluirConta();
+    });
+
+    expect(mockExcluirContaMutate).toHaveBeenCalledTimes(1);
+    // Tokens já revogados pela API: não há DELETE de sessão (logout) depois.
+    expect(mockLogoutMutate).not.toHaveBeenCalled();
+    expect(result.current.cliente).toBeNull();
+    expect(result.current.status).toBe('guest');
+    expect(mockResetFavorites).toHaveBeenCalledTimes(1);
+  });
+
+  it('excluirConta com falha na API: propaga o erro e mantém a sessão', async () => {
+    mockGetSession.mockResolvedValue(session);
+    mockExcluirContaMutate.mockRejectedValue(new Error('Erro no servidor'));
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+
+    await act(async () => {
+      await expect(result.current.excluirConta()).rejects.toThrow('Erro no servidor');
+    });
+
+    expect(result.current.cliente).toEqual(cliente);
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(mockResetFavorites).not.toHaveBeenCalled();
+  });
+
+  it('sessão limpa pelo cliente HTTP vira visitante e reseta favoritos', async () => {
+    mockGetSession.mockResolvedValue(session);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+
+    act(() => mockClearedListener?.());
+
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(result.current.status).toBe('guest');
+    expect(mockResetFavorites).toHaveBeenCalledTimes(1);
+  });
+});

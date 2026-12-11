@@ -1,0 +1,46 @@
+@use '@sass/variables' as *
+
+// .checkbox
+
+.checkbox__input
+    display: none
+
+.checkbox__input:checked ~ .checkbox__text
+    &::before
+        background: $primary-color
+
+    &::after
+        opacity: 1
+        transform: rotate(45deg) scale(1)
+
+.checkbox__text
+    display: inline-flex
+    position: relative
+    cursor: pointer
+    user-select: none
+
+    &:hover::before
+        background: $grey-400
+
+.checkbox__text::before
+    content: ''
+    display: block
+    width: 16px
+    height: 16px
+    background: $grey-300
+    border-radius: 4px
+    margin-right: 8px
+    transition: background 150ms ease
+
+.checkbox__text::after
+    content: ''
+    display: block
+    position: absolute
+    left: 4px
+    height: 9px
+    width: 4px
+    border-bottom: 3px solid $black
+    border-right: 3px solid $black
+    opacity: 0
+    transform: rotate(45deg) scale(0.7)
+    transition: all 150ms ease

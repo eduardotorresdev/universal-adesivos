@@ -1,0 +1,28 @@
+# Guest: "Ir para o catálogo" entra sem sessão; tocar a conta (account-cta) leva o
+# visitante DIRETO ao login (sem dropdown) — ver `app/(tabs)/index.tsx` onAvatar.
+appId: com.universaladesivos.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- runFlow: ../subflows/dismiss-open-with-app.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# Entra como visitante (sem login).
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Tocar a conta como visitante vai direto ao login (não há menu de conta p/ guest).
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 10000
+- assertVisible: "Bem-vindo de volta"

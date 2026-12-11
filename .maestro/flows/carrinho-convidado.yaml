@@ -1,0 +1,57 @@
+# Carrinho do CONVIDADO (buffer local, sem sessão): adiciona via deep link, edita a
+# quantidade no stepper e esvazia com "Limpar". Não há login — exercita só o buffer
+# (AsyncStorage) que o `useCart` usa quando não-autenticado.
+# Pré-requisito: produto 765 existe no seed baseline.
+appId: com.universaladesivos.app
+env:
+  PRODUTO_ID: "765"
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- runFlow: ../subflows/dismiss-open-with-app.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# Entra como visitante (sem login) → tabs disponíveis.
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Adiciona ao carrinho pela tela de produto (deep link) → navega ao Carrinho.
+# O dev-client pede confirmação do scheme app:// — confirma se o diálogo aparecer.
+- openLink: app://produto/${PRODUTO_ID}
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Cód. ${PRODUTO_ID}"
+    timeout: 30000
+- tapOn: "Adicionar"
+- extendedWaitUntil:
+    visible: "Finalizar compra"
+    timeout: 15000
+
+# Item do convidado no buffer: a linha existe e o rodapé conta 1 item.
+- assertVisible:
+    id: "cart-row-${PRODUTO_ID}"
+- assertVisible: "Subtotal · 1 itens"
+
+# Stepper +1 → o buffer recalcula para 2 itens.
+- tapOn:
+    id: "cart-stepper-${PRODUTO_ID}-inc"
+- extendedWaitUntil:
+    visible: "Subtotal · 2 itens"
+    timeout: 10000
+
+# "Limpar" esvazia o buffer → estado vazio.
+- tapOn: "Limpar"
+- extendedWaitUntil:
+    visible: "Seu carrinho está vazio"
+    timeout: 10000

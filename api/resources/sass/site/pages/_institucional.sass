@@ -1,0 +1,393 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// Páginas institucionais (Atendimento, Privacidade, Termos): hero escuro + corpo
+// em fundo claro. Layout: resources/views/site/institucional/layout.blade.php.
+
+.pagina__content
+    padding: 0
+    background: $grey-250
+
+.pagina__container.container
+    padding-top: 48px
+    padding-bottom: 80px
+
+// ---------------------------------------------------------------- Hero
+
+.pagina-hero
+    position: relative
+    overflow: hidden
+    background: $grey-900
+    color: $grey-300
+
+    &::after
+        content: ''
+        position: absolute
+        inset: auto 0 0 0
+        height: 4px
+        background: $primary-color
+
+.pagina-hero__container.container
+    position: relative
+    padding-top: 56px
+    padding-bottom: 56px
+
+// Arte decorativa à direita do hero (desktop): ícone da página num bloco chapado.
+.pagina-hero__arte
+    position: absolute
+    // Um pouco acima do centro: no Atendimento os cartões sobem sobre o hero.
+    top: calc(50% - 24px)
+    right: 4%
+    display: grid
+    place-items: center
+    width: 176px
+    height: 176px
+    border: 1px solid rgba($white, 0.08)
+    border-radius: 40px
+    background: $grey-800
+    font-size: 4.75rem
+    color: $primary-color
+    transform: translateY(-50%)
+
+.pagina-hero__eyebrow
+    margin-bottom: 12px
+    font-size: 0.75rem
+    font-weight: 700
+    letter-spacing: 0.14em
+    text-transform: uppercase
+    color: $primary-color
+
+.pagina-hero__titulo
+    max-width: 20ch
+    font-size: clamp(2rem, 4.5vw, 3rem)
+    font-weight: 900
+    line-height: 1.1
+    letter-spacing: -0.02em
+    color: $white
+
+.pagina-hero__lead
+    max-width: 620px
+    margin-top: 16px
+    font-size: 1.0625rem
+    line-height: 1.6
+    color: $grey-500
+
+.pagina-hero__meta
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    margin-top: 24px
+
+    li
+        display: inline-flex
+        align-items: center
+        gap: 8px
+        padding: 6px 12px
+        border: 1px solid rgba($white, 0.1)
+        border-radius: 999px
+        background: rgba($white, 0.05)
+        font-size: 0.8125rem
+        font-weight: 600
+        color: $grey-400
+
+    i
+        color: $primary-color
+
+.pagina-hero__abas
+    display: inline-flex
+    gap: 4px
+    margin-top: 32px
+    padding: 4px
+    border: 1px solid rgba($white, 0.08)
+    border-radius: 999px
+    background: rgba($black, 0.35)
+
+.pagina-hero__aba
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    padding: 10px 18px
+    border-radius: 999px
+    font-size: 0.875rem
+    font-weight: 700
+    color: $grey-400
+    white-space: nowrap
+    transition: background 150ms ease, color 150ms ease
+
+    &:hover
+        color: $white
+
+    &--ativa,
+    &--ativa:hover
+        background: $primary-color
+        color: $black
+
+// ---------------------------------------------------------------- Documento legal
+
+.legal
+    display: grid
+    grid-template-columns: 280px minmax(0, 1fr)
+    gap: 32px
+    align-items: start
+
+.legal__lateral
+    position: sticky
+    top: 24px
+    display: grid
+    gap: 16px
+
+.legal__sumario
+    border: 1px solid $grey-300
+    border-radius: 16px
+    background: $white
+    overflow: hidden
+
+.legal__sumario-titulo
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 18px 20px 10px
+    font-size: 0.75rem
+    font-weight: 700
+    letter-spacing: 0.08em
+    text-transform: uppercase
+    color: $grey-600
+    list-style: none
+    cursor: default
+
+    &::-webkit-details-marker
+        display: none
+
+    span i
+        margin-right: 6px
+        color: $primary-color
+
+.legal__sumario .legal__sumario-seta
+    display: none
+    transition: transform 200ms ease
+
+.legal__sumario-lista
+    display: grid
+    padding: 0 10px 12px
+    counter-reset: secao
+
+    li
+        counter-increment: secao
+
+.legal__sumario-link
+    display: flex
+    gap: 10px
+    padding: 8px 10px
+    border-radius: 10px
+    font-size: 0.875rem
+    font-weight: 600
+    line-height: 1.35
+    color: $grey-650
+
+    &::before
+        content: counter(secao, decimal-leading-zero)
+        min-width: 20px
+        font-variant-numeric: tabular-nums
+        color: $grey-500
+
+    &:hover
+        background: $grey-250
+        color: $black
+
+    &--ativo,
+    &--ativo:hover
+        background: rgba($primary-color, 0.1)
+        color: $black
+
+        &::before
+            color: $primary-color
+
+.legal__ajuda
+    display: flex
+    align-items: center
+    gap: 12px
+    padding: 16px
+    border-radius: 16px
+    background: $grey-900
+    color: $grey-300
+
+    strong
+        display: block
+        font-size: 0.875rem
+        color: $white
+
+    span span
+        font-size: 0.8125rem
+        color: $grey-500
+
+    &:hover
+        color: $grey-300
+
+        .legal__ajuda-seta
+            transform: translateX(3px)
+            color: $primary-color
+
+.legal__ajuda-icone
+    display: grid
+    place-items: center
+    flex: none
+    width: 40px
+    height: 40px
+    border-radius: 12px
+    background: rgba($primary-color, 0.15)
+    color: $primary-color
+
+.legal__ajuda-seta
+    margin-left: auto
+    color: $grey-600
+    transition: transform 150ms ease, color 150ms ease
+
+.legal__texto
+    max-width: 820px
+    padding: 48px 56px
+    border: 1px solid $grey-300
+    border-radius: 20px
+    background: $white
+    font-size: 1rem
+    line-height: 1.75
+    color: $grey-700
+
+    > p:first-child
+        font-size: 1.0625rem
+        color: $grey-800
+
+    h2
+        scroll-margin-top: 24px
+        margin: 40px 0 12px
+        padding-top: 32px
+        border-top: 1px solid $grey-300
+        font-size: 1.25rem
+        font-weight: 800
+        line-height: 1.3
+        letter-spacing: -0.01em
+        color: $black
+
+    h3
+        margin: 24px 0 8px
+        font-size: 1rem
+        font-weight: 700
+        color: $grey-900
+
+    p,
+    ul
+        margin-bottom: 14px
+
+    ul
+        display: grid
+        gap: 8px
+
+    li
+        position: relative
+        padding-left: 22px
+
+        &::before
+            content: ''
+            position: absolute
+            top: 0.7em
+            left: 4px
+            width: 6px
+            height: 6px
+            border-radius: 50%
+            background: $primary-color
+
+    strong
+        font-weight: 700
+        color: $grey-900
+
+    a
+        font-weight: 600
+        text-decoration: underline
+        text-decoration-color: rgba($primary-color, 0.4)
+        text-underline-offset: 3px
+
+        &:hover
+            text-decoration-color: currentColor
+
+@include large
+    .legal
+        grid-template-columns: 240px minmax(0, 1fr)
+        gap: 24px
+
+    .legal__texto
+        padding: 40px
+
+@include medium
+    .pagina-hero__arte
+        display: none
+
+    .pagina__container.container
+        padding-top: 24px
+        padding-bottom: 56px
+
+    .pagina-hero__container.container
+        padding-top: 40px
+        padding-bottom: 40px
+
+    .legal
+        grid-template-columns: minmax(0, 1fr)
+
+    // No celular o sumário vira um bloco recolhível acima do texto.
+    .legal__lateral
+        position: static
+
+    .legal__sumario-titulo
+        padding: 16px 20px
+        cursor: pointer
+
+    .legal__sumario[open] .legal__sumario-titulo
+        padding-bottom: 10px
+
+    .legal__sumario .legal__sumario-seta
+        display: block
+
+    .legal__sumario[open] .legal__sumario-seta
+        transform: rotate(180deg)
+
+    .legal__ajuda
+        display: none
+
+    .legal__texto
+        max-width: none
+
+@include smalle
+    .pagina-hero__lead
+        font-size: 1rem
+
+    .pagina-hero__abas
+        display: flex
+        width: 100%
+
+    .pagina-hero__aba
+        flex: 1
+        justify-content: center
+        padding: 10px 12px
+
+    .legal__texto
+        padding: 28px 20px
+        border-radius: 16px
+        font-size: 0.9375rem
+
+        h2
+            margin-top: 32px
+            padding-top: 24px
+            font-size: 1.125rem
+
+.exclusao-publica
+    margin: 0 auto
+
+.exclusao-publica__confirmacao
+    display: flex
+    gap: 10px
+    align-items: baseline
+    padding: 16px 20px
+    border-radius: 14px
+    background: rgba($primary-color, 0.08)
+    color: $grey-900
+
+    i
+        color: $primary-color

@@ -1,0 +1,133 @@
+name: Mobile
+
+# App Expo (app/). PR e push: jest + tsc. Build e envio às lojas: só manual
+# (Run workflow), porque o alpha do Play é o que os clientes usam hoje.
+# iOS fica desligado até a variável IOS_ENABLED=true (credenciais Apple).
+on:
+  pull_request:
+    paths: ['app/**', '.github/workflows/mobile.yml']
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plataforma
+        type: choice
+        options: [android, ios, all]
+        default: android
+      profile:
+        description: 'Perfil do eas.json (test = Play alpha / TestFlight; production = loja)'
+        type: choice
+        options: [test, production]
+        default: test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  test:
+    name: Jest + tsc
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx jest --ci
+
+  android:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    env:
+      PROFILE: ${{ inputs.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      # Keystore vem do EAS (credenciais remotas); versionCode também (appVersionSource remote).
+      - name: google-services.json
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          printf '%s' "$GS" > "$RUNNER_TEMP/google-services.json"
+          echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+      - name: Build AAB
+        run: eas build --local --non-interactive --platform android --profile "$PROFILE" --output build/app.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ env.PROFILE }}-${{ github.run_number }}
+          path: app/build/app.aab
+          retention-days: 14
+      - name: Submit (Play)
+        env:
+          PLAY_SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$PLAY_SA" > credentials/play-service-account.json
+          eas submit --non-interactive --platform android --profile "$PROFILE" --path build/app.aab
+
+  ios:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android' && vars.IOS_ENABLED == 'true'
+    # Minuto de macOS conta 10x no repo privado: só roda sob demanda.
+    runs-on: macos-15
+    environment: production
+    timeout-minutes: 90
+    env:
+      PROFILE: ${{ inputs.profile }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Build IPA
+        run: eas build --local --non-interactive --platform ios --profile "$PROFILE" --output build/app.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-${{ env.PROFILE }}-${{ github.run_number }}
+          path: app/build/app.ipa
+          retention-days: 14
+      - name: Submit (TestFlight / App Store)
+        env:
+          ASC_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ASC_P8" > credentials/asc-api-key.p8
+          eas submit --non-interactive --platform ios --profile "$PROFILE" --path build/app.ipa

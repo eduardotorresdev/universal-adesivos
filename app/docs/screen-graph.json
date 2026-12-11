@@ -1,0 +1,233 @@
+{
+  "$comment": "Grafo de navegação do app mobile (Expo Router). Fonte da verdade p/ agentes: telas (nodes), overlays dentro de cada tela e transições (edges) com gatilho, condição, params e file:line. Consulte com `node scripts/screen-graph.mjs help`. Ao criar/alterar navegação (router.push/replace/back, Stack.Screen), atualize este arquivo e rode `node scripts/screen-graph.mjs check`.",
+  "root": "splash",
+  "nodes": {
+    "splash": {
+      "route": "/",
+      "file": "app/index.tsx",
+      "auth": "any",
+      "summary": "Splash. Espera hidratar sessão + flag de onboarding (~1.6s) e redireciona."
+    },
+    "onboarding": {
+      "route": "/onboarding",
+      "file": "app/onboarding.tsx",
+      "auth": "any",
+      "params": { "origem": "'splash' quando vem do cold start; ausente quando aberto pelo layout das tabs" },
+      "summary": "Primeiro acesso: passos de preferências (tipos de produto do filtro do catálogo) + opt-in de WhatsApp. gestureEnabled=false (não volta por gesto).",
+      "overlays": ["dots/steps internos"]
+    },
+    "login": {
+      "route": "/login",
+      "file": "app/login.tsx",
+      "auth": "guest",
+      "params": {
+        "variant": "'first' (pós-onboarding) | 'logout' (despedida) | 'excluida' (conta excluída) | ausente",
+        "nome": "nome curto p/ saudação no logout"
+      },
+      "summary": "Login e-mail/senha ou Google; ou 'continuar sem conta' → catálogo."
+    },
+    "tabs.home": {
+      "route": "/(tabs)",
+      "file": "app/(tabs)/index.tsx",
+      "auth": "any",
+      "tab": "home",
+      "summary": "Catálogo: busca, ordenação, filtros, cards de produto. Header com avatar/conta e atendimento (AppHeader).",
+      "overlays": ["ArvoreNav (chips Marca › Modelo do tipo escolhido, ADR 0022; só com GET /api/categorias/arvores)", "SearchPanel", "FilterDrawer", "Lightbox (preview do produto, add ao carrinho)", "PkgDrawer (escolha de pacote)", "AccountMenu (logado)"]
+    },
+    "tabs.favoritos": {
+      "route": "/(tabs)/favoritos",
+      "file": "app/(tabs)/favoritos.tsx",
+      "auth": "any",
+      "tab": "fav",
+      "summary": "Lista de favoritos (local).",
+      "overlays": ["AccountMenu (logado)"]
+    },
+    "tabs.pedidos": {
+      "route": "/(tabs)/pedidos",
+      "file": "app/(tabs)/pedidos.tsx",
+      "auth": "any",
+      "tab": "orders",
+      "summary": "Histórico de pedidos do cliente.",
+      "overlays": ["AccountMenu (logado)"]
+    },
+    "tabs.carrinho": {
+      "route": "/(tabs)/carrinho",
+      "file": "app/(tabs)/carrinho.tsx",
+      "auth": "any",
+      "tab": "cart",
+      "params": {
+        "repeatSkipped": "qtd de itens ignorados ao repetir pedido",
+        "repeatChanged": "ids de produtos com preço/pacote alterado (csv)"
+      },
+      "summary": "Carrinho; vazio mostra CTA 'Ver catálogo'.",
+      "overlays": ["PkgDrawer", "AccountMenu (logado)"]
+    },
+    "produto": {
+      "route": "/produto/[id]",
+      "file": "app/produto/[id].tsx",
+      "auth": "any",
+      "params": { "id": "id do produto" },
+      "summary": "Detalhe do produto: galeria, pacote, quantidade, Adicionar."
+    },
+    "revisao": {
+      "route": "/revisao",
+      "file": "app/revisao.tsx",
+      "auth": "any",
+      "summary": "Revisão/checkout. Visitante precisa informar nome+telefone (guest checkout); cupom; opt-in WhatsApp."
+    },
+    "sucesso": {
+      "route": "/sucesso",
+      "file": "app/sucesso.tsx",
+      "auth": "any",
+      "params": { "id": "id do pedido criado", "economia": "valor economizado" },
+      "summary": "Pedido confirmado."
+    },
+    "pedido": {
+      "route": "/pedido/[id]",
+      "file": "app/pedido/[id].tsx",
+      "auth": "any",
+      "params": { "id": "id do pedido" },
+      "summary": "Detalhe do pedido; 'Repetir pedido' recoloca itens no carrinho."
+    },
+    "conta.minha-conta": {
+      "route": "/conta/minha-conta",
+      "file": "app/conta/minha-conta.tsx",
+      "auth": "any",
+      "summary": "Dados da conta (logado) ou CTA 'Entrar' (visitante). Links legais sempre visíveis.",
+      "overlays": ["AlterarSenhaSheet", "ExcluirContaSheet", "LegalLinks (WebBrowser externo)"]
+    },
+    "conta.atendimento": {
+      "route": "/conta/atendimento",
+      "file": "app/conta/atendimento.tsx",
+      "auth": "any",
+      "summary": "Canais de atendimento; abre URL externa (WhatsApp/e-mail/telefone) via Linking."
+    },
+    "not-found": {
+      "route": "+not-found",
+      "file": "app/+not-found.tsx",
+      "auth": "any",
+      "summary": "Rota inexistente."
+    },
+    "external": {
+      "route": null,
+      "file": null,
+      "auth": "any",
+      "summary": "Saída do app (Linking.openURL / WebBrowser)."
+    }
+  },
+  "$shots": "Estados capturados por scripts/screen-shots.mjs → docs/screens/<id>[--<name>].png + .txt. session: fresh (storage vazio, onboarding pendente) | guest (visitante, onboarding feito) | cliente (user3@example.com logado). steps: 'click <seletor playwright>' | 'fill <seletor> <texto>' | 'goto <path>' | 'wait <ms>'. testID vira data-testid no web.",
+  "shots": {
+    "splash": [{ "url": "/", "session": "fresh", "waitMs": 400 }],
+    "onboarding": [
+      { "url": "/onboarding?origem=splash", "session": "fresh" },
+      { "name": "preferencias", "url": "/onboarding?origem=splash", "session": "fresh", "steps": ["click text=Começar"] }
+    ],
+    "login": [
+      { "url": "/login", "session": "guest" },
+      { "name": "logout", "url": "/login?variant=logout&nome=Fulano", "session": "guest" },
+      { "name": "excluida", "url": "/login?variant=excluida", "session": "guest" }
+    ],
+    "tabs.home": [
+      { "url": "/login", "session": "guest", "steps": ["click [data-testid=login-guest]", "wait 2500"] },
+      { "name": "cliente", "url": "/", "session": "cliente", "waitMs": 3500 },
+      { "name": "busca", "url": "/login", "session": "guest", "steps": ["click [data-testid=login-guest]", "wait 2500", "click text=Buscar produtos, códigos…"] },
+      { "name": "filtros", "url": "/login", "session": "guest", "steps": ["click [data-testid=login-guest]", "wait 2500", "click text=Filtros"] },
+      { "name": "lightbox", "url": "/login", "session": "guest", "steps": ["click [data-testid=login-guest]", "wait 2500", "click [data-testid=product-card-image] >> nth=0"] }
+    ],
+    "tabs.favoritos": [{ "url": "/favoritos", "session": "guest" }],
+    "tabs.pedidos": [
+      { "url": "/pedidos", "session": "cliente" },
+      { "name": "visitante", "url": "/pedidos", "session": "guest" }
+    ],
+    "tabs.carrinho": [
+      { "name": "vazio", "url": "/carrinho", "session": "guest" },
+      { "url": "/produto/409", "session": "guest", "steps": ["click text=Adicionar >> nth=-1"] }
+    ],
+    "produto": [{ "url": "/produto/409", "session": "guest" }],
+    "revisao": [
+      { "name": "visitante", "url": "/produto/409", "session": "guest", "steps": ["click text=Adicionar >> nth=-1", "click text=Finalizar compra"] },
+      { "url": "/produto/409", "session": "cliente", "steps": ["click text=Adicionar >> nth=-1", "click text=Finalizar compra"] }
+    ],
+    "sucesso": [{ "url": "/sucesso?id=57&economia=12.5", "session": "cliente" }],
+    "pedido": [{ "url": "/pedido/57", "session": "cliente" }],
+    "conta.minha-conta": [
+      { "url": "/conta/minha-conta", "session": "cliente" },
+      { "name": "visitante", "url": "/conta/minha-conta", "session": "guest" }
+    ],
+    "conta.atendimento": [{ "url": "/conta/atendimento", "session": "guest" }],
+    "not-found": [{ "url": "/rota-que-nao-existe", "session": "guest" }]
+  },
+  "edges": [
+    { "from": "splash", "to": "onboarding", "kind": "replace", "trigger": "auto após hidratar", "when": "needsOnboarding", "params": { "origem": "splash" }, "src": "app/index.tsx:21" },
+    { "from": "splash", "to": "tabs.home", "kind": "replace", "trigger": "auto após hidratar", "when": "!needsOnboarding && isAuthenticated", "src": "app/index.tsx:22" },
+    { "from": "splash", "to": "login", "kind": "replace", "trigger": "auto após hidratar", "when": "!needsOnboarding && !isAuthenticated", "src": "app/index.tsx:22" },
+
+    { "from": "onboarding", "to": "tabs.home", "kind": "replace", "trigger": "concluir onboarding", "when": "origem=splash && logado", "src": "app/onboarding.tsx:67" },
+    { "from": "onboarding", "to": "login", "kind": "replace", "trigger": "concluir onboarding", "when": "origem=splash && visitante", "params": { "variant": "first" }, "src": "app/onboarding.tsx:67" },
+    { "from": "onboarding", "to": "@back", "kind": "back", "trigger": "concluir onboarding", "when": "origem!=splash && canGoBack", "src": "app/onboarding.tsx:68" },
+    { "from": "onboarding", "to": "tabs.home", "kind": "replace", "trigger": "concluir onboarding", "when": "origem!=splash && !canGoBack", "src": "app/onboarding.tsx:69" },
+
+    { "from": "login", "to": "@back", "kind": "back", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "canGoBack" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "!canGoBack" },
+    { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "canGoBack" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "!canGoBack" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "continuar sem conta (goCatalog)", "src": "app/login.tsx:150" },
+
+    { "from": "tabs.*", "to": "onboarding", "kind": "push", "trigger": "auto (layout das tabs)", "when": "needsOnboarding (ex.: 1º acesso da conta após login)", "src": "app/(tabs)/_layout.tsx:25" },
+    { "from": "tabs.*", "to": "tabs.home", "kind": "tab", "trigger": "TabBar: home", "src": "app/(tabs)/_layout.tsx:40" },
+    { "from": "tabs.*", "to": "tabs.favoritos", "kind": "tab", "trigger": "TabBar: fav", "src": "app/(tabs)/_layout.tsx:40" },
+    { "from": "tabs.*", "to": "tabs.pedidos", "kind": "tab", "trigger": "TabBar: orders", "src": "app/(tabs)/_layout.tsx:40" },
+    { "from": "tabs.*", "to": "tabs.carrinho", "kind": "tab", "trigger": "TabBar: cart", "src": "app/(tabs)/_layout.tsx:40" },
+    { "from": "tabs.*", "to": "login", "kind": "push", "trigger": "AppHeader: avatar", "when": "visitante", "src": "components/AppHeader.tsx:66" },
+    { "from": "tabs.*", "to": "conta.minha-conta", "kind": "push", "trigger": "AppHeader: menu > Minha Conta", "when": "logado", "src": "components/AppHeader.tsx:71" },
+    { "from": "tabs.*", "to": "login", "kind": "replace", "trigger": "AppHeader: menu > Sair da Conta (logout)", "when": "logado", "params": { "variant": "logout", "nome": "nome_curto" }, "src": "components/AppHeader.tsx:85" },
+    { "from": "tabs.*", "to": "conta.atendimento", "kind": "push", "trigger": "AppHeader: CTA ajuda", "src": "components/AppHeader.tsx:103" },
+
+    { "from": "tabs.home", "to": "produto", "kind": "push", "trigger": "card: abrir detalhes", "src": "app/(tabs)/index.tsx:185" },
+    { "from": "tabs.home", "to": "produto", "kind": "push", "trigger": "SearchPanel: selecionar resultado", "src": "app/(tabs)/index.tsx:215" },
+    { "from": "tabs.home", "to": "produto", "kind": "push", "trigger": "Lightbox: Ver detalhes", "src": "app/(tabs)/index.tsx:300" },
+
+    { "from": "tabs.favoritos", "to": "produto", "kind": "push", "trigger": "item favorito", "src": "app/(tabs)/favoritos.tsx:58" },
+
+    { "from": "tabs.pedidos", "to": "login", "kind": "push", "trigger": "Entrar (estado de visitante)", "when": "visitante", "src": "app/(tabs)/pedidos.tsx:23" },
+    { "from": "tabs.pedidos", "to": "pedido", "kind": "push", "trigger": "linha do pedido", "src": "app/(tabs)/pedidos.tsx:58" },
+
+    { "from": "tabs.carrinho", "to": "tabs.home", "kind": "tab", "trigger": "carrinho vazio: Ver catálogo (navigate)", "src": "app/(tabs)/carrinho.tsx:91" },
+    { "from": "tabs.carrinho", "to": "produto", "kind": "push", "trigger": "linha com variações: Alterar opções", "when": "item do carrinho tem variações (#180)", "params": { "id": "produto_id" }, "src": "app/(tabs)/carrinho.tsx:127" },
+    { "from": "tabs.*", "to": "produto", "kind": "push", "trigger": "Adicionar / stepper de produto com variações (card, lightbox, favoritos, recomendação)", "when": "produto tem variações: a quantidade é informada na grade da tela do produto (#180)", "params": { "id": "produto_id" }, "src": "modules/cart/logic/useCart.ts:191" },
+    { "from": "produto", "to": "tabs.carrinho", "kind": "push", "trigger": "Adicionar / Atualizar carrinho (grade de variações)", "when": "produto tem variações (#180)", "src": "app/produto/[id].tsx:185" },
+    { "from": "tabs.carrinho", "to": "revisao", "kind": "push", "trigger": "Finalizar compra", "src": "app/(tabs)/carrinho.tsx:204" },
+
+    { "from": "produto", "to": "tabs.home", "kind": "replace", "trigger": "Ver catálogo", "when": "produto não encontrado (404)", "src": "app/produto/[id].tsx:59" },
+    { "from": "produto", "to": "login", "kind": "push", "trigger": "AppHeader: avatar", "when": "visitante", "src": "components/AppHeader.tsx:66" },
+    { "from": "produto", "to": "conta.minha-conta", "kind": "push", "trigger": "AppHeader: menu > Minha Conta", "when": "logado", "src": "components/AppHeader.tsx:71" },
+    { "from": "produto", "to": "login", "kind": "replace", "trigger": "AppHeader: menu > Sair da Conta (logout)", "when": "logado", "params": { "variant": "logout", "nome": "nome_curto" }, "src": "components/AppHeader.tsx:85" },
+    { "from": "produto", "to": "conta.atendimento", "kind": "push", "trigger": "AppHeader: CTA ajuda", "src": "components/AppHeader.tsx:103" },
+    { "from": "produto", "to": "tabs.carrinho", "kind": "push", "trigger": "Adicionar (adiciona e abre carrinho)", "src": "app/produto/[id].tsx:226" },
+    { "from": "produto", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/produto/[id].tsx:71", "when": "canGoBack" },
+    { "from": "produto", "to": "tabs.home", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/produto/[id].tsx:71" },
+
+    { "from": "revisao", "to": "sucesso", "kind": "replace", "trigger": "Confirmar pedido OK", "params": { "id": "pedido.id", "economia": "totais.economia", "brindeEsgotado": "'1' se o brinde exibido não veio (opcional)" }, "src": "app/revisao.tsx:94" },
+    { "from": "revisao", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/revisao.tsx:117", "when": "canGoBack" },
+    { "from": "revisao", "to": "tabs.carrinho", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/revisao.tsx:117" },
+
+    { "from": "sucesso", "to": "pedido", "kind": "replace", "trigger": "Ver pedido", "src": "app/sucesso.tsx:75" },
+    { "from": "sucesso", "to": "tabs.home", "kind": "replace", "trigger": "Voltar para o catálogo", "src": "app/sucesso.tsx:78" },
+
+    { "from": "pedido", "to": "tabs.carrinho", "kind": "push", "trigger": "Repetir pedido OK", "params": { "repeatSkipped": "n", "repeatChanged": "ids csv" }, "src": "app/pedido/[id].tsx:42" },
+    { "from": "pedido", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/pedido/[id].tsx:56", "when": "canGoBack" },
+    { "from": "pedido", "to": "tabs.pedidos", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/pedido/[id].tsx:56" },
+
+    { "from": "conta.minha-conta", "to": "@back", "kind": "back", "trigger": "voltar", "when": "canGoBack", "src": "app/conta/minha-conta.tsx:72" },
+    { "from": "conta.minha-conta", "to": "tabs.home", "kind": "replace", "trigger": "voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/minha-conta.tsx:72" },
+    { "from": "conta.minha-conta", "to": "login", "kind": "replace", "trigger": "Entrar", "when": "visitante", "src": "app/conta/minha-conta.tsx:50" },
+    { "from": "conta.minha-conta", "to": "login", "kind": "replace", "trigger": "ExcluirContaSheet: confirmar exclusão", "params": { "variant": "excluida" }, "src": "modules/conta/logic/useExcluirContaForm.ts:45" },
+    { "from": "conta.minha-conta", "to": "external", "kind": "external", "trigger": "LegalLinks (termos/privacidade)", "src": "modules/conta/components/LegalLinks.tsx:13" },
+
+    { "from": "conta.atendimento", "to": "external", "kind": "external", "trigger": "canal de atendimento", "src": "app/conta/atendimento.tsx:25" },
+    { "from": "conta.atendimento", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/conta/atendimento.tsx:49", "when": "canGoBack" },
+    { "from": "conta.atendimento", "to": "tabs.home", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/atendimento.tsx:49" },
+
+    { "from": "not-found", "to": "splash", "kind": "link", "trigger": "Link para /", "src": "app/+not-found.tsx:15" }
+  ]
+}

@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Categoria;
+use App\Models\Filtro;
+use App\Models\FiltroOpcao;
+use App\Models\Produto;
+use App\Services\CategoriaArvoreService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/** Recursos aditivos da árvore (ADR 0022, fase 3a). O contrato legado (`/api/categorias`, `/api/filtros`) não muda. */
+class CategoriasArvoresController extends Controller
+{
+    public function __construct(private CategoriaArvoreService $arvore)
+    {
+    }
+
+    /** Navegação Tipo > Marca > Modelo do que o cliente (ou visitante) vê; auth opcional, gate de exclusividade (0015). */
+    public function index(Request $request)
+    {
+        return response()->json(['data' => $this->arvore->navegacao($request->user('sanctum'))]);
+    }
+
+    /**
+     * Produtos do nó (tipo, marca, modelo, cilindrada, ano...). `tipo_id` restringe o caminho Tipo > Marca > Modelo.
+     * Mesmo payload de `/api/produtos`, mesmos cortes (vivo + gate de exclusividade).
+     */
+    public function produtos(Request $request, int $id)
+    {
+        $request->validate(['tipo_id' => ['sometimes', 'integer'], 'per_page' => ['sometimes', 'integer']]);
+        $no = Categoria::withoutGlobalScope('grupo')->where('status_id', 1)->find($id);
+        abort_if(! $no, 404);
+
+        $cliente = $request->user('sanctum');
+        $ids = $this->arvore->produtoIdsNavegacao($no, $cliente, $request->filled('tipo_id') ? $request->integer('tipo_id') : null);
+
+        $produtos = Produto::query()
+            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo'])
+            ->withCount('Segmentos')
+            ->vivo()
+            ->visivelPara($cliente)
+            ->whereIn('produtos.id', $ids)
+            ->orderBy('title')
+            ->paginate(min(max($request->integer('per_page', 20), 1), 100));
+        $produtos->getCollection()->each->append('exclusivo');
+
+        return response()->json([
+            'data' => $produtos->items(),
+            'meta' => ['current_page' => $produtos->currentPage(), 'last_page' => $produtos->lastPage(), 'per_page' => $produtos->perPage(), 'total' => $produtos->total()],
+        ]);
+    }
+
+    /** Admin: todos os nós (lista plana por `parent_id`) com a explicação de visibilidade (T3: "N produtos, todos exclusivos de X"). */
+    public function nos(Request $request)
+    {
+        $request->validate(['grupo' => ['sometimes', 'in:'.implode(',', Categoria::GRUPOS)]]);
+
+        return response()->json(['data' => $this->arvore->nosParaAdmin($request->input('grupo'))]);
+    }
+
+    // ------------------------------------------------------------------ CRUD de nós de filtro (admin)
+    // Recurso próprio (`categorias/nos`) em vez de estender `categorias`: aquele só trata tipo, tem foto obrigatória e
+    // regras de 2 níveis. Cada escrita grava o nó E a opção em `filtro_opcoes`, que continua alimentando o app vc <= 14.
+
+    private const GRUPOS_EDITAVEIS = ['moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
+
+    public function storeNo(Request $request)
+    {
+        $d = $request->validate([
+            'grupo' => ['required', 'in:'.implode(',', self::GRUPOS_EDITAVEIS)],
+            'papel' => ['required_if:grupo,moto', 'nullable', 'in:marca,modelo'],
+            'title' => ['required', 'string', 'max:120'],
+            'slug' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            'parent_id' => ['nullable', 'integer'],
+            ...$this->regrasDeDetalhe($request),
+        ]);
+        $d['slug'] = $d['slug'] ?? $this->slugPadrao($d);
+        $modelo = $d['grupo'] === 'moto' && ($d['papel'] ?? null) === 'modelo';
+
+        if ($modelo) {
+            $marca = Categoria::withoutGlobalScope('grupo')->where('grupo', 'moto')->whereNull('parent_id')->find($d['parent_id'] ?? 0);
+            if (! $marca) {
+                throw ValidationException::withMessages(['parent_id' => 'Todo modelo precisa de uma marca (parent_id de uma marca existente).']);
+            }
+        } elseif (! empty($d['parent_id'])) {
+            throw ValidationException::withMessages(['parent_id' => 'Só o modelo de moto tem pai (a marca).']);
+        }
+        if ($d['slug'] === '') {
+            throw ValidationException::withMessages(['title' => 'O título não gera um endereço válido.']);
+        }
+        if (Categoria::withoutGlobalScope('grupo')->where('grupo', $d['grupo'])->where('slug', $d['slug'])->exists()) {
+            throw ValidationException::withMessages(['title' => 'Já existe um item com este nome/endereço neste grupo.']);
+        }
+        $filtro = Filtro::where('slug', CategoriaArvoreService::filtroDoGrupo($d['grupo'], $d['papel'] ?? null))->first();
+        if (! $filtro) {
+            throw ValidationException::withMessages(['grupo' => 'O filtro deste grupo ainda não foi cadastrado no banco.']);
+        }
+        if (FiltroOpcao::where('filtro_id', $filtro->id)->where('slug', $d['slug'])->exists()) {
+            throw ValidationException::withMessages(['title' => 'Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.']);
+        }
+
+        $no = $this->arvore->criarNoDeFiltro($d);
+
+        return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no)]);
+    }
+
+    public function updateNo(Request $request, int $id)
+    {
+        $no = $this->arvore->noDeFiltro($id);
+        abort_if(! $no, 404);
+
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            ...$this->regrasDeDetalhe($request, $no->grupo),
+        ]);
+
+        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($this->arvore->atualizarNoDeFiltro($no, $d))]);
+    }
+
+    public function destroyNo(int $id)
+    {
+        $no = $this->arvore->noDeFiltro($id);
+        abort_if(! $no, 404);
+
+        if ($filhos = Categoria::withoutGlobalScope('grupo')->where('parent_id', $id)->count()) {
+            return response()->json(['message' => 'Este item tem '.$filhos.($filhos === 1 ? ' item filho' : ' itens filhos').'. Apague os filhos antes.'], 422);
+        }
+        if ($trava = $this->arvore->travaDeExclusao($no)) {
+            return response()->json(['message' => $trava], 422);
+        }
+        $this->arvore->excluirNoDeFiltro($no);
+
+        return response()->json(['message' => 'Registro removido com sucesso']);
+    }
+
+    /** hex (cor) e ano_inicio/ano_fim (ano). `$grupo` null = lê do request (criação). */
+    private function regrasDeDetalhe(Request $request, ?string $grupo = null): array
+    {
+        $grupo ??= $request->input('grupo');
+
+        return match ($grupo) {
+            'cor' => ['hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/']],
+            'ano' => [
+                'ano_inicio' => ['nullable', 'integer', 'between:1900,2100', 'required_without:ano_fim'],
+                'ano_fim' => ['nullable', 'integer', 'between:1900,2100', 'required_without:ano_inicio', function ($attr, $v, $fail) use ($request) {
+                    $i = $request->input('ano_inicio');
+                    if ($v !== null && $i !== null && $i !== '' && (int) $v < (int) $i) {
+                        $fail('O ano final deve ser maior ou igual ao inicial.');
+                    }
+                }],
+            ],
+            default => [],
+        };
+    }
+
+    /** Mesmo padrão dos anos existentes: 2008, ate-2017, 2018-acima, 2009-2010. */
+    private function slugPadrao(array $d): string
+    {
+        if ($d['grupo'] !== 'ano') {
+            return Str::slug($d['title']);
+        }
+        $i = $d['ano_inicio'] ?? null;
+        $f = $d['ano_fim'] ?? null;
+
+        return match (true) {
+            $i !== null && $f !== null => $i === $f ? (string) $i : "$i-$f",
+            $f !== null => "ate-$f",
+            default => "$i-acima",
+        };
+    }
+
+    private function resumo(Categoria $no): array
+    {
+        return $no->only(['id', 'parent_id', 'grupo', 'slug', 'title', 'status_id', 'ordem', 'metadata', 'legado_ref']);
+    }
+}

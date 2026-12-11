@@ -1,0 +1,16 @@
+.env
+.DS_Store
+# Tudo de .claude/ (agents, skills) é versionado e compartilhado com o time;
+# só o .DS_Store fica de fora (regra global acima).
+
+# Settings locais/por-máquina do Conductor (o .conductor/settings.toml versionado é a
+# fonte compartilhada). O Conductor gerencia este arquivo como symlink p/ o root checkout.
+.conductor/settings.local.toml
+
+# Dumps crus de produção nunca são versionados (anonimização via `php artisan seed:build`).
+# O baseline sanitizado (database/seed/baseline.sql) é o único artefato de seed versionado.
+/database/dumps/
+
+# Scratch de memória de agentes (não versionar)
+app/.claude/agent-memory/
+.claude/agent-memory/

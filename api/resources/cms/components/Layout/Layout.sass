@@ -1,0 +1,47 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.layout
+    display: grid
+    grid-template-columns: 320px 1fr
+    grid-template-rows: auto 1fr
+    grid-template-areas: 'sidebar topbar' 'sidebar content'
+    align-content: start
+    height: 100vh
+
+.layout__sidebar
+    grid-area: sidebar
+
+.layout__topbar
+    grid-area: topbar
+
+.layout__content
+    grid-area: content
+    width: 100%
+    box-sizing: border-box
+    padding: 30px 40px
+    margin: 20px auto
+
+@include larger
+    .layout
+        grid-template-columns: 300px 1fr
+
+@include large
+    .layout
+        grid-template-columns: 1fr
+        grid-template-areas: 'topbar' 'content' 'sidebar'
+        overflow-x: hidden
+
+    .layout--open
+        .topbar
+            padding-left: 325px
+
+    .layout__content
+        width: 100vw
+
+@include small
+    .layout__topbar
+        padding: 10px 5%
+
+    .layout__content
+        padding: 30px 5%

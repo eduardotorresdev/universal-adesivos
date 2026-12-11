@@ -1,0 +1,303 @@
+@use '@sass/variables' as *
+
+$marker-size: 34px
+$rail-y: 17px
+
+.status-carrossel
+    width: 100%
+    margin-bottom: 28px
+
+    // ---- Skeleton (enquanto o pedido carrega) ------------------------------
+    &__skel
+        background-color: rgb(237, 237, 237)
+        background-image: linear-gradient(90deg, rgba(237, 237, 237, 1) 40%, rgba(246, 246, 246, 1) 50%, rgba(237, 237, 237, 1) 60%)
+        background-size: 300% 100%
+        background-position: right center
+        border-radius: 6px
+        animation: skeleton 1.25s linear infinite
+
+    &__skel--circle
+        width: $marker-size
+        height: $marker-size
+        border-radius: 50%
+
+    &__skel--label
+        width: 64px
+        height: 11px
+        margin-top: 12px
+
+    &__skel--cta
+        width: 118px
+        height: $marker-size
+        border-radius: 20px
+
+    &__skel--btn
+        width: 92px
+        height: $marker-size
+        border-radius: 20px
+
+    &--skeleton &__connector
+        background: rgb(237, 237, 237)
+
+    // ---- Pipeline / stepper (edge-to-edge) ---------------------------------
+    // Marcadores de largura fixa + conectores flex:1 que crescem para preencher
+    // toda a largura: primeiro marcador colado à esquerda, último à direita.
+    &__track
+        display: flex
+        align-items: flex-start
+        width: 100%
+
+    &__node
+        position: relative
+        z-index: 1
+        flex: 0 0 auto
+        width: $marker-size
+        min-width: 0
+        display: flex
+        flex-direction: column
+        align-items: center
+        text-align: center
+
+    // rótulos podem ser mais largos que o marcador; nas pontas alinhamos para
+    // dentro para não vazar da tela
+    &__node:first-child
+        align-items: flex-start
+        text-align: left
+
+    &__node:last-child
+        align-items: flex-end
+        text-align: right
+
+    &__connector
+        flex: 1 1 auto
+        height: 3px
+        margin-top: calc(#{$rail-y} - 1.5px)
+        border-radius: 3px
+        background: $grey-400
+
+        &--filled
+            background: $primary-color
+
+    &__marker
+        position: relative
+        z-index: 1
+        width: $marker-size
+        height: $marker-size
+        border-radius: 50%
+        display: flex
+        align-items: center
+        justify-content: center
+        background: $white
+        border: 3px solid $grey-400
+        color: $grey-500
+        font-size: 0.8rem
+        transition: all 200ms ease
+
+    &__dot
+        width: 8px
+        height: 8px
+        border-radius: 50%
+        background: currentColor
+
+    &__node--done &__marker
+        background: $primary-color
+        border-color: $primary-color
+        color: $white
+
+    &__node--active &__marker
+        border-color: $primary-color
+        color: $primary-color
+        box-shadow: 0 0 0 4px rgba($primary-color, 0.16)
+
+    &__node-label
+        margin-top: 10px
+        font-size: 0.78rem
+        font-weight: 500
+        color: $grey-600
+        line-height: 1.25
+        white-space: nowrap
+
+    &__node--done &__node-label
+        color: $grey-800
+
+    &__node--active &__node-label
+        color: $black
+        font-weight: 700
+
+    &__node-time
+        margin-top: 3px
+        font-size: 0.68rem
+        color: $grey-500
+        white-space: nowrap
+
+    // ---- Row de ações: Histórico (extrema esq) + setas (dir) ---------------
+    &__actions
+        display: flex
+        align-items: center
+        gap: 12px
+        margin-top: 22px
+
+    &__historico-cta.button
+        flex: 0 0 auto
+
+        svg
+            margin-right: 6px
+
+    &__nav
+        display: flex
+        margin-left: auto
+        gap: 10px
+
+    &__arrow
+        flex: 0 0 auto
+        height: $marker-size
+        padding: 0 16px
+        border-radius: 20px
+        background: $white
+        border: 1px solid $grey-400
+        color: $grey-700
+        cursor: pointer
+        display: inline-flex
+        align-items: center
+        gap: 8px
+        font-family: $font-primary
+        font-size: 0.85rem
+        font-weight: 700
+        transition: all 150ms ease
+
+        &:hover:not(:disabled)
+            background: $grey-300
+            border-color: $grey-500
+            color: $black
+
+        &:disabled
+            opacity: 0.35
+            cursor: not-allowed
+
+        svg
+            font-size: 0.7rem
+
+    &__arrow--primary
+        background: $primary-color
+        border-color: $primary-color
+        color: $white
+
+        &:hover:not(:disabled)
+            background: $black
+            border-color: $black
+            color: $primary-color
+
+    // ---- Reativar (estado cancelado) ---------------------------------------
+    &__reativar.button
+        flex: 0 0 auto
+        white-space: nowrap
+
+        svg
+            margin-right: 6px
+
+    &__cancelado
+        display: flex
+        align-items: center
+        gap: 16px
+        padding: 16px 18px
+        border-radius: 10px
+        background: rgba($danger-color, 0.06)
+        border: 1px solid rgba($danger-color, 0.2)
+
+    &__cancelado-icon
+        flex: 0 0 auto
+        width: 42px
+        height: 42px
+        border-radius: 50%
+        display: flex
+        align-items: center
+        justify-content: center
+        background: rgba($danger-color, 0.12)
+        color: $danger-color
+        font-size: 1.05rem
+
+    &__cancelado-body
+        display: flex
+        flex-direction: column
+        gap: 2px
+        flex: 1
+
+        strong
+            font-size: 0.95rem
+            color: $black
+
+        span
+            font-size: 0.8rem
+            color: $grey-600
+
+    // ---- Histórico (timeline, dentro do modal) -----------------------------
+    &__historico
+        h4
+            margin: 0 0 20px
+            font-size: 1.15rem
+            font-weight: 700
+            color: $black
+
+        ul
+            list-style: none
+            padding: 0
+            margin: 0
+
+    &__event
+        position: relative
+        display: flex
+        gap: 14px
+        padding: 0 0 18px 4px
+
+        &:last-child
+            padding-bottom: 0
+
+        // trilho vertical conectando os pontos
+        &::before
+            content: ''
+            position: absolute
+            left: 9px
+            top: 16px
+            bottom: -2px
+            width: 2px
+            background: $grey-300
+
+        &:last-child::before
+            display: none
+
+    &__event-dot
+        position: relative
+        z-index: 1
+        flex: 0 0 auto
+        width: 12px
+        height: 12px
+        margin-top: 3px
+        border-radius: 50%
+        background: $grey-400
+        box-shadow: 0 0 0 3px $white
+
+    &__event--forward &__event-dot,
+    &__event--reactivate &__event-dot
+        background: $primary-color
+
+    &__event--cancel &__event-dot
+        background: $danger-color
+
+    &__event-body
+        display: flex
+        flex-direction: column
+        gap: 2px
+
+    &__event-title
+        font-size: 0.9rem
+        font-weight: 600
+        color: $black
+
+    &__event-arrow
+        color: $grey-500
+        font-weight: 400
+        padding: 0 2px
+
+    &__historico-meta
+        font-size: 0.78rem
+        color: $grey-500

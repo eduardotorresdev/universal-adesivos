@@ -1,0 +1,54 @@
+// react-native-gesture-handler exige este setup para funcionar sob jest:
+// instala os mocks dos módulos nativos (GestureHandlerRootView, GestureDetector
+// etc.), evitando o throw de `install()` quando não há código nativo.
+import 'react-native-gesture-handler/jestSetup';
+
+// AsyncStorage não tem módulo nativo sob jest. Qualquer teste que importe o
+// client axios (`services/api` → `lib/session`) o puxa transitivamente; o mock
+// oficial resolve para toda a suíte.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
+// Google Sign-In é módulo nativo (TurboModule) e quebra no import sob jest. Quem
+// importa `services/googleSignIn` transitivamente (ex.: via `@/modules/auth`) só
+// precisa que o import funcione; a lógica é testada mockando `services/googleSignIn`.
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(async () => true),
+    signIn: jest.fn(),
+    signOut: jest.fn(async () => null),
+  },
+  isErrorWithCode: (e: unknown) => typeof e === 'object' && e !== null && 'code' in e,
+  isSuccessResponse: (r: { type: string }) => r.type === 'success',
+  statusCodes: { SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED', IN_PROGRESS: 'IN_PROGRESS' },
+}));
+
+// expo-secure-store não traz mock oficial; usamos um store in-memory. Os testes que
+// inspecionam tokens limpam-no via `globalThis.clearSecureStoreMock()` no beforeEach.
+const secureStoreMockData: Record<string, string> = {};
+
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async (key: string) =>
+    Object.prototype.hasOwnProperty.call(secureStoreMockData, key) ? secureStoreMockData[key] : null,
+  ),
+  setItemAsync: jest.fn(async (key: string, value: string) => {
+    secureStoreMockData[key] = value;
+  }),
+  deleteItemAsync: jest.fn(async (key: string) => {
+    delete secureStoreMockData[key];
+  }),
+}));
+
+(globalThis as { clearSecureStoreMock?: () => void }).clearSecureStoreMock = () => {
+  for (const key of Object.keys(secureStoreMockData)) {
+    delete secureStoreMockData[key];
+  }
+};
+
+// react-native-keyboard-controller é módulo nativo; o mock oficial cobre o
+// KeyboardProvider/KeyboardAvoidingView usados pelas telas e pelo BottomSheet.
+jest.mock('react-native-keyboard-controller', () =>
+  require('react-native-keyboard-controller/jest'),
+);

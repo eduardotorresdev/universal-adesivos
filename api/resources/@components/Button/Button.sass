@@ -1,0 +1,71 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.button
+    position: relative
+    background: $primary-color
+    font-family: $font-primary
+    font-size: 1rem
+    font-weight: 700
+    color: $white
+    cursor: pointer
+    border: 0
+    border-radius: 20px
+    padding: 10px 15px
+    transition: all 150ms ease
+
+    &:hover
+        background: $black
+        color: $primary-color
+
+    i
+        pointer-events: none
+
+.button--disabled
+    filter: grayscale(1)
+    opacity: 0.8
+    pointer-events: none                             
+
+.button--default
+    background: $grey-300
+    color: $black
+
+.button--secondary
+    background: $black
+    color: $primary-color
+
+    &:hover
+        background: $white
+
+.button--danger
+    background: $danger-color
+    color: $white
+
+    &:hover
+        background: $black
+        color: $white
+
+.button--loading
+    pointer-events: none
+
+    .button__spinner
+        opacity: 1
+
+.button__spinner
+    display: flex
+    justify-content: center
+    align-items: center
+    position: absolute
+    top: 0
+    left: 0
+    background: $primary-color
+    width: 100%
+    height: 100%
+    border-radius: 20px
+    opacity: 0
+    transition: opacity 150ms ease
+    pointer-events: none
+
+@include smalle
+    .button
+        font-size: 0.9rem

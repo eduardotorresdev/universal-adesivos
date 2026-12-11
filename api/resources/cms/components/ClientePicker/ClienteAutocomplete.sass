@@ -1,0 +1,146 @@
+@use '@sass/variables' as *
+
+.cliente-autocomplete
+    display: flex
+    flex-direction: column
+    position: relative
+
+.cliente-autocomplete__label
+    font-size: 0.85rem
+    color: $grey-600
+    margin-bottom: 6px
+
+// Campo de busca
+.cliente-autocomplete__campo
+    display: flex
+    align-items: center
+    gap: 10px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 8px
+    padding: 0 12px
+    transition: border-color 150ms ease, box-shadow 150ms ease
+
+    &:focus-within
+        border-color: $primary-color
+        box-shadow: 0 0 0 3px rgba($primary-color, 0.15)
+
+.cliente-autocomplete__lupa
+    color: $grey-500
+
+.cliente-autocomplete__input
+    flex: 1
+    border: 0
+    outline: 0
+    padding: 11px 0
+    font-size: 0.95rem
+    background: transparent
+
+.cliente-autocomplete__loader
+    display: inline-flex
+    transform: scale(0.6)
+
+// Chip do cliente selecionado
+.cliente-autocomplete__chip
+    display: flex
+    align-items: center
+    gap: 10px
+    background: rgba($primary-color, 0.08)
+    border: 1px solid rgba($primary-color, 0.35)
+    border-radius: 8px
+    padding: 9px 12px
+
+.cliente-autocomplete__chip-nome
+    font-weight: 600
+    color: $grey-800
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.cliente-autocomplete__chip-email
+    flex: 1
+    font-size: 0.82rem
+    color: $grey-600
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+.cliente-autocomplete__chip-trocar
+    border: 0
+    background: transparent
+    color: $primary-color
+    font-weight: 600
+    font-size: 0.82rem
+    cursor: pointer
+
+.cliente-autocomplete__chip-limpar
+    border: 0
+    background: transparent
+    color: $grey-500
+    cursor: pointer
+    display: inline-flex
+
+    &:hover
+        color: $danger-color
+
+// Dropdown de resultados
+.cliente-autocomplete__dropdown
+    position: absolute
+    top: 100%
+    left: 0
+    right: 0
+    margin-top: 6px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 10px
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12)
+    z-index: 20
+    overflow: hidden
+
+.cliente-autocomplete__dica
+    margin: 0
+    padding: 14px 16px
+    color: $grey-600
+    font-size: 0.85rem
+
+.cliente-autocomplete__lista
+    max-height: 260px
+    overflow-y: auto
+    margin: 0
+    padding: 6px
+
+    li button
+        display: flex
+        align-items: center
+        gap: 10px
+        width: 100%
+        text-align: left
+        padding: 10px 12px
+        cursor: pointer
+        background: transparent
+        border: 0
+        border-radius: 8px
+        font-size: 0.9rem
+        color: $grey-800
+
+        &:hover
+            background: $grey-250
+
+.cliente-autocomplete__opcao-nome
+    font-weight: 600
+    flex-shrink: 0
+
+.cliente-autocomplete__opcao-email
+    font-size: 0.8rem
+    color: $grey-600
+
+.cliente-autocomplete__mais
+    width: 100%
+    border: 0
+    border-top: 1px solid $grey-300
+    background: $grey-250
+    padding: 10px
+    cursor: pointer
+    color: $primary-color
+    font-weight: 600
+    font-size: 0.85rem

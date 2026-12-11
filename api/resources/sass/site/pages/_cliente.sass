@@ -1,0 +1,117 @@
+@use '@sass/variables' as *
+
+.cliente__container 
+    display: grid
+    grid-template-columns: 300px 1fr
+    column-gap: 50px
+
+.sidebar__list
+    display: grid
+    grid-template-columns: 1fr
+    border: 3px solid $grey-300
+    border-radius: 20px
+    overflow: hidden
+
+.sidebar__item--active .sidebar__link
+    background: $grey-900
+    color: $primary-color
+    pointer-events: none
+
+.sidebar__link
+    display: inline-block
+    width: 100%
+    box-sizing: border-box
+    padding: 25px 20px
+    transition: all 150ms ease
+
+    &:hover
+        background: $primary-color
+        color: $white
+
+.sidebar__item:not(:last-child) .sidebar__link
+    border-bottom: 3px solid $grey-300
+
+.pedidos__list
+    display: grid
+    row-gap: 3px
+    border-radius: 20px
+    margin: 3px 0
+    overflow: hidden
+
+.pedido
+    display: grid
+    grid-template-columns: 2fr 200px 1fr
+    column-gap: 60px
+    align-items: center
+    background: $grey-300
+    color: $black
+    padding: 15px 15px
+    transition: background 150ms ease
+
+    &:hover
+        background: $primary-color
+        color: $white
+
+        .pedido__codigo
+            color: $white
+
+.pedido__codigo
+    color: $primary-color
+    font-weight: 900
+    justify-self: start
+    border-radius: 10px
+    padding: 10px
+    transition: color 150ms ease
+    
+
+.pedido__valor
+    justify-self: end
+
+.pedidos__item--show
+    .pedido__compra
+        max-height: 350px
+        overflow: auto
+
+    .pedido
+        background: $grey-900
+        color: $primary-color
+        border-bottom-left-radius: 0
+        border-bottom-right-radius: 0
+
+        &:hover
+            .pedido__codigo
+                color: $primary-color
+
+.pedido__compra
+    max-height: 0
+    overflow: hidden
+    transition: height 500ms ease
+    
+    .compra__list
+        height: auto
+        border-radius: 0 0 20px 20px
+
+    .produto__quantidade
+        justify-content: center
+        border: 0
+
+.pedido__valor strong
+    font-weight: 900
+.exclusao-conta
+    margin-top: 48px
+    padding-top: 32px
+    border-top: 3px solid $grey-300
+
+    .title
+        color: $danger-color
+
+.exclusao-conta__texto
+    max-width: 640px
+    margin: 12px 0 20px
+    line-height: 1.6
+
+    a
+        text-decoration: underline
+
+.exclusao-conta__form
+    max-width: 400px

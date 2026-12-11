@@ -1,0 +1,361 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Requests\Api\ProdutoRequest;
+use App\Models\Categoria;
+use App\Models\FiltroOpcao;
+use App\Models\Foto;
+use App\Models\Produto;
+use App\Services\CategoriaArvoreService;
+use App\Support\Variacoes;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class ProdutosController extends ApiController
+{
+    public $name = 'produtos';
+
+    public $label = 'Produtos';
+
+    public $permissions = [
+        'create',
+        'edit',
+        'delete',
+        'list',
+        'view',
+    ];
+
+    public function __construct()
+    {
+        $this->model = new Produto();
+        $this->relations = ['Categoria', 'Status', 'Quantidades', 'Quantidade', 'Fotos'];
+        $this->searchableColumns = ['title', 'codigo'];
+        $this->additionalOrders = [
+            [
+                'column' => 'title',
+                'dir' => 'asc',
+            ],
+        ];
+    }
+
+    /**
+     * `Segmentos` só entra aqui — detalhe de cadastro (GET produtos/cadastros/{id},
+     * qualquer usuário autenticado do CMS) — para o multi-select do form pré-marcar
+     * os vínculos existentes. NÃO entra na serialização do catálogo público
+     * (VitrinesController), que só expõe o booleano `exclusivo` (ADR 0015).
+     */
+    protected function beforeShow(Model $model)
+    {
+        $model->Fotos;
+        $model->Quantidades;
+        $model->Quantidade;
+        $model->Segmentos;
+
+        return $model->makeVisible('codigo');
+    }
+
+    public function store(ProdutoRequest $request)
+    {
+        $dados = $request->validated();
+
+        $produto = Produto::create([
+            'status_id' => $dados['status_id'],
+            'categoria_id' => $dados['categoria_id'],
+            'title' => $dados['title'],
+            'description' => $dados['description'],
+            ...$this->variacoesEVariantes($dados, null),
+        ]);
+
+        foreach ($dados['fotos'] as $foto) {
+            $foto = Foto::find($foto['id']);
+            $produto->fotos()->save($foto);
+        }
+        foreach ($dados['quantidades'] as $quantidade) {
+            $produto->quantidades()->create([
+                'quantidade_tipo_id' => $quantidade['quantidade_tipo_id'],
+                'quantidade' => $quantidade['quantidade'],
+                'prev_price' => isset($quantidade['prev_price']) ? $this->priceToFloat($quantidade['prev_price']) : null,
+                'price' => $this->priceToFloat($quantidade['price']),
+            ]);
+        }
+
+        $this->arvore()->sincronizarSegmentos($produto);
+
+        // Produto novo sem "Onde aparece" precisa de marca nos chips do app antigo: Universal. Só depois da migração (antes, o deploy deduz a marca pelo título e somaria).
+        $universal = FiltroOpcao::query()->where('slug', 'universal')->whereHas('Filtro', fn ($q) => $q->where('slug', 'marca_moto'))->value('id');
+        if ($universal && $this->arvore()->estado(CategoriaArvoreService::ESTADO_MIGRADA)) {
+            $produto->FiltroOpcoes()->syncWithoutDetaching([$universal]);
+        }
+
+        return response()->json(['message' => 'Produto cadastrado com sucesso', 'id' => $produto->id]);
+    }
+
+    public function update($id, ProdutoRequest $request)
+    {
+        $dados = $request->validated();
+
+        $produto = Produto::find($id);
+
+        abort_if(! $produto, 404);
+
+        $antes = $this->arvore()->nosDosProdutos([$produto->id])[$produto->id];
+
+        DB::transaction(function () use ($produto, $dados, $antes) {
+            $produto->update([
+                'status_id' => $dados['status_id'],
+                'categoria_id' => $dados['categoria_id'],
+                'title' => $dados['title'],
+                'description' => $dados['description'],
+                ...$this->variacoesEVariantes($dados, $produto),
+            ]);
+
+            foreach ($dados['fotos'] as $foto) {
+                $foto = Foto::find($foto['id']);
+                $produto->fotos()->save($foto);
+            }
+
+            foreach ($dados['quantidades'] as $quantidade) {
+                foreach ($produto->quantidades as $q) {
+                    $q->delete();
+                }
+
+                $produto->quantidades()->create([
+                    'quantidade_tipo_id' => $quantidade['quantidade_tipo_id'],
+                    'quantidade' => $quantidade['quantidade'],
+                    'prev_price' => isset($quantidade['prev_price']) ? $this->priceToFloat($quantidade['prev_price']) : null,
+                    'price' => $this->priceToFloat($quantidade['price']),
+                ]);
+            }
+
+            $this->arvore()->sincronizarSegmentos($produto, $antes);
+        });
+
+        return response()->json(['message' => 'Produto atualizado com sucesso']);
+    }
+
+    /**
+     * Código, variantes e a cópia legada das variações. Com variantes (ADR 0022), `variacoes` é derivado
+     * delas (grupo único "Opção", o que o app vc ≤ 14 entende); sem elas vale o que o CMS mandou (ADR 0019).
+     */
+    private function variacoesEVariantes(array $dados, ?Produto $anterior): array
+    {
+        $variantes = Variacoes::limparVariantes($dados['variantes'] ?? null);
+        $grupos = Variacoes::limparGrupos($dados['variacoes'] ?? null);
+        if ($variantes) {
+            $grupos = Variacoes::gruposLegados($variantes);
+        } elseif ($anterior && $this->semOrdem($grupos) === $this->semOrdem(Variacoes::gruposLegados(Variacoes::limparVariantes($anterior->variantes)))) {
+            // Remover as variantes remove a grade: o form antigo reenvia a cópia derivada ("Opção") do estado anterior.
+            $grupos = [];
+        }
+
+        return [
+            'codigo' => filled($dados['codigo'] ?? null) ? trim($dados['codigo']) : null,
+            'variantes' => $variantes ?: null,
+            'variacoes' => $grupos ?: null,
+        ];
+    }
+
+    /** Grade comparável sem depender da ordem dos grupos nem dos valores (o form pode reordenar). */
+    private function semOrdem(array $grupos): array
+    {
+        $norm = array_map(fn ($g) => ['nome' => $g['nome'] ?? '', 'valores' => collect($g['valores'] ?? [])->sort()->values()->all()], $grupos);
+        usort($norm, fn ($a, $b) => strcmp($a['nome'], $b['nome']));
+
+        return $norm;
+    }
+
+    /**
+     * Produtos que já usam um código (aviso do CMS; o código NÃO é único). `exceto` = o produto em edição.
+     */
+    public function codigos(Request $request, string $codigo)
+    {
+        $produtos = Produto::query()
+            ->where('codigo', $codigo)
+            ->when($request->filled('exceto'), fn ($q) => $q->where('id', '!=', $request->integer('exceto')))
+            ->orderBy('id')
+            ->get(['id', 'title']);
+
+        return response()->json(['data' => $produtos]);
+    }
+
+    /**
+     * Busca leve p/ o picker de produto do CMS (D2): tokeniza por espaço, casa título
+     * OR código (id) exato quando `q` é numérico. Payload mínimo {id,title} — sem
+     * fotos/quantidades, ao contrário de VitrinesController@produtos (catálogo público).
+     */
+    public function busca(Request $request)
+    {
+        $request->validate([
+            'q' => ['required', 'string', 'min:3'],
+            'pagina' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
+        $termo = $request->string('q')->value();
+        $tokens = array_values(array_filter(preg_split('/\s+/u', trim($termo))));
+        $codigo = preg_replace('/\D+/', '', $termo);
+
+        $produtos = Produto::query()
+            ->ativo()
+            ->where(function ($query) use ($tokens, $codigo, $termo) {
+                $query->where(function ($titulo) use ($tokens) {
+                    foreach ($tokens as $token) {
+                        $titulo->where('title', 'like', '%'.$token.'%');
+                    }
+                });
+
+                if ($codigo !== '') {
+                    $query->orWhere('id', (int) $codigo);
+                }
+
+                $query->orWhere('codigo', 'like', addcslashes(trim($termo), '%_\\').'%');
+            })
+            ->orderBy('title')
+            ->paginate(10, ['id', 'title'], 'pagina', $request->integer('pagina', 1));
+
+        return response()->json([
+            'data' => $produtos->items(),
+            'pagination' => [
+                'pagina' => $produtos->currentPage(),
+                'ultima_pagina' => $produtos->lastPage(),
+                'total' => $produtos->total(),
+            ],
+        ]);
+    }
+
+    /**
+     * Sync do set de Segmentos do Produto (produto-side; casa 1:1 com o
+     * multi-select do form de Produto do CMS). Lista vazia desata todos os
+     * vínculos e torna o produto aberto. Admin-only (grupo de rotas).
+     */
+    public function segmentos($id, Request $request)
+    {
+        $produto = Produto::find($id);
+
+        abort_if(! $produto, 404);
+
+        $request->validate([
+            'segmento_ids' => ['present', 'array'],
+            'segmento_ids.*' => ['integer', 'exists:segmentos,id'],
+        ]);
+
+        $produto->Segmentos()->sync($request->input('segmento_ids', []));
+        // O nó exclusivo manda: o form não consegue tirar o segmento herdado dele.
+        $this->arvore()->sincronizarSegmentos($produto);
+
+        return response()->json(['message' => 'Segmentos do produto atualizados']);
+    }
+
+    /**
+     * `categoria_nos[]=<id>` (qualquer grupo): produto no nó ou em descendente, por tipo principal ou `categoria_produto`
+     * (sem o vínculo `legado`). OU entre nós do mesmo grupo, E entre grupos (regra R4 da ADR 0022).
+     */
+    protected function filtroExtra($query, Request $request): void
+    {
+        $existe = Rule::exists('categorias', 'id')->whereNull('deleted_at');
+        $request->validate([
+            'categoria_nos' => ['sometimes', 'array'],
+            'categoria_nos.*' => ['integer', $existe],
+            'categoria_no' => ['sometimes', 'integer', $existe],
+            'segmento' => ['sometimes', 'integer', 'exists:segmentos,id'],
+            'exclusivo' => ['sometimes', 'in:true,false,1,0'],
+            'ativo' => ['sometimes', 'in:true,false,1,0'],
+        ]);
+        // Filtros nomeados da lista do CMS; convivem entre si e com `filterBy`/`categoria_nos`.
+        if ($request->filled('ativo')) {
+            $query->where('produtos.status_id', $request->boolean('ativo') ? 1 : 2);
+        }
+        if ($request->filled('segmento')) {
+            $query->whereIn('produtos.id', DB::table('produto_segmento')->where('segmento_id', $request->input('segmento'))->select('produto_id'));
+        }
+        if ($request->filled('exclusivo')) {
+            $comSegmento = DB::table('produto_segmento')->select('produto_id');
+            $request->boolean('exclusivo')
+                ? $query->whereIn('produtos.id', $comSegmento)
+                : $query->whereNotIn('produtos.id', $comSegmento);
+        }
+        // `categoria_no` = um nó só (mesma regra de `categoria_nos[]`).
+        $ids = array_map('intval', array_merge(
+            (array) $request->input('categoria_nos', []),
+            $request->filled('categoria_no') ? [$request->input('categoria_no')] : []
+        ));
+        if (! $ids) {
+            return;
+        }
+        $arvore = $this->arvore();
+        $nos = $arvore->nos();
+        $porGrupo = collect($ids)->filter(fn ($id) => $nos->has($id))->groupBy(fn ($id) => $nos[$id]->grupo);
+        // Id desconhecido não filtra nada por engano: não casa com ninguém.
+        if ($porGrupo->isEmpty()) {
+            $query->whereRaw('1 = 0');
+        }
+        foreach ($porGrupo as $grupoIds) {
+            $subarvore = $arvore->descendentes($grupoIds->all());
+            $query->where(fn ($q) => $q->whereIn('produtos.categoria_id', $subarvore)
+                ->orWhereIn('produtos.id', DB::table('categoria_produto')->whereIn('categoria_id', $subarvore)->where('origem', '!=', 'legado')->select('produto_id')));
+        }
+    }
+
+    /** `exclusivo` (tem segmento) em cada linha da tabela, numa query só. */
+    protected function aposLista($registros): void
+    {
+        $registros->loadCount('Segmentos');
+        $registros->each->append('exclusivo')->each->makeVisible('codigo');
+    }
+
+    private function arvore(): CategoriaArvoreService
+    {
+        return app(CategoriaArvoreService::class);
+    }
+
+    /** Nós (qualquer grupo) ligados ao produto, além do tipo principal. */
+    public function categorias($id)
+    {
+        $produto = Produto::find($id);
+
+        abort_if(! $produto, 404);
+
+        // Informativo: a subcategoria antiga do produto (a atual, se ele ainda mora nela; senão a do vínculo `legado`).
+        $atual = Categoria::find($produto->categoria_id);
+        $antiga = $atual?->parent_id ? $atual : Categoria::find(DB::table('categoria_produto')->where('produto_id', $produto->id)->where('origem', 'legado')->value('categoria_id'));
+
+        return response()->json(['categoria_antiga' => $antiga ? ['id' => $antiga->id, 'title' => $antiga->title, 'slug' => $antiga->slug] : null, 'categoria_id' => $produto->categoria_id, // `legado` = subcategoria de onde a migração tirou o produto (só rollback): não é vínculo do produto.
+            'categoria_ids' => $produto->Nos()->wherePivot('origem', '!=', 'legado')->pluck('categorias.id')]);
+    }
+
+    /**
+     * Vínculo produto↔nós (ADR 0022; par do `/segmentos`). Lista vazia desliga os nós extras; o tipo principal
+     * (`categoria_id`) segue no PUT do produto. Segmento herdado entra/sai junto.
+     */
+    public function vincularCategorias($id, Request $request)
+    {
+        $produto = Produto::find($id);
+
+        abort_if(! $produto, 404);
+
+        $request->validate([
+            'categoria_ids' => ['present', 'array'],
+            'categoria_ids.*' => ['integer', Rule::exists('categorias', 'id')->whereNull('deleted_at')],
+        ]);
+
+        $svc = $this->arvore();
+        $antes = $svc->nosDosProdutos([$produto->id])[$produto->id];
+        $gravados = $svc->vincular($produto, $request->input('categoria_ids'));
+        $svc->sincronizarSegmentos($produto, $antes);
+
+        return response()->json(['message' => 'Categorias do produto atualizadas', 'categoria_ids' => $gravados]);
+    }
+
+    private function priceToFloat($value)
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $value = str_replace('.', '', $value);
+
+        return str_replace(',', '.', $value);
+    }
+}

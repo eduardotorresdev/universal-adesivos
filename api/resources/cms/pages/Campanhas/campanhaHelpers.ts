@@ -1,0 +1,150 @@
+import {
+    AgendamentoTipo,
+    AlvoModo,
+    CanalCampanha,
+} from "./campanhaForm";
+
+export type CampanhaRow = {
+    id: number;
+    titulo: string;
+    corpo: string;
+    imagem: string | null;
+    link_produto: string | null;
+    link_promocao: string | null;
+    cupom_id: number | null;
+    cupom?: { id: number; codigo: string } | null;
+    canais: CanalCampanha[];
+    alvo_modo: AlvoModo;
+    alvo_segmentos: number[] | null;
+    agendamento_tipo: AgendamentoTipo;
+    agendado_para: string | null;
+    status: string;
+};
+
+export const CANAIS: { valor: CanalCampanha; rotulo: string }[] = [
+    { valor: "whatsapp", rotulo: "WhatsApp" },
+    { valor: "notificacoes", rotulo: "Notificações no app" },
+];
+
+export const ALVOS: { valor: AlvoModo; rotulo: string }[] = [
+    { valor: "segmento", rotulo: "Por segmento" },
+    { valor: "global", rotulo: "Todos (global)" },
+    { valor: "fora_de_segmento", rotulo: "Fora de qualquer segmento" },
+];
+
+export const AGENDAMENTOS: { valor: AgendamentoTipo; rotulo: string }[] = [
+    { valor: "pontual", rotulo: "Envio único" },
+    { valor: "recorrente", rotulo: "Recorrente" },
+];
+
+// Vocabulário do usuário (ADR 0017): "notificação no app", nunca "push"/"FCM".
+export const rotuloCanal = (canal: CanalCampanha): string =>
+    CANAIS.find((c) => c.valor === canal)?.rotulo ?? canal;
+
+export const rotuloAlvo = (modo: AlvoModo): string =>
+    ALVOS.find((a) => a.valor === modo)?.rotulo ?? modo;
+
+export const rotuloAgendamento = (tipo: AgendamentoTipo): string =>
+    AGENDAMENTOS.find((a) => a.valor === tipo)?.rotulo ?? tipo;
+
+// Célula "Canais" da listagem: "WhatsApp · Notificações no app".
+export const descreverCanais = (
+    canais: CanalCampanha[] | null | undefined
+): string => {
+    if (!canais || canais.length === 0) return "Nenhum canal";
+    return canais.map(rotuloCanal).join(" · ");
+};
+
+// Texto livre "1, 2, 3" -> [1, 2, 3]: só inteiros positivos, sem duplicatas,
+// na ordem digitada. Ponte entre o input de ids e o array do payload/schema.
+export const parseSegmentIds = (texto: string | null | undefined): number[] => {
+    if (!texto) return [];
+
+    const vistos = new Set<number>();
+    const ids: number[] = [];
+
+    for (const parte of texto.split(",")) {
+        const limpo = parte.trim();
+        if (limpo === "") continue;
+        if (!/^\d+$/.test(limpo)) continue;
+        const n = Number(limpo);
+        if (n <= 0 || vistos.has(n)) continue;
+        vistos.add(n);
+        ids.push(n);
+    }
+
+    return ids;
+};
+
+export const formatSegmentIds = (
+    ids: number[] | null | undefined
+): string => (ids && ids.length > 0 ? ids.join(", ") : "");
+
+// "2026-08-01T09:00:00.000000Z" (ou "2026-08-01 09:00:00") -> "2026-08-01T09:00"
+// para popular o input datetime-local ao editar.
+export const isoParaDatetimeLocal = (
+    iso: string | null | undefined
+): string => {
+    if (!iso) return "";
+    // Aceita tanto "T" quanto espaço como separador de data/hora.
+    const normalizado = iso.replace(" ", "T");
+    return normalizado.slice(0, 16);
+};
+
+// "2026-08-01T09:00" / ISO completo -> "01/08/2026 09:00". "—" quando não há
+// data. Parse manual (sem Date/locale) para não deslocar o horário de parede
+// gravado por timezone nem herdar a vírgula do Intl.
+export const formatarDataHora = (iso: string | null | undefined): string => {
+    if (!iso) return "—";
+    const m = iso
+        .replace(" ", "T")
+        .match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return "—";
+    const [, ano, mes, dia, hora, min] = m;
+    return `${dia}/${mes}/${ano} ${hora}:${min}`;
+};
+
+// Frase de agendamento para a listagem e a prévia: "Envio único · 01/08/2026
+// 09:00", "Envio único · sem data", "Recorrente".
+export const descreverAgendamento = (dados: {
+    agendamento_tipo: AgendamentoTipo;
+    agendado_para?: string | null;
+}): string => {
+    if (dados.agendamento_tipo === "recorrente") {
+        return "Recorrente";
+    }
+
+    return dados.agendado_para
+        ? `Envio único · ${formatarDataHora(dados.agendado_para)}`
+        : "Envio único · sem data";
+};
+
+// Alvo legível para a listagem/prévia: no modo segmento inclui a contagem de
+// ids ("Por segmento · 2 segmento(s)"); global/fora não dependem de ids.
+export const descreverAlvo = (dados: {
+    alvo_modo: AlvoModo;
+    alvo_segmentos?: number[] | null;
+}): string => {
+    if (dados.alvo_modo !== "segmento") return rotuloAlvo(dados.alvo_modo);
+
+    const total = dados.alvo_segmentos?.length ?? 0;
+    return `Por segmento · ${total} segmento${total === 1 ? "" : "s"}`;
+};
+
+// PUT reenvia o objeto completo (CampanhaRequest exige os campos a cada update).
+// Reusa a linha da listagem para o toggle/reenvio sem reabrir o form.
+export const montarPayloadCampanha = (row: CampanhaRow) => ({
+    titulo: row.titulo,
+    corpo: row.corpo,
+    imagem: row.imagem,
+    link_produto: row.link_produto,
+    link_promocao: row.link_promocao,
+    cupom_id: row.cupom_id,
+    canais: row.canais,
+    alvo_modo: row.alvo_modo,
+    alvo_segmentos: row.alvo_segmentos ?? [],
+    agendamento_tipo: row.agendamento_tipo,
+    agendado_para: row.agendado_para
+        ? isoParaDatetimeLocal(row.agendado_para)
+        : null,
+});

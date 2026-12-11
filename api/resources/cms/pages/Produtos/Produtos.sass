@@ -1,0 +1,424 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// ---------- Comum à lista e ao cadastro ----------
+
+.produtos__dica
+    margin: 0 0 12px
+    color: $grey-600
+    font-size: 0.85rem
+    max-width: 70ch
+
+.produtos__dica--aviso
+    color: darken($primary-color, 18%)
+    font-weight: 700
+
+.produtos__marcas
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+
+    .tag
+        font-size: 0.75rem
+        white-space: normal
+
+.produtos__amostra
+    display: inline-block
+    flex-shrink: 0
+    width: 18px
+    height: 18px
+    border-radius: 50%
+    border: 1px solid $grey-500
+
+.produtos__vazio
+    display: grid
+    justify-items: center
+    gap: 12px
+    padding: 40px 20px
+    text-align: center
+    background: $grey-250
+    border-radius: 14px
+
+    p
+        margin: 0
+        max-width: 50ch
+
+// ---------- Lista ----------
+
+.produtos__topo
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: 12px
+    margin-bottom: 16px
+
+    .button
+        text-decoration: none
+        white-space: nowrap
+
+.produtos__lista
+    .table__header
+        gap: 10px
+
+    .table__search
+        flex: 1
+        min-width: 220px
+
+    .button
+        white-space: nowrap
+        text-decoration: none
+
+.produtos__item
+    display: flex
+    align-items: center
+    gap: 12px
+    padding: 6px 0
+    color: inherit
+    text-decoration: none
+
+    &:hover strong
+        text-decoration: underline
+
+.produtos__item--inativo .produtos__miniatura
+    opacity: 0.5
+
+// Grande o bastante para reconhecer o desenho (mesma proporção 50/45 das fotos).
+.produtos__miniatura
+    flex-shrink: 0
+    width: 80px
+    height: 72px
+    object-fit: cover
+    border-radius: 8px
+    background: $grey-300
+
+.produtos__miniatura--vazia
+    display: flex
+    align-items: center
+    justify-content: center
+    color: $grey-600
+    font-size: 0.7rem
+
+.produtos__item-texto
+    display: grid
+    gap: 4px
+    min-width: 0
+
+    small
+        color: $grey-600
+
+// No celular a tabela vira uma pilha de cartões, um por produto.
+@include medium
+    .produtos__lista
+        .table__head
+            display: none
+
+        .table__body .table__row
+            align-items: stretch
+            border: 1px solid $grey-400
+            border-radius: 12px
+            padding: 10px 12px
+            margin-bottom: 10px
+
+        .table__body .table__item
+            width: 100% !important
+            border-bottom: 0 !important
+            padding: 2px 0 !important
+
+        .produtos__miniatura
+            width: 96px
+            height: 86px
+
+// ---------- Cadastro ----------
+
+.produtos__form
+    display: grid
+    grid-template-columns: minmax(0, 1fr) 320px
+    grid-template-areas: 'secoes lateral' 'barra barra'
+    gap: 20px
+    align-items: start
+
+    .card__body > .select
+        max-width: 520px
+
+.produtos__secoes
+    grid-area: secoes
+    display: grid
+    gap: 20px
+    min-width: 0
+
+.produtos__lateral
+    grid-area: lateral
+    position: sticky
+    top: 20px
+
+// Sempre à vista: salvar não depende de rolar até o fim.
+.produtos__barra
+    grid-area: barra
+    position: sticky
+    bottom: 0
+    z-index: 2
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: flex-end
+    gap: 12px
+    padding: 12px 16px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 14px 14px 0 0
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06)
+
+    .produtos__erro
+        margin-right: auto
+
+.produtos__fotos
+    display: flex
+    flex-wrap: wrap
+    padding: 0 10px 10px
+    background: $grey-700
+    border-radius: 20px
+    margin-bottom: 10px
+
+    .uploader
+        margin-right: 10px
+        margin-top: 10px
+        margin-bottom: 0
+
+.produtos__embalagem,
+.produtos__grupo,
+.produtos__montador
+    border: 1px solid $grey-400
+    border-radius: 12px
+    padding: 14px 16px 6px
+    margin: 0 0 16px
+    min-width: 0
+
+    legend
+        padding: 0 6px
+        font-weight: 700
+
+.produtos__montador
+    padding-bottom: 16px
+    background: $grey-250
+
+    .input__field
+        background: $white
+
+.produtos__cores
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    margin: 6px 0 12px
+
+.produtos__chip
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    min-height: 40px
+    padding: 0 14px 0 10px
+    background: $white
+    border: 2px solid $grey-400
+    border-radius: 20px
+    font-family: $font-primary
+    font-size: 0.9rem
+    cursor: pointer
+
+.produtos__chip--marcado
+    border-color: $black
+    font-weight: 700
+
+    &::after
+        content: '✓'
+
+.produtos__subtitulo
+    margin: 4px 0 10px
+    font-size: 1rem
+
+.produtos__variantes,
+.produtos__variacoes
+    display: grid
+    gap: 12px
+    margin-bottom: 12px
+
+.produtos__variante
+    display: grid
+    grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) auto auto
+    gap: 12px
+    align-items: start
+
+    @include small
+        grid-template-columns: 1fr 1fr
+        padding-bottom: 12px
+        border-bottom: 1px solid $grey-400
+
+.produtos__variante-hex
+    display: grid
+    gap: 5px
+    font-size: 0.875rem
+
+    input
+        height: 40px
+        width: 56px
+        padding: 0
+        cursor: pointer
+
+// Sem tom escolhido: o cinza do seletor não é uma cor de verdade.
+.produtos__variante-hex--vazio input
+    outline: 2px dashed $danger-color
+    outline-offset: 2px
+
+.produtos__variantes-acoes
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px 20px
+    margin-bottom: 8px
+
+    .produtos__dica
+        margin: 0
+
+.produtos__link
+    min-height: 40px
+    padding: 0
+    background: none
+    border: 0
+    font-family: $font-primary
+    font-size: 0.9rem
+    font-weight: 700
+    text-decoration: underline
+    cursor: pointer
+
+    &:disabled
+        opacity: 0.4
+        cursor: not-allowed
+
+.produtos__variante .produtos__link
+    margin-top: 24px
+
+    @include small
+        justify-self: start
+
+.produtos__link--perigo
+    color: $danger-color
+
+.produtos__avancado
+    margin-top: 12px
+    padding-top: 12px
+    border-top: 1px solid $grey-400
+
+    summary
+        min-height: 32px
+        font-weight: 700
+        cursor: pointer
+
+.produtos__variacao
+    display: grid
+    grid-template-columns: minmax(160px, 1fr) 3fr
+    gap: 12px
+
+    @include small
+        grid-template-columns: 1fr
+
+.produtos__escolhas
+    display: grid
+    gap: 10px
+    margin-bottom: 16px
+
+.produtos__escolha
+    display: flex
+    align-items: flex-start
+    gap: 12px
+    padding: 12px 14px
+    border: 2px solid $grey-400
+    border-radius: 12px
+    cursor: pointer
+
+    input
+        width: 20px
+        height: 20px
+        margin: 2px 0 0
+        flex-shrink: 0
+        accent-color: $primary-color
+
+    span
+        display: grid
+        gap: 2px
+
+    small
+        color: $grey-600
+
+    &:focus-within
+        border-color: $black
+
+.produtos__segmentos-lista
+    display: flex
+    flex-wrap: wrap
+    gap: 14px 24px
+    margin: 8px 0 12px
+
+.produtos__previa .card__body
+    display: grid
+    gap: 8px
+
+.produtos__previa-foto
+    width: 100%
+    aspect-ratio: 50 / 45
+    object-fit: cover
+    border-radius: 10px
+    background: $grey-300
+
+.produtos__previa-foto--vazia
+    display: flex
+    align-items: center
+    justify-content: center
+    color: $grey-600
+    font-size: 0.85rem
+
+.produtos__previa-preco
+    margin: 0
+
+    s
+        color: $grey-600
+
+.produtos__previa-opcoes
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+    margin: 0
+    padding: 0
+    list-style: none
+
+    li
+        display: inline-flex
+        align-items: center
+        gap: 6px
+        padding: 4px 10px
+        background: $grey-300
+        border-radius: 14px
+        font-size: 0.8rem
+
+@include large
+    .produtos__form
+        grid-template-columns: minmax(0, 1fr)
+        grid-template-areas: 'secoes' 'lateral' 'barra'
+
+    .produtos__lateral
+        position: static
+
+    .produtos__previa-foto
+        max-width: 280px
+
+@include small
+    .produtos__barra
+        justify-content: stretch
+
+        .button
+            flex: 1
+
+// Erro fora de um campo (o .input__error do campo é absoluto e só serve dentro dele).
+.produtos__erro
+    margin: 4px 0 8px
+    color: $danger-color
+    font-size: 0.85rem
+    font-weight: 700

@@ -1,0 +1,7 @@
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+[scripts]
+setup = "./.conductor/conductor.sh setup"
+run = "./.conductor/conductor.sh run"
+archive = "./.conductor/conductor.sh archive"
+run_mode = "concurrent"

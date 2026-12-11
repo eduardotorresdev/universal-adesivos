@@ -1,0 +1,132 @@
+// Tela Catálogo › Árvore (ADR 0022, fase 3b). Lógica pura + chamadas de `categorias/nos`
+// (contrato em docs/arvore-api-contrato.md). Tipos continuam em Categorias.
+
+import api from "@cms/api";
+
+export type NoAdmin = {
+    id: number;
+    parent_id: number | null;
+    grupo: string;
+    title: string;
+    status_id: number;
+    ordem: number;
+    metadata?: { hex?: string; ano_inicio?: number; ano_fim?: number } | null;
+    segmento_ids?: number[];
+    visibilidade?: { produtos: number; exclusivos: number; motivo: string | null };
+};
+
+export type Segmento = { id: number; nome: string };
+
+/** Grupos planos, na ordem da tela. `moto` é tratado à parte (marca › modelo). */
+export const PLANOS: [string, string][] = [
+    ["cilindrada", "Cilindrada"],
+    ["ano", "Ano"],
+    ["acabamento", "Acabamento"],
+    ["tema", "Tema"],
+    ["cor", "Cor"],
+];
+
+const porOrdem = (a: NoAdmin, b: NoAdmin) =>
+    a.ordem - b.ordem || a.title.localeCompare(b.title, "pt-BR");
+
+export function montarArvore(nos: NoAdmin[]) {
+    const doGrupo = (g: string) => nos.filter((n) => n.grupo === g).sort(porOrdem);
+    const motos = doGrupo("moto");
+    return {
+        tipos: doGrupo("tipo").filter((n) => n.parent_id === null),
+        marcas: motos
+            .filter((n) => n.parent_id === null)
+            .map((marca) => ({ marca, modelos: motos.filter((n) => n.parent_id === marca.id) })),
+        planos: PLANOS.map(([grupo, titulo]) => ({ grupo, titulo, nos: doGrupo(grupo) })),
+    };
+}
+
+/**
+ * Sobe/desce `id` entre os irmãos. Renumera todos (0..n-1) e devolve só os que mudaram de `ordem`;
+ * assim funciona mesmo quando vários têm a mesma ordem (comum nos nós espelhados).
+ */
+export function reordenar(irmaos: NoAdmin[], id: number, direcao: -1 | 1) {
+    const lista = [...irmaos].sort(porOrdem);
+    const i = lista.findIndex((n) => n.id === id);
+    const j = i + direcao;
+    if (i < 0 || j < 0 || j >= lista.length) return [];
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+    return lista
+        .map((no, ordem) => ({ no, ordem }))
+        .filter(({ no, ordem }) => no.ordem !== ordem)
+        .map(({ no, ordem }) => ({ id: no.id, ordem }));
+}
+
+type Mudanca = Partial<{
+    title: string;
+    status_id: number;
+    ordem: number;
+    hex: string;
+    ano_inicio: number | null;
+    ano_fim: number | null;
+}>;
+
+/** Corpo do PUT: título/situação/ordem + extremos do ano e a cor, que o PUT reescreve (omitir limpa). */
+export function corpoDoPut(no: NoAdmin, mudanca: Mudanca = {}) {
+    const corpo: Record<string, unknown> = {
+        title: no.title,
+        status_id: no.status_id,
+        ordem: no.ordem,
+        ...mudanca,
+    };
+    if (no.grupo === "cor") corpo.hex = mudanca.hex ?? no.metadata?.hex;
+    if (no.grupo === "ano") {
+        corpo.ano_inicio = mudanca.ano_inicio !== undefined ? mudanca.ano_inicio : no.metadata?.ano_inicio;
+        corpo.ano_fim = mudanca.ano_fim !== undefined ? mudanca.ano_fim : no.metadata?.ano_fim;
+    }
+    return Object.fromEntries(
+        Object.entries(corpo).filter(([, v]) => v !== undefined && v !== null && v !== "")
+    );
+}
+
+/** Corpo do POST. `pai` só para modelo (a marca). */
+export function corpoDoPost(
+    grupo: string,
+    form: { title: string; hex?: string; ano_inicio?: string; ano_fim?: string },
+    pai?: NoAdmin
+) {
+    const corpo: Record<string, unknown> = { grupo, title: form.title.trim(), status_id: 1 };
+    if (grupo === "moto") {
+        corpo.papel = pai ? "modelo" : "marca";
+        if (pai) corpo.parent_id = pai.id;
+    }
+    if (grupo === "cor" && form.hex) corpo.hex = form.hex;
+    if (grupo === "ano") {
+        if (form.ano_inicio) corpo.ano_inicio = Number(form.ano_inicio);
+        if (form.ano_fim) corpo.ano_fim = Number(form.ano_fim);
+    }
+    return corpo;
+}
+
+/** Aviso antes de vincular um segmento ao nó: quantos produtos viram exclusivos (ADR 0015). */
+export function avisoDeVinculo(no: NoAdmin, segmento: Segmento): string {
+    const n = no.visibilidade?.produtos ?? 0;
+    if (n === 0)
+        return `"${no.title}" ainda não tem produtos. Os que forem cadastrados nele já nascem exclusivos de ${segmento.nome}.`;
+    const hoje = no.visibilidade?.motivo ? ` Hoje: ${no.visibilidade.motivo}.` : "";
+    return n === 1
+        ? `1 produto de "${no.title}" passa a ser exclusivo de ${segmento.nome} e some para quem não é desse grupo.${hoje}`
+        : `${n} produtos de "${no.title}" passam a ser exclusivos de ${segmento.nome} e somem para quem não é desse grupo.${hoje}`;
+}
+
+/** Mensagem de erro da API (422 do contrato) para mostrar ao usuário. */
+export const mensagemDeErro = (e: any, padrao: string): string => {
+    const campos = Object.values((e?.response?.data?.errors ?? {}) as Record<string, string[]>);
+    return campos[0]?.[0] || e?.response?.data?.message || padrao;
+};
+
+export const lerNosAdmin = async (): Promise<NoAdmin[]> =>
+    (await api.get("categorias/nos")).data?.data ?? [];
+export const criarNo = (corpo: Record<string, unknown>) => api.post("categorias/nos", corpo);
+export const atualizarNo = (id: number, corpo: Record<string, unknown>) =>
+    api.put(`categorias/nos/${id}`, corpo);
+export const apagarNo = (id: number) => api.delete(`categorias/nos/${id}`);
+export const vincularSegmento = (segmentoId: number, noId: number) =>
+    api.post(`segmentos/${segmentoId}/categorias`, { categoria_id: noId });
+export const desvincularSegmento = (segmentoId: number, noId: number) =>
+    api.delete(`segmentos/${segmentoId}/categorias/${noId}`);

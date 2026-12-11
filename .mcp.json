@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "app-screens": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["app/scripts/screen-graph-mcp.mjs"]
+    }
+  }
+}

@@ -1,0 +1,160 @@
+@use '@sass/variables' as *
+
+.compra__container
+    display: grid
+    grid-template-columns: 7fr minmax(350px, 1fr)
+    grid-template-areas: 'produtos identificacao' 'produtos resumo' 'produtos offset'
+    column-gap: 20px
+    row-gap: 20px
+
+.compra__produtos
+    grid-area: produtos
+
+.compra__identificacao,
+.compra__resumo
+    border-radius: 20px
+    border: 3px solid $grey-300
+    padding: 20px 35px
+
+.compra__identificacao
+    display: grid
+    grid-area: identificacao
+
+.compra__login
+    text-align: center
+    margin: 10px 0
+
+.compra__resumo
+    display: grid
+    row-gap: 15px
+    grid-area: resumo
+    background: $grey-900
+    border-color: $grey-900
+
+    .compra__title
+        color: $primary-color
+
+        i
+            color: $white
+
+.compra__quantidade
+    font-size: 0.9rem
+    color: $white
+
+.compra__total
+    font-size: 1.5rem
+    font-weight: 900
+    color: $primary-color
+
+.compra__title
+    font-size: 1.25rem
+    font-weight: 900
+    color: $black
+    margin-bottom: 10px
+
+    i
+        color: $primary-color
+
+.compra__list
+    display: grid
+    row-gap: 30px
+    align-content: start
+    height: 350px
+    overflow: auto
+    border: 3px solid $grey-300
+    border-radius: 20px
+    padding: 20px 35px
+
+.compra__item
+    display: grid
+    grid-template-columns: 1fr 3fr repeat(3, 2fr)
+    grid-template-areas: 'img title preco_label quantidade_label total_label' 'img pacote preco quantidade total' 'img apagar preco quantidade total'
+    align-content: start
+    align-items: center
+    column-gap: 20px
+
+    .produto__media
+        grid-area: img
+        min-width: 80px
+        margin-top: 0
+
+    .produto__title
+        grid-area: title
+        justify-self: start
+        color: $grey-700
+        margin: 0
+
+    .produto__quantidade
+        grid-area: auto
+        width: 80px
+        justify-self: center
+        background: transparent
+        border: 2px solid $grey-400
+        padding: 2px 18px
+
+    .produto__numero
+        color: $black
+
+    .produto__preco
+        justify-self: center
+        font-size: 1.25rem
+
+    .produto__pacote
+        justify-self: start
+        align-self: start
+
+    .produto__apagar
+        grid-area: apagar
+        position: relative
+        background: transparent
+        border: 0
+        font-family: $font-primary
+        font-weight: 700
+        color: $red-500
+        cursor: pointer
+        justify-self: start
+
+        &:hover
+            text-decoration: underline
+
+    .produto__desatualizado
+        grid-column: 2 / -1
+        color: $red-500
+        font-size: 0.75rem
+        font-weight: 700
+
+.compra__item--desatualizado
+    border: 1px solid $red-500
+    border-radius: 8px
+    padding: 10px
+
+.compra__label
+    grid-area: preco_label
+    font-size: 0.75rem
+    font-weight: 700
+    color: $grey-600
+    text-align: center
+    justify-self: center
+
+.compra__label--quantidade
+    grid-area: quantidade_label
+
+.compra__label--total
+    grid-area: total_label
+
+.compra__form .form__field
+    margin-bottom: 20px
+
+.compra__produtos--guest
+    .compra__item
+        grid-template-columns: 1fr 5fr 1fr
+        grid-template-areas: "img title quantidade_label" "img pacote quantidade" "img apagar quantidade"
+
+.compra__item--brinde .produto__pacote
+    color: $success-color
+    font-weight: 700
+
+.compra__brinde-hint
+    margin-top: 10px
+    font-size: 0.85rem
+    color: $grey-600

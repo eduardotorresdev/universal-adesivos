@@ -1,0 +1,34 @@
+# The app stack: the single Laravel app in api/, serving BOTH the website and the
+# JSON API consumed by the Expo app. No fixed container_name: Compose namespaces
+# containers by project, so this stack runs per-worktree (project ua-<hash>, set by
+# .superset/setup.sh) without colliding with the main repo or other worktrees. Host
+# ports come from api/.env (the Compose --project-directory). Laravel reads the same
+# .env and connects to db:3306 internally, regardless of the host-published DB_PORT.
+services:
+  app:
+    build:
+      context: ./docker/apache
+    volumes:
+      - .:/var/www/html
+      - ./docker/000-default.conf:/etc/apache2/sites-available/000-default.conf
+      - ./docker/php.ini:/usr/local/etc/php/php.ini
+    depends_on:
+      - db
+    ports:
+      - ${APP_PORT-8081}:80
+      - ${VITE_PORT-5173}:5173
+  adminer:
+    image: adminer
+    depends_on:
+      - db
+    ports:
+      - ${ADMINER_PORT-8080}:8080
+  db:
+    image: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: docker
+      MYSQL_USER: docker
+      MYSQL_PASSWORD: docker
+    ports:
+      - ${DB_HOST_PORT-33061}:3306

@@ -1,0 +1,11 @@
+{
+  "setup": [
+    "./scripts/setup.sh"
+  ],
+  "teardown": [
+    "./scripts/teardown.sh"
+  ],
+  "run": [
+    "./scripts/run.sh"
+  ]
+}

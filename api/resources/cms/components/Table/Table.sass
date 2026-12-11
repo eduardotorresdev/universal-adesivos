@@ -1,0 +1,112 @@
+@use '@sass/responsive' as *
+@use '@sass/variables' as *
+
+.table__wrap
+    display: flex
+    flex-direction: column
+
+.table__header
+    display: flex
+    justify-content: space-between
+    margin-bottom: 20px
+
+.table__head
+    font-weight: bold
+
+.table__footer
+    & > div
+        border: 1px solid #ccc
+        border-radius: 10px
+        padding: 10px 15px
+        margin: 20px 0
+
+.table__row
+    display: flex
+    align-items: center
+    padding: 5px 10px
+    border-bottom: 1px solid #ccc
+
+.table__item
+    flex: 1 1 100%
+    padding: 0 10px
+
+.table__skeleton
+    width: 95%
+    height: 35px
+    background-color: rgb(237,237,237)
+    background-image: linear-gradient(90deg, rgba(237,237,237,1) 40%, rgba(246,246,246,1) 50%, rgba(237,237,237,1) 60%)
+    background-size: 300% 100%
+    background-position: right center
+    border-radius: 6px
+    animation-name: skeleton
+    animation-duration: 1.25s
+    animation-timing-function: linear
+    animation-iteration-count: infinite
+
+.table__pagination
+    display: grid
+    grid-auto-flow: column
+    column-gap: 5px
+    align-items: center
+    flex: 1 0 auto
+
+    span
+        padding: 0 15px
+
+.table__action
+    margin: 0 10px
+
+.table__alert
+    background: $info-color
+    color: $white
+    border-radius: 10px
+    padding: 15px 20px
+    margin: 10px 0
+
+@keyframes skeleton
+    from
+        background-position: right center
+
+    to
+        background-position: left center
+
+@include medium
+    .table__header
+        flex-direction: column
+        align-items: center
+
+    .table__search
+        margin-top: 10px
+
+    .table__head
+        border-top: 3px solid #eee
+
+    .table__footer
+        & > div div
+            display: inline-flex
+            text-align: center
+            justify-content: center
+
+    .table__pagination
+        margin-top: 10px
+
+    .table__item
+        width: 100%
+        padding: 5px 0
+
+        &:not(:last-child)
+            border-bottom: 1px solid #ccc
+
+    .table__row
+        flex-direction: column
+        padding: 10px 0
+        border-bottom: 3px solid #eee
+
+@include small
+    .table__header
+        display: grid
+        row-gap: 10px
+
+    .table__item
+        width: 100% !important
+        padding: 6px 0 !important

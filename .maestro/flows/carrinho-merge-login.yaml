@@ -1,0 +1,118 @@
+# Merge do carrinho no login (o caso de risco da #66, fiação real app↔api):
+# convidado adiciona um item no buffer → faz login → o buffer funde no carrinho do
+# servidor e a linha sobrevive (vem do servidor agora) → logout esvazia o buffer.
+# Valida a ponta que o jest-mock não cobre: token, headers e shape real do POST
+# /api/carrinhos/sincronizacoes (#65).
+# Pré-requisitos: produto 765 no seed; cliente user3@example.com (senha "password").
+appId: com.universaladesivos.app
+env:
+  EMAIL: user3@example.com
+  SENHA: password
+  PRODUTO_ID: "765"
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- runFlow: ../subflows/dismiss-open-with-app.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# 1) Convidado adiciona um item ao carrinho (buffer local).
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+- openLink: app://produto/${PRODUTO_ID}
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Cód. ${PRODUTO_ID}"
+    timeout: 30000
+- tapOn: "Adicionar"
+- extendedWaitUntil:
+    visible: "Finalizar compra"
+    timeout: 15000
+- assertVisible:
+    id: "cart-row-${PRODUTO_ID}"
+
+# 2) Login real. Como convidado, o account-cta ("Entrar") vai DIRETO ao login
+#    (sem menu de conta) — ver index.tsx onAvatar.
+- tapOn: "Início"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 15000
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 15000
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- runFlow: ../subflows/dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# 3) Carrinho logado vem do servidor — o item do buffer fundiu e sobrevive.
+- openLink: app://carrinho
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible:
+      id: "cart-row-${PRODUTO_ID}"
+    timeout: 15000
+
+# 4) Logout → buffer recomeça vazio (não copia do servidor).
+- tapOn: "Início"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 15000
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-logout"
+    timeout: 10000
+- tapOn:
+    id: "conta-logout"
+- extendedWaitUntil:
+    visible: "Entrar novamente"
+    timeout: 15000
+
+# Reentra como convidado → carrinho vazio (buffer zerado no logout).
+# (A tela de logout JÁ traz o "login-guest"; "Entrar novamente" é só o label do submit.)
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+- openLink: app://carrinho
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Seu carrinho está vazio"
+    timeout: 15000

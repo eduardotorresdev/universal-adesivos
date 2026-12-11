@@ -1,0 +1,85 @@
+@use '@sass/variables' as *
+
+#vanilla-toast-container
+    text-align: center
+    bottom: auto
+    top: 35px
+    left: 0px
+    right: 0px
+    position: fixed
+    pointer-events: none
+
+#vanilla-toast
+    position: relative
+    display: none
+    cursor: pointer
+    border-radius: 4px
+    padding: 20px
+    margin-left: 15px
+    margin-right: 15px
+    margin-bottom: 30px
+    overflow: hidden
+
+    background: #fff
+    color: $grey-700
+    font-family: $font-primary
+    font-size: 0.875rem
+    box-shadow: 0 5px 10px 0 rgba(0,0,0,0.3)
+
+    &::after
+        content: ''
+        display: block
+        position: absolute
+        bottom: 0
+        left: 0
+        background: $grey-500
+        width: 100%
+        height: 5px
+        animation-name: progress
+        animation-duration: 4s
+        animation-iteration-count: 1
+        animation-timing-function: ease
+        animation-fill-mode: forwards
+
+    &-text
+        display: inline
+
+    &-close-button
+        display: none
+        margin-left: 15px
+        font-size: 15px
+
+    &.success
+        &::after
+            background: $success-color
+
+        &::before
+            content: '✅ '
+
+    &.info
+        &::after
+            background: $info-color
+
+        &::before
+            content: '*️⃣ '
+
+    &.warning
+        &::after
+            background: $warning-color
+
+        &::before
+            content: '⚠ '
+
+    &.error
+        &::after
+            background: $danger-color
+
+        &::before
+            content: '❌ '
+
+@keyframes progress
+    from
+        width: 100%
+
+    to
+        width: 0%

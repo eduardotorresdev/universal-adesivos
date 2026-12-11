@@ -1,0 +1,26 @@
+# Credencial inválida → erro inline e permanece na tela de login.
+appId: com.universaladesivos.app
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+- tapOn:
+    id: "login-email"
+- inputText: "naoexiste@example.com"
+- tapOn:
+    id: "login-senha"
+- inputText: "senhaerrada"
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+
+# Mostra o erro e segue no login (não navegou para as tabs).
+- extendedWaitUntil:
+    visible:
+      id: "login-error"
+    timeout: 20000
+- assertVisible: "Ir para o catálogo"

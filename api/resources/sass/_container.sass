@@ -1,0 +1,24 @@
+@use 'responsive' as *
+
+.container
+    max-width: 1366px
+    width: 100%
+    margin: 0 auto
+    box-sizing: border-box
+
+@include largest
+    .container
+        max-width: 1280px
+
+@include larger
+    .container
+        max-width: 1152px
+
+@include large
+    .container
+        max-width: 960px
+
+@include medium
+    .container
+        max-width: none
+        padding: 0 5%

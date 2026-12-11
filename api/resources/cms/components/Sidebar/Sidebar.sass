@@ -1,0 +1,157 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.sidebar
+    display: grid
+    grid-template-columns: 1fr
+    row-gap: 60px
+    justify-items: center
+    align-content: start
+    padding: 60px 0
+    user-select: none
+
+.sidebar__scroll
+    background: $grey-900
+    min-height: 100vh
+
+    .scrollbar
+        border-radius: 8px
+    
+    .scrollbar-container
+        opacity: .5
+
+.scrollarea:hover .scrollbar-container
+    opacity: 1
+
+.sidebar__logo
+    max-width: 150px
+
+.sidebar__list
+    display: grid
+    grid-template-columns: 1fr
+    row-gap: 20px
+    align-content: start
+    width: 100%
+    box-sizing: border-box
+    padding: 0 20px
+
+.sidebar__item
+    display: inline-flex
+    flex-wrap: wrap
+    width: 100%
+    background: transparent
+    font-size: 0.9rem
+    color: $white
+    cursor: pointer
+    box-sizing: border-box
+    border-radius: 40px
+    transition: all 150ms ease
+
+    &:hover
+        background: $black
+        color: $primary-color
+
+        .sidebar__link
+            color: $primary-color
+
+.sidebar__item--active,
+.sidebar__item--active .sidebar__link
+    background: $black
+    color: $primary-color
+        
+    .sidebar__sublist
+        height: auto
+
+    .sidebar__icon--list
+        transform: rotate(180deg)
+
+.sidebar__item--dropdown
+    padding: 20px 25px
+
+    &:hover
+        color: $primary-color
+
+        .sidebar__link
+            color: $grey-500
+
+.sidebar__link
+    display: inline-flex
+    justify-content: flex-start
+    width: 100%
+    color: $white
+    border-radius: 40px
+    padding: 20px 25px
+
+.sidebar__sublist
+    width: 100%
+    height: 0px
+    overflow: hidden
+    transition: height 0.3s ease
+
+    .sidebar__item
+        &:first-child
+            margin-top: 15px
+
+        &:hover
+            color: $primary-color
+
+            .sidebar__link
+                color: $primary-color
+
+    .sidebar__link
+        display: inline-flex
+        width: 100%
+        align-items: center
+        position: relative
+        color: $grey-500
+        border-radius: 0px
+        padding: 12.5px 25px
+
+        &:before
+            content: ''
+            display: block
+            position: absolute
+            left: 3px
+            background: $grey-500
+            width: 8px
+            height: 8px
+            border-radius: 100%
+
+.sidebar__icon
+    width: 15px
+    margin-right: 10px
+
+.sidebar__icon--list
+    position: absolute
+    right: 30px
+    transition: transform 300ms ease
+
+@include large
+    .sidebar__scroll
+        position: fixed
+        top: 0
+        left: 0
+        z-index: 1
+        max-width: 300px
+        will-change: transform
+        transform: translateX(-100%)
+        transition: transform 500ms ease
+
+    .sidebar
+        padding-top: 80px
+        row-gap: 0px
+
+    .sidebar__scroll--show
+        transform: translateX(0%)
+
+    .sidebar__logo
+        max-width: 130px
+        margin-bottom: 40px
+
+@include smalle
+    .sidebar__scroll
+        width: 80vw
+        max-width: none
+
+    .sidebar__logo
+        display: none

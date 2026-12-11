@@ -1,0 +1,52 @@
+@use '@sass/responsive' as *
+
+.form
+    display: grid
+
+.form--flex
+    display: flex
+    flex-direction: column
+
+.form__group
+    display: flex
+    width: 100%
+    flex-wrap: wrap
+
+    > *
+        flex: 1
+        min-width: 200px
+        margin-bottom: 20px
+        margin-right: 10px
+
+    &--vertical
+        flex-direction: column
+
+    &--between
+        justify-content: space-between
+
+.form__field--0
+    flex: 0
+
+.form__field--2
+    flex: 2
+
+.form__field--4
+    flex: 4
+
+.form__field--6
+    flex: 6
+
+$sizes: 15, 25, 40, 45, 50, 60, 75, 100
+
+@each $size in $sizes
+    .form__field--#{$size}
+        min-width: #{$size - 5}#{'%'}
+
+.form__action
+    justify-self: end
+    margin-top: 30px
+
+@include smaller
+    @each $size in $sizes
+        .form__field--#{$size}
+            min-width: 100%

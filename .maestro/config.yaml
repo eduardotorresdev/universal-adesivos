@@ -1,0 +1,9 @@
+# Configuração do workspace Maestro (E2E do app Expo).
+# Rode com: maestro test .maestro/flows   (ou ./scripts/e2e.sh)
+# Credenciais default = usuário do seed (CLAUDE.md). Sobrescreva com -e EMAIL=… -e SENHA=…
+flows:
+  - flows/*.yaml
+
+env:
+  EMAIL: user3@example.com
+  SENHA: password

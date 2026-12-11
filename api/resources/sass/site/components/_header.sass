@@ -1,0 +1,157 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.header
+    width: 100%
+    background: $white
+
+.header--dark
+    background: $grey-900
+    border-bottom: 4px solid $primary-color
+
+    .header__title
+        color: $grey-300
+
+.header__container.container
+    display: grid
+    grid-template-columns: auto 1fr auto auto auto
+    column-gap: 20px
+    align-items: center
+    padding: 40px 0
+
+.header--condensed
+    .header__container.container
+        padding: 20px 0
+
+    .header__logo
+        max-width: 120px
+
+.header__action
+    justify-self: start
+
+.header__logo
+    max-width: 150px
+
+.header__title
+    grid-column: 4/5
+    font-size: 1.5rem
+    font-weight: 900
+    color: $primary-color
+    justify-self: end
+
+.header__input
+    margin: 0
+
+    .input__field
+        background: $grey-250
+        outline: 2px solid transparent
+
+        &:focus-visible
+            outline-color: $primary-color
+
+.header__busca
+    position: relative
+    margin: 0 10px
+
+.header__search
+    position: absolute
+    top: 50%
+    right: 0
+    background: transparent
+    color: $primary-color
+    transform: translate(0, -50%)
+
+    &:hover
+        background: transparent
+        color: $black
+
+.cliente__nome
+    position: absolute
+    bottom: -25px
+    left: 50%
+    transform: translateX(-50%)
+    font-weight: 400
+    font-size: 0.875rem
+    width: 100%
+    text-align: center
+    color: #333
+    pointer-events: none
+
+@include medium
+    .header__container.container
+        grid-template-columns: 1fr auto auto auto
+        column-gap: 30px
+        row-gap: 20px
+        padding: 30px 5% 40px
+
+    .header__busca
+        grid-column: 1/5
+        grid-row: 2/3
+
+    .header__cliente
+        grid-column: 3/4
+
+    .header__carrinho
+        grid-column: 4/5
+        justify-self: end
+
+@include smalle
+    .header__container.container
+        padding: 20px 5%
+
+    .header__carrinho
+        .button-carrinho__label
+            display: none
+
+        .button-carrinho__price
+            width: auto
+            left: auto
+            right: 0
+            transform: translate(0, 100%)
+
+    .header__logo
+        max-width: 100px
+
+    .header__busca
+        margin-top: 20px
+
+    .cliente__atendimento span
+        display: none
+
+@include smaller
+    .header__cliente .cliente__label
+        display: none
+
+
+// Header escuro colado no hero das páginas institucionais: o hero já traz a
+// própria linha de destaque.
+.header--dark:has(+ .pagina__content)
+    border-bottom: 0
+
+    // Só há o botão de voltar: vai para a ponta direita, oposto ao logo.
+    .header__action
+        grid-column: -2 / -1
+        justify-self: end
+
+@include medium
+    // O padding do condensado (20px 0) vence o do medium por especificidade e
+    // zerava a margem lateral: logo e botão colavam na borda da tela.
+    .header--condensed .header__container.container
+        padding: 16px 5%
+
+@include smalle
+    // Header condensado no celular: botão de voltar só com ícone e título menor,
+    // para não estourar a largura.
+    .header--condensed
+        .header__action-label
+            display: none
+
+        .header__container.container
+            column-gap: 12px
+
+        .header__title
+            font-size: 1.125rem
+            white-space: nowrap
+
+            i
+                display: none

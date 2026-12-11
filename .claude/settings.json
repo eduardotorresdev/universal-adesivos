@@ -1,0 +1,6 @@
+{
+  "enabledMcpjsonServers": ["app-screens"],
+  "permissions": {
+    "allow": ["mcp__app-screens"]
+  }
+}

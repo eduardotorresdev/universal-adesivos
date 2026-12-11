@@ -1,0 +1,70 @@
+@use '@sass/variables' as *
+
+h2.title
+    font-size: 2rem
+    font-weight: bold
+    color: $grey-700
+    margin: 20px 0
+
+    &::after
+        content: ''
+        display: block
+        width: 150px
+        height: 10px
+        background: $primary-color
+        border-radius: 20px
+        margin-top: 5px
+
+h4.title
+    display: inline-flex
+    font-size: 1.5rem
+    font-weight: bold
+    color: $grey-700
+    margin: 40px 0
+
+    &::before
+        content: ''
+        display: block
+        width: 8px
+        height: 28px
+        background: $primary-color
+        border-radius: 20px
+        margin-right: 15px
+
+h5.title
+    font-size: 1rem
+    font-weight: bold
+
+.title
+    position: relative
+
+    &::after
+        opacity: 0
+        pointer-events: none
+
+.title--loading:after
+    content: ''
+    position: absolute
+    top: 0
+    left: 0
+    display: block
+    width: 100%
+    height: 100%
+    opacity: 1
+    pointer-events: all
+    border-radius: 8px
+    background-color: rgb(237,237,237)
+    background-image: linear-gradient(90deg, rgba(237,237,237,1) 40%, rgba(246,246,246,1) 50%, rgba(237,237,237,1) 60%)
+    background-size: 300% 100%
+    background-position: right center
+    animation-name: skeleton
+    animation-duration: 1s
+    animation-timing-function: linear
+    animation-iteration-count: infinite
+
+@keyframes skeleton
+    from
+        background-position: right center
+
+    to
+        background-position: left center

@@ -1,0 +1,186 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// ---------------------------------------------------------------------------
+// Listagem
+// ---------------------------------------------------------------------------
+.brindes__prioridade
+    display: inline-flex
+    align-items: center
+    gap: 10px
+
+.brindes__prioridade-valor
+    min-width: 20px
+    text-align: center
+    font-weight: 700
+    font-size: 1rem
+    color: $grey-800
+
+.brindes__prioridade-steps
+    display: flex
+    flex-direction: column
+
+.brindes__prioridade-btn
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 26px
+    height: 20px
+    border: 1px solid $grey-400
+    background: $white
+    color: $grey-600
+    cursor: pointer
+    font-size: 0.65rem
+    padding: 0
+    transition: background 120ms ease, color 120ms ease
+
+    &:first-child
+        border-radius: 6px 6px 0 0
+        border-bottom: 0
+
+    &:last-child
+        border-radius: 0 0 6px 6px
+
+    &:hover:not(:disabled)
+        background: rgba($primary-color, 0.1)
+        color: $primary-color
+
+    &:disabled
+        opacity: 0.4
+        cursor: not-allowed
+
+.brindes__page-header
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: 16px
+    flex-wrap: wrap
+    margin-bottom: 24px
+
+.brindes__page-header p
+    margin: 6px 0 0
+    color: $grey-600
+    max-width: 60ch
+
+.brindes__form-hint
+    margin: 0 0 8px
+    color: $grey-600
+    font-size: 0.82rem
+    display: flex
+    gap: 8px
+
+    &::before
+        content: 'ⓘ'
+        color: $primary-color
+        font-weight: 700
+
+// ---------------------------------------------------------------------------
+// Cadastro guiado (passos)
+// ---------------------------------------------------------------------------
+.brindes__form
+    max-width: 720px
+    gap: 8px
+
+.brindes__step
+    padding: 8px 0 20px
+    border-bottom: 1px solid $grey-300
+
+.brindes__step-head
+    display: flex
+    align-items: flex-start
+    gap: 12px
+    margin-bottom: 16px
+
+    h4
+        margin: 0
+        font-size: 1.02rem
+        font-weight: 700
+        color: $grey-800
+
+    p
+        margin: 2px 0 0
+        font-size: 0.82rem
+        color: $grey-600
+
+.brindes__step-num
+    flex-shrink: 0
+    width: 28px
+    height: 28px
+    border-radius: 50%
+    background: $primary-color
+    color: $white
+    font-weight: 700
+    font-size: 0.9rem
+    display: inline-flex
+    align-items: center
+    justify-content: center
+
+.brindes__condicao-seg
+    display: grid
+    grid-template-columns: repeat(3, 1fr)
+    gap: 12px
+    margin-bottom: 18px
+
+    @include small
+        grid-template-columns: 1fr
+
+.brindes__condicao-card
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 4px
+    text-align: left
+    padding: 14px
+    border: 1.5px solid $grey-400
+    border-radius: 10px
+    background: $white
+    cursor: pointer
+    transition: border-color 120ms ease, background 120ms ease
+
+    svg
+        color: $grey-500
+        font-size: 1.05rem
+        margin-bottom: 4px
+
+    strong
+        font-size: 0.95rem
+        color: $grey-800
+
+    span
+        font-size: 0.76rem
+        color: $grey-600
+
+    &:hover
+        border-color: $grey-500
+
+.brindes__condicao-card--active
+    border-color: $primary-color
+    background: rgba($primary-color, 0.06)
+
+    svg, strong
+        color: $primary-color
+
+.brindes__regras
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 16px 24px
+    align-items: start
+
+    @include small
+        grid-template-columns: 1fr
+
+.brindes__config-ativo
+    display: flex
+    flex-direction: column
+    gap: 4px
+    margin-top: 18px
+
+    small
+        color: $grey-600
+        font-size: 0.78rem
+
+.brindes__form-acoes
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 20px

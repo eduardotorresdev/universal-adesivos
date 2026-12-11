@@ -1,0 +1,282 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Gate: não sobe para prod sem Pest + vitest + build verdes.
+  test:
+    uses: ./.github/workflows/web.yml
+    secrets: inherit
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: ./api
+    steps:
+    - uses: actions/checkout@v4
+    - name: Validate composer.json and composer.lock
+      run: composer validate --strict
+    - name: Cache Composer packages
+      id: composer-cache
+      uses: actions/cache@v4
+      with:
+        path: vendor
+        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-php-
+    - name: Configure PHP 8.2
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+    - name: Install composer dependencies
+      run: composer install --no-dev --prefer-dist --no-progress --optimize-autoloader
+
+    - name: Env configuration
+      run: |
+        set -euo pipefail
+        # Só para o build (o rsync não leva o .env; o do servidor é o que vale).
+        cat > .env <<'ENV'
+        APP_NAME="Universal Adesivos"
+        APP_ENV=local
+        APP_KEY=
+        APP_DEBUG=true
+        APP_URL=https://universaladesivos.com.br
+        VITE_API_URL=https://universaladesivos.com.br/api
+        SENTRY_LARAVEL_DSN=https://ef0ff225830f3954d93feb3e49e623d1@o4506892661751808.ingest.us.sentry.io/4511541901721600
+        VITE_SENTRY_DSN=https://623fd58457be49f6e4919f16b161a33a@o4506892661751808.ingest.us.sentry.io/4511541903294464
+        LOG_CHANNEL=stack
+        LOG_DEPRECATIONS_CHANNEL=null
+        LOG_LEVEL=debug
+        DB_CONNECTION=mysql
+        DB_PORT=3306
+        CACHE_DRIVER=database
+        FILESYSTEM_DISK=public
+        QUEUE_CONNECTION=database
+        BROADCAST_DRIVER=pusher
+        SESSION_DRIVER=database
+        SESSION_LIFETIME=120
+        MAIL_MAILER=smtp
+        MAIL_HOST=mail.universaladesivos.com.br
+        MAIL_PORT=587
+        MAIL_USERNAME=nao-responder@universaladesivos.com.br
+        MAIL_ENCRYPTION=tls
+        MAIL_FROM_ADDRESS=nao-responder@universaladesivos.com.br
+        MAIL_EHLO_DOMAIN=https://qa.universaladesivos.com.br
+        MAIL_FROM_NAME="${APP_NAME}"
+        PUSHER_APP_ID=1487911
+        PUSHER_APP_KEY=17e2e73683ceae434217
+        ENV
+        rm .env.example
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'yarn'
+        cache-dependency-path: api/yarn.lock
+    - name: Install node dependencies
+      run: yarn install --prefer-offline --frozen-lockfile
+    - name: Compile assets
+      run: yarn build
+
+    # O SSH do HostGator derruba conexões em rajadas (cPHulk). A action de SSH
+    # não tem retry, e duas tentativas com 45s já deixaram o site em manutenção
+    # (run 36931235017). Aqui usamos o ssh do runner num loop com backoff.
+    - name: Setup SSH
+      env:
+        KEY: ${{ secrets.PROD_DEPLOY_KEY }}
+        PASS: ${{ secrets.PROD_DEPLOY_PASS }}
+      run: |
+        set -euo pipefail
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "$KEY" > ~/.ssh/prod_key
+        chmod 600 ~/.ssh/prod_key
+        ssh-keygen -p -q -P "$PASS" -N '' -f ~/.ssh/prod_key
+
+    # Backup do banco antes de qualquer migrate (há migrations de dados só de ida).
+    # Fica no servidor, fora do docroot, em ~/backups (mantém os 10 mais novos).
+    # Falhou o dump: o deploy para aqui, antes da manutenção.
+    - name: Backup do banco
+      env:
+        HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+        PORT: ${{ secrets.PROD_DEPLOY_PORT }}
+        USER_: ${{ secrets.PROD_DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.PROD_DEPLOY_PATH }}
+      run: |
+        set -uo pipefail
+        cat > "$RUNNER_TEMP/backup.sh" <<'EOF'
+        set -eo pipefail
+        umask 077 # dump tem dados de clientes
+        env_val() { grep -m1 "^$1=" "$2/.env" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
+        mkdir -p ~/backups && chmod 700 ~/backups
+        out=~/backups/db-$(date +%Y%m%d-%H%M%S).sql.gz
+        MYSQL_PWD="$(env_val DB_PASSWORD "$1")" mysqldump --single-transaction --no-tablespaces \
+          -h "$(env_val DB_HOST "$1")" -u "$(env_val DB_USERNAME "$1")" "$(env_val DB_DATABASE "$1")" | gzip > "$out"
+        [ "$(gzip -dc "$out" | tail -c 200 | grep -c 'Dump completed')" -ge 1 ] || { echo "dump incompleto: $out"; exit 1; }
+        ls -1t ~/backups/db-*.sql.gz | tail -n +11 | xargs -r rm --
+        ls -lh "$out"
+        EOF
+        for wait in 0 20 40 60 90 120; do
+          [ "$wait" -gt 0 ] && { echo "SSH caiu; nova tentativa em ${wait}s"; sleep "$wait"; }
+          ssh -i ~/.ssh/prod_key -p "${PORT:-22}" \
+            -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new \
+            "$USER_@$HOST" bash -s -- "$DEPLOY_PATH" < "$RUNNER_TEMP/backup.sh"
+          code=$?
+          [ "$code" -eq 0 ] && exit 0
+          [ "$code" -ne 255 ] && { echo "::error::backup do banco falhou (exit ${code}); deploy cancelado"; exit "$code"; }
+        done
+        echo "::error::SSH indisponível para o backup; deploy cancelado"
+        exit 1
+
+    # Manutenção durante o rsync + migrate: evita servir código novo contra
+    # schema antigo (ex.: pedidos.status_id → status). Se o post-deploy falhar
+    # o site fica em manutenção de propósito, até alguém olhar. Se o que falhar
+    # for o rsync (o SSH do HostGator recusa conexões de forma intermitente),
+    # nada de código novo chegou: tenta de novo e, persistindo, tira da manutenção.
+    - name: Maintenance on
+      uses: garygrossgarten/github-action-ssh@release
+      with:
+        command: cd ${{ secrets.PROD_DEPLOY_PATH }} && /opt/cpanel/ea-php82/root/usr/bin/php artisan down --retry=60
+        host: ${{ secrets.PROD_DEPLOY_HOST }}
+        username: ${{ secrets.PROD_DEPLOY_USER }}
+        passphrase: ${{ secrets.PROD_DEPLOY_PASS }}
+        privateKey: ${{ secrets.PROD_DEPLOY_KEY }}
+
+    - name: Deploy
+      id: rsync1
+      continue-on-error: true
+      uses: burnett01/rsync-deployments@5.1
+      with:
+        # Sem --delete: prod tem arquivos só-servidor (storage/ com uploads,
+        # demo.apk, legado/) que não podem sumir. Os excludes protegem o .env
+        # do servidor e o que o cPanel gera (backups de .htaccess, .user.ini).
+        switches: >-
+          -avzr
+          --exclude=node_modules
+          --exclude=.env
+          --exclude=/.htaccess.*
+          --exclude=/.user.ini
+          --exclude=/.well-known
+          --exclude=vendor/sentry/sentry-laravel/CLAUDE.md
+        path: api/
+        remote_path: ${{ secrets.PROD_DEPLOY_PATH }}
+        remote_host: ${{ secrets.PROD_DEPLOY_HOST }}
+        remote_port: ${{ secrets.PROD_DEPLOY_PORT }}
+        remote_user: ${{ secrets.PROD_DEPLOY_USER }}
+        remote_key: ${{ secrets.PROD_DEPLOY_KEY }}
+        remote_key_pass: ${{ secrets.PROD_DEPLOY_PASS }}
+
+    - name: Wait before rsync retry
+      if: steps.rsync1.outcome == 'failure'
+      run: sleep 45
+
+    - name: Deploy (retry)
+      id: rsync2
+      if: steps.rsync1.outcome == 'failure'
+      uses: burnett01/rsync-deployments@5.1
+      with:
+        # Sem --delete: prod tem arquivos só-servidor (storage/ com uploads,
+        # demo.apk, legado/) que não podem sumir. Os excludes protegem o .env
+        # do servidor e o que o cPanel gera (backups de .htaccess, .user.ini).
+        switches: >-
+          -avzr
+          --exclude=node_modules
+          --exclude=.env
+          --exclude=/.htaccess.*
+          --exclude=/.user.ini
+          --exclude=/.well-known
+          --exclude=vendor/sentry/sentry-laravel/CLAUDE.md
+        path: api/
+        remote_path: ${{ secrets.PROD_DEPLOY_PATH }}
+        remote_host: ${{ secrets.PROD_DEPLOY_HOST }}
+        remote_port: ${{ secrets.PROD_DEPLOY_PORT }}
+        remote_user: ${{ secrets.PROD_DEPLOY_USER }}
+        remote_key: ${{ secrets.PROD_DEPLOY_KEY }}
+        remote_key_pass: ${{ secrets.PROD_DEPLOY_PASS }}
+
+    # Idempotente (ensure_env/migrate/permissions:generate/FiltroSeeder/up):
+    # seguro repetir. Só repete em falha de conexão (exit 255 do ssh); se o
+    # comando remoto falhar (ex.: migration quebrada), para na hora e o site
+    # fica em manutenção de propósito, até alguém olhar. Não sobe o site sem
+    # o migrate: código novo contra schema antigo é pior que a manutenção.
+    - name: Post Deploy
+      env:
+        HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+        PORT: ${{ secrets.PROD_DEPLOY_PORT }}
+        USER_: ${{ secrets.PROD_DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.PROD_DEPLOY_PATH }}
+      run: |
+        set -uo pipefail
+        cat > "$RUNNER_TEMP/post-deploy.sh" <<'EOF'
+        set -e
+        cd "$1"
+        ensure_env() {
+          key="$1"
+          value="$2"
+          if grep -q "^${key}=" .env; then
+            sed -i "s|^${key}=.*|${key}=${value}|" .env
+          else
+            printf '\n%s=%s\n' "$key" "$value" >> .env
+          fi
+        }
+        ensure_env APP_ENV production
+        ensure_env APP_DEBUG false
+        ensure_env MAIL_EHLO_DOMAIN universaladesivos.com.br
+        ensure_env SENTRY_LARAVEL_DSN https://ef0ff225830f3954d93feb3e49e623d1@o4506892661751808.ingest.us.sentry.io/4511541901721600
+        make post-deploy
+        /opt/cpanel/ea-php82/root/usr/bin/php artisan up
+        EOF
+        # ~12 min no total entre tentativas.
+        for wait in 0 20 40 60 90 120 180 240; do
+          [ "$wait" -gt 0 ] && { echo "SSH caiu; nova tentativa em ${wait}s"; sleep "$wait"; }
+          ssh -i ~/.ssh/prod_key -p "${PORT:-22}" \
+            -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new \
+            -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            "$USER_@$HOST" bash -s -- "$DEPLOY_PATH" < "$RUNNER_TEMP/post-deploy.sh"
+          code=$?
+          [ "$code" -eq 0 ] && exit 0
+          if [ "$code" -ne 255 ]; then
+            echo "::error::post-deploy falhou no servidor (exit ${code}); site segue em manutenção"
+            exit "$code"
+          fi
+        done
+        echo "::error::SSH indisponível após todas as tentativas; site segue em manutenção. Rode 'make post-deploy && php artisan up' no servidor."
+        exit 1
+
+    - name: Smoke test
+      run: |
+        set -euo pipefail
+        for path in / /api/produtos /admin /login; do
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -m 30 --retry 3 --retry-delay 5 \
+                 "https://universaladesivos.com.br${path}")
+          echo "GET ${path} -> ${code}"
+          case "$code" in
+            2*|3*) ;;
+            *) echo "::error::Produção respondeu ${code} em ${path}"; exit 1 ;;
+          esac
+        done
+
+    # Só quando o rsync falhou nas duas tentativas: nenhum código novo foi
+    # aplicado com sucesso, então o site não deve ficar em manutenção.
+    - name: Maintenance off (rsync falhou)
+      if: failure() && steps.rsync2.outcome == 'failure'
+      env:
+        HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+        PORT: ${{ secrets.PROD_DEPLOY_PORT }}
+        USER_: ${{ secrets.PROD_DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.PROD_DEPLOY_PATH }}
+      run: |
+        set -uo pipefail
+        for wait in 0 20 40 60 90 120 180 240; do
+          [ "$wait" -gt 0 ] && { echo "SSH caiu; nova tentativa em ${wait}s"; sleep "$wait"; }
+          ssh -i ~/.ssh/prod_key -p "${PORT:-22}" \
+            -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new \
+            "$USER_@$HOST" "cd '$DEPLOY_PATH' && /opt/cpanel/ea-php82/root/usr/bin/php artisan up" && exit 0
+        done
+        echo "::error::Não consegui tirar o site da manutenção; rode 'php artisan up' no servidor."
+        exit 1

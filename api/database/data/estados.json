@@ -1,0 +1,110 @@
+{
+    "1": {
+        "nome": "Rondônia",
+        "uf": "RO"
+    },
+    "2": {
+        "nome": "Acre",
+        "uf": "AC"
+    },
+    "3": {
+        "nome": "Amazonas",
+        "uf": "AM"
+    },
+    "4": {
+        "nome": "Roraima",
+        "uf": "RR"
+    },
+    "5": {
+        "nome": "Pará",
+        "uf": "PA"
+    },
+    "6": {
+        "nome": "Amapá",
+        "uf": "AP"
+    },
+    "7": {
+        "nome": "Tocantins",
+        "uf": "TO"
+    },
+    "8": {
+        "nome": "Maranhão",
+        "uf": "MA"
+    },
+    "9": {
+        "nome": "Piauí",
+        "uf": "PI"
+    },
+    "10": {
+        "nome": "Ceará",
+        "uf": "CE"
+    },
+    "11": {
+        "nome": "Rio Grande do Norte",
+        "uf": "RN"
+    },
+    "12": {
+        "nome": "Paraíba",
+        "uf": "PB"
+    },
+    "13": {
+        "nome": "Pernambuco",
+        "uf": "PE"
+    },
+    "14": {
+        "nome": "Alagoas",
+        "uf": "AL"
+    },
+    "15": {
+        "nome": "Sergipe",
+        "uf": "SE"
+    },
+    "16": {
+        "nome": "Bahia",
+        "uf": "BA"
+    },
+    "17": {
+        "nome": "Minas Gerais",
+        "uf": "MG"
+    },
+    "18": {
+        "nome": "Espírito Santo",
+        "uf": "ES"
+    },
+    "19": {
+        "nome": "Rio de Janeiro",
+        "uf": "RJ"
+    },
+    "20": {
+        "nome": "São Paulo",
+        "uf": "SP"
+    },
+    "21": {
+        "nome": "Paraná",
+        "uf": "PR"
+    },
+    "22": {
+        "nome": "Santa Catarina",
+        "uf": "SC"
+    },
+    "23": {
+        "nome": "Rio Grande do Sul",
+        "uf": "RS"
+    },
+    "24": {
+        "nome": "Mato Grosso do Sul",
+        "uf": "MS"
+    },
+    "25": {
+        "nome": "Mato Grosso",
+        "uf": "MT"
+    },
+    "26": {
+        "nome": "Goiás",
+        "uf": "GO"
+    },
+    "27": {
+        "nome": "Distrito Federal",
+        "uf": "DF"
+    }
+}

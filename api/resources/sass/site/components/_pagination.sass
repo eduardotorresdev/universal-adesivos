@@ -1,0 +1,67 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+.pagination
+    display: flex
+    justify-content: center
+    width: 100%
+    margin: 20px 0
+
+.pagination__list
+    display: grid
+    grid-auto-flow: column
+    column-gap: 15px
+
+.pagination__link
+    display: inline-flex
+    justify-content: center
+    align-items: center
+    height: 40px
+    background: $primary-color
+    font-weight: 700
+    color: $white
+    border-radius: 25px
+    box-sizing: border-box
+    padding: 10px 15px
+    transition: all 150ms ease
+
+    &:hover
+        background: $black
+        color: $primary-color
+
+.pagination__link--page
+    width: 40px
+
+.pagination__nav--active .pagination__link
+    background: $black
+    color: $primary-color
+
+.pagination__nav--disabled
+    filter: grayscale(1)
+    opacity: 0.8
+    pointer-events: none
+
+.pagination__nav--dots .pagination__link
+    background: $grey-300
+    color: $primary-color
+
+.pagination__nav--prev i
+    margin-right: 5px
+
+.pagination__nav--next i
+    margin-left: 5px
+
+@include medium
+    .pagination__list
+        width: 100%
+
+    .pagination__nav
+        display: none
+
+    .pagination__nav--prev
+        display: block
+        justify-self: start
+
+    .pagination__nav--next
+        display: block
+        justify-self: end

@@ -1,0 +1,64 @@
+# Recomendação real do servidor no carrinho (#94, ADR 0012): produto-gatilho entra no
+# carrinho → seção "Clientes também compraram" aparece com o produto que o servidor
+# recomendou (rank+rotação, sem mock no app) → tap "adicionar" no card → vira
+# "Adicionado" e o item entra no carrinho de verdade.
+# Pré-requisitos:
+# - produto 765 existe no seed baseline (gatilho — mesmo produto do carrinho-convidado).
+# - ≥1 regra de Recomendação ATIVA cadastrada (CMS ou tinker) recomendando RECOMENDADO_ID,
+#   ex.: gatilho_tipo=global, produto_recomendado_id=RECOMENDADO_ID, ativo=true (uma regra
+#   global dispara para qualquer produto no carrinho).
+# - build Release com os testIDs desta seção (cross-sell-section/cross-sell-item-*) — são
+#   novos, exigem rebuild (ver memory maestro-e2e-local).
+appId: com.universaladesivos.app
+env:
+  PRODUTO_ID: "765"
+  RECOMENDADO_ID: "7"
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- runFlow: ../subflows/dismiss-open-with-app.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# Entra como visitante (sem login) → tabs disponíveis.
+- tapOn:
+    id: "login-guest"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Adiciona o produto-gatilho ao carrinho pela tela de produto (deep link).
+- openLink: app://produto/${PRODUTO_ID}
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Cód. ${PRODUTO_ID}"
+    timeout: 30000
+- tapOn: "Adicionar"
+- extendedWaitUntil:
+    visible: "Finalizar compra"
+    timeout: 15000
+
+# Seção de Recomendação aparece com o card que o servidor devolveu.
+- extendedWaitUntil:
+    visible:
+      id: "cross-sell-section"
+    timeout: 15000
+- assertVisible:
+    id: "cross-sell-item-${RECOMENDADO_ID}"
+
+# Tap "adicionar" no card → vira "Adicionado" e o item entra no carrinho (fluxo pago normal).
+- tapOn:
+    id: "cross-sell-item-${RECOMENDADO_ID}-add"
+- extendedWaitUntil:
+    visible:
+      id: "cross-sell-item-${RECOMENDADO_ID}-added"
+    timeout: 10000
+- assertVisible:
+    id: "cart-row-${RECOMENDADO_ID}"

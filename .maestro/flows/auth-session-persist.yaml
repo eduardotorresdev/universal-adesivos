@@ -1,0 +1,41 @@
+# Sessão persiste entre cold starts: após login, fechar e reabrir o app entra direto nas tabs.
+appId: com.universaladesivos.app
+env:
+  EMAIL: user3@example.com
+  SENHA: password
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+
+# Login real.
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- runFlow: ../subflows/dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+# Cold start: fecha e reabre SEM limpar estado (mantém SecureStore/AsyncStorage).
+- stopApp
+- launchApp:
+    clearState: false
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+
+# Hidrata a sessão → vai direto p/ as tabs, sem passar pelo login.
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+- assertNotVisible: "Ir para o catálogo"

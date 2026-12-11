@@ -1,0 +1,430 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// ---------------------------------------------------------------------------
+// Listagem
+// ---------------------------------------------------------------------------
+// Coluna "Ações" — lápis e lixeira lado a lado, compactos e alinhados.
+// Sem isso os botões (padding cheio + margin do .table__action) estouram a
+// coluna estreita e empilham em diagonal, vazando a altura da linha.
+.cupons__acoes
+    display: flex
+    align-items: center
+    flex-wrap: nowrap
+    gap: 8px
+
+    .button
+        display: inline-flex
+        align-items: center
+        justify-content: center
+        margin: 0
+        padding: 8px 12px
+        font-size: 0.85rem
+        line-height: 1
+
+.cupons__page-header
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: 16px
+    flex-wrap: wrap
+    margin-bottom: 24px
+
+.cupons__page-header p
+    margin: 6px 0 0
+    color: $grey-600
+    max-width: 60ch
+
+.cupons__empty
+    display: flex
+    flex-direction: column
+    align-items: center
+    text-align: center
+    gap: 8px
+    padding: 48px 24px
+
+    svg
+        font-size: 2rem
+        color: rgba($primary-color, 0.5)
+        margin-bottom: 4px
+
+    h3
+        margin: 0
+        font-size: 1.05rem
+        color: $grey-800
+
+    p
+        margin: 0 0 12px
+        color: $grey-600
+        max-width: 46ch
+        font-size: 0.9rem
+
+// ---------------------------------------------------------------------------
+// Cadastro (abas Dados/Métricas)
+// ---------------------------------------------------------------------------
+.cupons__detalhe-header
+    display: flex
+    align-items: center
+    gap: 12px
+    flex-wrap: wrap
+    margin-bottom: 12px
+
+.cupons__detalhe-cupom
+    display: flex
+    align-items: center
+    gap: 12px
+    flex-wrap: wrap
+    color: $grey-700
+
+.cupons__tabs
+    display: flex
+    gap: 10px
+    margin-bottom: 20px
+    border-bottom: 1px solid $grey-300
+
+.cupons__tab
+    background: transparent
+    border: 0
+    cursor: pointer
+    padding: 10px 16px
+    font-weight: 600
+    color: $grey-600
+    border-bottom: 2px solid transparent
+
+.cupons__tab--active
+    color: $primary-color
+    border-bottom-color: $primary-color
+
+// ---------------------------------------------------------------------------
+// Cadastro guiado (passos + prévia viva) — espelha Recomendações
+// ---------------------------------------------------------------------------
+.cupons__layout
+    display: grid
+    grid-template-columns: minmax(0, 640px) minmax(240px, 320px)
+    gap: 32px
+    align-items: start
+
+    @include small
+        grid-template-columns: 1fr
+
+.cupons__form
+    gap: 8px
+
+.cupons__step
+    padding: 8px 0 20px
+    border-bottom: 1px solid $grey-300
+
+.cupons__step-head
+    display: flex
+    align-items: flex-start
+    gap: 12px
+    margin-bottom: 16px
+
+    h4
+        margin: 0
+        font-size: 1.02rem
+        font-weight: 700
+        color: $grey-800
+
+    p
+        margin: 2px 0 0
+        font-size: 0.82rem
+        color: $grey-600
+
+.cupons__step-num
+    flex-shrink: 0
+    width: 28px
+    height: 28px
+    border-radius: 50%
+    background: $primary-color
+    color: $white
+    font-weight: 700
+    font-size: 0.9rem
+    display: inline-flex
+    align-items: center
+    justify-content: center
+
+.cupons__tipo-seg
+    display: grid
+    grid-template-columns: repeat(2, 1fr)
+    gap: 12px
+    margin-bottom: 18px
+
+    @include small
+        grid-template-columns: 1fr
+
+.cupons__tipo-card
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 4px
+    text-align: left
+    padding: 14px
+    border: 1.5px solid $grey-400
+    border-radius: 10px
+    background: $white
+    cursor: pointer
+    transition: border-color 120ms ease, background 120ms ease
+
+    svg
+        color: $grey-500
+        font-size: 1.05rem
+        margin-bottom: 4px
+
+    strong
+        font-size: 0.95rem
+        color: $grey-800
+
+    span
+        font-size: 0.76rem
+        color: $grey-600
+
+    &:hover
+        border-color: $grey-500
+
+.cupons__tipo-card--active
+    border-color: $primary-color
+    background: rgba($primary-color, 0.06)
+
+    svg, strong
+        color: $primary-color
+
+.cupons__preview
+    position: sticky
+    top: 24px
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 10px
+    padding: 20px
+    background: $grey-250
+    border: 1px dashed $grey-400
+    border-radius: 10px
+
+.cupons__preview-rotulo
+    font-size: 0.78rem
+    font-weight: 700
+    text-transform: uppercase
+    letter-spacing: 0.03em
+    color: $grey-500
+
+.cupons__preview-codigo
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    font-weight: 700
+    letter-spacing: 0.04em
+    color: $primary-color
+    background: rgba($primary-color, 0.06)
+    border: 1px solid rgba($primary-color, 0.4)
+    border-radius: 8px
+    padding: 8px 14px
+
+    svg
+        font-size: 0.9rem
+
+.cupons__preview-codigo--vazio
+    color: $grey-500
+    border-color: $grey-400
+    background: transparent
+    border-style: dashed
+    font-style: italic
+
+.cupons__preview-descricao
+    margin: 0
+    font-size: 0.88rem
+    color: $grey-700
+    line-height: 1.5
+
+.cupons__preview-inativo
+    margin: 0
+    font-size: 0.8rem
+    font-weight: 600
+    color: $red-500
+
+// Prévia com dados inválidos (código com símbolo, percentual > 100...):
+// esmaece o cartão e mostra o alerta — a prévia não pode parecer válida.
+.cupons__preview--invalido
+    border-color: rgba($danger-color, 0.5)
+
+    .cupons__preview-codigo,
+    .cupons__preview-descricao
+        opacity: 0.45
+
+.cupons__preview-alerta
+    display: flex
+    align-items: flex-start
+    gap: 8px
+    margin: 0
+    font-size: 0.8rem
+    font-weight: 600
+    color: $danger-color
+
+    svg
+        margin-top: 2px
+        flex-shrink: 0
+
+// Aviso (amarelo) da prévia: cupom válido porém já expirado. Diferente do
+// alerta vermelho, não esmaece a prévia — é warning, não erro. Tom escurecido
+// à mão porque o $warning-color (#e8c528) não tem contraste em fundo claro.
+.cupons__preview-aviso
+    display: flex
+    align-items: flex-start
+    gap: 8px
+    margin: 0
+    font-size: 0.8rem
+    font-weight: 600
+    color: #a07d00
+
+    svg
+        margin-top: 2px
+        flex-shrink: 0
+        color: $warning-color
+
+.cupons__form-acoes
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 8px
+
+.cupons__config
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 16px
+
+    @include small
+        grid-template-columns: 1fr
+
+.cupons__config-ativo
+    display: flex
+    flex-direction: column
+    gap: 4px
+    margin-top: 16px
+
+    small
+        color: $grey-600
+        font-size: 0.78rem
+
+// ---------------------------------------------------------------------------
+// Aba de métricas
+// ---------------------------------------------------------------------------
+.cupons__loader
+    display: flex
+    justify-content: center
+    padding: 40px 0
+
+.cupons__metricas
+    display: flex
+    flex-direction: column
+    gap: 20px
+
+.cupons__metricas-header
+    display: flex
+    justify-content: flex-end
+
+// Segmented control de período — mesma linguagem das Recomendações.
+.cupons__periodo-toggle
+    display: inline-flex
+    background: $grey-250
+    border: 1px solid $grey-400
+    border-radius: 10px
+    padding: 3px
+    gap: 2px
+
+.cupons__periodo-btn
+    border: 0
+    background: transparent
+    cursor: pointer
+    padding: 6px 14px
+    border-radius: 8px
+    font-size: 0.85rem
+    font-weight: 600
+    color: $grey-600
+    transition: background 120ms ease, color 120ms ease
+
+    &:hover
+        color: $grey-800
+
+.cupons__periodo-btn--active
+    background: $white
+    color: $primary-color
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12)
+
+.cupons__kpis
+    display: grid
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+    gap: 16px
+
+    @include small
+        grid-template-columns: 1fr
+
+.cupons__kpi
+    display: flex
+    flex-direction: column
+    gap: 2px
+    padding: 16px 20px
+    background: linear-gradient(135deg, rgba($primary-color, 0.10), rgba($primary-color, 0.02))
+    border: 1px solid rgba($primary-color, 0.25)
+    border-radius: 12px
+
+.cupons__kpi-valor
+    font-size: 1.8rem
+    font-weight: 800
+    color: $grey-900
+
+.cupons__kpi-label
+    font-size: 0.82rem
+    font-weight: 600
+    color: $primary-color
+    text-transform: uppercase
+    letter-spacing: 0.03em
+
+.cupons__vazio
+    color: $grey-600
+    font-size: 0.85rem
+    margin: 0
+
+// Tabela de resgates — mesma linguagem das tabelas de Recomendações
+// (mini-tabela/serie-tabela): headers discretos, linhas separadas por borda.
+.cupons__resgates-tabela
+    width: 100%
+    border-collapse: collapse
+    font-size: 0.88rem
+
+    th
+        text-align: left
+        padding: 8px 10px
+        font-size: 0.72rem
+        font-weight: 700
+        text-transform: uppercase
+        letter-spacing: 0.02em
+        color: $grey-500
+        border-bottom: 1px solid $grey-300
+        white-space: nowrap
+
+    td
+        text-align: left
+        padding: 10px
+        border-bottom: 1px solid $grey-300
+        color: $grey-700
+        vertical-align: middle
+        line-height: 1.4
+
+    th:last-child, td:last-child,
+    th:nth-last-child(2), td:nth-last-child(2)
+        text-align: right
+        white-space: nowrap
+
+    tbody tr:last-child td
+        border-bottom: 0
+
+// Nome + selo Cliente/Convidado lado a lado, sem sobreposição.
+.cupons__resgates-cliente
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    flex-wrap: wrap
+
+    .tag
+        font-size: 0.72rem
+        padding: 3px 7px

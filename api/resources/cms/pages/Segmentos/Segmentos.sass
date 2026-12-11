@@ -1,0 +1,78 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// Coluna "Ações" — lápis e lixeira lado a lado, compactos e alinhados
+// (mesmo ajuste da listagem de Cupons: sem isso os botões estouram a coluna).
+.segmentos__acoes
+    display: flex
+    align-items: center
+    flex-wrap: nowrap
+    gap: 8px
+
+    .button
+        display: inline-flex
+        align-items: center
+        justify-content: center
+        margin: 0
+        padding: 8px 12px
+        font-size: 0.85rem
+        line-height: 1
+
+.segmentos__page-header
+    display: flex
+    align-items: flex-start
+    justify-content: space-between
+    gap: 16px
+    flex-wrap: wrap
+    margin-bottom: 24px
+
+.segmentos__page-header p
+    margin: 6px 0 0
+    color: $grey-600
+    max-width: 60ch
+
+.segmentos__form-hint-inline
+    margin: -4px 0 0
+    color: $grey-600
+    font-size: 0.8rem
+
+.segmentos__form-acoes
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 12px
+
+.segmentos__roster-busca
+    display: flex
+    align-items: flex-end
+    gap: 12px
+    margin-bottom: 20px
+
+    > *:first-child
+        flex: 1
+
+    @include small
+        flex-direction: column
+        align-items: stretch
+
+.segmentos__roster-busca--com-dica
+    margin-bottom: 8px
+
+.segmentos__roster-dica
+    margin: 0 0 20px
+
+.segmentos__categorias
+    list-style: none
+    margin: 0 0 24px
+    padding: 0
+    display: grid
+    gap: 8px
+
+    li
+        display: flex
+        align-items: center
+        justify-content: space-between
+        gap: 12px
+        padding: 10px 12px
+        border: 1px solid $grey-300
+        border-radius: 8px

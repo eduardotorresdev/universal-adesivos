@@ -1,0 +1,24 @@
+.spinner
+    width: 70px
+    text-align: center
+
+.spinner__bounce
+    width: 10px
+    height: 10px
+    background-color: white
+    border-radius: 100%
+    display: inline-block
+    margin: 0 4px
+    animation: bounce 1s infinite ease-in-out both
+
+.spinner__bounce--1
+    animation-delay: -0.32s
+
+.spinner__bounce--2
+    animation-delay: -0.16s
+
+@keyframes bounce
+    0%, 80%, 100%
+        transform: scale(0)
+    40%
+        transform: scale(1.0)

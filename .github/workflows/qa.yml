@@ -1,0 +1,163 @@
+name: QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag ou SHA a publicar no QA'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+# Um deploy de QA por vez: o ambiente é único e dois rsync simultâneos
+# deixariam o docroot num estado intermediário.
+concurrency:
+  group: qa-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: qa
+      url: https://qa.universaladesivos.com.br
+    defaults:
+      run:
+        working-directory: ./api
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ inputs.ref || github.ref }}
+
+    - name: Validate composer.json and composer.lock
+      run: composer validate --strict
+
+    - name: Configure PHP 8.2
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.2'
+
+    - name: Cache Composer packages
+      uses: actions/cache@v4
+      with:
+        path: api/vendor
+        key: ${{ runner.os }}-php82-${{ hashFiles('api/composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-php82-
+
+    - name: Install composer dependencies
+      run: composer install --prefer-dist --no-progress --optimize-autoloader
+
+    # O .env é montado aqui e vai no rsync. APP_KEY vem de secret (e não de
+    # key:generate) para não invalidar sessões e dados encriptados a cada deploy.
+    - name: Env configuration
+      run: |
+        set -euo pipefail
+        # Valores não secretos do QA (antes em api/.env.qa, fora do repo público).
+        cat > .env <<'ENV'
+        APP_NAME="Universal Adesivos"
+        APP_ENV=staging
+        APP_KEY=
+        APP_DEBUG=true
+        APP_URL=https://qa.universaladesivos.com.br
+        VITE_API_URL=https://qa.universaladesivos.com.br/api
+        SENTRY_LARAVEL_DSN=https://ef0ff225830f3954d93feb3e49e623d1@o4506892661751808.ingest.us.sentry.io/4511541901721600
+        VITE_SENTRY_DSN=https://623fd58457be49f6e4919f16b161a33a@o4506892661751808.ingest.us.sentry.io/4511541903294464
+        LOG_CHANNEL=stack
+        LOG_DEPRECATIONS_CHANNEL=null
+        LOG_LEVEL=debug
+        DB_CONNECTION=mysql
+        DB_PORT=3306
+        CACHE_DRIVER=database
+        FILESYSTEM_DISK=public
+        QUEUE_CONNECTION=database
+        BROADCAST_DRIVER=pusher
+        SESSION_DRIVER=database
+        SESSION_LIFETIME=120
+        MAIL_MAILER=smtp
+        MAIL_HOST=mail.universaladesivos.com.br
+        MAIL_PORT=587
+        MAIL_USERNAME=nao-responder@universaladesivos.com.br
+        MAIL_ENCRYPTION=tls
+        MAIL_FROM_ADDRESS=nao-responder@universaladesivos.com.br
+        MAIL_EHLO_DOMAIN=qa.universaladesivos.com.br
+        MAIL_FROM_NAME="${APP_NAME}"
+        PUSHER_APP_ID=1487911
+        PUSHER_APP_KEY=17e2e73683ceae434217
+        ENV
+        rm -f .env.example
+        {
+          echo "APP_KEY=${{ secrets.QA_APP_KEY }}"
+          echo "DB_HOST=${{ secrets.QA_DB_HOST }}"
+          echo "DB_DATABASE=${{ secrets.QA_DB_NAME }}"
+          echo "DB_USERNAME=${{ secrets.QA_DB_USER }}"
+          echo "DB_PASSWORD=\"${{ secrets.QA_DB_PASS }}\""
+          echo "MAIL_PASSWORD=\"${{ secrets.MAIL_PASS }}\""
+          echo "PUSHER_APP_SECRET=\"${{ secrets.PUSHER_SECRET }}\""
+          echo "PUSHER_APP_CLUSTER=\"${{ secrets.PUSHER_CLUSTER }}\""
+        } >> .env
+        # APP_KEY vazio herdado do .env.qa: a última definição é a que vale,
+        # mas removemos a linha vazia para não confundir quem lê o arquivo.
+        sed -i '0,/^APP_KEY=$/{/^APP_KEY=$/d}' .env
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'yarn'
+        cache-dependency-path: api/yarn.lock
+
+    - name: Install node dependencies
+      run: yarn install --prefer-offline --frozen-lockfile
+
+    - name: Compile assets
+      run: yarn build --mode=development
+
+    # --delete mantém o docroot fiel ao repo (arquivo removido no git sai do
+    # servidor). O .htaccess da raiz agora vem versionado em api/.htaccess.
+    # Os excludes protegem o que NÃO vem do repo e não pode ser apagado: os
+    # backups de .htaccess gerados pelo cPanel, o .user.ini, a pasta de
+    # validação de certificado, os uploads em storage/ e o symlink
+    # public/storage.
+    - name: Deploy
+      uses: burnett01/rsync-deployments@5.1
+      with:
+        switches: >-
+          -avzr --delete
+          --exclude=/.htaccess.*
+          --exclude=/.user.ini
+          --exclude=/.well-known
+          --exclude=/storage/
+          --exclude=/public/storage
+          --exclude=node_modules
+          --exclude=/.git
+          --exclude=vendor/sentry/sentry-laravel/CLAUDE.md
+        path: api/
+        remote_path: ${{ secrets.QA_DEPLOY_PATH }}
+        remote_host: ${{ secrets.QA_DEPLOY_HOST }}
+        remote_port: ${{ secrets.QA_DEPLOY_PORT }}
+        remote_user: ${{ secrets.QA_DEPLOY_USER }}
+        remote_key: ${{ secrets.QA_DEPLOY_KEY }}
+
+    - name: Post Deploy
+      uses: garygrossgarten/github-action-ssh@release
+      with:
+        command: cd ${{ secrets.QA_DEPLOY_PATH }} && make post-deploy
+        host: ${{ secrets.QA_DEPLOY_HOST }}
+        port: ${{ secrets.QA_DEPLOY_PORT }}
+        username: ${{ secrets.QA_DEPLOY_USER }}
+        privateKey: ${{ secrets.QA_DEPLOY_KEY }}
+
+    - name: Smoke test
+      run: |
+        set -euo pipefail
+        for path in / /api/produtos; do
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -m 30 --retry 3 --retry-delay 5 \
+                 "https://qa.universaladesivos.com.br${path}")
+          echo "GET ${path} -> ${code}"
+          case "$code" in
+            2*|3*) ;;
+            *) echo "::error::QA respondeu ${code} em ${path}"; exit 1 ;;
+          esac
+        done

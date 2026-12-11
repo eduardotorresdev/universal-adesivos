@@ -1,0 +1,66 @@
+# Repetir pedido (#77): no detalhe do pedido 27 (user3@example.com), aponta um dos
+# itens sem produto vivo (original_id null) e outro com embalagem mudada de tipo —
+# cobre replace do carrinho, toast de itens pulados e badge de embalagem trocada.
+appId: com.universaladesivos.app
+env:
+  EMAIL: user3@example.com
+  SENHA: password
+  PEDIDO_ID: "27"
+---
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+# clearState apaga a preferência de "último bundler aberto" do dev-client — se cair
+# no launcher com o servidor listado (bolinha verde = alcançável), abre por ele.
+- runFlow:
+    when:
+      visible: "http://localhost:8081"
+    commands:
+      - tapOn: "http://localhost:8081"
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+- extendedWaitUntil:
+    visible: "Ir para o catálogo"
+    timeout: 30000
+- runFlow: ../subflows/dismiss-dev-overlays.yaml
+
+- tapOn:
+    id: "login-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "login-senha"
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- runFlow: ../subflows/dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+
+- openLink: app://pedido/${PEDIDO_ID}
+- runFlow:
+    when:
+      visible: "Abrir"
+    commands:
+      - tapOn: "Abrir"
+- extendedWaitUntil:
+    visible: "Pedido #${PEDIDO_ID}"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Repetir pedido"
+    direction: DOWN
+    timeout: 15000
+
+- tapOn: "Repetir pedido"
+# O toast de itens pulados (D3) some em 3s — com N `add()` sequenciais na rede,
+# a asserção pode perder a janela; por isso não afirmamos o toast aqui. A badge
+# (D6) não tem esse problema (persiste na linha do carrinho).
+- extendedWaitUntil:
+    visible: "Finalizar compra"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Qtd. mudou"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Qtd. mudou"

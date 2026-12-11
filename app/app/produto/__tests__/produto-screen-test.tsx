@@ -1,0 +1,175 @@
+/**
+ * Tela de produto testada fim-a-fim (presenter + logic + query reais, service e
+ * navegação mockados). Cobre o wiring que as units não veem: os condicionais de
+ * render (galeria escondida com 1 foto, descrição/tag ausentes, "não encontrado")
+ * e os efeitos de toque (favoritar via `useFavorites`, adicionar → navega).
+ *
+ * `expo-router` não é mockado no jest-setup — mockado aqui: `id` da rota controlável
+ * por teste e `router` espionável. O service segue o padrão do `useProductDetail-test`.
+ */
+import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, fireEvent } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { useFavorites } from '@/modules/favorites';
+import { Text } from '@/components/ui';
+import type { Produto } from '@/types/catalog';
+
+jest.mock('expo-router', () => ({
+  __esModule: true,
+  useLocalSearchParams: jest.fn(() => ({ id: '764' })),
+  useFocusEffect: jest.fn(),
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
+}));
+
+const mockGetProductDetail = jest.fn();
+jest.mock('@/modules/product/services/produto', () => ({
+  getProductDetail: (id: number) => mockGetProductDetail(id),
+}));
+
+// O carrinho real (`useCart`) lê o login; aqui a tela roda como convidado (buffer
+// local), sem precisar do AuthProvider.
+jest.mock('@/providers/AuthProvider', () => ({
+  useAuth: () => ({ isAuthenticated: false }),
+}));
+
+import { router, useLocalSearchParams } from 'expo-router';
+import ProdutoScreen from '@/app/produto/[id]';
+
+const mockRouter = router as jest.Mocked<typeof router>;
+const setRouteId = (id: string) => (useLocalSearchParams as jest.Mock).mockReturnValue({ id });
+
+const produto = (overrides: Partial<Produto> = {}): Produto => ({
+  id: 764,
+  title: 'Adesivo Aranha G Preta',
+  description: 'Adesivo refletivo de alta durabilidade.',
+  categoria_id: 1,
+  categoria: { id: 1, title: 'Adesivos diversos', slug: 'adesivos-diversos', status_id: 1 },
+  fotos: [
+    { id: 1, url: 'https://img/1.png' },
+    { id: 2, url: 'https://img/2.png' },
+  ],
+  quantidades: [
+    { id: 10, price: 24.9, prev_price: 29.0, quantidade: 10, label: 'Embalagem c/ 10' },
+    { id: 11, price: 2.9, quantidade: 1, label: 'Unidade' },
+  ],
+  ...overrides,
+});
+
+/** Sonda do estado compartilhado: revela se o produto 764 está favoritado. */
+function FavProbe() {
+  const { isFavorite } = useFavorites();
+  return <Text testID="fav-probe">{isFavorite(764) ? 'yes' : 'no'}</Text>;
+}
+
+// Insets síncronos para o Header (`useSafeAreaInsets`) renderizar sob jest.
+const safeAreaMetrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+
+function renderScreen() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <SafeAreaProvider initialMetrics={safeAreaMetrics}>
+      <QueryClientProvider client={client}>
+        <ProdutoScreen />
+        <FavProbe />
+      </QueryClientProvider>
+    </SafeAreaProvider>,
+  );
+}
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  setRouteId('764');
+  mockRouter.push.mockReset();
+  mockRouter.back.mockReset();
+  mockGetProductDetail.mockReset();
+  mockGetProductDetail.mockResolvedValue(produto());
+});
+
+describe('ProdutoScreen', () => {
+  it('produto com dados renderiza título, descrição e a galeria (2 fotos)', async () => {
+    const { findByText, getByText, getByTestId } = renderScreen();
+
+    expect(await findByText('Adesivo Aranha G Preta')).toBeTruthy();
+    expect(getByText('Descrição')).toBeTruthy();
+    expect(getByText('Adesivo refletivo de alta durabilidade.')).toBeTruthy();
+    // 2 fotos → carousel visível (uma thumb por foto).
+    expect(getByTestId('thumb-0')).toBeTruthy();
+    expect(getByTestId('thumb-1')).toBeTruthy();
+  });
+
+  it('galeria com uma única imagem não renderiza o carousel', async () => {
+    mockGetProductDetail.mockResolvedValue(produto({ fotos: [{ id: 1, url: 'https://img/1.png' }] }));
+    const { findByText, queryByTestId } = renderScreen();
+
+    await findByText('Adesivo Aranha G Preta');
+    expect(queryByTestId('thumb-0')).toBeNull();
+  });
+
+  it('produto sem descrição omite a seção Descrição', async () => {
+    mockGetProductDetail.mockResolvedValue(produto({ description: null }));
+    const { findByText, queryByText } = renderScreen();
+
+    await findByText('Adesivo Aranha G Preta');
+    expect(queryByText('Descrição')).toBeNull();
+  });
+
+  it('produto sem categoria não renderiza o chip de tag', async () => {
+    mockGetProductDetail.mockResolvedValue(produto({ categoria: undefined }));
+    const { findByText, queryByText } = renderScreen();
+
+    await findByText('Adesivo Aranha G Preta');
+    expect(queryByText('Adesivos diversos')).toBeNull();
+  });
+
+  it('tocar em favoritar alterna o favorito do convidado (buffer local)', async () => {
+    const { findByTestId, getByTestId, findByText } = renderScreen();
+
+    await findByTestId('fav-toggle');
+    // Convidado começa com o buffer vazio → 764 não favoritado.
+    expect(getByTestId('fav-probe').props.children).toBe('no');
+
+    // pressOut com on=false ATIVA o favorito (grava no buffer do convidado).
+    fireEvent(getByTestId('fav-toggle'), 'pressOut');
+    // setQueryData do React Query propaga p/ a sonda de forma assíncrona.
+    await findByText('yes');
+    expect(getByTestId('fav-probe').props.children).toBe('yes');
+  });
+
+  it('tocar em Adicionar adiciona ao carrinho e navega para o carrinho', async () => {
+    const { findByText, getByText } = renderScreen();
+
+    fireEvent.press(await findByText('Adicionar'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+  });
+
+  it('produto exclusivo renderiza a tag "Exclusivo"', async () => {
+    mockGetProductDetail.mockResolvedValue(produto({ exclusivo: true }));
+    const { findByText } = renderScreen();
+
+    expect(await findByText('Exclusivo')).toBeTruthy();
+  });
+
+  it('produto sem exclusividade não renderiza a tag "Exclusivo"', async () => {
+    const { findByText, queryByText } = renderScreen();
+
+    await findByText('Adesivo Aranha G Preta');
+    expect(queryByText('Exclusivo')).toBeNull();
+  });
+
+  it('id inválido renderiza o estado "Produto não encontrado" com saída para o catálogo', () => {
+    setRouteId('abc');
+    const { getByText } = renderScreen();
+
+    expect(getByText('Produto não encontrado')).toBeTruthy();
+    expect(mockGetProductDetail).not.toHaveBeenCalled();
+
+    fireEvent.press(getByText('Ver catálogo'));
+    expect(router.replace).toHaveBeenCalledWith('/(tabs)');
+  });
+});
