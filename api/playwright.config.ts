@@ -20,11 +20,13 @@ const PORT = process.env.APP_PORT || resolveAppPort();
 
 export default defineConfig({
     testDir: "./e2e",
-    fullyParallel: true,
+    // Serial e sem retry: os specs compartilham o mesmo banco (admin, brindes, cupons) e um retry
+    // só esconderia flakiness (issue #15).
+    fullyParallel: false,
     forbidOnly: !!process.env.CI,
-    retries: process.env.CI ? 2 : 0,
-    workers: process.env.CI ? 1 : undefined,
-    reporter: "html",
+    retries: 0,
+    workers: 1,
+    reporter: [["list"], ["html", { open: "never" }]],
     use: {
         baseURL: `http://localhost:${PORT}`,
         trace: "on-first-retry",
