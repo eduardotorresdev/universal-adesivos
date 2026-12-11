@@ -141,17 +141,28 @@ dc exec -T app php artisan config:clear
 # não escreve em storage/ e bootstrap/cache do host, e toda página 500a no laravel.log.
 dc exec -T app chmod -R a+rwX storage bootstrap/cache
 
-# 6. Seed baseline. database/seed/baseline.sql is a sanitized, sampled snapshot of prod
-#    (structure + anonymized data + the migrations table), versioned in the repo. Import
-#    it once into an empty DB, then `migrate` (a no-op until new migrations exist, since
-#    the baseline already records every applied migration). The baseline carries the filtros
-#    tables + produto<->opcao links, so db:seed only creates filter definitions — the
-#    baseline is required. The data is already anonymized — nothing is sanitized at setup time.
+# 6. Seed baseline. Duas fontes, nesta ordem:
+#    (a) repo privado `universal-adesivos-seed` (baseline real sanitizado), baixado com `gh`
+#        quando o dev tem acesso (SEED_REPO sobrescreve; arquivo baseline.sql na raiz do repo);
+#    (b) database/seed/baseline.sql, o seed FICTÍCIO versionado aqui (gerado por
+#        scripts/seed-ficticio.sh), usado sem acesso ao repo privado.
+#    Importa uma vez num banco vazio e depois `migrate` (no-op se o baseline já registra as
+#    migrations; aplica as novas se o baseline for mais velho que o código).
+SEED_REPO="${SEED_REPO:-eduardotorresdev/universal-adesivos-seed}"
 BASELINE="database/seed/baseline.sql"
+REAL_BASELINE="database/seed/baseline.real.sql" # gitignored
+if command -v gh >/dev/null 2>&1 && gh api "repos/$SEED_REPO/contents/baseline.sql" -H 'Accept: application/vnd.github.raw' > "$REAL_BASELINE.tmp" 2>/dev/null && [ -s "$REAL_BASELINE.tmp" ]; then
+  mv "$REAL_BASELINE.tmp" "$REAL_BASELINE"
+  BASELINE="$REAL_BASELINE"
+  echo "Seed: baseline REAL baixado de $SEED_REPO."
+else
+  rm -f "$REAL_BASELINE.tmp"
+  echo "Seed: sem acesso a $SEED_REPO (gh ausente/sem permissão) — usando o seed fictício versionado."
+fi
 TABLE_COUNT="$(dc exec -T db mysql -uroot -pmysql -N -e \
   "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='docker';" 2>/dev/null | tr -d '[:space:]' || echo 0)"
 if [ -f "$BASELINE" ] && [ "${TABLE_COUNT:-0}" = "0" ]; then
-  echo "Importando baseline sanitizado ($BASELINE)..."
+  echo "Importando baseline ($BASELINE)..."
   dc exec -T db mysql -uroot -pmysql docker < "$BASELINE"
 else
   echo "Baseline já importado (ou ausente) — pulando import."

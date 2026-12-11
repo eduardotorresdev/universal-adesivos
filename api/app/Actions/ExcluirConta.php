@@ -87,7 +87,7 @@ class ExcluirConta
     /**
      * Pedidos e usos de cupom ficam (prazo fiscal e métricas), mas sem o nome e o
      * telefone que o checkout copiou para a linha. As observações do pedido são texto
-     * livre do Cliente (podem trazer endereço, telefone, nomes; o `seed:build` também
+     * livre do Cliente (podem trazer endereço, telefone, nomes; o seed de dev também
      * as trata como dado pessoal), então saem junto.
      */
     private function anonimizarPedidos(int $usuarioId): void
