@@ -145,3 +145,12 @@ it('o link "Todas as marcas" não termina em "?" vazio', function () {
     $this->get('/categorias/protetores')->assertOk()
         ->assertSee('href="'.route('categoria', 'protetores').'"', false);
 });
+
+it('categoria inexistente no site é 404; subcategoria antiga desativada segue abrindo', function () {
+    $f = arvoreMigrada();
+    $antiga = createTipo('protetor-biz-antigo', 'Protetor Biz antigo', $f['tipo'], ['status_id' => 2]);
+
+    $this->get('/categorias/nao-existe')->assertNotFound();
+    $this->get("/categorias/{$antiga->slug}")->assertOk();
+    $this->get('/categorias/protetores')->assertOk()->assertSee('Protetor Biz 125');
+});

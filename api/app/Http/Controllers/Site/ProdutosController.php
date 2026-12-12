@@ -19,6 +19,8 @@ class ProdutosController extends Controller
         $arvore = app(CategoriaArvoreService::class);
         // Slug pode se repetir entre categorias (o CMS não impedia): lista todas.
         $categorias = Categoria::where('slug', $slug)->get();
+        // Slug que não existe (nem como subcategoria antiga, desativada) é link quebrado: 404, não lista vazia.
+        abort_if($slug !== null && $categorias->isEmpty(), 404);
         $navegacao = null;
 
         if ($categorias->isNotEmpty() && $categorias->every(fn ($c) => ! $c->parent_id)) {
@@ -26,7 +28,7 @@ class ProdutosController extends Controller
             [$ids, $navegacao] = $this->porArvore($arvore, $categorias);
             $model = Produto::whereIn('produtos.id', $ids);
         } else {
-            // Sem slug: todos. Subcategoria (ou slug inexistente: vazio): ela + filhas + os movidos dela pelo --finalizar.
+            // Sem slug: todos. Subcategoria: ela + filhas + os movidos dela pelo --finalizar.
             $model = $slug === null ? Produto::query() : $arvore->filtrarPorCategoria(Produto::query(), null, $slug);
         }
         $produtos = $model->with('Quantidades', 'Fotos')->whereHas('Categoria', function ($query) {
