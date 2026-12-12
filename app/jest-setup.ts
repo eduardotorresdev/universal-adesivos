@@ -25,6 +25,17 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   statusCodes: { SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED', IN_PROGRESS: 'IN_PROGRESS' },
 }));
 
+// expo-apple-authentication é módulo nativo: mock com o que o app usa; a lógica é
+// testada em services/__tests__/appleSignIn-test.ts controlando `signInAsync`.
+jest.mock('expo-apple-authentication', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  signInAsync: jest.fn(),
+  AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+  AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1 },
+  AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
+  AppleAuthenticationButton: () => null,
+}));
+
 // expo-secure-store não traz mock oficial; usamos um store in-memory. Os testes que
 // inspecionam tokens limpam-no via `globalThis.clearSecureStoreMock()` no beforeEach.
 const secureStoreMockData: Record<string, string> = {};
