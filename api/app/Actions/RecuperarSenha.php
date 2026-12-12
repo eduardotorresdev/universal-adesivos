@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class RecuperarSenha
 {
-    const MENSAGEM = 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha';
+    const MENSAGEM = 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha.';
 
     /** @param string $prefixo prefixo do link no e-mail: '' (site do Cliente) ou 'admin' (CMS) */
     public function executar(string $email, int $tipoId, string $prefixo = ''): void

@@ -40,7 +40,7 @@ export default function EsqueciSenhaScreen() {
         {recuperar.isSuccess ? (
           <>
             <Text testID="esqueci-sucesso" size="base" color={colors.infoStrong}>
-              {recuperar.data.message}
+              Se houver uma conta com {recuperar.variables?.email}, enviamos um link para redefinir a senha.
             </Text>
             <Text size="md" color={colors.fgMuted}>
               Abra o link do e-mail para criar uma senha nova e depois entre no app com ela. Não chegou? Confira o

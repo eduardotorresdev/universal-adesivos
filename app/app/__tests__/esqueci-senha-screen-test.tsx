@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe('EsqueciSenhaScreen', () => {
   it('vem com o e-mail do login e mostra a mensagem da API depois de enviar', async () => {
-    mockRecuperarSenha.mockResolvedValue({ message: 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha' });
+    mockRecuperarSenha.mockResolvedValue({ message: 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha.' });
     const screen = renderScreen();
 
     expect(screen.getByTestId('esqueci-email').props.value).toBe('maria@example.test');
@@ -52,7 +52,10 @@ describe('EsqueciSenhaScreen', () => {
 
     await waitFor(() => expect(screen.getByTestId('esqueci-sucesso')).toBeTruthy());
     expect(mockRecuperarSenha).toHaveBeenCalledWith({ email: 'maria@example.test' });
-    expect(screen.getByText(/Se houver uma conta com este e-mail/)).toBeTruthy();
+    // O e-mail digitado aparece na confirmação; o texto segue genérico (não diz se a conta existe).
+    expect(screen.getByTestId('esqueci-sucesso')).toHaveTextContent(
+      'Se houver uma conta com maria@example.test, enviamos um link para redefinir a senha.',
+    );
 
     fireEvent.press(screen.getByTestId('esqueci-voltar'));
     expect(router.replace).toHaveBeenCalledWith('/login');
