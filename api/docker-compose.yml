@@ -25,7 +25,7 @@ services:
       - ${ADMINER_PORT-8080}:8080
   # Catcher de e-mail local (UI em MAILPIT_PORT): roda no compose para funcionar igual no Linux e no Mac.
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.35.0
     ports:
       - ${MAILPIT_PORT-8025}:8025
   db:

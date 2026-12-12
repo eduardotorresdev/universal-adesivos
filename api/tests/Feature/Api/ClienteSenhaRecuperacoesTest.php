@@ -44,9 +44,8 @@ it('pedir de novo reaproveita o token ainda válido', function () {
     pedirRecuperacao($this, $cliente->email)->assertOk();
     pedirRecuperacao($this, $cliente->email)->assertOk();
 
-    // Mesmo link nos dois e-mails. (Contar e-mails aqui não serve: no teste o app é o mesmo
-    // nas duas requisições e o terminate repete os callbacks afterResponse já executados.)
     $this->assertDatabaseCount('usuario_tokens', 1);
+    Mail::assertSent(EsqueciSenha::class, 2);
     expect(Mail::sent(EsqueciSenha::class)->pluck('url')->unique())->toHaveCount(1);
 });
 
