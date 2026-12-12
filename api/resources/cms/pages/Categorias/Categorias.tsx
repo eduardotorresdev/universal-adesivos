@@ -221,6 +221,7 @@ export const Categorias = () => {
                                 editavel={editavel}
                                 recarregar={carregar}
                                 abrir={abrir}
+                                abrirPai={(id) => setAbertos((a) => new Set(a).add(`n:${id}`))}
                                 onApagado={async () => {
                                     setPainel(null);
                                     await carregar();
@@ -353,6 +354,7 @@ const Detalhe = ({
     editavel,
     recarregar,
     abrir,
+    abrirPai,
     onApagado,
 }: {
     no: NoAdmin;
@@ -361,6 +363,7 @@ const Detalhe = ({
     editavel: boolean;
     recarregar: () => Promise<void>;
     abrir: (p: Painel) => void;
+    abrirPai: (id: number) => void;
     onApagado: () => void;
 }) => {
     const g = grupoDe(no.grupo);

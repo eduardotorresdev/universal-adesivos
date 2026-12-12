@@ -76,6 +76,27 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     await page.waitForTimeout(800);
     await foto("categorias-6-cor");
 
+    // Mover: um modelo sem produtos vai da Honda para a Yamaha (e volta, para não mudar o banco).
+    const nosAntes = (await api("categorias/nos")).data;
+    const honda = nosAntes.find((n) => n.grupo === "moto" && n.title === "Honda");
+    const avulso = nosAntes.find((n) => n.parent_id === honda.id && !n.visibilidade?.produtos);
+    if (avulso) {
+        await page.fill(".cat__busca", avulso.title);
+        await linha(avulso.title).locator(".cat__nome").click();
+        await page.waitForSelector(".cat__mover");
+        await foto("categorias-7-mover-opcao");
+        await page.selectOption(".cat__mover", { label: "Yamaha" });
+        await page.waitForSelector(".swal2-popup");
+        await foto("categorias-8-mover-confirmar", { pagina: false });
+        await page.click(".swal2-confirm");
+        await page.waitForTimeout(1200);
+        await foto("categorias-9-movido");
+        await page.selectOption(".cat__mover", { label: "Honda" });
+        await page.click(".swal2-confirm");
+        await page.waitForTimeout(1000);
+        await page.fill(".cat__busca", "");
+    }
+
     // ---------------- Produtos
     await page.goto(`${base}/produtos/listagem`);
     await page.waitForLoadState("networkidle");
