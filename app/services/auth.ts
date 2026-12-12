@@ -64,8 +64,9 @@ export async function logoutCliente() {
   }
 }
 
+/** "Esqueci a senha" do Cliente: o e-mail traz o link da página web do site (`/recuperar-conta`). */
 export async function recuperarSenha(input: RecuperarSenhaInput) {
-  const response = await rawApi.post<ApiMessageResponse>('/api/usuarios/senhas/recuperar', input);
+  const response = await rawApi.post<ApiMessageResponse>('/api/clientes/senhas/recuperacoes', input);
   return response.data;
 }
 

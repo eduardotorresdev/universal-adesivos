@@ -104,7 +104,12 @@ export default function LoginScreen() {
               </Text>
             ) : null}
           </FormField>
-          <Pressable style={{ alignSelf: 'flex-end' }}>
+          <Pressable
+            testID="login-esqueci-senha"
+            accessibilityRole="link"
+            style={{ alignSelf: 'flex-end' }}
+            onPress={() => router.push({ pathname: '/esqueci-senha', params: { email } })}
+          >
             <Text size="md" weight="semibold" color={colors.primary}>
               Esqueci a senha
             </Text>
