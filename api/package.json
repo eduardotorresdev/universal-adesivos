@@ -58,7 +58,7 @@
         "react-text-mask": "^5.4.3",
         "react-toastify": "^9.0.8",
         "recharts": "^3.9.1",
-        "sweetalert2": "^11.4.33",
+        "sweetalert2": "^11.22.4",
         "text-mask-addons": "^3.8.0",
         "use-debounce": "^8.0.4",
         "vanilla-masker": "^1.2.0",
