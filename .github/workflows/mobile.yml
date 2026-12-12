@@ -99,7 +99,8 @@ jobs:
     needs: test
     if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android' && vars.IOS_ENABLED == 'true'
     # Assinatura local (credentials.json): o .p12 e o profile vêm dos secrets.
-    runs-on: macos-15
+    # A Apple exige o SDK do iOS 26+ (Xcode 26) desde 2026; o macos-15 ainda usa o Xcode 16 (ITMS-90725).
+    runs-on: macos-26
     environment: production
     timeout-minutes: 90
     env:
@@ -127,6 +128,13 @@ jobs:
           printf '%s' "$IOS_P12" | base64 --decode > credentials/ios-dist.p12
           printf '%s' "$IOS_PROFILE" | base64 --decode > credentials/ios-appstore.mobileprovision
           jq -n --arg pw "$IOS_P12_PASSWORD" '{ios: {provisioningProfilePath: "credentials/ios-appstore.mobileprovision", distributionCertificate: {path: "credentials/ios-dist.p12", password: $pw}}}' > credentials.json
+      - name: Xcode 26+
+        run: |
+          set -euo pipefail
+          x=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$x" ] || { echo "Runner sem Xcode 26+" >&2; exit 1; }
+          sudo xcode-select -s "$x"
+          xcodebuild -version
       - name: DNS do CDN do CocoaPods
         # O DNS do runner macOS não resolve cdn.jsdelivr.net (podspecs do GoogleSignIn) e o pod install falha.
         run: |
