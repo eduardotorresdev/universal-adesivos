@@ -77,3 +77,16 @@ it('só manda o e-mail depois da resposta (o tempo não revela se a conta existe
 
     Mail::assertSent(EsqueciSenha::class, fn ($mail) => $mail->hasTo($cliente->email));
 });
+
+it('falha no envio depois da resposta é reportada, não estoura', function () {
+    $cliente = createCliente();
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP fora'));
+    $reportadas = [];
+    app(\Illuminate\Contracts\Debug\ExceptionHandler::class)->reportable(function (RuntimeException $e) use (&$reportadas) {
+        $reportadas[] = $e->getMessage();
+    });
+
+    pedirRecuperacao($this, $cliente->email)->assertOk();
+
+    expect($reportadas)->toContain('SMTP fora');
+});

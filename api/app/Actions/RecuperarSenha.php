@@ -29,9 +29,15 @@ class RecuperarSenha
         // requisição seguinte repetiria os callbacks já executados.
         $pendente = true;
         app()->terminating(function () use (&$pendente, $email, $tipoId, $prefixo) {
-            if ($pendente) {
-                $pendente = false;
+            if (! $pendente) {
+                return;
+            }
+            $pendente = false;
+            try {
                 $this->enviar($email, $tipoId, $prefixo);
+            } catch (\Throwable $e) {
+                // A resposta já saiu: sem isto a falha (ex.: SMTP fora) não chega ao log/Sentry.
+                report($e);
             }
         });
     }
