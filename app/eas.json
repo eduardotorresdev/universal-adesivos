@@ -11,7 +11,8 @@
         "buildType": "app-bundle"
       },
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "credentialsSource": "local"
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://universaladesivos.com.br"
@@ -25,6 +26,9 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://universaladesivos.com.br"
+      },
+      "ios": {
+        "credentialsSource": "local"
       }
     }
   },
@@ -36,8 +40,9 @@
       },
       "ios": {
         "ascApiKeyPath": "./credentials/asc-api-key.p8",
-        "ascApiKeyIssuerId": "REPLACE_WITH_ASC_ISSUER_ID",
-        "ascApiKeyId": "REPLACE_WITH_ASC_KEY_ID"
+        "ascApiKeyIssuerId": "de3e4135-3d13-44a5-9628-5ea5eca6e3f1",
+        "ascApiKeyId": "48WXSMMJDG",
+        "ascAppId": "6846508350"
       }
     },
     "production": {
@@ -47,8 +52,9 @@
       },
       "ios": {
         "ascApiKeyPath": "./credentials/asc-api-key.p8",
-        "ascApiKeyIssuerId": "REPLACE_WITH_ASC_ISSUER_ID",
-        "ascApiKeyId": "REPLACE_WITH_ASC_KEY_ID"
+        "ascApiKeyIssuerId": "de3e4135-3d13-44a5-9628-5ea5eca6e3f1",
+        "ascApiKeyId": "48WXSMMJDG",
+        "ascAppId": "6846508350"
       }
     }
   }

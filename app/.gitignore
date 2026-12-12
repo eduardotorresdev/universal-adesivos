@@ -43,6 +43,7 @@ yarn-error.*
 # release: signing keys / store credentials and build artifacts
 /credentials/*
 !/credentials/README.md
+/credentials.json
 /build/
 *.aab
 *.ipa
