@@ -17,6 +17,7 @@ import {
     corpoDoPut,
     criarNo,
     desvincularSegmento,
+    destinosDeMover,
     filhosDe,
     Grupo,
     grupoDe,
@@ -388,6 +389,24 @@ const Detalhe = ({
                 await atualizarNo(id, corpoDoPut(irmaos.find((n) => n.id === id)!, { ordem }));
         }, "Não deu para reordenar.", "Ordem salva");
 
+    const destinos = destinosDeMover(no, nos);
+    const moverPara = async (valor: string) => {
+        const destino = destinos.find((d) => String(d.id) === valor);
+        if (!destino) return;
+        const ok = await Swal.fire({
+            titleText: `Mover "${no.title}" para ${destino.id ? destino.rotulo : "o 1º nível"}?`,
+            text: total ? `Os ${total} produtos vão junto.` : undefined,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Sim, mover",
+            cancelButtonText: "Cancelar",
+        });
+        if (!ok.isConfirmed) return;
+        // `parent_id: null` precisa ir no corpo (null = 1º nível); o corpoDoPut descarta nulos.
+        await executar(() => atualizarNo(no.id, { ...corpoDoPut(no), parent_id: destino.id }), "Não deu para mover.", "Movido");
+        if (destino.id) abrirPai(destino.id);
+    };
+
     const vincular = async () => {
         const livres = segmentos.filter((s) => !no.segmento_ids?.includes(s.id));
         if (!livres.length) return void toast.info("Não há outro grupo de clientes para vincular.");
@@ -477,6 +496,19 @@ const Detalhe = ({
                     <span className="input__label">Posição</span>
                     <button type="button" className="cat__acao" disabled={posicao <= 0} onClick={() => mover(-1)}>↑ Subir</button>
                     <button type="button" className="cat__acao" disabled={posicao >= irmaos.length - 1} onClick={() => mover(1)}>↓ Descer</button>
+                    {destinos.length > 0 && (
+                        <select
+                            className="cat__mover"
+                            aria-label={`Mover ${no.title} para`}
+                            value=""
+                            onChange={(e) => moverPara(e.target.value)}
+                        >
+                            <option value="" disabled>Mover para…</option>
+                            {destinos.map((d) => (
+                                <option key={String(d.id)} value={String(d.id)}>{d.rotulo}</option>
+                            ))}
+                        </select>
+                    )}
                     {podeTerFilho(no, nos) && (
                         <button type="button" className="cat__acao" onClick={() => abrir({ modo: "novo", grupo: no.grupo, paiId: no.id })}>
                             + {g.filho}

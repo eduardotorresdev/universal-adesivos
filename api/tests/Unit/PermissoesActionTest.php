@@ -77,3 +77,11 @@ it('não remove permissões que não são mais declaradas', function () {
 
     expect(Permission::where('name', 'list legado')->exists())->toBeTrue();
 });
+
+it('declara as permissões do menu Categorias (CategoriasArvoresController, que recebe o serviço no construtor)', function () {
+    PermissoesAction::generate();
+
+    foreach (['create', 'edit', 'delete', 'list', 'view'] as $acao) {
+        expect(Permission::where('name', "$acao categorias")->where('guard_name', 'cms')->exists())->toBeTrue();
+    }
+});

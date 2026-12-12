@@ -45,7 +45,10 @@ class RecomendacaoRanker
             ->all();
 
         // Gatilho por categoria vale para a subárvore do nó (tipo principal + ancestrais, ADR 0022).
-        $cartNoIds = collect($this->arvore->nosDoTipoPrincipal($produtosCarrinho->pluck('id')->all()))->flatten()->unique()->values()->all();
+        // O score de similaridade (scoreSimilaridade) segue no tipo principal exato, de propósito: subárvore inteira daria o mesmo peso a tudo de um tipo.
+        $cartNoIds = $regrasAtivas->contains(fn (Recomendacao $r) => $r->gatilho_tipo === GatilhoRecomendacao::Categoria)
+            ? collect($this->arvore->nosDoTipoPrincipal($produtosCarrinho->pluck('id')->all()))->flatten()->unique()->values()->all()
+            : [];
 
         $disparo = $regrasAtivas
             ->filter(fn (Recomendacao $regra) => match ($regra->gatilho_tipo) {

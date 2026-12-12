@@ -6,6 +6,7 @@ import {
     anoDoTexto,
     avisoDeVinculo,
     caminho,
+    destinosDeMover,
     corpoDoPost,
     corpoDoPut,
     filhosDe,
@@ -45,6 +46,20 @@ describe("árvore", () => {
         expect([...idsDaBusca(NOS, "biz")!].sort()).toEqual([2, 3]);
         expect([...idsDaBusca(NOS, "ate")!]).toEqual([4]);
         expect(idsDaBusca(NOS, "  ")).toBeNull();
+    });
+});
+
+describe("destinosDeMover", () => {
+    it("subtipo vai para outro tipo ou para o 1º nível; tipo com filhos não se move", () => {
+        const nos = [...NOS, no(7, { grupo: "tipo", title: "Capas" })];
+        expect(destinosDeMover(nos[5], nos)).toEqual([{ id: null, rotulo: "1º nível (tipo principal)" }, { id: 7, rotulo: "Capas" }]);
+        expect(destinosDeMover(nos[4], nos)).toEqual([]);
+        expect(destinosDeMover(nos[6], nos)).toEqual([{ id: 5, rotulo: "Protetores" }]);
+    });
+    it("modelo vai para outra marca; marca e grupos planos não se movem", () => {
+        expect(destinosDeMover(NOS[2], NOS)).toEqual([{ id: 1, rotulo: "Yamaha" }]);
+        expect(destinosDeMover(NOS[1], NOS)).toEqual([]);
+        expect(destinosDeMover(NOS[3], NOS)).toEqual([]);
     });
 });
 

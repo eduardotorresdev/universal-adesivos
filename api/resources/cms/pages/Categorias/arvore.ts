@@ -61,6 +61,24 @@ export function caminho<T extends { id: number; parent_id: number | null }>(no: 
 export const podeTerFilho = (no: NoAdmin, nos: NoAdmin[]) =>
     caminho(no, nos).length < grupoDe(no.grupo).niveis;
 
+/**
+ * Para onde o nó pode ir (PUT categorias/nos/{id} com `parent_id`): `null` = 1º nível.
+ * Tipo sem filhos vai para outro tipo de 1º nível (ou para o 1º nível); modelo vai para outra marca.
+ * Marca, tipo com filhos e grupos planos não se movem: devolve [].
+ */
+export function destinosDeMover(no: NoAdmin, nos: NoAdmin[]): { id: number | null; rotulo: string }[] {
+    const temFilhos = nos.some((n) => n.parent_id === no.id);
+    const outros = (grupo: string) =>
+        filhosDe(nos, grupo, null).filter((n) => n.id !== no.id && n.id !== no.parent_id);
+    if (no.grupo === "tipo" && !temFilhos)
+        return [
+            ...(no.parent_id ? [{ id: null, rotulo: "1º nível (tipo principal)" }] : []),
+            ...outros("tipo").map((n) => ({ id: n.id, rotulo: n.title })),
+        ];
+    if (no.grupo === "moto" && no.parent_id) return outros("moto").map((n) => ({ id: n.id, rotulo: n.title }));
+    return [];
+}
+
 /** Ids que ficam na tela com a busca: quem casa e os ancestrais (para mostrar onde está). */
 export function idsDaBusca(nos: NoAdmin[], busca: string): Set<number> | null {
     const termo = semAcento(busca.trim());
