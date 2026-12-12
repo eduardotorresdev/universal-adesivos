@@ -6,7 +6,9 @@ import {
 import Table from "@cms/components/Table/Table";
 import { useHttp } from "@cms/hooks";
 import { Tag } from "@components";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { caminho } from "../Categorias/arvore";
 import { Categoria, opcoesDeCategoria } from "./produtoCategorias";
 import "./Produtos.sass";
 
@@ -21,6 +23,9 @@ export const ProdutosListagem = () => {
         url: "categorias/nos?grupo=tipo",
         method: "get",
     });
+    // A Table memoiza as colunas no 1º render: a célula lê a árvore daqui, já carregada.
+    const nos = useRef(categorias);
+    nos.current = categorias;
 
     const { data: segmentos } = useHttp<{ id: number; nome: string }>({
         url: "segmentos",
@@ -35,13 +40,7 @@ export const ProdutosListagem = () => {
             </Breadcrumb>
 
             <div className="produtos__topo">
-                <div>
-                    <h2 className="title">Produtos</h2>
-                    <p className="produtos__dica">
-                        Procure pelo nome ou pelo código. Toque em um produto
-                        para mudar foto, preço ou cores.
-                    </p>
-                </div>
+                <h2 className="title">Produtos</h2>
                 <NovoProduto />
             </div>
 
@@ -82,7 +81,7 @@ export const ProdutosListagem = () => {
                         {
                             name: "segmento",
                             param: "segmento",
-                            placeholder: "Todos os grupos de clientes",
+                            placeholder: "Todos os grupos",
                             options: (segmentos ?? []).map((g) => ({
                                 id: g.id,
                                 title: g.nome,
@@ -167,7 +166,7 @@ export const ProdutosListagem = () => {
                                                     }
                                                 >
                                                     {inativo
-                                                        ? "Inativo · fora da loja"
+                                                        ? "Inativo"
                                                         : "Ativo"}
                                                 </Tag>
                                                 {produto.exclusivo && (
@@ -184,7 +183,29 @@ export const ProdutosListagem = () => {
                         {
                             Header: "Categoria",
                             accessor: "categoria.title",
-                            width: 140,
+                            width: 200,
+                            Cell: function (cell: any) {
+                                const id = cell.row.original.categoria_id;
+                                const todos = nos.current ?? [];
+                                const no = todos.find((c) => c.id === id);
+                                if (!no) return cell.value ?? "—";
+                                // Caminho na árvore (Tipo › subtipo), como no módulo de Categorias.
+                                return (
+                                    <span className="produtos__caminho">
+                                        {caminho(
+                                            { ...no, parent_id: no.parent_id ?? null },
+                                            todos.map((c) => ({ ...c, parent_id: c.parent_id ?? null }))
+                                        ).map((n, i) => (
+                                            <span
+                                                key={n.id}
+                                                className={i ? "produtos__caminho-filho" : "produtos__caminho-raiz"}
+                                            >
+                                                {n.title}
+                                            </span>
+                                        ))}
+                                    </span>
+                                );
+                            },
                         },
                         {
                             Header: "Preço",

@@ -111,45 +111,6 @@ function TableEngine({
     return (
         <div className="table__wrap" {...getTableProps()}>
             <div className="table__header">
-                {loading ? (
-                    <div
-                        className="table__skeleton"
-                        style={{ width: 255, height: 39 }}
-                    />
-                ) : (
-                    <Select
-                        value={pageSize}
-                        onChange={(e) => {
-                            setPageSize(Number(e.target.value));
-                        }}
-                    >
-                        {[10, 20, 30, 40, 50].map((pageSize) => (
-                            <option key={pageSize} value={pageSize}>
-                                Mostrar {pageSize} resultados
-                            </option>
-                        ))}
-                    </Select>
-                )}
-                {filters.map((f) => (
-                    <Select
-                        key={f.name}
-                        name={`filtro_${f.name}`}
-                        value={filterValues[f.name] ?? '0'}
-                        onChange={(e) => {
-                            setFilterValues({ ...filterValues, [f.name]: e.target.value });
-                            gotoPage(0);
-                        }}
-                    >
-                        <option value="0">{f.placeholder ?? "Filtrar por categoria"}</option>
-                        {f.options.map(
-                            (option) => (
-                                <option key={option.id} value={option.id}>
-                                    {option.title}
-                                </option>
-                            )
-                        )}
-                    </Select>
-                ))}
                 <div className="table__search">
                     <TextInput
                         name="search"
@@ -158,6 +119,43 @@ function TableEngine({
                         placeholder={searchPlaceholder ?? "Digite aqui a sua busca"}
                     />
                 </div>
+                {filters.length > 0 && (
+                    <div className="table__filtros">
+                        {filters.map((f) => (
+                            <Select
+                                key={f.name}
+                                name={`filtro_${f.name}`}
+                                className={`table__filtro ${(filterValues[f.name] ?? '0') !== '0' ? 'table__filtro--ativo' : ''}`}
+                                value={filterValues[f.name] ?? '0'}
+                                onChange={(e) => {
+                                    setFilterValues({ ...filterValues, [f.name]: e.target.value });
+                                    gotoPage(0);
+                                }}
+                            >
+                                <option value="0">{f.placeholder ?? "Filtrar por categoria"}</option>
+                                {f.options.map(
+                                    (option) => (
+                                        <option key={option.id} value={option.id}>
+                                            {option.title}
+                                        </option>
+                                    )
+                                )}
+                            </Select>
+                        ))}
+                        {activeFilters.length > 0 && (
+                            <button
+                                type="button"
+                                className="table__limpar"
+                                onClick={() => {
+                                    setFilterValues({});
+                                    gotoPage(0);
+                                }}
+                            >
+                                Limpar filtros
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
             <div className="table__head">
                 {headerGroups.map((headerGroup) => (
@@ -268,7 +266,23 @@ function TableEngine({
                                 style={{ width: 250, height: 24 }}
                             />
                         ) : (
-                            `Mostrando ${page.length} de ${totalItems} resultados`
+                            <span className="table__total">
+                                {`Mostrando ${page.length} de ${totalItems} resultados`}
+                                <Select
+                                    name="table_por_pagina"
+                                    className="table__por-pagina"
+                                    value={pageSize}
+                                    onChange={(e) => {
+                                        setPageSize(Number(e.target.value));
+                                    }}
+                                >
+                                    {[10, 20, 30, 40, 50].map((pageSize) => (
+                                        <option key={pageSize} value={pageSize}>
+                                            {pageSize} por página
+                                        </option>
+                                    ))}
+                                </Select>
+                            </span>
                         )}
                     </div>
                     {loading ? (
