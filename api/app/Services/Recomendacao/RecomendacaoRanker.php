@@ -24,7 +24,7 @@ class RecomendacaoRanker
 
     /**
      * @param  array<int>  $cartProdutoIds  ids brutos do carrinho (do payload, para exclusão)
-     * @param  Collection<int,Produto>  $produtosCarrinho  produtos vivos do carrinho (categoria+FiltroOpcoes) para o score de similaridade
+     * @param  Collection<int,Produto>  $produtosCarrinho  produtos vivos do carrinho (categoria + nós de detalhe) para o score de similaridade
      * @param  Collection<int,Recomendacao>  $regrasAtivas  pool de regras ativas candidatas
      */
     public function avaliar(
@@ -39,7 +39,7 @@ class RecomendacaoRanker
     ): RecomendacaoAvaliacaoResultado {
         $cartCategoriaIds = $produtosCarrinho->pluck('categoria_id')->filter()->unique()->values()->all();
         $cartOpcaoIds = $produtosCarrinho
-            ->flatMap(fn (Produto $produto) => $produto->FiltroOpcoes->pluck('id'))
+            ->flatMap(fn (Produto $produto) => $this->detalhes($produto))
             ->unique()
             ->values()
             ->all();
@@ -124,7 +124,7 @@ class RecomendacaoRanker
     private function scoreSimilaridade(Produto $produto, array $cartCategoriaIds, array $cartOpcaoIds, int $pesoCategoria): int
     {
         $scoreCategoria = in_array($produto->categoria_id, $cartCategoriaIds, true) ? $pesoCategoria : 0;
-        $opcoesPartilhadas = $produto->FiltroOpcoes->pluck('id')->intersect($cartOpcaoIds)->count();
+        $opcoesPartilhadas = $this->detalhes($produto)->intersect($cartOpcaoIds)->count();
 
         return $scoreCategoria + $opcoesPartilhadas;
     }
@@ -176,5 +176,11 @@ class RecomendacaoRanker
                 (int) $id => in_array((int) $id, $convertidos, true) ? 0 : ($vistasPorProduto[(int) $id] ?? 0),
             ])
             ->all();
+    }
+
+    /** Nós de detalhe do produto (moto, cilindrada, ano, cor...: tudo menos tipo e o vínculo `legado`) para a similaridade. */
+    private function detalhes(Produto $produto): \Illuminate\Support\Collection
+    {
+        return $produto->Nos->filter(fn ($n) => $n->grupo !== \App\Models\Categoria::GRUPO_TIPO && $n->pivot->origem !== 'legado')->pluck('id');
     }
 }

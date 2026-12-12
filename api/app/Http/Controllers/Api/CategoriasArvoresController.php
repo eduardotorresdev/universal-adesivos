@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Categoria;
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
 use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
@@ -63,6 +61,38 @@ class CategoriasArvoresController extends Controller
         ]);
     }
 
+    /** Facetas do drawer do app (tipo, marca, modelo, cilindrada, ano, cor, acabamento, tema); `include_disabled` só para admin. */
+    public function facetas(Request $request)
+    {
+        $cliente = $request->user('sanctum');
+
+        return response()->json(['data' => $this->arvore->facetas($cliente, $request->boolean('include_disabled') && (int) $cliente?->tipo_id === 1)]);
+    }
+
+    /** Contagens ao vivo do drawer: total, amostra e quantos produtos cada opção daria, para a seleção `filtros[faceta][]=slug`. */
+    public function contagens(Request $request)
+    {
+        $request->validate(['categoria_id' => ['sometimes', 'integer'], 'preview_limit' => ['sometimes', 'integer']]);
+        $base = Produto::query()
+            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo'])
+            ->vivo()
+            ->visivelPara($request->user('sanctum')); // mesmo gate da listagem (ADR 0015): contagem não revela exclusivo
+        if ($request->filled('categoria_id')) {
+            $this->arvore->filtrarPorCategoria($base, $request->integer('categoria_id'), null);
+        }
+        if ($request->filled('categoria_slug')) {
+            $this->arvore->filtrarPorCategoria($base, null, $request->string('categoria_slug')->value());
+        }
+        if ($request->filled('search')) {
+            $base->where('title', 'like', '%'.$request->string('search')->value().'%');
+        }
+        if ($request->string('scope')->value() === 'promocoes') {
+            $base->whereHas('Quantidade', fn ($q) => $q->whereNotNull('prev_price'));
+        }
+
+        return response()->json(['data' => $this->arvore->contagens($base, $request->input('filtros', []), min(max($request->integer('preview_limit', 8), 1), 20))]);
+    }
+
     /** Admin: todos os nós (lista plana por `parent_id`) com a explicação de visibilidade (T3: "N produtos, todos exclusivos de X"). */
     public function nos(Request $request)
     {
@@ -72,8 +102,8 @@ class CategoriasArvoresController extends Controller
     }
 
     // ------------------------------------------------------------------ CRUD de nós (admin)
-    // Único CRUD de categorias do CMS. Nós de filtro gravam o nó E a opção em `filtro_opcoes` (app vc <= 14);
-    // nós `tipo` são só a linha de `categorias` (até 2 níveis, foto opcional, slug único entre os tipos).
+    // Único CRUD de categorias do CMS. Tipo: até 2 níveis, foto opcional, slug único entre os tipos. Moto: marca > modelo.
+    // Grupos planos (cilindrada, ano, cor, acabamento, tema): 1 nível, com hex (cor) e intervalo (ano) no metadata.
 
     private const GRUPOS_EDITAVEIS = ['tipo', 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
 
@@ -109,14 +139,9 @@ class CategoriasArvoresController extends Controller
         if (Categoria::withoutGlobalScope('grupo')->where('grupo', $d['grupo'])->where('slug', $d['slug'])->exists()) {
             throw ValidationException::withMessages(['title' => 'Já existe um item com este nome/endereço neste grupo.']);
         }
-        $filtro = Filtro::where('slug', CategoriaArvoreService::filtroDoGrupo($d['grupo'], $d['papel'] ?? null))->first();
-        if (! $filtro) {
-            throw ValidationException::withMessages(['grupo' => 'O filtro deste grupo ainda não foi cadastrado no banco.']);
+        if (Categoria::withoutGlobalScope('grupo')->onlyTrashed()->where('grupo', $d['grupo'])->where('slug', $d['slug'])->exists()) {
+            throw ValidationException::withMessages(['title' => 'Este endereço já foi usado por um item apagado; escolha outro nome.']);
         }
-        if (FiltroOpcao::where('filtro_id', $filtro->id)->where('slug', $d['slug'])->exists()) {
-            throw ValidationException::withMessages(['title' => 'Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.']);
-        }
-
         $no = $this->arvore->criarNoDeFiltro($d);
 
         return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no)]);

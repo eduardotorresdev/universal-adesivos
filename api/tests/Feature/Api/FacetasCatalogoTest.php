@@ -1,8 +1,6 @@
 <?php
 
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
-use App\Services\FiltroSyncService;
+// Facetas do app pela árvore (ADR 0022): GET categorias/facetas, categorias/contagens e /api/produtos?filtros[...].
 
 it('keeps produtos response unchanged without facet params', function () {
     createCatalogProduto('Adesivo A');
@@ -28,7 +26,7 @@ it('returns active filters with human year labels for the app', function () {
 
     createCatalogProduto('Capa Biz', [$ate2017->id], $capas);
 
-    $response = $this->getJson('/api/filtros')
+    $response = $this->getJson('/api/categorias/facetas')
         ->assertOk()
         ->assertJsonMissing(['slug' => 'sem-produtos']);
 
@@ -57,7 +55,7 @@ it('returns cylinder groups with related motorcycle models', function () {
     createCatalogProduto('Capa Titan 150', [$honda->id, $titan->id, $centoECinquenta->id]);
     createCatalogProduto('Capa Fan 150', [$honda->id, $fan->id, $centoECinquenta->id]);
 
-    $response = $this->getJson('/api/filtros')->assertOk();
+    $response = $this->getJson('/api/categorias/facetas')->assertOk();
     $filtros = collect($response->json('data'))->keyBy('slug');
 
     expect($filtros['cilindrada']['groups'][0]['slug'])->toBe('150')
@@ -71,8 +69,9 @@ it('filters produtos with AND between filters and OR inside a filter', function 
 
     $protetores = createTipo('protetores');
     $kitTank = createTipo('kit-tank');
-    $biz = createOpcao($modelo, 'biz', 'Biz');
-    $titan = createOpcao($modelo, 'titan', 'Titan');
+    $honda = createOpcao('marca_moto', 'honda', 'Honda');
+    $biz = createOpcao($modelo, 'biz', 'Biz', ['parent_id' => $honda->id]);
+    $titan = createOpcao($modelo, 'titan', 'Titan', ['parent_id' => $honda->id]);
     $vermelho = createOpcao($cor, 'vermelho', 'Vermelho');
 
     $match = createCatalogProduto('Protetor Biz Vermelho', [$biz->id, $vermelho->id], $protetores);
@@ -94,8 +93,9 @@ it('returns a product preview and option counts for selected filters', function 
     $cor = createFiltro('cor', 'Cor');
 
     $protetores = createTipo('protetores');
-    $biz = createOpcao($modelo, 'biz', 'Biz');
-    $titan = createOpcao($modelo, 'titan', 'Titan');
+    $honda = createOpcao('marca_moto', 'honda', 'Honda');
+    $biz = createOpcao($modelo, 'biz', 'Biz', ['parent_id' => $honda->id]);
+    $titan = createOpcao($modelo, 'titan', 'Titan', ['parent_id' => $honda->id]);
     $vermelho = createOpcao($cor, 'vermelho', 'Vermelho');
     $azul = createOpcao($cor, 'azul', 'Azul');
 
@@ -103,7 +103,7 @@ it('returns a product preview and option counts for selected filters', function 
     createCatalogProduto('Protetor Biz Azul', [$biz->id, $azul->id], $protetores);
     createCatalogProduto('Protetor Titan Vermelho', [$titan->id, $vermelho->id], $protetores);
 
-    $response = $this->getJson('/api/filtros/previews?filtros[tipo_produto][]=protetores&filtros[modelo_moto][]=biz&filtros[cor][]=vermelho')
+    $response = $this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=protetores&filtros[modelo_moto][]=biz&filtros[cor][]=vermelho')
         ->assertOk()
         ->assertJsonPath('data.total', 1)
         ->assertJsonPath('data.produtos.0.id', $match->id);
@@ -118,17 +118,6 @@ it('returns a product preview and option counts for selected filters', function 
         ->and($cores['azul']['total'])->toBe(1)
         ->and($modelos['biz']['total'])->toBe(1)
         ->and($modelos['titan']['total'])->toBe(1);
-});
-
-it('keeps motorcycle brands out of visual themes in the default taxonomy', function () {
-    app(FiltroSyncService::class)->syncDefaults();
-
-    $temaId = Filtro::query()->where('slug', 'tema')->value('id');
-    $marcaId = Filtro::query()->where('slug', 'marca_moto')->value('id');
-
-    expect(FiltroOpcao::query()->where('filtro_id', $marcaId)->where('slug', 'yamaha')->where('is_active', true)->exists())->toBeTrue()
-        ->and(FiltroOpcao::query()->where('filtro_id', $temaId)->where('slug', 'yamaha')->where('is_active', true)->exists())->toBeFalse()
-        ->and(FiltroOpcao::query()->where('filtro_id', $temaId)->where('slug', 'honda')->where('is_active', true)->exists())->toBeFalse();
 });
 
 it('filters year ranges by inclusive intersection', function () {
@@ -172,15 +161,40 @@ it('esconde do visitante a opção de filtro e a contagem de produtos exclusivos
     $segmento = createSegmento();
     $segmento->produtos()->attach($exclusivo->id);
 
-    $slugs = fn () => collect($this->getJson('/api/filtros')->assertOk()->json('data.0.options'))->pluck('slug')->all();
+    $slugs = fn () => collect($this->getJson('/api/categorias/facetas')->assertOk()->json('data.0.options'))->pluck('slug')->all();
     expect($slugs())->toBe(['capas']);
 
-    $this->getJson('/api/filtros/previews?filtros[tipo_produto][]=adesivos-moto')
+    $this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=adesivos-moto')
         ->assertOk()
         ->assertJsonPath('data.total', 0);
 
     $cliente = actingAsCliente();
     $segmento->clientes()->attach($cliente->id);
     expect($slugs())->toBe(['adesivos-moto', 'capas']);
-    $this->getJson('/api/filtros/previews?filtros[tipo_produto][]=adesivos-moto')->assertJsonPath('data.total', 1);
+    $this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=adesivos-moto')->assertJsonPath('data.total', 1);
+});
+
+it('marca Universal casa também o produto sem marca (a mesma regra da navegação)', function () {
+    $universal = createOpcao('marca_moto', 'universal', 'Universal');
+    $honda = createOpcao('marca_moto', 'honda', 'Honda');
+    $semMarca = createCatalogProduto('Chaveiro');
+    $comUniversal = createCatalogProduto('Adesivo universal', [$universal->id]);
+    createCatalogProduto('Adesivo Honda', [$honda->id]);
+
+    expect(collect($this->getJson('/api/produtos?filtros[marca_moto][]=universal')->assertOk()->json('data'))->pluck('id')->sort()->values()->all())
+        ->toBe(collect([$semMarca->id, $comUniversal->id])->sort()->values()->all());
+    $this->getJson('/api/categorias/contagens?filtros[marca_moto][]=universal')->assertOk()->assertJsonPath('data.total', 2);
+});
+
+it('opção desativada existe (200, lista vazia) e slug inexistente é 422', function () {
+    createOpcao('cor', 'vermelho', 'Vermelho', ['is_active' => false]);
+
+    $this->getJson('/api/produtos?filtros[cor][]=vermelho')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->getJson('/api/produtos?filtros[cor][]=roxo')->assertUnprocessable()->assertJsonValidationErrors(['filtros.cor']);
+});
+
+it('as rotas legadas saíram', function () {
+    $this->getJson('/api/filtros')->assertNotFound();
+    $this->getJson('/api/filtros/previews')->assertNotFound();
+    $this->getJson('/api/categorias')->assertNotFound();
 });

@@ -1,18 +1,16 @@
 <?php
 
 use App\Models\Categoria;
-use App\Models\FiltroOpcao;
 use Illuminate\Support\Facades\DB;
 
-// ADR 0022, 3a: ajustes pós-avaliação (trava de DELETE, filtro inativo, listagem de subcategoria, site, JSON público, validações).
+// ADR 0022: ajustes pós-avaliação (trava de DELETE, filtro inativo, listagem de subcategoria, site, JSON público, validações).
 
 it('DELETE: subcategoria tratada pela migração (metadata ou vínculo legado) não pode ser apagada', function () {
     actingAsAdmin();
     $f = montarDePara();
     $sub = Categoria::firstWhere('slug', 'adesivo-prot-tank-mod-gravata');
     $vazia = Categoria::firstWhere('slug', 'colete-infantil');
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
     $this->deleteJson("/api/categorias/nos/{$sub->id}")->assertUnprocessable()
         ->assertJsonPath('message', 'Esta subcategoria foi tratada pela migração da árvore e guarda a origem dos produtos (rollback): não pode ser apagada.');
@@ -65,16 +63,13 @@ it('GET categorias/{id}/produtos de subcategoria ativa lista os produtos dela (a
     $titulos = fn () => collect($this->getJson("/api/categorias/{$sub->id}/produtos")->json('data'))->pluck('title')->sort()->values()->all();
     expect($titulos())->toBe($esperados);
 
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    expect($titulos())->toBe($esperados);
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
     // desativada pelo finalizar: nó inativo = 404 (a navegação do app novo usa a árvore, não a subcategoria)
     $this->getJson("/api/categorias/{$sub->id}/produtos")->assertNotFound();
 });
 
 it('a árvore pública sobe da subcategoria até o tipo, antes do --finalizar, e nunca lista subcategoria como caminho', function () {
     montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
 
     $arvore = collect($this->getJson('/api/categorias/arvores')->assertOk()->json('data'));
 
@@ -86,8 +81,7 @@ it('a árvore pública sobe da subcategoria até o tipo, antes do --finalizar, e
 it('o site lista pela página da subcategoria antiga depois do --finalizar (vínculo legado)', function () {
     $f = montarDePara();
     $this->withoutVite();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
     $this->get('/categorias/adesivo-prot-pop-110i')->assertOk()->assertSee('Protetor Pop honda');
     $this->get('/categorias/protetores')->assertOk()->assertSee('Protetor Pop honda')->assertSee('Protetor Biz 18/24 a');
@@ -95,10 +89,9 @@ it('o site lista pela página da subcategoria antiga depois do --finalizar (vín
 
 it('o JSON público de categoria e de produto.categoria não expõe metadata nem legado_ref', function () {
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
-    $cat = $this->getJson('/api/categorias')->assertOk()->json('data.0');
+    $cat = $this->getJson('/api/produtos?per_page=1')->assertOk()->json('data.0.categoria');
     $prod = $this->getJson('/api/produtos/'.$f['produtos']['Protetor Pop honda']->id)->assertOk()->json('data.categoria');
 
     expect($cat)->not->toHaveKeys(['metadata', 'legado_ref'])->and($prod)->not->toHaveKeys(['metadata', 'legado_ref']);
@@ -127,8 +120,7 @@ it('nós de ano: slug no padrão dos existentes e o PUT consegue limpar um dos e
 
     $this->putJson("/api/categorias/nos/{$id}", ['title' => '2031 a 2035', 'status_id' => 1, 'ano_inicio' => 2031, 'ano_fim' => 2035])->assertOk();
     $this->putJson("/api/categorias/nos/{$id}", ['title' => 'Até 2035', 'status_id' => 1, 'ano_fim' => 2035])->assertOk();
-    $o = FiltroOpcao::firstWhere('slug', '2031-acima');
-    expect([$o->ano_inicio, $o->ano_fim])->toBe([null, 2035]);
+    expect(Categoria::withoutGlobalScope('grupo')->find($id)->metadata)->toBe(['ano_fim' => 2035]);
 });
 
 it('GET produtos/{id}/categorias informa a categoria antiga (informativo)', function () {
@@ -137,19 +129,7 @@ it('GET produtos/{id}/categorias informa a categoria antiga (informativo)', func
     $p = $f['produtos']['Gravata fan titan'];
 
     $this->getJson("/api/produtos/{$p->id}/categorias")->assertOk()->assertJsonPath('categoria_antiga.slug', 'adesivo-prot-tank-mod-gravata');
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
     $this->getJson("/api/produtos/{$p->id}/categorias")->assertOk()->assertJsonPath('categoria_antiga.slug', 'adesivo-prot-tank-mod-gravata');
     $this->getJson('/api/produtos/'.$f['produtos']['Guidão universal']->id.'/categorias')->assertOk()->assertJsonPath('categoria_antiga', null);
-});
-
-it('o dry-run lista o que aponta para as subcategorias (segmento em categoria, brinde e recomendação)', function () {
-    actingAsAdmin();
-    $f = montarDePara();
-    $sub = Categoria::firstWhere('slug', 'colete-infantil');
-    DB::table('categoria_segmento')->insert(['categoria_id' => $sub->id, 'segmento_id' => $f['segmentoB']->id, 'created_at' => now(), 'updated_at' => now()]);
-
-    $this->artisan('catalogo:migrar-arvore --dry-run')
-        ->expectsOutputToContain('1 vínculo(s) categoria_segmento')
-        ->assertSuccessful();
 });

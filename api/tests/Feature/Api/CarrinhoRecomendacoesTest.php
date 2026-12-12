@@ -24,8 +24,8 @@ it('post carrinhos recomendacoes devolve produtos ranqueados para logado', funct
 
     expect($recomendacoes)->toHaveCount(1)
         ->and($recomendacoes[0]['produto']['id'])->toBe($y->id)
-        ->and($recomendacoes[0]['produto'])->toHaveKey('filtro_opcoes')
-        ->and($recomendacoes[0]['produto']['filtro_opcoes'])->toHaveCount(1)
+        // a chave legada `filtro_opcoes` saiu do card (o app não a lê; ADR 0022)
+        ->and($recomendacoes[0]['produto'])->not->toHaveKey('filtro_opcoes')
         ->and($recomendacoes[0]['recomendacao_id'])->not->toBeNull();
 });
 

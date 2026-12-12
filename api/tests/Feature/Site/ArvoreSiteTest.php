@@ -2,7 +2,6 @@
 
 use App\Models\Categoria;
 use App\Models\Produto;
-use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Facades\DB;
 
 // ADR 0022, fase 4 (site): navegação Tipo > Marca > Modelo, filtros planos, variante com cor e `codigo` interno.
@@ -41,22 +40,11 @@ function arvoreMigrada(): array
         'pop' => produtoNo('Protetor Pop', $tipo, [$honda, $pop]),
         'yamaha' => produtoNo('Protetor Yamaha', $tipo, [$yamaha]),
     ];
-    app(CategoriaArvoreService::class)->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
 
     return compact('tipo', 'p');
 }
 
 beforeEach(fn () => $this->withoutVite());
-
-it('sem a migração a página da categoria é a de sempre, sem navegação por marca', function () {
-    seedCatalogStatus();
-    $tipo = createTipo('protetores', 'Protetores');
-    produtoNo('Protetor Biz 125', $tipo);
-
-    $this->get('/categorias/protetores?marca=honda')->assertOk()
-        ->assertSee('Protetor Biz 125')
-        ->assertDontSee('arvore__lista', false);
-});
 
 it('navega Tipo > Marca > Modelo pela árvore e cada recorte lista só o que cabe', function () {
     arvoreMigrada();

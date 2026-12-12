@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Services\CategoriaArvoreService;
 use Database\Seeders\CargoSeeder;
 use Database\Seeders\CidadeSeeder;
 use Database\Seeders\EstadoSeeder;
@@ -56,7 +55,7 @@ class SeedFicticio extends Command
 
     private array $tipo = [];   // slug => id (nó tipo)
 
-    private array $opcao = [];  // "filtro:slug" => filtro_opcoes.id
+    private array $opcao = [];  // "faceta:slug" => id do nó (grupos moto/cilindrada/ano/cor/acabamento/tema)
 
     private array $produtos = []; // id => ['title','codigo','tipo','preco']
 
@@ -80,10 +79,6 @@ class SeedFicticio extends Command
             $this->catalogo();
             $this->segmentos();
             $this->clientesEPedidos();
-            // Espelha filtros -> nós da árvore (grupos moto/cor/...) e marca a migração como feita.
-            $arvore = app(CategoriaArvoreService::class);
-            $arvore->sincronizarEspelho();
-            $arvore->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
         });
 
         // Permissions semeadas por migration levam now(): fixa para o dump ser reproduzível.
@@ -99,34 +94,30 @@ class SeedFicticio extends Command
         return date('Y-m-d H:i:s', strtotime(self::BASE) + $dias * 86400);
     }
 
+    /** Nós dos grupos de detalhe (ADR 0022): marca > modelo, cilindrada, ano (intervalo), cor (hex), acabamento, tema. */
     private function taxonomia(): void
     {
-        $f = [];
-        foreach ([['marca_moto', 'Marca da moto', 'moto', null], ['modelo_moto', 'Modelo da moto', 'moto', 'marca_moto'], ['cilindrada', 'Cilindrada', 'moto', 'modelo_moto'],
-            ['ano', 'Ano', 'moto', 'cilindrada'], ['cor', 'Cor', 'visual', null], ['acabamento', 'Acabamento', 'visual', null], ['tema', 'Tema', 'visual', null]] as $i => [$slug, $label, $tipo, $pai]) {
-            $f[$slug] = DB::table('filtros')->insertGetId(['slug' => $slug, 'label' => $label, 'tipo' => $tipo, 'parent_id' => $pai ? $f[$pai] : null,
-                'sort_order' => ($i + 1) * 10, 'is_active' => 1, 'created_at' => $this->ts(), 'updated_at' => $this->ts()]);
-        }
-        $add = function (string $filtro, string $label, array $extra = []) use ($f) {
+        $grupo = ['marca_moto' => 'moto', 'modelo_moto' => 'moto', 'cilindrada' => 'cilindrada', 'ano' => 'ano', 'cor' => 'cor', 'acabamento' => 'acabamento', 'tema' => 'tema'];
+        $add = function (string $faceta, string $label, ?int $pai = null, ?array $metadata = null) use ($grupo) {
             $slug = Str::slug($label);
-            $this->opcao["$filtro:$slug"] = DB::table('filtro_opcoes')->insertGetId($extra + ['filtro_id' => $f[$filtro], 'slug' => $slug, 'label' => $label,
-                'sort_order' => count($this->opcao) + 1, 'is_active' => 1, 'created_at' => $this->ts(), 'updated_at' => $this->ts()]);
+            $this->opcao["$faceta:$slug"] = DB::table('categorias')->insertGetId(['title' => $label, 'slug' => $slug, 'grupo' => $grupo[$faceta], 'parent_id' => $pai,
+                'status_id' => 1, 'ordem' => count($this->opcao) + 1, 'metadata' => $metadata ? json_encode($metadata) : null, 'created_at' => $this->ts(), 'updated_at' => $this->ts()]);
         };
         $add('marca_moto', 'Universal');
         foreach (self::MOTOS as $marca => $modelos) {
             $add('marca_moto', $marca);
             foreach ($modelos as $modelo => $cc) {
-                $add('modelo_moto', $modelo, ['parent_id' => $this->opcao['marca_moto:'.Str::slug($marca)]]);
+                $add('modelo_moto', $modelo, $this->opcao['marca_moto:'.Str::slug($marca)]);
             }
         }
         foreach (['110', '125', '150', '160', '300'] as $cc) {
-            $add('cilindrada', $cc, ['valor' => $cc]);
+            $add('cilindrada', $cc);
         }
-        $add('ano', 'Até 2017', ['ano_fim' => 2017]);
-        $add('ano', '2018 a 2021', ['ano_inicio' => 2018, 'ano_fim' => 2021]);
-        $add('ano', '2022 em diante', ['ano_inicio' => 2022]);
+        $add('ano', 'Até 2017', null, ['ano_fim' => 2017]);
+        $add('ano', '2018 a 2021', null, ['ano_inicio' => 2018, 'ano_fim' => 2021]);
+        $add('ano', '2022 em diante', null, ['ano_inicio' => 2022]);
         foreach (self::CORES as $cor => $hex) {
-            $add('cor', $cor, ['metadata' => json_encode(['hex' => $hex])]);
+            $add('cor', $cor, null, ['hex' => $hex]);
         }
         foreach (['Resinado', 'Fosco'] as $a) {
             $add('acabamento', $a);
@@ -185,7 +176,7 @@ class SeedFicticio extends Command
                 }
             }
             foreach (array_unique($chaves) as $c) {
-                DB::table('produto_filtro_opcoes')->insert(['produto_id' => $id, 'filtro_opcao_id' => $this->opcao[$c], 'created_at' => $criado, 'updated_at' => $criado]);
+                DB::table('categoria_produto')->insert(['produto_id' => $id, 'categoria_id' => $this->opcao[$c], 'origem' => 'manual', 'created_at' => $criado, 'updated_at' => $criado]);
             }
             $this->produtos[$id] = ['title' => $title, 'codigo' => $cod, 'tipo' => $tipo, 'preco' => $preco];
         };

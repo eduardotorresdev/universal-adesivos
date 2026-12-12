@@ -1,8 +1,6 @@
 <?php
 
 use App\Models\Categoria;
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
 use App\Models\Preferencia;
 use App\Models\Produto;
 
@@ -10,7 +8,7 @@ use App\Models\Produto;
 
 function tiposDoFiltro(): array
 {
-    return collect(test()->getJson('/api/filtros')->assertOk()->json('data'))
+    return collect(test()->getJson('/api/categorias/facetas')->assertOk()->json('data'))
         ->firstWhere('slug', 'tipo_produto')['options'];
 }
 
@@ -45,7 +43,7 @@ it('filtra por tipo trazendo produtos da categoria e das filhas, e só das ativa
     $ids = collect($this->getJson('/api/produtos?filtros[tipo_produto][]=protetores')->assertOk()->json('data'))->pluck('id')->sort()->values()->all();
     expect($ids)->toBe([$filha->id, $direto->id]);
 
-    $this->getJson('/api/filtros/previews?filtros[tipo_produto][]=protetores')->assertJsonPath('data.total', 2);
+    $this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=protetores')->assertJsonPath('data.total', 2);
 
     // Filha não é tipo: só o 1º nível vale como opção.
     $this->getJson('/api/produtos?filtros[tipo_produto][]=protetor-biz')->assertUnprocessable()->assertJsonValidationErrors(['filtros.tipo_produto']);
@@ -82,13 +80,12 @@ it('tipo só com exclusivos some para quem não tem acesso, inclusive quando o p
     expect(collect(tiposDoFiltro())->pluck('slug')->all())->toBe(['exclusivos']);
 });
 
-it('esconde do site e de /api/categorias o 1º nível que tem filhas, mas mantém as demais', function () {
+it('esconde do menu do site o 1º nível que tem filhas, mas mantém as demais', function () {
     $tipo = createTipo('protetores');
     createTipo('protetor-biz', 'Protetor Biz', $tipo);
     createTipo('faixa-adesiva', 'Faixa adesiva');
 
-    expect(collect($this->getJson('/api/categorias')->assertOk()->json('data'))->pluck('slug')->all())
-        ->toBe(['faixa-adesiva', 'protetor-biz']);
+    expect((new \App\View\Components\Nav)->links->pluck('slug')->all())->toBe(['faixa-adesiva', 'protetor-biz']);
 });
 
 it('aceita como interesse qualquer categoria de 1º nível e recusa filhas', function () {
@@ -102,7 +99,7 @@ it('aceita como interesse qualquer categoria de 1º nível e recusa filhas', fun
         ->assertUnprocessable()->assertJsonValidationErrors(['interesses.0']);
 });
 
-it('valida a árvore no CMS: no máximo 2 níveis; pai e slug não mudam na edição', function () {
+it('valida a árvore no CMS: no máximo 2 níveis; o slug não muda e a folha pode trocar de pai', function () {
     actingAsAdmin();
     $payload = fn (array $extra) => array_merge(['grupo' => 'tipo', 'status_id' => 1], $extra);
 
@@ -115,74 +112,9 @@ it('valida a árvore no CMS: no máximo 2 níveis; pai e slug não mudam na edi�
 
     // neto
     $this->postJson('/api/categorias/nos', $payload(['title' => 'Neto', 'parent_id' => $filha->id]))->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
-    // a edição ignora parent_id (mover nó não é suportado pelo CMS)
+    // folha pode trocar de pai (regras completas em ArvoreMoverTest)
     $this->putJson("/api/categorias/nos/{$filha->id}", ['title' => 'Filha', 'status_id' => 1, 'parent_id' => $outra->id])->assertOk();
-    expect($filha->fresh()->parent_id)->toBe($raiz->id);
-});
-
-it('migration de dados: tipos viram categorias de 1º nível, as de hoje viram filhas e o relatório lista as mudanças', function () {
-    seedCatalogStatus();
-    $filtro = createFiltro('tipo_produto', 'Tipo de produto');
-    foreach (['protetores' => 'Protetores', 'rodas' => 'Rodas', 'manetes' => 'Manetes', 'adesivos' => 'Adesivos', 'vestuario' => 'Vestuário', 'utilitarios' => 'Utilitarios', 'amarracao' => 'Amarracao'] as $slug => $label) {
-        $opcoes[$slug] = createOpcao($filtro, $slug, $label);
-    }
-    $cor = createOpcao(createFiltro('cor', 'Cor'), 'vermelho', 'Vermelho');
-
-    $mk = fn (int $id, string $title, string $slug) => Categoria::create(['id' => $id, 'title' => $title, 'slug' => $slug, 'status_id' => 1]);
-    $biz = $mk(1, 'ADESIVO PROTETOR BIZ', 'adesivo-protetor-biz');          // mapa: protetores
-    $roda = $mk(15, 'ADESIVOS DE RODA', 'adesivos-de-roda');                 // decisão: filha de Rodas
-    $variados = $mk(11, 'PRODUTOS VARIADOS', 'produtos-variados');           // mapa: utilitarios
-    $manetes = $mk(17, 'MANETES', 'manetes');                                // colide com o slug do tipo
-    $pop = $mk(24, 'ADESIVO PROT. POP 110i', 'adesivo-prot-pop-110i');       // decisão: protetores
-    $colete = $mk(25, 'COLETE INFANTIL', 'colete-infantil');                 // decisão: vestuario
-    $faixa = $mk(40, 'Faixa adesiva', 'faixa-adesiva');                      // criada no CMS: fora do mapa
-
-    $pBiz = createCatalogProduto('Protetor', [$opcoes['protetores']->id, $cor->id], $biz);
-    $pRoda = createCatalogProduto('Adesivo roda', [$opcoes['adesivos']->id, $opcoes['rodas']->id], $roda);
-    $pFaixa = createCatalogProduto('Faixa', [], $faixa);
-    $pCinta = createCatalogProduto('Cinta de Amarração Fechada', [$opcoes['utilitarios']->id, $opcoes['amarracao']->id], $variados); // tipo veio do título
-    createCatalogProduto('Fita comum', [$opcoes['utilitarios']->id], $variados);
-
-    (require database_path('migrations/2026_11_30_000002_migrate_tipo_produto_to_categorias.php'))->up();
-
-    $raiz = fn (string $slug) => Categoria::where('slug', $slug)->whereNull('parent_id')->first();
-    expect($biz->fresh()->parent_id)->toBe($raiz('protetores')->id)
-        ->and($roda->fresh()->parent_id)->toBe($raiz('rodas')->id)            // ADESIVOS DE RODA sob Rodas; produtos não mudam
-        ->and($pRoda->fresh()->categoria_id)->toBe($roda->id)
-        ->and($pCinta->fresh()->categoria_id)->toBe($raiz('amarracao')->id) // "Cinta" de PRODUTOS VARIADOS fica em amarração
-        ->and($raiz('amarracao')->status_id)->toBe(1)                       // tipo que recebeu produto é ativado
-        ->and($raiz('manetes')->id)->toBe($manetes->id)                      // reaproveitada, sem duplicar o slug
-        ->and(Categoria::where('slug', 'manetes')->count())->toBe(1)
-        ->and($pop->fresh()->parent_id)->toBe($raiz('protetores')->id)
-        ->and($colete->fresh()->parent_id)->toBe($raiz('vestuario')->id)
-        ->and($raiz('vestuario')->status_id)->toBe(1)
-        ->and($faixa->fresh()->parent_id)->toBeNull()                         // vira 1º nível
-        ->and($raiz('adesivos')->status_id)->toBe(2)                          // tipo sem categoria nem produto nasce inativo
-        ->and($raiz('protetores')->status_id)->toBe(1)
-        ->and(Filtro::where('slug', 'tipo_produto')->exists())->toBeFalse()
-        ->and(FiltroOpcao::where('slug', 'rodas')->exists())->toBeFalse()
-        ->and($pBiz->fresh()->FiltroOpcoes->pluck('slug')->all())->toBe(['vermelho']);
-
-    expect(collect(tiposDoFiltro())->pluck('slug')->all())->toBe(['amarracao', 'faixa-adesiva', 'protetores', 'rodas', 'utilitarios']);
-    expect(Categoria::count())->toBe(7 + 7 - 1);
-
-    // idempotente: rodar de novo não duplica nada
-    (require database_path('migrations/2026_11_30_000002_migrate_tipo_produto_to_categorias.php'))->up();
-    expect(Categoria::count())->toBe(7 + 7 - 1);
-});
-
-it('migration de dados: sem as categorias 24–26 no banco, os tipos criados com esses ids continuam de 1º nível', function () {
-    seedCatalogStatus();
-    $filtro = createFiltro('tipo_produto', 'Tipo de produto');
-    foreach (['protetores' => 'Protetores', 'kit-tank' => 'Kit Tank', 'capas' => 'Capas', 'vestuario' => 'Vestuário'] as $slug => $label) {
-        createOpcao($filtro, $slug, $label);
-    }
-    $capa = Categoria::create(['id' => 23, 'title' => 'CAPA', 'slug' => 'capa', 'status_id' => 1]); // próximos ids: 24, 25, 26
-    createCatalogProduto('Capa', [], $capa);
-
-    (require database_path('migrations/2026_11_30_000002_migrate_tipo_produto_to_categorias.php'))->up();
-
-    expect(Categoria::whereIn('slug', ['protetores', 'kit-tank', 'capas', 'vestuario'])->whereNotNull('parent_id')->pluck('slug')->all())->toBe([]);
+    expect($filha->fresh()->only(['parent_id', 'slug']))->toBe(['parent_id' => $outra->id, 'slug' => 'filha']);
 });
 
 it('renomear a categoria no CMS não muda o slug (interesses e links do site dependem dele)', function () {
@@ -232,7 +164,7 @@ it('tipos não repete botão quando o slug se repete', function () {
     createTipo('faixa-adesiva', 'Faixa-adesiva');
     createCatalogProduto('Qualquer', [], Categoria::where('slug', 'faixa-adesiva')->first());
     createCatalogProduto('Outro', [], Categoria::where('slug', 'faixa-adesiva')->latest('id')->first());
-    expect(app(\App\Services\CategoriaService::class)->tipos(null))->toHaveCount(1);
+    expect(tiposDoFiltro())->toHaveCount(1);
 });
 
 it('categoria-pai (por id ou slug, API e site) lista os produtos das filhas ativas', function () {

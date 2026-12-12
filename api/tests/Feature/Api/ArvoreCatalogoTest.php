@@ -1,16 +1,14 @@
 <?php
 
 use App\Models\Categoria;
-use App\Models\FiltroOpcao;
 use App\Models\Produto;
 use App\Models\Segmento;
 use App\Services\CategoriaArvoreService;
-use App\Services\FiltroSyncService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-// ADR 0022, fase 3a: árvore Tipo > Marca > Modelo, migração pelo de-para (fixtures sintéticas das 23 subcategorias),
-// segmento herdado e equivalência do contrato legado (app vc <= 14).
+// ADR 0022: árvore Tipo > Marca > Modelo sobre o de-para (fixtures sintéticas das 23 subcategorias, no estado de prod
+// depois do passo 1 da migração: CBR 250 e o ano 2018 a 2024 já existem), segmento herdado e CRUD de nós.
 
 /** @return array<string, array{0:string, 1:bool, 2:array<int, array>}> subcategoria => [pai, ativa, produtos[título, ...marcações]] */
 function deParaFixture(): array
@@ -21,7 +19,7 @@ function deParaFixture(): array
     $m = fn ($s) => "modelo_moto:$s";
 
     return [
-        'ADESIVO PROTETOR BIZ 18/24' => ['Protetores', true, [['Protetor Biz 18/24 a', $h, $m('biz'), 'ano:2018-2022'], ['Protetor Biz 18/24 b', $h, $m('biz'), 'ano:2018-2022']]],
+        'ADESIVO PROTETOR BIZ 18/24' => ['Protetores', true, [['Protetor Biz 18/24 a', $h, $m('biz'), 'ano:2018-2024'], ['Protetor Biz 18/24 b', $h, $m('biz'), 'ano:2018-2024']]],
         'ADESIVO PROTETOR BIZ 25/26' => ['Protetores', true, [['Protetor Biz 25/26 hu', $h, $u, $m('biz')], ['Protetor Biz 25/26 h', $h, $m('biz')]]],
         'ADESIVO PROTETOR BIZ 125 4pç até 2017' => ['Protetores', false, [['Protetor Biz 125 4pc oculto', $h, $m('biz'), 'cilindrada:125', 'ano:ate-2017']]],
         'ADESIVO PROTETOR BIZ 125 09/10' => ['Protetores', true, [['Protetor Biz 125 09/10', $h, $m('biz'), 'cilindrada:125', 'ano:2009-2010']]],
@@ -30,7 +28,7 @@ function deParaFixture(): array
         'ADESIVO PROTETOR BIZ 100 2007' => ['Protetores', false, [['Protetor Biz 100 2007 oculto', $h, $m('biz'), 'cilindrada:100', 'ano:ate-2007']]],
         'ADESIVO PROTETOR BIZ 125 2008' => ['Protetores', false, [['Protetor Biz 125 2008 oculto', $h, $m('biz'), 'cilindrada:125', 'ano:2008']]],
         'ADESIVO PROT. TANK MOD. GRAVATA' => ['Kit tank', true, [['Gravata universal', $u], ['Gravata fan titan', $h, $m('fan'), $m('titan'), 'cilindrada:150'], ['Gravata cg', $h, $m('cg'), 'cilindrada:125']]],
-        'ADESIVO PROT. TANK G 160/CBR 250' => ['Kit tank', true, [['Tank G160 CBR250 a', $h, $m('cb-twister'), $m('titan'), 'cilindrada:160', 'cilindrada:250'], ['Tank G160 CBR250 b', $h, $m('cb-twister'), $m('titan'), 'cilindrada:250']]],
+        'ADESIVO PROT. TANK G 160/CBR 250' => ['Kit tank', true, [['Tank G160 CBR250 a', $h, $m('cb-twister'), $m('titan'), $m('cbr-250'), 'cilindrada:160', 'cilindrada:250'], ['Tank G160 CBR250 b', $h, $m('cb-twister'), $m('titan'), $m('cbr-250'), 'cilindrada:250']]],
         'ADESIVO PROT. TANK BROS 160/XRE 190' => ['Kit tank', true, [['Tank Bros Xre', $h, $m('bros'), $m('xre'), 'cilindrada:160', 'cilindrada:190']]],
         'ADESIVO PROT. TANK CB250/TWIST PERS.' => ['Kit tank', true, [['Tank Twister pers', $h, $m('cb-twister'), 'cilindrada:250']]],
         'ADESIVO PROT. TANK BROS 150' => ['Kit tank', true, [['Tank Bros 150', $h, $m('bros'), 'cilindrada:150']]],
@@ -47,12 +45,30 @@ function deParaFixture(): array
     ];
 }
 
-/** Cria o de-para inteiro: taxonomia de prod (FiltroSyncService), 8 tipos + Guidão + Faixas, 23 subcategorias e produtos. */
+/** Taxonomia de detalhe usada pelo de-para (como em prod): faceta => [slug => [título, pai, metadata]]. */
+const TAXONOMIA_DEPARA = [
+    'marca_moto' => ['universal' => ['Universal'], 'honda' => ['Honda'], 'yamaha' => ['Yamaha']],
+    'modelo_moto' => ['biz' => ['Biz', 'honda'], 'pop' => ['Pop', 'honda'], 'fan' => ['Fan', 'honda'], 'titan' => ['Titan', 'honda'], 'cg' => ['Cg', 'honda'],
+        'cb-twister' => ['Cb Twister', 'honda'], 'bros' => ['Bros', 'honda'], 'xre' => ['Xre', 'honda'], 'cbr-250' => ['CBR 250', 'honda'],
+        'lander' => ['Lander', 'yamaha'], 'fazer' => ['Fazer', 'yamaha']],
+    'cilindrada' => ['100' => ['100'], '125' => ['125'], '150' => ['150'], '160' => ['160'], '190' => ['190'], '250' => ['250'], '300' => ['300']],
+    'ano' => ['ate-2007' => ['Até 2007', null, ['ano_fim' => 2007]], '2008' => ['2008', null, ['ano_inicio' => 2008, 'ano_fim' => 2008]],
+        '2009-2010' => ['2009 a 2010', null, ['ano_inicio' => 2009, 'ano_fim' => 2010]], 'ate-2017' => ['Até 2017', null, ['ano_fim' => 2017]],
+        '2018-2024' => ['2018 a 2024', null, ['ano_inicio' => 2018, 'ano_fim' => 2024]]],
+    'cor' => ['bege' => ['Bege', null, ['hex' => '#d8c3a5']], 'vermelho' => ['Vermelho', null, ['hex' => '#d92828']]],
+];
+
+/** Cria o de-para inteiro: taxonomia de detalhe (nós), 8 tipos + Guidão + Faixas, 23 subcategorias e produtos. */
 function montarDePara(): array
 {
     seedCatalogStatus();
-    app(FiltroSyncService::class)->syncDefaults();
-    $opcao = FiltroOpcao::query()->with('Filtro')->get()->keyBy(fn ($o) => $o->Filtro->slug.':'.$o->slug);
+    $opcao = [];
+    foreach (TAXONOMIA_DEPARA as $faceta => $itens) {
+        foreach ($itens as $slug => $d) {
+            $opcao["$faceta:$slug"] = createOpcao($faceta, (string) $slug, $d[0], ['parent_id' => isset($d[1]) ? $opcao['marca_moto:'.$d[1]]->id : null, 'metadata' => $d[2] ?? []]
+                + (isset($d[2]['ano_inicio']) || isset($d[2]['ano_fim']) ? ['ano_inicio' => $d[2]['ano_inicio'] ?? null, 'ano_fim' => $d[2]['ano_fim'] ?? null] : []));
+        }
+    }
     $pais = [];
     $produtos = [];
     foreach (['Protetores', 'Kit tank', 'Capas', 'Adesivos', 'Porta documentos', 'Rodas', 'Utilitários', 'Vestuário', 'Guidão', 'KIT FAIXAS ADESIVAS'] as $i => $titulo) {
@@ -60,7 +76,7 @@ function montarDePara(): array
     }
     $novo = function (string $titulo, array $marcas, $categoria, int $status = 1) use ($opcao, &$produtos) {
         $p = Produto::create(['title' => $titulo, 'status_id' => $status, 'categoria_id' => $categoria->id]);
-        $p->FiltroOpcoes()->sync(array_map(fn ($s) => $opcao[$s]->id, $marcas));
+        $p->Nos()->syncWithPivotValues(array_map(fn ($s) => $opcao[$s]->id, $marcas), ['origem' => 'manual']);
 
         return $produtos[$titulo] = $p;
     };
@@ -85,29 +101,10 @@ function montarDePara(): array
     // exclusivo dentro de uma subcategoria a ser migrada
     $segmentoB = Segmento::create(['nome' => 'Clube', 'ativo' => true]);
     $segmentoB->produtos()->attach($produtos['Colete infantil exclusivo']->id);
-    // o deploy (FiltroSyncService) já espelhou os filtros nos nós
-    app(CategoriaArvoreService::class)->sincronizarEspelho();
 
     return compact('pais', 'produtos', 'segmento3', 'segmentoB');
 }
 
-/** Foto do estado que a migração pode (ou não) mexer. */
-function estadoCatalogo(): array
-{
-    return [
-        'produtos' => DB::table('produtos')->orderBy('id')->get(['id', 'categoria_id', 'status_id'])->map(fn ($r) => (array) $r)->all(),
-        'cats' => DB::table('categorias')->where('grupo', 'tipo')->orderBy('id')->get(['id', 'status_id', 'parent_id', 'deleted_at'])->map(fn ($r) => (array) $r)->all(),
-        'filtros' => DB::table('produto_filtro_opcoes')->orderBy('produto_id')->orderBy('filtro_opcao_id')->get()->map(fn ($r) => (array) $r)->all(),
-        'segmentos' => DB::table('produto_segmento')->orderBy('produto_id')->get(['produto_id', 'segmento_id'])->map(fn ($r) => (array) $r)->all(),
-    ];
-}
-
-function filtrosJson(): array
-{
-    return test()->getJson('/api/filtros')->assertOk()->json('data');
-}
-
-/** Tira do JSON de /api/filtros o que a migração cria/troca de propósito (CBR 250, ano 2024; 2018-2022 some quando só os Biz 18/24 o tinham). */
 function semOQueMuda(array $filtros): array
 {
     $tira = ['cbr-250', '2018-2022', '2018-2024'];
@@ -123,158 +120,47 @@ function semOQueMuda(array $filtros): array
     })->all();
 }
 
+/**
+ * Estado de prod depois do `--finalizar` (o comando saiu com os filtros legados): produtos das subcategorias ativas vão
+ * para o tipo-pai com o vínculo `legado`, e as 23 subcategorias ficam desativadas (nunca apagadas) e marcadas.
+ */
+function finalizarDePara(array $f): void
+{
+    foreach (array_keys(deParaFixture()) as $titulo) {
+        $sub = Categoria::firstWhere('slug', Str::slug($titulo));
+        $ativa = (int) $sub->status_id === 1;
+        if ($ativa) {
+            foreach (Produto::withTrashed()->where('categoria_id', $sub->id)->pluck('id') as $pid) {
+                DB::table('categoria_produto')->insert(['categoria_id' => $sub->id, 'produto_id' => $pid, 'origem' => 'legado', 'created_at' => now(), 'updated_at' => now()]);
+            }
+            Produto::withTrashed()->where('categoria_id', $sub->id)->update(['categoria_id' => $sub->parent_id]);
+        }
+        $sub->forceFill(['status_id' => 2, 'metadata' => ['migracao_arvore' => ['ativa_antes' => $ativa, 'pai_id' => $sub->parent_id]]])->save();
+    }
+}
+
+function facetasJson(): array
+{
+    return test()->getJson('/api/categorias/facetas')->assertOk()->json('data');
+}
+
 function idsDoFiltro(array $query): array
 {
     return collect(test()->getJson('/api/produtos?per_page=100&'.http_build_query($query))->assertOk()->json('data'))->pluck('id')->sort()->values()->all();
 }
 
-it('dry-run imprime plano e contagens e não escreve nada', function () {
-    montarDePara();
-    $antes = estadoCatalogo();
-    $opcoes = FiltroOpcao::count();
-
-    $this->artisan('catalogo:migrar-arvore --dry-run')
-        ->expectsOutputToContain('DRY-RUN')
-        ->expectsOutputToContain('produtos_em_subcategorias')
-        ->expectsOutputToContain('cria modelo Honda > CBR 250')
-        ->expectsOutputToContain('Dry-run concluído e verificado')
-        ->assertSuccessful();
-
-    expect(estadoCatalogo())->toBe($antes)->and(FiltroOpcao::count())->toBe($opcoes);
-});
-
-it('escrever de verdade exige --force', function () {
-    montarDePara();
-
-    $this->artisan('catalogo:migrar-arvore')->assertFailed();
-});
-
-it('--force só espelha: nenhuma subcategoria é desativada e nenhum produto muda de categoria; --finalizar move e desativa sem apagar', function () {
-    $f = montarDePara();
-    $antes = estadoCatalogo();
-    $visiveisAntes = Produto::vivo()->pluck('produtos.id')->sort()->values()->all();
-
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-
-    expect(estadoCatalogo()['produtos'])->toBe($antes['produtos'])->and(estadoCatalogo()['cats'])->toBe($antes['cats'])
-        ->and(estadoCatalogo()['segmentos'])->toBe($antes['segmentos'])
-        ->and(app(CategoriaArvoreService::class)->estado(CategoriaArvoreService::ESTADO_MIGRADA))->toBeTrue()
-        ->and(DB::table('categoria_produto')->where('origem', 'legado')->count())->toBe(0);
-    $this->artisan('catalogo:migrar-arvore --finalizar --dry-run')->assertSuccessful();
-    expect(estadoCatalogo()['produtos'])->toBe($antes['produtos']);
-
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-
-    $subs = Categoria::whereNotNull('parent_id')->get();
-    expect($subs)->toHaveCount(23)->and($subs->every(fn ($c) => $c->status_id == 2 && $c->deleted_at === null))->toBeTrue();
-    expect(Produto::count())->toBe(count($antes['produtos']))->and(Categoria::withTrashed()->whereNotNull('parent_id')->count())->toBe(23);
-    expect(Produto::vivo()->pluck('produtos.id')->sort()->values()->all())->toBe($visiveisAntes);
-    expect($f['produtos']['Protetor Biz 18/24 a']->fresh()->categoria_id)->toBe($f['pais']['Protetores']->id)
-        ->and($f['produtos']['Protetor Biz 125 4pc oculto']->fresh()->categoria_id)->toBe(Categoria::firstWhere('slug', 'adesivo-protetor-biz-125-4pc-ate-2017')->id)
-        ->and(Produto::vivo()->find($f['produtos']['Capa beje oculta']->id))->toBeNull();
-    expect($f['produtos']['Guidão universal']->fresh()->categoria_id)->toBe($f['pais']['Guidão']->id);
-});
-
-it('--finalizar exige a migração aplicada', function () {
-    montarDePara();
-
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertFailed();
-});
-
-it('cria CBR 250 e o ano 2018 a 2024, troca o ano dos Biz 18/24 e dá a CBR 250 aos tanks G160', function () {
-    $f = montarDePara();
-
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-
-    $opcao = FiltroOpcao::query()->with('Filtro')->get()->keyBy(fn ($o) => $o->Filtro->slug.':'.$o->slug);
-    expect($opcao['modelo_moto:cbr-250']->label)->toBe('CBR 250')
-        ->and($opcao['modelo_moto:cbr-250']->parent_id)->toBe($opcao['marca_moto:honda']->id)
-        ->and([$opcao['ano:2018-2024']->ano_inicio, $opcao['ano:2018-2024']->ano_fim])->toBe([2018, 2024]);
-    $slugs = fn ($t) => $f['produtos'][$t]->FiltroOpcoes()->with('Filtro')->get()->map(fn ($o) => $o->Filtro->slug.':'.$o->slug)->all();
-    expect($slugs('Protetor Biz 18/24 a'))->toContain('ano:2018-2024')->not->toContain('ano:2018-2022')
-        ->and($slugs('Tank G160 CBR250 a'))->toContain('modelo_moto:cbr-250', 'modelo_moto:cb-twister', 'modelo_moto:titan')
-        ->and($slugs('Tank Bros 150'))->not->toContain('modelo_moto:cbr-250');
-});
-
-it('contrato legado: /api/filtros e os resultados por filtro ficam iguais antes e depois (exceto CBR 250 e o ano trocado)', function () {
-    montarDePara();
-    $filtrosAntes = filtrosJson();
-    $consultas = [
-        ['filtros' => ['tipo_produto' => ['protetores']]], ['filtros' => ['tipo_produto' => ['kit-tank']]], ['filtros' => ['tipo_produto' => ['capas']]],
-        ['filtros' => ['tipo_produto' => ['vestuario']]], ['filtros' => ['tipo_produto' => ['guidao']]], ['filtros' => ['tipo_produto' => ['rodas']]],
-        ['filtros' => ['modelo_moto' => ['biz']]], ['filtros' => ['modelo_moto' => ['titan', 'fan']]], ['filtros' => ['marca_moto' => ['universal']]],
-        ['filtros' => ['marca_moto' => ['yamaha']]], ['filtros' => ['cilindrada' => ['125']]], ['filtros' => ['cilindrada' => ['160', '250']]],
-        ['filtros' => ['ano' => ['2009-2010']]], ['filtros' => ['ano' => ['ate-2017']]], ['filtros' => ['modelo_moto' => ['pop'], 'marca_moto' => ['universal']]],
-        ['categoria_slug' => 'protetores'], ['filtros' => ['tipo_produto' => ['protetores'], 'modelo_moto' => ['biz']]],
-    ];
-    $resultadoAntes = array_map('idsDoFiltro', $consultas);
-
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $depoisForce = array_map('idsDoFiltro', $consultas);
-    expect($depoisForce)->toBe($resultadoAntes);
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-
-    expect(array_map('idsDoFiltro', $consultas))->toBe($resultadoAntes);
-    expect(semOQueMuda(filtrosJson()))->toBe(semOQueMuda($filtrosAntes));
-    // a delta é só a esperada: ano novo e CBR 250 aparecem; os Biz 18/24 continuam achados por "2018 a 2022" (interseção)
-    $depois = collect(filtrosJson())->keyBy('slug');
-    expect(collect($depois['ano']['options'])->pluck('slug')->all())->toContain('2018-2024')
-        ->and(collect($depois['modelo_moto']['options'])->pluck('slug')->all())->toContain('cbr-250');
-    expect(idsDoFiltro(['filtros' => ['ano' => ['2018-2022']]]))->not->toBeEmpty();
-});
-
 it('a subcategoria antiga segue achável por categoria_slug (vínculo legado) e o produto devolve o tipo-pai', function () {
     $f = montarDePara();
     $antes = idsDoFiltro(['categoria_slug' => 'adesivo-protetor-biz-1824']);
 
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
     expect($antes)->toHaveCount(2)->and(idsDoFiltro(['categoria_slug' => 'adesivo-protetor-biz-1824']))->toBe($antes);
     $this->getJson('/api/produtos/'.$f['produtos']['Protetor Biz 18/24 a']->id)->assertOk()->assertJsonPath('data.categoria.slug', 'protetores');
 });
 
-it('é idempotente: repetir --force e --finalizar não muda nada e termina em sucesso', function () {
-    montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-    $primeira = estadoCatalogo();
-    $nos = Categoria::withoutGlobalScope('grupo')->count();
-    $links = DB::table('categoria_produto')->count();
-
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-
-    expect(estadoCatalogo())->toBe($primeira)->and(Categoria::withoutGlobalScope('grupo')->count())->toBe($nos)
-        ->and(DB::table('categoria_produto')->count())->toBe($links);
-});
-
-it('rollback: --finalizar --rollback devolve produtos e subcategorias; --rollback desativa as opções novas (não apaga)', function () {
-    montarDePara();
-    $antes = estadoCatalogo();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $aposForce = estadoCatalogo();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-
-    // não dá para desfazer a migração com o finalizar aplicado
-    $this->artisan('catalogo:migrar-arvore --rollback --force')->assertFailed();
-    $this->artisan('catalogo:migrar-arvore --finalizar --rollback --force')->assertSuccessful();
-    expect(estadoCatalogo())->toBe($aposForce);
-
-    $this->artisan('catalogo:migrar-arvore --rollback --force')->assertSuccessful();
-
-    $depois = estadoCatalogo();
-    $semNovas = fn ($filtros) => array_values(array_filter($filtros, fn ($l) => ! in_array($l['filtro_opcao_id'], FiltroOpcao::whereIn('slug', ['cbr-250', '2018-2024'])->pluck('id')->all())));
-    expect($depois['produtos'])->toBe($antes['produtos'])->and($depois['cats'])->toBe($antes['cats'])
-        ->and($semNovas($depois['filtros']))->toBe($antes['filtros'])->and($depois['segmentos'])->toBe($antes['segmentos']);
-    expect(FiltroOpcao::whereIn('slug', ['cbr-250', '2018-2024'])->where('is_active', true)->count())->toBe(0)
-        ->and(FiltroOpcao::whereIn('slug', ['cbr-250', '2018-2024'])->count())->toBe(2)
-        ->and(app(CategoriaArvoreService::class)->estado(CategoriaArvoreService::ESTADO_MIGRADA))->toBeFalse();
-});
-
 it('navegação Tipo > Marca > Modelo deriva das marcações, com as regras do de-para', function () {
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
 
     $arvore = collect($this->getJson('/api/categorias/arvores')->assertOk()->json('data'))->keyBy('title');
     $marcas = fn ($tipo) => collect($arvore[$tipo]['marcas'])->keyBy('title');
@@ -299,7 +185,6 @@ it('navegação Tipo > Marca > Modelo deriva das marcações, com as regras do d
 
 it('lista os produtos do nó com o mesmo corte da árvore e respeita o filtro de tipo', function () {
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
     $arvore = collect($this->getJson('/api/categorias/arvores')->assertOk()->json('data'))->keyBy('title');
     $honda = collect($arvore['Protetores']['marcas'])->firstWhere('title', 'Honda');
     $biz = collect($honda['modelos'])->firstWhere('title', 'Biz');
@@ -321,7 +206,7 @@ it('KIT FAIXAS ADESIVAS segue visível só para o segmento 3, antes e depois da 
     $ver = fn () => collect($this->getJson('/api/produtos?per_page=100&categoria_slug=kit-faixas-adesivas')->json('data'))->pluck('title')->sort()->values()->all();
 
     expect($ver())->toBe([]);
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
+    finalizarDePara($f);
     expect($ver())->toBe([]);
 
     $this->actingAs($membro, 'sanctum');
@@ -333,8 +218,7 @@ it('KIT FAIXAS ADESIVAS segue visível só para o segmento 3, antes e depois da 
 
 it('o produto exclusivo de subcategoria continua exclusivo depois de ir para o pai', function () {
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
     expect(DB::table('produto_segmento')->where('produto_id', $f['produtos']['Colete infantil exclusivo']->id)->where('segmento_id', $f['segmentoB']->id)->exists())->toBeTrue();
     $this->getJson('/api/produtos/'.$f['produtos']['Colete infantil exclusivo']->id)->assertNotFound();
@@ -385,7 +269,7 @@ it('segmento num nó de moto (qualquer grupo) vale para os produtos ligados a el
     $this->getJson("/api/segmentos/{$f['segmentoB']->id}/categorias")->assertOk()->assertJsonPath('0.grupo', 'moto');
 });
 
-it('PUT /api/produtos/{id}/categorias liga nós e grava também o filtro legado (dual-write)', function () {
+it('PUT /api/produtos/{id}/categorias liga nós (com a marca ancestral) e o produto entra no filtro', function () {
     actingAsAdmin();
     $f = montarDePara();
     $produto = $f['produtos']['Gravata universal'];
@@ -393,33 +277,19 @@ it('PUT /api/produtos/{id}/categorias liga nós e grava também o filtro legado 
 
     $this->putJson("/api/produtos/{$produto->id}/categorias", ['categoria_ids' => [$titan->id]])->assertOk();
 
-    $legado = $produto->FiltroOpcoes()->with('Filtro')->get()->map(fn ($o) => $o->Filtro->slug.':'.$o->slug)->all();
-    expect($legado)->toContain('modelo_moto:titan', 'marca_moto:honda')
+    $nos = $produto->Nos()->get()->map(fn ($n) => $n->grupo.':'.$n->slug)->all();
+    expect($nos)->toContain('moto:titan', 'moto:honda')
         ->and(idsDoFiltro(['filtros' => ['modelo_moto' => ['titan']]]))->toContain($produto->id);
     $this->getJson("/api/produtos/{$produto->id}/categorias")->assertOk()->assertJsonPath('categoria_ids.0', fn ($id) => $id > 0);
 
     $this->putJson("/api/produtos/{$produto->id}/categorias", ['categoria_ids' => []])->assertOk();
-    expect($produto->FiltroOpcoes()->count())->toBe(0);
-});
-
-it('o espelho dos filtros nos nós é idempotente e não vaza para os leitores do tipo', function () {
-    montarDePara();
-    $svc = app(CategoriaArvoreService::class);
-    $nosAntes = Categoria::withoutGlobalScope('grupo')->count();
-
-    $segunda = $svc->sincronizarEspelho();
-
-    expect($segunda)->toBe(['nos_criados' => 0, 'vinculos_criados' => 0, 'vinculos_removidos' => 0])
-        ->and(Categoria::withoutGlobalScope('grupo')->count())->toBe($nosAntes)
-        ->and(Categoria::where('grupo', '!=', 'tipo')->count())->toBe(0);
-    expect(Categoria::withoutGlobalScope('grupo')->where('grupo', 'moto')->whereNull('parent_id')->pluck('slug')->sort()->values()->all())->toBe(['honda', 'universal', 'yamaha']);
+    expect($produto->Nos()->wherePivot('origem', 'manual')->count())->toBe(0);
 });
 
 function estadoDoProduto(int $id): array
 {
     return [
         'categoria_produto' => DB::table('categoria_produto')->where('produto_id', $id)->orderBy('categoria_id')->get(['categoria_id', 'origem'])->map(fn ($r) => (array) $r)->all(),
-        'filtros' => DB::table('produto_filtro_opcoes')->where('produto_id', $id)->orderBy('filtro_opcao_id')->pluck('filtro_opcao_id')->all(),
         'segmentos' => DB::table('produto_segmento')->where('produto_id', $id)->orderBy('segmento_id')->get(['segmento_id', 'origem'])->map(fn ($r) => (array) $r)->all(),
     ];
 }
@@ -427,8 +297,7 @@ function estadoDoProduto(int $id): array
 it('GET produtos/{id}/categorias não devolve o vínculo legado (subcategoria de origem)', function () {
     actingAsAdmin();
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
     $p = $f['produtos']['Gravata fan titan'];
     $sub = Categoria::firstWhere('slug', 'adesivo-prot-tank-mod-gravata');
 
@@ -442,8 +311,7 @@ it('GET produtos/{id}/categorias não devolve o vínculo legado (subcategoria de
 it('reenviar no PUT exatamente o que o GET devolveu é no-op (Universal sem Honda, legado escondido, segmento)', function () {
     actingAsAdmin();
     $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
+    finalizarDePara($f);
 
     // Pop universal: marca Universal + modelo Pop SEM a marca Honda; Gravata: vários modelos + vínculo legado; Colete: segmento manual; Faixa: segmento herdado.
     foreach (['Protetor Pop universal', 'Gravata fan titan', 'Colete infantil exclusivo', 'Faixa Bros 1'] as $titulo) {
@@ -521,7 +389,7 @@ it('GET /api/produtos/table filtra por nós (OU no grupo, E entre grupos) com to
     expect($this->getJson('/api/produtos/table?offset=0&limit=500')->json('total_items'))->toBe(Produto::count());
 });
 
-it('CRUD de nós: moto nova (marca + modelo) grava o nó e o filtro legado e aparece em /api/filtros e nos filtros', function () {
+it('CRUD de nós: moto nova (marca + modelo) grava o nó e aparece nas facetas e nos filtros', function () {
     actingAsAdmin();
     $f = montarDePara();
 
@@ -530,14 +398,12 @@ it('CRUD de nós: moto nova (marca + modelo) grava o nó e o filtro legado e apa
     $modelo = $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'modelo', 'title' => 'GSX 150', 'parent_id' => $marca['id'], 'status_id' => 1])
         ->assertOk()->assertJsonPath('data.parent_id', $marca['id'])->json('data');
 
-    $opcao = FiltroOpcao::with('Filtro', 'Parent')->where('slug', 'gsx-150')->firstOrFail();
-    expect($opcao->Filtro->slug)->toBe('modelo_moto')->and($opcao->Parent->slug)->toBe('suzuki')->and($opcao->label)->toBe('GSX 150')
-        ->and($modelo['legado_ref'])->toBe('filtro_opcao:'.$opcao->id);
+    expect($modelo)->toMatchArray(['slug' => 'gsx-150', 'title' => 'GSX 150', 'grupo' => 'moto', 'legado_ref' => null]);
 
     $p = $f['produtos']['Gravata universal'];
     $this->putJson("/api/produtos/{$p->id}/categorias", ['categoria_ids' => [$modelo['id']]])->assertOk();
 
-    $filtros = collect(filtrosJson())->keyBy('slug');
+    $filtros = collect(facetasJson())->keyBy('slug');
     $gsx = collect($filtros['modelo_moto']['options'])->firstWhere('slug', 'gsx-150');
     expect($gsx['parent_slug'])->toBe('suzuki')->and(collect($filtros['marca_moto']['options'])->pluck('slug')->all())->toContain('suzuki');
     expect(idsDoFiltro(['filtros' => ['modelo_moto' => ['gsx-150']]]))->toBe([$p->id]);
@@ -563,8 +429,9 @@ it('CRUD de nós: validações (papel, pai, slug único, ano, hex)', function ()
 
     $this->postJson('/api/categorias/nos', ['grupo' => 'ano', 'title' => '2025 a 2026', 'ano_inicio' => 2025, 'ano_fim' => 2026, 'status_id' => 1])->assertOk();
     $this->postJson('/api/categorias/nos', ['grupo' => 'cor', 'title' => 'Roxo', 'hex' => '#800080', 'status_id' => 1])->assertOk()->assertJsonPath('data.metadata.hex', '#800080');
-    $ano = FiltroOpcao::firstWhere('slug', '2025-2026');
-    expect([$ano->ano_inicio, $ano->ano_fim])->toBe([2025, 2026])->and(FiltroOpcao::firstWhere('slug', 'roxo')->metadata)->toBe(['hex' => '#800080']);
+    $ano = Categoria::withoutGlobalScope('grupo')->where('grupo', 'ano')->firstWhere('slug', '2025-2026');
+    expect($ano->metadata)->toBe(['ano_inicio' => 2025, 'ano_fim' => 2026])
+        ->and(Categoria::withoutGlobalScope('grupo')->where('grupo', 'cor')->firstWhere('slug', 'roxo')->metadata)->toBe(['hex' => '#800080']);
 });
 
 it('CRUD de nós: editar, desativar e apagar (422 com filhos e com N produtos; slug apagado fica reservado)', function () {
@@ -580,18 +447,17 @@ it('CRUD de nós: editar, desativar e apagar (422 com filhos e com N produtos; s
     $this->deleteJson("/api/categorias/nos/{$modelo['id']}")->assertUnprocessable()
         ->assertJsonPath('message', 'Este item tem 1 produto. Mova o produto para outro item antes de apagá-lo.');
 
-    // editar: título e desativar (some de /api/filtros, que só lista opção ativa); slug não muda
+    // editar: título e desativar (some das facetas, que só listam opção ativa); slug não muda
     $this->putJson("/api/categorias/nos/{$modelo['id']}", ['title' => 'Ninja 400', 'status_id' => 2])->assertOk()
         ->assertJsonPath('data.title', 'Ninja 400')->assertJsonPath('data.slug', 'ninja')->assertJsonPath('data.status_id', 2);
-    expect(FiltroOpcao::firstWhere('slug', 'ninja')->is_active)->toBeFalse()
-        ->and(collect(collect(filtrosJson())->keyBy('slug')['modelo_moto']['options'])->pluck('slug')->all())->not->toContain('ninja');
+    expect(collect(collect(facetasJson())->keyBy('slug')['modelo_moto']['options'])->pluck('slug')->all())->not->toContain('ninja');
 
     $this->putJson("/api/produtos/{$p->id}/categorias", ['categoria_ids' => []])->assertOk();
     $this->deleteJson("/api/categorias/nos/{$modelo['id']}")->assertOk();
     $this->deleteJson("/api/categorias/nos/{$marca['id']}")->assertOk();
-    expect(Categoria::withoutGlobalScope('grupo')->find($modelo['id']))->toBeNull()->and(FiltroOpcao::firstWhere('slug', 'ninja'))->not->toBeNull();
+    expect(Categoria::withoutGlobalScope('grupo')->find($modelo['id']))->toBeNull();
     $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'marca', 'title' => 'Kawasaki', 'status_id' => 1])->assertUnprocessable()
-        ->assertJsonPath('errors.title.0', 'Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.');
+        ->assertJsonPath('errors.title.0', 'Este endereço já foi usado por um item apagado; escolha outro nome.');
 
     $this->putJson('/api/categorias/nos/99999', ['title' => 'X', 'status_id' => 1])->assertNotFound();
     $this->deleteJson('/api/categorias/nos/99999')->assertNotFound();
@@ -624,79 +490,3 @@ it('CRUD de nós: tipo (criar 1º e 2º nível, limite de 2 níveis, slug único
     expect(Categoria::find($pai['id']))->toBeNull();
 });
 
-it('rollback (e o dry-run dele) lista os produtos que ganharam segmento herdado depois da migração', function () {
-    actingAsAdmin();
-    $f = montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
-    $this->postJson("/api/segmentos/{$f['segmentoB']->id}/categorias", ['categoria_id' => $f['pais']['Protetores']->id])->assertOk();
-
-    $this->artisan('catalogo:migrar-arvore --finalizar --rollback --dry-run')
-        ->expectsOutputToContain('NÃO os desfaz')
-        ->expectsOutputToContain('produto #'.$f['produtos']['Protetor Biz 18/24 a']->id.' "Protetor Biz 18/24 a" -> segmento "Clube"')
-        ->assertSuccessful();
-    // dry-run não reverteu nada
-    expect($f['produtos']['Protetor Biz 18/24 a']->fresh()->categoria_id)->toBe($f['pais']['Protetores']->id);
-
-    $this->artisan('catalogo:migrar-arvore --finalizar --rollback --force')->expectsOutputToContain('NÃO os desfaz')->assertSuccessful();
-    // o segmento herdado segue (gate por produto): produto continua exclusivo
-    expect(DB::table('produto_segmento')->where('produto_id', $f['produtos']['Protetor Biz 18/24 a']->id)->where('segmento_id', $f['segmentoB']->id)->exists())->toBeTrue();
-});
-
-it('N1: migrar, rollback e migrar de novo deixa CBR 250 e 2018 a 2024 ativos e visíveis em /api/filtros', function () {
-    montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --rollback --force')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-
-    expect(FiltroOpcao::whereIn('slug', ['cbr-250', '2018-2024'])->where('is_active', true)->count())->toBe(2);
-    $filtros = collect(filtrosJson())->keyBy('slug');
-    expect(collect($filtros['ano']['options'])->pluck('slug')->all())->toContain('2018-2024')
-        ->and(collect($filtros['modelo_moto']['options'])->pluck('slug')->all())->toContain('cbr-250');
-});
-
-it('N3: a verificação do passo 1 falha se um produto muda para a subcategoria irmã (mutação M4)', function () {
-    $f = montarDePara();
-    $biz = Categoria::where('slug', 'adesivo-protetor-biz-1824')->firstOrFail();
-    $irma = Categoria::where('slug', 'adesivo-protetor-biz-2526')->firstOrFail();
-    expect($irma->parent_id)->toBe($biz->parent_id);
-    $antes = estadoCatalogo();
-    $mutou = false;
-    DB::listen(function ($q) use (&$mutou, $biz, $irma) {
-        if (! $mutou && str_contains($q->sql, 'catalogo_estado') && str_starts_with($q->sql, 'insert')) {
-            $mutou = true;
-            DB::table('produtos')->where('categoria_id', $biz->id)->update(['categoria_id' => $irma->id]);
-        }
-    });
-
-    $this->artisan('catalogo:migrar-arvore --force')->assertFailed();
-
-    expect($mutou)->toBeTrue()->and(estadoCatalogo())->toBe($antes);
-});
-
-it('N3: a verificação do --finalizar exige o pai_id registrado como destino', function () {
-    montarDePara();
-    $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
-    $biz = Categoria::where('slug', 'adesivo-protetor-biz-1824')->firstOrFail();
-    $irma = Categoria::where('slug', 'adesivo-protetor-biz-2526')->firstOrFail();
-    $antes = estadoCatalogo();
-    $mutou = false;
-    DB::listen(function ($q) use (&$mutou, $biz, $irma) {
-        if (! $mutou && str_contains($q->sql, 'catalogo_estado') && str_starts_with($q->sql, 'insert')) {
-            $mutou = true;
-            DB::table('produtos')->where('categoria_id', $biz->parent_id)->where('title', 'Protetor Biz 18/24 a')->update(['categoria_id' => $irma->id]);
-        }
-    });
-
-    $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertFailed();
-
-    expect($mutou)->toBeTrue()->and(estadoCatalogo())->toBe($antes);
-});
-
-it('o dry-run avisa que o --force vai falhar com subcategoria fora do de-para', function () {
-    $f = montarDePara();
-    createTipo('fora-do-depara', 'FORA DO DEPARA', $f['pais']['Capas']);
-
-    $this->artisan('catalogo:migrar-arvore --dry-run')->expectsOutputToContain('o --force vai FALHAR')->assertSuccessful();
-    $this->artisan('catalogo:migrar-arvore --force')->assertFailed();
-});

@@ -265,12 +265,12 @@ it('descarta combinação com quantidade acima do teto', function () {
     ])->assertStatus(422)->assertJsonValidationErrors(['variacoes.0.quantidade']);
 });
 
-it('include_disabled em /api/filtros só vale para admin (não fura o gate de exclusivos)', function () {
+it('include_disabled em categorias/facetas só vale para admin (não fura o gate de exclusivos)', function () {
     $exclusivo = createCatalogProduto('Adesivo Titan', [], createTipo('adesivos-moto', 'Adesivos de moto'));
     createSegmento()->produtos()->attach($exclusivo->id);
 
-    expect($this->getJson('/api/filtros?include_disabled=1')->assertOk()->json('data.0.options'))->toBe([]);
+    expect($this->getJson('/api/categorias/facetas?include_disabled=1')->assertOk()->json('data.0.options'))->toBe([]);
 
     actingAsAdmin();
-    expect($this->getJson('/api/filtros?include_disabled=1')->json('data.0.options.0.slug'))->toBe('adesivos-moto');
+    expect($this->getJson('/api/categorias/facetas?include_disabled=1')->json('data.0.options.0.slug'))->toBe('adesivos-moto');
 });

@@ -4,11 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
-use App\Models\Categoria;
 use App\Models\Produto;
-use App\Services\FiltroQueryBuilder;
+use App\Services\CategoriaArvoreService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class VitrinesController extends Controller
 {
@@ -24,23 +22,7 @@ class VitrinesController extends Controller
         ]);
     }
 
-    public function categorias(Request $request)
-    {
-        $categorias = Categoria::query()
-            ->with('Foto')
-            ->ativo()
-            ->vitrine()
-            // Auth opcional, como em `produtos` (ADR 0015).
-            ->visivelPara($request->user('sanctum'))
-            ->orderBy('title', 'asc')
-            ->get();
-
-        return response()->json([
-            'data' => $categorias,
-        ]);
-    }
-
-    public function produtos(Request $request, FiltroQueryBuilder $filtroQueryBuilder)
+    public function produtos(Request $request, CategoriaArvoreService $arvore)
     {
         $query = Produto::query()
             ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo'])
@@ -51,14 +33,13 @@ class VitrinesController extends Controller
             // de propósito — o convidado continua servido normalmente.
             ->visivelPara($request->user('sanctum'));
 
+        // Categoria-pai agrupa filhas (ADR 0021); o movido pelo --finalizar segue achável pela subcategoria antiga.
         if ($request->filled('categoria_id')) {
-            // Categoria-pai agrupa filhas: o produto mora na filha (ADR 0021).
-            $this->daCategoria($query, Categoria::idsComFilhas(collect([$request->integer('categoria_id')])));
+            $arvore->filtrarPorCategoria($query, $request->integer('categoria_id'), null);
         }
 
         if ($request->filled('categoria_slug')) {
-            $categoriaSlug = $request->string('categoria_slug')->value();
-            $this->daCategoria($query, Categoria::idsComFilhas(Categoria::where('slug', $categoriaSlug)->pluck('id')));
+            $arvore->filtrarPorCategoria($query, null, $request->string('categoria_slug')->value());
         }
 
         if ($request->filled('search')) {
@@ -84,7 +65,7 @@ class VitrinesController extends Controller
             }
         }
 
-        $filtroQueryBuilder->aplicar($query, $request->input('filtros', []));
+        $arvore->aplicarFiltros($query, $request->input('filtros', []));
 
         if ($request->string('scope')->value() === 'promocoes') {
             $query->whereHas('Quantidade', function ($builder) {
@@ -114,16 +95,6 @@ class VitrinesController extends Controller
                 'total' => $produtos->total(),
             ],
         ]);
-    }
-
-    /**
-     * Produto mora na categoria dele (ou na filha); o que a migração da árvore moveu para o tipo-pai continua
-     * achável pela subcategoria antiga (vínculo `legado`), como antes.
-     */
-    private function daCategoria($query, array $ids): void
-    {
-        $query->where(fn ($q) => $q->whereIn('produtos.categoria_id', $ids)
-            ->orWhereIn('produtos.id', DB::table('categoria_produto')->where('origem', 'legado')->whereIn('categoria_id', $ids)->select('produto_id')));
     }
 
     public function produto(Request $request, $id)

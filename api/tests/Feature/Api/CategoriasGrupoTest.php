@@ -2,7 +2,6 @@
 
 use App\Models\Categoria;
 use App\Models\Segmento;
-use App\Services\CategoriaService;
 use Illuminate\Support\Facades\DB;
 
 // ADR 0022, fase 1: nó de grupo != 'tipo' (moto, cor...) não vaza para nenhum leitor de categorias.
@@ -45,11 +44,11 @@ it('componente Categorias (carrossel do site) não lista nó de outro grupo', fu
     expect((new \App\View\Components\Categorias)->categorias->pluck('slug')->all())->toBe(['capas']);
 });
 
-it('GET /api/categorias (vitrine) não lista nó de outro grupo', function () {
-    createTipo('capas');
+it('facetas do app: tipo_produto não lista nó de outro grupo', function () {
+    createCatalogProduto('Capa', [], createTipo('capas'));
     noDeGrupo('moto', 'honda');
 
-    expect(collect($this->getJson('/api/categorias')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['capas']);
+    expect(collect($this->getJson('/api/categorias/facetas')->assertOk()->json('data.0.options'))->pluck('slug')->all())->toBe(['capas']);
 });
 
 it('categorias/nos?grupo=tipo (selects do CMS) não lista nó de outro grupo', function () {
@@ -96,19 +95,13 @@ it('categorias/nos: slug único entre tipos (o site resolve o slug sem pai) e t�
     $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Vermelho', 'status_id' => 1])->assertOk();
 });
 
-it('CategoriaService::tipos e idsDosTipos ignoram nó de outro grupo', function () {
+it('filtro tipo_produto ignora nó de outro grupo (slug de cor não é tipo)', function () {
     $capas = createTipo('capas');
     createCatalogProduto('Capa', [], $capas);
-    $cor = noDeGrupo('cor', 'vermelho');
-    createCatalogProduto('Vermelho', [], $cor);
-    noDeGrupo('moto', 'titan', $capas->id);
+    noDeGrupo('cor', 'vermelho');
 
-    $service = app(CategoriaService::class);
-
-    expect($service->tipos(null, true)->pluck('slug')->all())->toBe(['capas'])
-        ->and($service->tipos(null)->pluck('slug')->all())->toBe(['capas'])
-        ->and($service->idsDosTipos(['vermelho']))->toBeNull()
-        ->and($service->idsDosTipos(['capas']))->toBe([$capas->id]);
+    $this->getJson('/api/produtos?filtros[tipo_produto][]=vermelho')->assertUnprocessable()->assertJsonValidationErrors(['filtros.tipo_produto']);
+    $this->getJson('/api/produtos?filtros[tipo_produto][]=capas')->assertOk()->assertJsonPath('meta.total', 1);
 });
 
 it('PreferenciasController::tiposProduto não aceita slug de nó de outro grupo', function () {

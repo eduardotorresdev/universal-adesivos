@@ -164,7 +164,6 @@ class RecomendacaoService
             'categoria' => $produto->Categoria,
             'fotos' => $produto->Fotos,
             'quantidades' => $produto->Quantidades,
-            'filtro_opcoes' => $produto->FiltroOpcoes,
             'exclusivo' => $produto->exclusivo,
         ];
     }

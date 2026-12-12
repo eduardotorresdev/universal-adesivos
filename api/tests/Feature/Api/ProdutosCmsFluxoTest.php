@@ -1,16 +1,8 @@
 <?php
 
-use App\Models\Filtro;
 use App\Models\Produto;
-use App\Services\CategoriaArvoreService;
 
 // Fluxo do CMS (Fase 3b): criar, "só clientes exclusivos", "Onde aparece", filtros nomeados e exclusão.
-
-function filtrosDeMoto(): void
-{
-    $marca = createFiltro('marca_moto', 'Marca');
-    createFiltro('modelo_moto', 'Modelo', $marca);
-}
 
 function corpoProduto(array $base, array $extra = []): array
 {
@@ -26,7 +18,6 @@ function corpoProduto(array $base, array $extra = []): array
 
 it('fluxo do CMS: cria, vincula Onde aparece, edita e exclui', function () {
     actingAsAdmin();
-    filtrosDeMoto();
     $base = makeCatalogProduct();
     $marca = $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'marca', 'title' => 'Honda', 'status_id' => 1])->assertOk()->json('data');
     $modelo = $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'modelo', 'title' => 'Biz', 'parent_id' => $marca['id'], 'status_id' => 1])->assertOk()->json('data');
@@ -92,10 +83,8 @@ it('tabela: filtros nomeados (ativo, exclusivo, segmento, categoria_no) e filter
     $this->getJson('/api/produtos/table?segmento=999')->assertUnprocessable();
 });
 
-it('N2: depois de arvore_migrada, produto novo com marca/modelo segue nos chips do app antigo (filtros[...])', function () {
+it('N2: produto novo com marca/modelo entra nos filtros do app (filtros[...])', function () {
     actingAsAdmin();
-    filtrosDeMoto();
-    app(CategoriaArvoreService::class)->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
     $base = makeCatalogProduct();
     $marca = $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'marca', 'title' => 'Honda', 'status_id' => 1])->assertOk()->json('data');
     $modelo = $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'modelo', 'title' => 'Biz', 'parent_id' => $marca['id'], 'status_id' => 1])->assertOk()->json('data');
@@ -107,27 +96,14 @@ it('N2: depois de arvore_migrada, produto novo com marca/modelo segue nos chips 
     $this->getJson('/api/produtos?filtros[modelo_moto][]=biz')->assertOk()->assertJsonFragment(['id' => $id]);
 });
 
-it('N2: produto novo sem nada em "Onde aparece" cai no chip Universal do app antigo', function () {
+it('N2: produto novo sem nada em "Onde aparece" cai no chip Universal', function () {
     actingAsAdmin();
-    filtrosDeMoto();
-    createOpcao(Filtro::query()->where('slug', 'marca_moto')->first(), 'universal', 'Universal');
-    app(CategoriaArvoreService::class)->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
+    createOpcao('marca_moto', 'universal', 'Universal');
     $base = makeCatalogProduct();
 
     $id = $this->postJson('/api/produtos', corpoProduto($base))->assertOk()->json('id');
 
     $this->getJson('/api/produtos?filtros[marca_moto][]=universal')->assertOk()->assertJsonFragment(['id' => $id]);
-});
-
-it('N2: antes da migração o produto novo não ganha Universal (o deploy deduz a marca pelo título)', function () {
-    actingAsAdmin();
-    filtrosDeMoto();
-    createOpcao(Filtro::query()->where('slug', 'marca_moto')->first(), 'universal', 'Universal');
-    $base = makeCatalogProduct();
-
-    $id = $this->postJson('/api/produtos', corpoProduto($base))->assertOk()->json('id');
-
-    $this->getJson('/api/produtos?filtros[marca_moto][]=universal')->assertOk()->assertJsonMissing(['id' => $id]);
 });
 
 it('preço aceita "15,90" e "1.590,00" e rejeita "15.90" (virava 1590)', function () {
