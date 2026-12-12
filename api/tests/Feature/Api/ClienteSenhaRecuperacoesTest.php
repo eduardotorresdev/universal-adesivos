@@ -44,8 +44,10 @@ it('pedir de novo reaproveita o token ainda válido', function () {
     pedirRecuperacao($this, $cliente->email)->assertOk();
     pedirRecuperacao($this, $cliente->email)->assertOk();
 
+    // Mesmo link nos dois e-mails. (Contar e-mails aqui não serve: no teste o app é o mesmo
+    // nas duas requisições e o terminate repete os callbacks afterResponse já executados.)
     $this->assertDatabaseCount('usuario_tokens', 1);
-    Mail::assertSent(EsqueciSenha::class, 2);
+    expect(Mail::sent(EsqueciSenha::class)->pluck('url')->unique())->toHaveCount(1);
 });
 
 it('valida o e-mail sem revelar conta', function () {
@@ -62,4 +64,17 @@ it('respeita o limite recuperacao-senha', function () {
     }
 
     expect($ultima->status())->toBe(429);
+});
+
+it('só manda o e-mail depois da resposta (o tempo não revela se a conta existe)', function () {
+    $cliente = createCliente();
+
+    app(RecuperarSenha::class)->executar($cliente->email, \App\Models\Usuario::TIPO_CLIENTE);
+
+    Mail::assertNothingSent();
+    $this->assertDatabaseCount('usuario_tokens', 0);
+
+    app()->terminate();
+
+    Mail::assertSent(EsqueciSenha::class, fn ($mail) => $mail->hasTo($cliente->email));
 });
