@@ -2,7 +2,6 @@
 
 use App\Models\Categoria;
 use App\Models\Produto;
-use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Facades\DB;
 
 // ADR 0022, fase 4 (site): navegação Tipo > Marca > Modelo, filtros planos, variante com cor e `codigo` interno.
@@ -41,22 +40,11 @@ function arvoreMigrada(): array
         'pop' => produtoNo('Protetor Pop', $tipo, [$honda, $pop]),
         'yamaha' => produtoNo('Protetor Yamaha', $tipo, [$yamaha]),
     ];
-    app(CategoriaArvoreService::class)->marcarEstado(CategoriaArvoreService::ESTADO_MIGRADA);
 
     return compact('tipo', 'p');
 }
 
 beforeEach(fn () => $this->withoutVite());
-
-it('sem a migração a página da categoria é a de sempre, sem navegação por marca', function () {
-    seedCatalogStatus();
-    $tipo = createTipo('protetores', 'Protetores');
-    produtoNo('Protetor Biz 125', $tipo);
-
-    $this->get('/categorias/protetores?marca=honda')->assertOk()
-        ->assertSee('Protetor Biz 125')
-        ->assertDontSee('arvore__lista', false);
-});
 
 it('navega Tipo > Marca > Modelo pela árvore e cada recorte lista só o que cabe', function () {
     arvoreMigrada();
@@ -156,4 +144,13 @@ it('o link "Todas as marcas" não termina em "?" vazio', function () {
 
     $this->get('/categorias/protetores')->assertOk()
         ->assertSee('href="'.route('categoria', 'protetores').'"', false);
+});
+
+it('categoria inexistente no site é 404; subcategoria antiga desativada segue abrindo', function () {
+    $f = arvoreMigrada();
+    $antiga = createTipo('protetor-biz-antigo', 'Protetor Biz antigo', $f['tipo'], ['status_id' => 2]);
+
+    $this->get('/categorias/nao-existe')->assertNotFound();
+    $this->get("/categorias/{$antiga->slug}")->assertOk();
+    $this->get('/categorias/protetores')->assertOk()->assertSee('Protetor Biz 125');
 });

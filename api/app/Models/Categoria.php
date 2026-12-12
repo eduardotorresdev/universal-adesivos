@@ -76,18 +76,6 @@ class Categoria extends Model
         return $query->whereDoesntHave('Filhas', fn (Builder $f) => $f->where('status_id', 1));
     }
 
-    /**
-     * Ids de `produtos.categoria_id` destas categorias: elas + filhas ativas (o produto mora
-     * na filha, ADR 0021). Aceita vários ids porque o slug pode se repetir entre categorias.
-     *
-     * @param  \Illuminate\Support\Collection<int, int>  $ids
-     * @return int[]
-     */
-    public static function idsComFilhas(\Illuminate\Support\Collection $ids): array
-    {
-        return self::query()->whereIn('parent_id', $ids)->ativo()->pluck('id')->merge($ids)->all();
-    }
-
     public function Parent()
     {
         return $this->belongsTo(self::class, 'parent_id');

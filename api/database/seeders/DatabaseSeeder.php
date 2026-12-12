@@ -20,7 +20,6 @@ class DatabaseSeeder extends Seeder
             EstadoSeeder::class,
             CidadeSeeder::class,
             QuantidadeTipoSeeder::class,
-            FiltroSeeder::class,
         ]);
     }
 }

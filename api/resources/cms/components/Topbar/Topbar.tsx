@@ -64,7 +64,7 @@ export const Topbar = ({ className }: TopbarProps) => {
                 <DropdownItem to="/clientes/cadastro">
                     Cadastrar Cliente
                 </DropdownItem>
-                <DropdownItem to="/categorias/cadastro">
+                <DropdownItem to="/categorias">
                     Cadastrar Categoria
                 </DropdownItem>
                 <DropdownItem to="/usuarios/cadastro">

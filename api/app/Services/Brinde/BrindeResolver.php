@@ -9,6 +9,7 @@ use App\Models\BrindeResgate;
 use App\Models\Produto;
 use App\Models\Usuario;
 use App\Services\Catalogo\LiveProdutoLookup;
+use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,12 +19,15 @@ use Illuminate\Support\Collection;
  */
 class BrindeResolver
 {
-    public function __construct(private LiveProdutoLookup $liveProdutoLookup)
+    /** @var array<int, int[]> produto_id => nós do tipo principal (com ancestrais) da avaliação corrente */
+    private array $nosDasLinhas = [];
+
+    public function __construct(private LiveProdutoLookup $liveProdutoLookup, private CategoriaArvoreService $arvore)
     {
     }
 
     /**
-     * @param  Collection  $linhas  cada item: ['produto'=>Produto,'quantidade'=>int,'price'=>float,'categoria_id'=>?int]
+     * @param  Collection  $linhas  cada item: ['produto'=>Produto,'quantidade'=>int,'price'=>float] (a categoria sai do produto, pela árvore)
      * @param  ?int  $clienteId  quem conta p/ `limite_por_cliente`: usuario_id do logado ou id do
      *                           Contato (tipo 3) do convidado. Null (preview sem telefone) = não aplica.
      * @return array{ganho:?ResolvedBrinde,proximo:?array,batidas:Collection<Brinde>}
@@ -31,6 +35,10 @@ class BrindeResolver
     public function avaliar(Collection $linhas, float $subtotalBruto, ?Usuario $user, ?int $clienteId = null): array
     {
         $candidatas = $this->candidatas($user, $clienteId ?? $user?->id);
+        // Nós do tipo principal das linhas: uma vez por avaliação, e só se alguma regra é por categoria.
+        $this->nosDasLinhas = $candidatas->contains(fn (Brinde $b) => $b->condicao_tipo === CondicaoBrinde::ValorCategoria)
+            ? $this->arvore->nosDoTipoPrincipal($linhas->map(fn (array $linha) => $linha['produto']->id)->unique()->values()->all())
+            : [];
         $batidas = $candidatas->filter(fn (Brinde $brinde) => $this->gatilhoBatido($brinde, $linhas, $subtotalBruto));
 
         $vencedora = $batidas
@@ -106,10 +114,11 @@ class BrindeResolver
         };
     }
 
+    /** A categoria da regra vale para a subárvore: conta a linha cujo tipo principal está nela (ADR 0022). */
     private function somaCategoria(Collection $linhas, ?int $categoriaId): float
     {
         return round((float) $linhas
-            ->filter(fn (array $linha) => $linha['categoria_id'] === $categoriaId)
+            ->filter(fn (array $linha) => in_array($categoriaId, $this->nosDasLinhas[$linha['produto']->id] ?? [], true))
             ->sum(fn (array $linha) => $linha['price'] * $linha['quantidade']), 2);
     }
 

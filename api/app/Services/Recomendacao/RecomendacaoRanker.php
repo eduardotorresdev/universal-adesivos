@@ -8,6 +8,7 @@ use App\Models\Produto;
 use App\Models\Recomendacao;
 use App\Models\Usuario;
 use App\Services\Catalogo\LiveProdutoLookup;
+use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,13 +18,13 @@ use Illuminate\Support\Collection;
  */
 class RecomendacaoRanker
 {
-    public function __construct(private LiveProdutoLookup $liveProdutoLookup)
+    public function __construct(private LiveProdutoLookup $liveProdutoLookup, private CategoriaArvoreService $arvore)
     {
     }
 
     /**
      * @param  array<int>  $cartProdutoIds  ids brutos do carrinho (do payload, para exclusão)
-     * @param  Collection<int,Produto>  $produtosCarrinho  produtos vivos do carrinho (categoria+FiltroOpcoes) para o score de similaridade
+     * @param  Collection<int,Produto>  $produtosCarrinho  produtos vivos do carrinho (categoria + nós de detalhe) para o score de similaridade
      * @param  Collection<int,Recomendacao>  $regrasAtivas  pool de regras ativas candidatas
      */
     public function avaliar(
@@ -38,16 +39,22 @@ class RecomendacaoRanker
     ): RecomendacaoAvaliacaoResultado {
         $cartCategoriaIds = $produtosCarrinho->pluck('categoria_id')->filter()->unique()->values()->all();
         $cartOpcaoIds = $produtosCarrinho
-            ->flatMap(fn (Produto $produto) => $produto->FiltroOpcoes->pluck('id'))
+            ->flatMap(fn (Produto $produto) => $this->detalhes($produto))
             ->unique()
             ->values()
             ->all();
+
+        // Gatilho por categoria vale para a subárvore do nó (tipo principal + ancestrais, ADR 0022).
+        // O score de similaridade (scoreSimilaridade) segue no tipo principal exato, de propósito: subárvore inteira daria o mesmo peso a tudo de um tipo.
+        $cartNoIds = $regrasAtivas->contains(fn (Recomendacao $r) => $r->gatilho_tipo === GatilhoRecomendacao::Categoria)
+            ? collect($this->arvore->nosDoTipoPrincipal($produtosCarrinho->pluck('id')->all()))->flatten()->unique()->values()->all()
+            : [];
 
         $disparo = $regrasAtivas
             ->filter(fn (Recomendacao $regra) => match ($regra->gatilho_tipo) {
                 GatilhoRecomendacao::Global => true,
                 GatilhoRecomendacao::Produto => in_array($regra->gatilho_produto_id, $cartProdutoIds, true),
-                GatilhoRecomendacao::Categoria => in_array($regra->gatilho_categoria_id, $cartCategoriaIds, true),
+                GatilhoRecomendacao::Categoria => in_array($regra->gatilho_categoria_id, $cartNoIds, true),
             })
             ->values();
 
@@ -117,7 +124,7 @@ class RecomendacaoRanker
     private function scoreSimilaridade(Produto $produto, array $cartCategoriaIds, array $cartOpcaoIds, int $pesoCategoria): int
     {
         $scoreCategoria = in_array($produto->categoria_id, $cartCategoriaIds, true) ? $pesoCategoria : 0;
-        $opcoesPartilhadas = $produto->FiltroOpcoes->pluck('id')->intersect($cartOpcaoIds)->count();
+        $opcoesPartilhadas = $this->detalhes($produto)->intersect($cartOpcaoIds)->count();
 
         return $scoreCategoria + $opcoesPartilhadas;
     }
@@ -169,5 +176,11 @@ class RecomendacaoRanker
                 (int) $id => in_array((int) $id, $convertidos, true) ? 0 : ($vistasPorProduto[(int) $id] ?? 0),
             ])
             ->all();
+    }
+
+    /** Nós de detalhe do produto (moto, cilindrada, ano, cor...: tudo menos tipo e o vínculo `legado`) para a similaridade. */
+    private function detalhes(Produto $produto): \Illuminate\Support\Collection
+    {
+        return $produto->Nos->filter(fn ($n) => $n->grupo !== \App\Models\Categoria::GRUPO_TIPO && $n->pivot->origem !== 'legado')->pluck('id');
     }
 }

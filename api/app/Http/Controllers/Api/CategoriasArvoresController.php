@@ -4,17 +4,24 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Categoria;
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
+use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Recursos aditivos da árvore (ADR 0022, fase 3a). O contrato legado (`/api/categorias`, `/api/filtros`) não muda. */
+/** Categorias = nós da árvore (ADR 0022). Único CRUD de categorias; o público legado (`/api/categorias`, `/api/filtros`) sai na PR do app novo. */
 class CategoriasArvoresController extends Controller
 {
+    // Permissões do menu Categorias do CMS (PermissoesAction lê estes metadados; eram do CategoriasController).
+    public $name = 'categorias';
+
+    public $label = 'Categorias';
+
+    public $permissions = ['create', 'edit', 'delete', 'list', 'view'];
+
     public function __construct(private CategoriaArvoreService $arvore)
     {
     }
@@ -54,6 +61,45 @@ class CategoriasArvoresController extends Controller
         ]);
     }
 
+    // shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+    /** Vitrine de tipos do app antigo (`GET /api/categorias`, mesmo JSON de antes). */
+    public function vitrine(Request $request)
+    {
+        return response()->json(['data' => $this->arvore->vitrineDoApp($request->user('sanctum'))]);
+    }
+
+    /** Facetas do drawer do app (tipo, marca, modelo, cilindrada, ano, cor, acabamento, tema); `include_disabled` só para admin. */
+    public function facetas(Request $request)
+    {
+        $cliente = $request->user('sanctum');
+
+        return response()->json(['data' => $this->arvore->facetas($cliente, $request->boolean('include_disabled') && (int) $cliente?->tipo_id === 1)]);
+    }
+
+    /** Contagens ao vivo do drawer: total, amostra e quantos produtos cada opção daria, para a seleção `filtros[faceta][]=slug`. */
+    public function contagens(Request $request)
+    {
+        $request->validate(['categoria_id' => ['sometimes', 'integer'], 'preview_limit' => ['sometimes', 'integer']]);
+        $base = Produto::query()
+            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo'])
+            ->vivo()
+            ->visivelPara($request->user('sanctum')); // mesmo gate da listagem (ADR 0015): contagem não revela exclusivo
+        if ($request->filled('categoria_id')) {
+            $this->arvore->filtrarPorCategoria($base, $request->integer('categoria_id'), null);
+        }
+        if ($request->filled('categoria_slug')) {
+            $this->arvore->filtrarPorCategoria($base, null, $request->string('categoria_slug')->value());
+        }
+        if ($request->filled('search')) {
+            $base->where('title', 'like', '%'.$request->string('search')->value().'%');
+        }
+        if ($request->string('scope')->value() === 'promocoes') {
+            $base->whereHas('Quantidade', fn ($q) => $q->whereNotNull('prev_price'));
+        }
+
+        return response()->json(['data' => $this->arvore->contagens($base, $request->input('filtros', []), min(max($request->integer('preview_limit', 8), 1), 20))]);
+    }
+
     /** Admin: todos os nós (lista plana por `parent_id`) com a explicação de visibilidade (T3: "N produtos, todos exclusivos de X"). */
     public function nos(Request $request)
     {
@@ -62,14 +108,17 @@ class CategoriasArvoresController extends Controller
         return response()->json(['data' => $this->arvore->nosParaAdmin($request->input('grupo'))]);
     }
 
-    // ------------------------------------------------------------------ CRUD de nós de filtro (admin)
-    // Recurso próprio (`categorias/nos`) em vez de estender `categorias`: aquele só trata tipo, tem foto obrigatória e
-    // regras de 2 níveis. Cada escrita grava o nó E a opção em `filtro_opcoes`, que continua alimentando o app vc <= 14.
+    // ------------------------------------------------------------------ CRUD de nós (admin)
+    // Único CRUD de categorias do CMS. Tipo: até 2 níveis, foto opcional, slug único entre os tipos. Moto: marca > modelo.
+    // Grupos planos (cilindrada, ano, cor, acabamento, tema): 1 nível, com hex (cor) e intervalo (ano) no metadata.
 
-    private const GRUPOS_EDITAVEIS = ['moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
+    private const GRUPOS_EDITAVEIS = ['tipo', 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
 
     public function storeNo(Request $request)
     {
+        if ($request->input('grupo') === Categoria::GRUPO_TIPO) {
+            return $this->storeTipo($request);
+        }
         $d = $request->validate([
             'grupo' => ['required', 'in:'.implode(',', self::GRUPOS_EDITAVEIS)],
             'papel' => ['required_if:grupo,moto', 'nullable', 'in:marca,modelo'],
@@ -97,14 +146,9 @@ class CategoriasArvoresController extends Controller
         if (Categoria::withoutGlobalScope('grupo')->where('grupo', $d['grupo'])->where('slug', $d['slug'])->exists()) {
             throw ValidationException::withMessages(['title' => 'Já existe um item com este nome/endereço neste grupo.']);
         }
-        $filtro = Filtro::where('slug', CategoriaArvoreService::filtroDoGrupo($d['grupo'], $d['papel'] ?? null))->first();
-        if (! $filtro) {
-            throw ValidationException::withMessages(['grupo' => 'O filtro deste grupo ainda não foi cadastrado no banco.']);
+        if (Categoria::withoutGlobalScope('grupo')->onlyTrashed()->where('grupo', $d['grupo'])->where('slug', $d['slug'])->exists()) {
+            throw ValidationException::withMessages(['title' => 'Este endereço já foi usado por um item apagado; escolha outro nome.']);
         }
-        if (FiltroOpcao::where('filtro_id', $filtro->id)->where('slug', $d['slug'])->exists()) {
-            throw ValidationException::withMessages(['title' => 'Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.']);
-        }
-
         $no = $this->arvore->criarNoDeFiltro($d);
 
         return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no)]);
@@ -112,6 +156,9 @@ class CategoriasArvoresController extends Controller
 
     public function updateNo(Request $request, int $id)
     {
+        if ($tipo = Categoria::find($id)) {
+            return $this->updateTipo($request, $tipo);
+        }
         $no = $this->arvore->noDeFiltro($id);
         abort_if(! $no, 404);
 
@@ -121,13 +168,74 @@ class CategoriasArvoresController extends Controller
             'ordem' => ['nullable', 'integer', 'min:0'],
             ...$this->regrasDeDetalhe($request, $no->grupo),
         ]);
+        $pai = $this->novoPai($request, $no);
 
-        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($this->arvore->atualizarNoDeFiltro($no, $d))]);
+        $atualizado = DB::transaction(function () use ($no, $d, $pai) {
+            $no = $this->arvore->atualizarNoDeFiltro($no, $d);
+            $this->mover($no, $pai, $d['ordem'] ?? null);
+
+            return $no->fresh();
+        });
+
+        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($atualizado)]);
+    }
+
+    /**
+     * Pai pedido no PUT (`parent_id`; ausente = não muda, devolve o atual). Mesmas regras de forma da criação:
+     * tipo em até 2 níveis e sem ganhar pai se já tem filhos; modelo sob uma marca; marca e grupos planos sem pai;
+     * nunca o próprio nó nem um descendente; o pai é do mesmo grupo.
+     */
+    private function novoPai(Request $request, Categoria $no): ?int
+    {
+        if (! $request->exists('parent_id')) {
+            return $no->parent_id === null ? null : (int) $no->parent_id;
+        }
+        $request->validate(['parent_id' => ['nullable', 'integer']]);
+        $paiId = $request->input('parent_id') === null ? null : $request->integer('parent_id');
+        $falha = fn (string $m) => throw ValidationException::withMessages(['parent_id' => $m]);
+        $pai = null;
+        if ($paiId !== null) {
+            if (in_array($paiId, $this->arvore->descendentes([$no->id]), true)) {
+                $falha('Um item não pode ser filho de si mesmo nem de um descendente.');
+            }
+            $pai = Categoria::withoutGlobalScope('grupo')->find($paiId);
+            if (! $pai || $pai->grupo !== $no->grupo) {
+                $falha('O pai precisa ser do mesmo grupo.');
+            }
+        }
+        $temFilhos = Categoria::withoutGlobalScope('grupo')->where('parent_id', $no->id)->exists();
+        match (true) {
+            $no->grupo === Categoria::GRUPO_TIPO && $pai && $pai->parent_id !== null => $falha('O pai precisa ser um tipo de 1º nível (no máximo 2 níveis).'),
+            $no->grupo === Categoria::GRUPO_TIPO && $pai && $temFilhos => $falha('Um item que tem filhos não pode ganhar pai.'),
+            $no->grupo === 'moto' && $no->parent_id !== null && (! $pai || $pai->parent_id !== null) => $falha('O modelo precisa de uma marca como pai.'),
+            $no->grupo !== Categoria::GRUPO_TIPO && $no->parent_id === null && $pai !== null => $falha('Este item não tem pai.'),
+            default => null,
+        };
+
+        return $paiId;
+    }
+
+    /** Troca o pai (fim da fila do novo pai, salvo `ordem`) e recalcula o segmento herdado dos produtos da subárvore. */
+    private function mover(Categoria $no, ?int $paiId, ?int $ordem): void
+    {
+        if ($paiId === ($no->parent_id === null ? null : (int) $no->parent_id)) {
+            return;
+        }
+        $afetados = $this->arvore->produtoIdsDoNo($no->id)->all();
+        $antes = $this->arvore->nosDosProdutos($afetados);
+        $no->forceFill([
+            'parent_id' => $paiId,
+            'ordem' => $ordem ?? ((int) Categoria::withoutGlobalScope('grupo')->where('grupo', $no->grupo)->where('parent_id', $paiId)->max('ordem') + 1),
+        ])->save();
+        $this->arvore->esquecer();
+        foreach (Produto::query()->whereIn('id', $afetados)->get() as $produto) {
+            $this->arvore->sincronizarSegmentos($produto, $antes[$produto->id] ?? []);
+        }
     }
 
     public function destroyNo(int $id)
     {
-        $no = $this->arvore->noDeFiltro($id);
+        $no = Categoria::find($id) ?? $this->arvore->noDeFiltro($id);
         abort_if(! $no, 404);
 
         if ($filhos = Categoria::withoutGlobalScope('grupo')->where('parent_id', $id)->count()) {
@@ -136,9 +244,77 @@ class CategoriasArvoresController extends Controller
         if ($trava = $this->arvore->travaDeExclusao($no)) {
             return response()->json(['message' => $trava], 422);
         }
-        $this->arvore->excluirNoDeFiltro($no);
+        $no->grupo === Categoria::GRUPO_TIPO ? $no->delete() : $this->arvore->excluirNoDeFiltro($no);
+        $this->arvore->esquecer();
 
         return response()->json(['message' => 'Registro removido com sucesso']);
+    }
+
+    /** Tipo novo: 1º nível ou filho de um tipo de 1º nível (no máximo 2 níveis, ADR 0021). */
+    private function storeTipo(Request $request)
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            'parent_id' => ['nullable', 'integer'],
+            'foto_id' => ['nullable', 'integer', 'exists:fotos,id'],
+        ]);
+        $pai = null;
+        if (! empty($d['parent_id'])) {
+            $pai = Categoria::find($d['parent_id']);
+            if (! $pai || $pai->parent_id !== null) {
+                throw ValidationException::withMessages(['parent_id' => 'O tipo pai precisa ser de 1º nível (no máximo 2 níveis).']);
+            }
+        }
+        $slug = Str::slug($d['title']);
+        if ($slug === '') {
+            throw ValidationException::withMessages(['title' => 'O título não gera um endereço válido.']);
+        }
+        // O site resolve /categorias/{slug} sem pai: o slug é único entre todos os tipos.
+        if (Categoria::where('slug', $slug)->exists()) {
+            throw ValidationException::withMessages(['title' => 'Já existe um tipo com este nome (o endereço seria o mesmo).']);
+        }
+        $no = Categoria::create([
+            'title' => $d['title'], 'slug' => $slug, 'status_id' => $d['status_id'], 'parent_id' => $pai?->id,
+            'ordem' => $d['ordem'] ?? ((int) Categoria::where('parent_id', $pai?->id)->max('ordem') + 1),
+        ]);
+        $this->salvarFoto($no, $d['foto_id'] ?? null);
+        $this->arvore->esquecer();
+
+        return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no->fresh())]);
+    }
+
+    /** Título, situação, ordem, foto e pai (mover). O slug não muda (o site e o onboarding apontam para ele). */
+    private function updateTipo(Request $request, Categoria $no)
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            'foto_id' => ['nullable', 'integer', 'exists:fotos,id'],
+        ]);
+        $pai = $this->novoPai($request, $no);
+        $repetido = Categoria::where('title', $d['title'])->where('id', '!=', $no->id)
+            ->where(fn ($q) => $pai ? $q->where('parent_id', $pai) : $q->whereNull('parent_id'))->exists();
+        if ($repetido) {
+            throw ValidationException::withMessages(['title' => 'Já existe um tipo com este nome neste nível.']);
+        }
+        DB::transaction(function () use ($no, $d, $pai) {
+            $no->update(array_filter($d, fn ($v, $k) => $k !== 'foto_id' && $v !== null, ARRAY_FILTER_USE_BOTH));
+            $this->salvarFoto($no, $d['foto_id'] ?? null);
+            $this->mover($no, $pai, $d['ordem'] ?? null);
+            $this->arvore->esquecer();
+        });
+
+        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($no->fresh())]);
+    }
+
+    private function salvarFoto(Categoria $no, ?int $fotoId): void
+    {
+        if ($fotoId && ($foto = Foto::find($fotoId))) {
+            $no->Foto()->save($foto);
+        }
     }
 
     /** hex (cor) e ano_inicio/ano_fim (ano). `$grupo` null = lê do request (criação). */

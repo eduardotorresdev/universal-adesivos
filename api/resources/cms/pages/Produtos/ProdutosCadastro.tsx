@@ -35,15 +35,14 @@ import {
     variantesParaCampos,
 } from "./produtoVariantes";
 import {
-    Categoria,
     gravarExtras,
     lerExtras,
     lerNos,
     No,
-    opcoesDeCategoria,
     resumoDasMotos,
 } from "./produtoCategorias";
 import { OndeAparece } from "./OndeAparece";
+import { caminho } from "../Categorias/arvore";
 import { CoresEVersoes } from "./CoresEVersoes";
 import { ProdutoPrevia } from "./ProdutoPrevia";
 
@@ -174,14 +173,6 @@ export const ProdutosCadastro = () => {
     const { id } = useParams();
     const location = useLocation();
     const navigate = useNavigate();
-    const { data: categorias, loading: loadingCategorias } = useHttp<Categoria>(
-        {
-            // Todas, inclusive inativas: `categorias` (público) só traz as ativas e
-            // o produto numa categoria inativa ficaria sem opção selecionada.
-            url: "categorias/cadastros",
-            method: "get",
-        }
-    );
     const { data: quantidadeTipos, loading: quantidadeTiposLoading } =
         useHttp<QuantidadeTipo>({
             url: "quantidade-tipos",
@@ -252,6 +243,9 @@ export const ProdutosCadastro = () => {
     // Onde aparece (ADR 0022, fase 3): `nos` fica null enquanto a API não tem a árvore, e aí vale só a categoria.
     const [nos, setNos] = useState<No[] | null>(null);
     const [extras, setExtras] = useState<number[]>([]);
+    // Sem ler os extras do produto, gravar por cima apagaria os que existem: a seção fica travada.
+    const [extrasOk, setExtrasOk] = useState(true);
+    const recarregarNos = async () => setNos(await lerNos());
 
     // Com variantes a grade antiga fica escondida: não valida nem envia.
     const erroOpcoes =
@@ -302,7 +296,8 @@ export const ProdutosCadastro = () => {
                 lerExtras(id).catch(() => null),
             ]);
             if (!estaMontado()) return;
-            setNos(extrasLidos ? arvore : null);
+            setNos(arvore);
+            setExtrasOk(!!extrasLidos);
             setExtras(extrasLidos ?? []);
             const produto = unwrapApiData(response.data);
             const produtoQuantidades = (produto.quantidades ?? []).map(
@@ -453,7 +448,7 @@ export const ProdutosCadastro = () => {
 
             // O produto já está salvo. Quem vê e onde aparece são chamadas à parte, que precisam do id.
             const gravaQuemVe = !!id || grupos.length > 0;
-            const gravaOndeAparece = !!nos && (!!id || extras.length > 0);
+            const gravaOndeAparece = !!nos && extrasOk && (!!id || extras.length > 0);
             const falhas: string[] = [];
             const gravar = async (nome: string, chamada: () => Promise<any>) => {
                 try {
@@ -509,7 +504,7 @@ export const ProdutosCadastro = () => {
     };
 
     const valores = watch();
-    const opcoes = opcoesDeCategoria(categorias);
+    const principal = nos?.find((no) => no.id === Number(valores.categoria_id));
     const embalagem = valores.quantidades?.[0];
     const tipoDaEmbalagem = quantidadeTipos.find(
         (tipo) => String(tipo.id) === String(embalagem?.quantidade_tipo_id)
@@ -554,7 +549,6 @@ export const ProdutosCadastro = () => {
                     <div className="produtos__secoes">
                         <Card
                             title="1. Dados do produto"
-                            subtitle="O nome, a foto e a descrição que o cliente vê."
                         >
                             <div className="form__group">
                                 <TextInput
@@ -562,7 +556,6 @@ export const ProdutosCadastro = () => {
                                     className="form__field--2"
                                     label="Nome do produto"
                                     placeholder="ex.: Cartela Honda Biz 125 Flores"
-                                    helperText="Escreva o que é e qual é o desenho, para você e o cliente reconhecerem (evite só “Cartela 1”)."
                                     register={register}
                                     errorMessage={errors.title?.message}
                                 />
@@ -570,7 +563,7 @@ export const ProdutosCadastro = () => {
                                     name="codigo"
                                     label="Código (opcional)"
                                     placeholder="ex.: 1000"
-                                    helperText="O número que você usa para achar o produto. Sai no pedido."
+                                    helperText="Sai no pedido."
                                     register={register}
                                     errorMessage={errors.codigo?.message}
                                 />
@@ -592,9 +585,7 @@ export const ProdutosCadastro = () => {
                             </div>
                             <span className="input__label">Fotos</span>
                             <p className="produtos__dica">
-                                A primeira foto é a capa. Pode ser foto do
-                                celular (JPG, PNG ou WEBP, até 5 MB); a foto
-                                quadrada ou deitada fica melhor.
+                                A primeira é a capa. JPG, PNG ou WEBP até 5 MB.
                             </p>
                             <div className="produtos__fotos">
                                 {fotos.map((field, index) => (
@@ -645,23 +636,29 @@ export const ProdutosCadastro = () => {
 
                         <Card
                             title="2. Onde aparece"
-                            subtitle="Em que parte da loja o cliente encontra este produto."
                         >
+                            <input type="hidden" {...register("categoria_id")} />
                             <OndeAparece
-                                register={register}
                                 erro={errors.categoria_id?.message}
-                                carregando={loadingCategorias}
-                                opcoes={opcoes}
                                 principalId={Number(valores.categoria_id) || 0}
+                                setPrincipal={(categoriaId) =>
+                                    setValue("categoria_id", categoriaId, {
+                                        shouldDirty: true,
+                                        shouldValidate: true,
+                                    })
+                                }
                                 nos={nos}
+                                extrasOk={extrasOk}
                                 extras={extras}
                                 setExtras={alterando(setExtras)}
+                                recarregar={recarregarNos}
+                                tentarDeNovo={() => carregar()}
                             />
                         </Card>
 
                         <Card
                             title="3. Cores e versões"
-                            subtitle="Opcional. Para o mesmo produto em mais de uma cor ou versão."
+                            subtitle="Opcional."
                         >
                             <CoresEVersoes
                                 variantes={variantes}
@@ -674,7 +671,6 @@ export const ProdutosCadastro = () => {
 
                         <Card
                             title="4. Embalagem e preço"
-                            subtitle="Como o produto é vendido e quanto custa."
                         >
                             {quantidades.map((field, index) => (
                                 <fieldset
@@ -759,7 +755,7 @@ export const ProdutosCadastro = () => {
                                                             name={`quantidades_${index}_prev_price`}
                                                             {...props}
                                                             label="Preço antigo (R$), opcional"
-                                                            helperText="Se preencher, aparece riscado, como promoção."
+                                                            helperText="Aparece riscado."
                                                             errorMessage={
                                                                 errors
                                                                     .quantidades?.[
@@ -779,7 +775,6 @@ export const ProdutosCadastro = () => {
 
                         <Card
                             title="5. Quem vê"
-                            subtitle="Todos os clientes ou só alguns."
                         >
                             <div
                                 className="produtos__escolhas"
@@ -797,10 +792,6 @@ export const ProdutosCadastro = () => {
                                     />
                                     <span>
                                         <strong>Todos os clientes</strong>
-                                        <small>
-                                            Qualquer pessoa que entra na loja vê
-                                            este produto.
-                                        </small>
                                     </span>
                                 </label>
                                 <label className="produtos__escolha">
@@ -815,9 +806,7 @@ export const ProdutosCadastro = () => {
                                     <span>
                                         <strong>Só clientes exclusivos</strong>
                                         <small>
-                                            Só os clientes dos grupos que você
-                                            marcar veem este produto. Para os
-                                            outros ele não aparece.
+                                            Só os grupos que você marcar.
                                         </small>
                                     </span>
                                 </label>
@@ -886,7 +875,6 @@ export const ProdutosCadastro = () => {
 
                         <Card
                             title="6. Situação"
-                            subtitle="Se o produto já pode aparecer na loja."
                         >
                             <div
                                 className="produtos__escolhas"
@@ -913,9 +901,7 @@ export const ProdutosCadastro = () => {
                                     <span>
                                         <strong>Inativo</strong>
                                         <small>
-                                            Fica guardado aqui, fora da loja.
-                                            Use enquanto termina o cadastro ou
-                                            quando o produto acabar.
+                                            Fora da loja (rascunho ou esgotado).
                                         </small>
                                     </span>
                                 </label>
@@ -933,11 +919,10 @@ export const ProdutosCadastro = () => {
                             }
                             ondeAparece={
                                 [
-                                    opcoes.find(
-                                        (c) =>
-                                            String(c.id) ===
-                                            String(valores.categoria_id)
-                                    )?.rotulo,
+                                    principal &&
+                                        caminho(principal, nos ?? [])
+                                            .map((no) => no.title)
+                                            .join(" › "),
                                     resumoDasMotos(extras, nos ?? []),
                                 ]
                                     .filter(Boolean)

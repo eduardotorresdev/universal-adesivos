@@ -1,11 +1,10 @@
-import { BrowserRouter, Route, Routes as RouteList } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes as RouteList } from "react-router-dom";
 import {
     AtualizarSenha,
     BannersCadastro,
     BrindesInterna,
     CampanhasInterna,
     CargosCadastro,
-    CategoriasCadastro,
     ClientesCadastro,
     CuponsInterna,
     EsqueciSenha,
@@ -28,8 +27,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AxiosInterceptor } from "@cms/api";
 import PermissionRoute from "./PermissionRoute";
-import { CatalogoArvore } from "@cms/pages/Catalogo/CatalogoArvore";
-import { CategoriasListagem } from "@cms/pages/Categorias/CategoriasListagem";
+import { Categorias } from "@cms/pages/Categorias/Categorias";
 import { BannersListagem } from "@cms/pages/Banners/BannersListagem";
 import { ProdutosListagem } from "@cms/pages/Produtos/ProdutosListagem";
 import { CargosListagem } from "@cms/pages/Cargos/CargosListagem";
@@ -157,41 +155,18 @@ const Routes = () => {
                                     }
                                 />
                                 <Route
-                                    path="/categorias/cadastro"
-                                    element={
-                                        <PermissionRoute
-                                            permissions={["create categorias"]}
-                                            Component={<CategoriasCadastro />}
-                                        />
-                                    }
-                                />
-                                <Route
-                                    path="/categorias/cadastro/:id"
-                                    element={
-                                        <PermissionRoute
-                                            permissions={["edit categorias"]}
-                                            Component={<CategoriasCadastro />}
-                                        />
-                                    }
-                                />
-                                <Route
-                                    path="/categorias/listagem"
+                                    path="/categorias"
                                     element={
                                         <PermissionRoute
                                             permissions={["list categorias"]}
-                                            Component={<CategoriasListagem />}
+                                            Component={<Categorias />}
                                         />
                                     }
                                 />
-                                <Route
-                                    path="/catalogo/arvore"
-                                    element={
-                                        <PermissionRoute
-                                            permissions={["list categorias"]}
-                                            Component={<CatalogoArvore />}
-                                        />
-                                    }
-                                />
+                                {/* Endereços antigos (Categorias legado e Catálogo › Árvore) levam ao módulo novo. */}
+                                {["/categorias/listagem", "/categorias/cadastro", "/categorias/cadastro/:id", "/catalogo/arvore"].map((path) => (
+                                    <Route key={path} path={path} element={<Navigate to="/categorias" replace />} />
+                                ))}
                                 <Route
                                     path="/banners/cadastro/:id"
                                     element={

@@ -2,7 +2,7 @@
 
 namespace App\View\Components;
 
-use App\Models\Categoria;
+use App\Services\CategoriaArvoreService;
 use Illuminate\View\Component;
 
 class Nav extends Component
@@ -16,7 +16,7 @@ class Nav extends Component
      */
     public function __construct()
     {
-        $this->links = Categoria::ativo()->vitrine()->orderBy('title', 'asc')->get();
+        $this->links = app(CategoriaArvoreService::class)->menuDoSite();
     }
 
     /**

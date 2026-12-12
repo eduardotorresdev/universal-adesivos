@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Categoria;
 use App\Models\Consentimento;
 use App\Models\Preferencia;
 use Illuminate\Http\JsonResponse;
@@ -73,6 +72,6 @@ class PreferenciasController extends Controller
     /** Slugs das categorias de 1º nível (inclui inativas: o onboarding não pode quebrar por um tipo ainda vazio) (o "Tipo de produto" do app). */
     private function tiposProduto(): array
     {
-        return Categoria::query()->whereNull('parent_id')->pluck('slug')->all();
+        return app(\App\Services\CategoriaArvoreService::class)->slugsDosTipos();
     }
 }

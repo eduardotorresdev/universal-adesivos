@@ -19,7 +19,7 @@ it('previews, favoritos e brinde (carrinhos e validações) não vazam codigo', 
     addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 3);
 
     $respostas = [
-        $this->getJson('/api/filtros/previews')->assertOk(),
+        $this->getJson('/api/categorias/contagens')->assertOk(),
         $this->getJson('/api/favoritos')->assertOk(),
         $this->getJson('/api/carrinhos')->assertOk(),
         $this->postJson('/api/carrinhos/validacoes', ['produtos' => [cartPayload($catalog['produto'], $catalog['quantidades']->first(), ['quantidade' => 3])]])->assertOk(),

@@ -68,10 +68,7 @@ export const CoresEVersoes = ({
     return (
         <>
             <p className="produtos__dica">
-                Use quando o mesmo produto existe em mais de uma cor ou versão
-                (ex.: vermelha KS, preta ES). O cliente diz quantas quer de
-                cada uma. O preço é o mesmo para todas. Se o produto é um só,
-                pule esta parte.
+                Mesmo preço para todas. Produto único? Pule esta parte.
             </p>
 
             <fieldset className="produtos__montador">
@@ -122,8 +119,7 @@ export const CoresEVersoes = ({
                     })}
                 </div>
                 <p className="produtos__dica">
-                    Não achou a cor? Monte com as que tem e use "Adicionar uma
-                    linha" para escrever o nome e escolher o tom.
+                    Outra cor? Use "Adicionar uma linha".
                 </p>
                 {(coresDemais || linhasDemais) && (
                     <p className="produtos__erro" role="alert">
@@ -291,10 +287,7 @@ export const CoresEVersoes = ({
                         Outro tipo de opção (ex.: ano ou tamanho)
                     </summary>
                     <p className="produtos__dica">
-                        Para opções que não são cor nem versão. Dê um nome
-                        (ex.: Ano) e escreva as opções separadas por vírgula. O
-                        cliente vê uma grade e informa a quantidade de cada
-                        combinação.
+                        Dê um nome (ex.: Ano) e as opções separadas por vírgula.
                     </p>
                     <div className="produtos__variacoes">
                         {variacoes.map((linha, index) => (

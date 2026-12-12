@@ -64,6 +64,29 @@ it('valor_categoria_soma_apenas_itens_da_categoria_gatilho', function () {
     expect(app(BrindeResolver::class)->avaliar($atingeAMeta, 210.0, null)['ganho']->brinde->id)->toBe($brinde->id);
 });
 
+it('valor_categoria_vale_para_a_subarvore_e_para_a_subcategoria_de_origem_do_finalizar', function () {
+    $pai = createTipo('protetores');
+    $sub = createTipo('protetor-biz', 'Protetor Biz', $pai);
+    $doPai = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 60.0, 'quantidade' => 1]]])['produto'];
+    $daSub = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 60.0, 'quantidade' => 1]]])['produto'];
+    $doPai->update(['categoria_id' => $pai->id]);
+    $daSub->update(['categoria_id' => $sub->id]);
+    $noPai = createBrinde(['condicao_tipo' => 'valor_categoria', 'condicao_categoria_id' => $pai->id, 'condicao_valor' => 100]);
+
+    // regra no pai conta o produto da subcategoria (antes só o categoria_id exato)
+    expect(app(BrindeResolver::class)->avaliar(collect([linhaCarrinho($doPai, 60.0, 1), linhaCarrinho($daSub, 60.0, 1)]), 120.0, null)['ganho']->brinde->id)->toBe($noPai->id);
+
+    // regra na subcategoria segue valendo depois do --finalizar (produto movido ao pai, vínculo `legado`)
+    $noPai->delete();
+    $naSub = createBrinde(['condicao_tipo' => 'valor_categoria', 'condicao_categoria_id' => $sub->id, 'condicao_valor' => 100]);
+    $daSub->update(['categoria_id' => $pai->id]);
+    \Illuminate\Support\Facades\DB::table('categoria_produto')->insert(['categoria_id' => $sub->id, 'produto_id' => $daSub->id, 'origem' => 'legado', 'created_at' => now(), 'updated_at' => now()]);
+    $linhas = collect([linhaCarrinho($daSub->fresh(), 60.0, 2), linhaCarrinho($doPai, 60.0, 1)]);
+    expect(app(BrindeResolver::class)->avaliar($linhas, 180.0, null)['ganho']->brinde->id)->toBe($naSub->id);
+    // só 60 do produto do pai não bate a meta da subcategoria
+    expect(app(BrindeResolver::class)->avaliar(collect([linhaCarrinho($doPai, 60.0, 2)]), 120.0, null)['ganho'])->toBeNull();
+});
+
 it('produto_gatilho_exige_quantidade_minima', function () {
     $produtoP = makeCatalogProduct()['produto'];
     $brindeProduto = makeCatalogProduct()['produto'];

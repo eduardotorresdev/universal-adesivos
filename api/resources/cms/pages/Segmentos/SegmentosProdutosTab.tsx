@@ -36,7 +36,7 @@ export const SegmentosProdutosTab = ({
         data: categorias,
         loading: loadingCategorias,
         error: erroCategorias,
-    } = useHttp<CategoriaOpcao>({ url: "categorias/cadastros", method: "get" });
+    } = useHttp<CategoriaOpcao>({ url: "categorias/nos?grupo=tipo", method: "get" });
     const { data: vinculadas, fetchData: recarregarVinculadas } =
         useHttp<CategoriaVinculada>({
             url: `segmentos/${segmentoId}/categorias`,
