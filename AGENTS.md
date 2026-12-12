@@ -12,16 +12,16 @@
 
 # Seed Baseline (dados de teste das worktrees)
 
-- **Duas fontes, escolhidas pelo `scripts/setup.sh` (passo 6)**: (1) se `gh` tem acesso ao repo privado **`universal-adesivos-seed`** (`SEED_REPO` sobrescreve), baixa o `baseline.sql` real de lá para `database/seed/baseline.real.sql` (gitignored) e importa esse; (2) sem acesso (ex.: contribuidor do repo público), importa o **seed fictício** versionado em `database/seed/baseline.sql`. Depois roda `migrate` (no-op até existirem migrations novas). Imagens: `php artisan seed:images` (placeholders, idempotente).
+- **Uma fonte só: o seed fictício.** O `scripts/setup.sh` (passo 6) importa sempre o **seed fictício** versionado em `database/seed/baseline.sql` e depois roda `migrate` (no-op até existirem migrations novas). Imagens: `php artisan seed:images` (placeholders, idempotente). **Dado real não entra no fluxo de dev**: quando precisar, tira-se um backup novo de prod na hora, e ele nunca é versionado.
 - **O seed fictício é gerado, nada vem de produção**: `php artisan seed:ficticio` (`api/app/Console/Commands/SeedFicticio.php`) popula um schema recém-migrado com dados inventados e determinísticos: árvore do catálogo (ADR 0022: tipos com subnível, marcas/modelos de moto inventados, cilindrada, ano, cor, acabamento, tema), produtos com código, variantes (versão + cor) e preços, o segmento exclusivo "Lojistas de Faixas" (Faixas Adesivas), clientes e 20 pedidos. `scripts/seed-ficticio.sh` faz o ciclo todo (schema scratch → `migrate` → `seed:ficticio` → `mysqldump` por cima de `database/seed/baseline.sql`).
-- **Credenciais de teste** (senha de todos = `password`; iguais nas duas fontes, em toda worktree):
+- **Credenciais de teste** (senha de todos = `password`; iguais em toda worktree):
   - **Painel / CMS** (SPA em `/admin`, auth via `POST /api/login`, que exige `tipo_id=1`): `admin@local.test` ou `user2@example.com`. (`admin@local.test`, não `admin@local` — domínio de um único label falha a validação `yup.email()` do login.)
   - **Loja / Área do Cliente** (web `/login`, `Auth::attempt` com `tipo_id=2`): `user3@example.com` (tem 6 pedidos, entre eles o #27 usado pelo flow `pedido-repetir`). Outros clientes com pedidos: `user13` (membro do segmento exclusivo, vê as Faixas), `user23`, `user47`, `user54`, `user55`, `user57`, `user62`, `user63`, `user65` (todos `@example.com`).
   - **Produto 765** ("Kit Emblema Sirius") existe de propósito: o flow `carrinho-merge-login` depende dele.
   - **Pedidos**: `POST /api/pedidos` (guest checkout) é público; `GET /api/pedidos/table` é a visão global do admin.
   - Use esses usuários em testes/E2E em vez de criar novos.
-- **Regra — schema mudou, regere o seed fictício**: ao criar/editar uma migration, rode `scripts/seed-ficticio.sh` e commite o `baseline.sql`. Se não atualizar, o `setup.sh` importa um baseline desatualizado e o schema diverge. (O baseline real, no repo privado, é atualizado por quem o mantém.)
-- Dumps crus de produção **nunca** são versionados aqui. O comando `seed:build` (anonimização de dump de prod) foi removido junto com o baseline real; o seed real vive só no repo privado.
+- **Regra — schema mudou, regere o seed fictício**: ao criar/editar uma migration, rode `scripts/seed-ficticio.sh` e commite o `baseline.sql`. Se não atualizar, o `setup.sh` importa um baseline desatualizado e o schema diverge.
+- Dumps crus de produção **nunca** são versionados aqui. O comando `seed:build` (anonimização de dump de prod) foi removido junto com o baseline real.
 - Os seeders JSON antigos (usuários, produtos e categorias, com dados reais de clientes) foram **removidos**; não recriar. Os seeders de referência (`Status`, `Permission`, `Cargo`, `Estado`, `Cidade`, `QuantidadeTipo`) continuam e são chamados pelo `seed:ficticio`.
 
 # API Endpoint Rules

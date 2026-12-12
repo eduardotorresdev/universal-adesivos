@@ -144,29 +144,16 @@ dc exec -T app php artisan config:clear
 # não escreve em storage/ e bootstrap/cache do host, e toda página 500a no laravel.log.
 dc exec -T app chmod -R a+rwX storage bootstrap/cache
 
-# 6. Seed baseline. Duas fontes, nesta ordem:
-#    (a) repo privado `universal-adesivos-seed` (baseline real sanitizado), baixado com `gh`
-#        quando o dev tem acesso (SEED_REPO sobrescreve; arquivo baseline.sql na raiz do repo);
-#    (b) database/seed/baseline.sql, o seed FICTÍCIO versionado aqui (gerado por
-#        scripts/seed-ficticio.sh), usado sem acesso ao repo privado.
+# 6. Seed baseline: sempre o seed FICTÍCIO versionado (database/seed/baseline.sql, gerado
+#    por scripts/seed-ficticio.sh). Dado real não entra no fluxo de dev: quando precisar,
+#    tira-se um backup novo de prod na hora, fora do setup.
 #    Importa uma vez num banco vazio e depois `migrate` (no-op se o baseline já registra as
 #    migrations; aplica as novas se o baseline for mais velho que o código).
-SEED_REPO="${SEED_REPO:-eduardotorresdev/universal-adesivos-seed}"
 BASELINE="database/seed/baseline.sql"
-REAL_BASELINE="database/seed/baseline.real.sql" # gitignored
 TABLE_COUNT="$(dc exec -T db mysql -uroot -pmysql -N -e \
   "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='docker';" 2>/dev/null | tr -d '[:space:]' || echo 0)"
 if [ "${TABLE_COUNT:-0}" = "0" ]; then
-  # Só baixa o real com o banco vazio (modo raw: o arquivo passa de 1 MB, a contents API não o devolve no JSON).
-  if command -v gh >/dev/null 2>&1 && gh api "repos/$SEED_REPO/contents/baseline.sql" -H 'Accept: application/vnd.github.raw' > "$REAL_BASELINE.tmp" 2>/dev/null && [ -s "$REAL_BASELINE.tmp" ]; then
-    mv "$REAL_BASELINE.tmp" "$REAL_BASELINE"
-    BASELINE="$REAL_BASELINE"
-    echo "Seed: baseline REAL baixado de $SEED_REPO."
-  else
-    rm -f "$REAL_BASELINE.tmp"
-    echo "Seed: sem acesso a $SEED_REPO (gh ausente/sem permissão) — usando o seed fictício versionado."
-  fi
-  echo "Importando baseline ($BASELINE)..."
+  echo "Importando baseline fictício ($BASELINE)..."
   dc exec -T db mysql -uroot -pmysql docker < "$BASELINE"
 else
   echo "Baseline já importado — pulando import."
