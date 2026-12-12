@@ -24,7 +24,14 @@
         "variant": "'first' (pós-onboarding) | 'logout' (despedida) | 'excluida' (conta excluída) | ausente",
         "nome": "nome curto p/ saudação no logout"
       },
-      "summary": "Login e-mail/senha ou Google; ou 'continuar sem conta' → catálogo."
+      "summary": "Login e-mail/senha ou Google; 'Esqueci a senha'; ou 'continuar sem conta' → catálogo."
+    },
+    "esqueci-senha": {
+      "route": "/esqueci-senha",
+      "file": "app/esqueci-senha.tsx",
+      "auth": "guest",
+      "params": { "email": "e-mail digitado no login (pré-preenche o campo)" },
+      "summary": "Pede o link de nova senha (POST /api/clientes/senhas/recuperacoes); mensagem genérica (#160). A senha nova é definida na página web do site."
     },
     "tabs.home": {
       "route": "/(tabs)",
@@ -127,6 +134,9 @@
       { "name": "logout", "url": "/login?variant=logout&nome=Fulano", "session": "guest" },
       { "name": "excluida", "url": "/login?variant=excluida", "session": "guest" }
     ],
+    "esqueci-senha": [
+      { "url": "/esqueci-senha?email=user3%40example.com", "session": "guest" }
+    ],
     "tabs.home": [
       { "url": "/login", "session": "guest", "steps": ["click [data-testid=login-guest]", "wait 2500"] },
       { "name": "cliente", "url": "/", "session": "cliente", "waitMs": 3500 },
@@ -171,7 +181,10 @@
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "!canGoBack" },
     { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "canGoBack" },
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "!canGoBack" },
-    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "continuar sem conta (goCatalog)", "src": "app/login.tsx:150" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "continuar sem conta (goCatalog)", "src": "app/login.tsx:169" },
+    { "from": "login", "to": "esqueci-senha", "kind": "push", "trigger": "Esqueci a senha", "params": { "email": "e-mail digitado" }, "src": "app/login.tsx:111" },
+    { "from": "esqueci-senha", "to": "@back", "kind": "back", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "canGoBack" },
+    { "from": "esqueci-senha", "to": "login", "kind": "replace", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "!canGoBack" },
 
     { "from": "tabs.*", "to": "onboarding", "kind": "push", "trigger": "auto (layout das tabs)", "when": "needsOnboarding (ex.: 1º acesso da conta após login)", "src": "app/(tabs)/_layout.tsx:25" },
     { "from": "tabs.*", "to": "tabs.home", "kind": "tab", "trigger": "TabBar: home", "src": "app/(tabs)/_layout.tsx:40" },

@@ -2,7 +2,7 @@
 // Uso: node e2e/ux-categorias-shots.mjs <pasta de saída> [url do painel, padrão http://localhost:8162/admin]
 // Precisa do stack de pé (scripts/setup.sh, que importa o seed com a árvore) e do build do CMS (`yarn build`).
 // Login: admin@local.test / password (seed). MOVER_MODELO=1 inclui mover um modelo para outra marca.
-// Os prints saem do banco local: com o baseline real, não publique telas com dados de cliente.
+// Os prints saem do banco local (seed fictício); se o banco tiver dado real de um backup de prod, não publique as telas.
 import { chromium } from "@playwright/test";
 import fs from "fs";
 import path from "path";

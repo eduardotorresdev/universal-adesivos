@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\CidadesController;
 use App\Http\Controllers\Api\ClientePedidosController;
 use App\Http\Controllers\Api\ClientePerfisController;
 use App\Http\Controllers\Api\ClientesController;
+use App\Http\Controllers\Api\ClienteSenhaRecuperacoesController;
 use App\Http\Controllers\Api\ClienteSessionsController;
 use App\Http\Controllers\Api\CuponsController;
 use App\Http\Controllers\Api\DispositivoTokensController;
@@ -63,6 +64,7 @@ Route::get('categorias/{id}/produtos', [CategoriasArvoresController::class, 'pro
 Route::get('produtos', [VitrinesController::class, 'produtos']);
 Route::get('produtos/{id}', [VitrinesController::class, 'produto'])->whereNumber('id');
 Route::post('clientes/sessoes', [ClienteSessionsController::class, 'store'])->middleware('throttle:login');
+Route::post('clientes/senhas/recuperacoes', [ClienteSenhaRecuperacoesController::class, 'store'])->middleware('throttle:recuperacao-senha');
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('usuarios/senhas/recuperar', [AuthController::class, 'recuperarSenha'])->middleware('throttle:recuperacao-senha');
 Route::patch('usuarios/senhas', [AuthController::class, 'atualizarSenha']);

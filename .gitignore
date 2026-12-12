@@ -7,8 +7,8 @@
 # fonte compartilhada). O Conductor gerencia este arquivo como symlink p/ o root checkout.
 .conductor/settings.local.toml
 
-# Dumps crus de produção nunca são versionados; o baseline real (repo privado universal-adesivos-seed) é baixado pelo setup.sh.
-# O único seed versionado aqui é o fictício (database/seed/baseline.sql); o real fica fora do repo.
+# Dumps de produção nunca são versionados: o único seed do repo é o fictício (database/seed/baseline.sql).
+# baseline.real.sql era o seed real que o setup baixava (saiu do fluxo); fica ignorado para não vazar de worktree antiga.
 /database/seed/baseline.real.sql
 /database/seed/baseline.real.sql.tmp
 /database/dumps/
