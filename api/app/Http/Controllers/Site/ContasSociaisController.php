@@ -19,7 +19,7 @@ class ContasSociaisController extends Controller
         $dados = $this->dados($request);
 
         if (! $dados) {
-            return $this->resultado(false, 'Este link não é mais válido. Tente entrar com o Google pelo app de novo.');
+            return $this->resultado(false, 'Este link não é mais válido. Tente entrar pelo app de novo.');
         }
 
         return view('site.conta-social', [
@@ -35,7 +35,7 @@ class ContasSociaisController extends Controller
         $dados = $this->dados($request);
 
         if (! $dados) {
-            return $this->resultado(false, 'Este link não é mais válido. Tente entrar com o Google pelo app de novo.');
+            return $this->resultado(false, 'Este link não é mais válido. Tente entrar pelo app de novo.');
         }
 
         $nome = LoginSocial::NOMES[$dados['provedor']];
@@ -44,7 +44,9 @@ class ContasSociaisController extends Controller
             return $this->resultado(false, "Esta conta {$nome} já está ligada a outro cadastro. Fale com a gente pelo atendimento.");
         }
 
-        return $this->resultado(true, "Pronto! Volte ao app e toque em \"Continuar com {$nome}\" para entrar.");
+        $com = LoginSocial::COM[$dados['provedor']];
+
+        return $this->resultado(true, "Pronto! Volte ao app e toque em \"Continuar {$com}\" para entrar.");
     }
 
     private function dados(Request $request): ?array

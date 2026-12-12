@@ -2,11 +2,12 @@
  *  O app NÃO obriga login: há sempre "Ir para o catálogo". */
 import React from 'react';
 import { View, ScrollView, Image, Pressable } from 'react-native';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '@/theme';
+import { colors, radius } from '@/theme';
 import { Text, Button, FormField, Input, PasswordInput, SocialButton, Icon } from '@/components/ui';
-import { useGoogleLogin, useLoginForm } from '@/modules/auth';
+import { useAppleLogin, useGoogleLogin, useLoginForm } from '@/modules/auth';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function LoginScreen() {
@@ -19,6 +20,7 @@ export default function LoginScreen() {
   const { email, senha, setEmail, setSenha, submit, isSubmitting, error, fieldErrors } =
     useLoginForm();
   const google = useGoogleLogin();
+  const apple = useAppleLogin();
 
   const goCatalog = () => router.replace('/(tabs)');
 
@@ -152,6 +154,27 @@ export default function LoginScreen() {
           {google.error ? (
             <Text testID="login-google-error" size="md" color={colors.danger}>
               {google.error}
+            </Text>
+          ) : null}
+          {/* Sign in with Apple (diretriz 4.8): botão nativo, só no iOS; texto localizado pela Apple. */}
+          {apple.disponivel ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              testID="login-apple"
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+              cornerRadius={radius.btn}
+              style={{ height: 48, opacity: apple.isLoading ? 0.6 : 1 }}
+              onPress={apple.entrar}
+            />
+          ) : null}
+          {apple.info ? (
+            <Text testID="login-apple-info" size="md" color={colors.infoStrong}>
+              {apple.info}
+            </Text>
+          ) : null}
+          {apple.error ? (
+            <Text testID="login-apple-error" size="md" color={colors.danger}>
+              {apple.error}
             </Text>
           ) : null}
         </View>

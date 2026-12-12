@@ -36,8 +36,8 @@ primeiríssima autorização** e deixa o usuário escolher "Ocultar meu e-mail",
 um relay `@privaterelay.appleid.com`. Esse relay **não casa** com o e-mail real que o
 admin cadastrou — então um Cliente que oculta o e-mail no Apple **não é encontrado**.
 
-Decisão: nesse caso o relay não casa com nenhum Cliente e o fluxo cai na mesma resposta
-genérica do primeiro uso; a tela do app deve orientar a usar "Compartilhar meu e-mail"
+Decisão: nesse caso o relay não casa com nenhum Cliente e a API responde 202 com a orientação
+específica (dizer isso não revela conta, porque o relay nunca casa); a tela do app deve orientar a usar "Compartilhar meu e-mail"
 na Apple. (O Apple ficou para a rodada da App Store — ver ADR 0005.) Aceitamos essa limitação em nome da regra
 "o admin é dono de quem existe".
 

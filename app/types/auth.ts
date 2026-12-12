@@ -30,8 +30,10 @@ export type ClienteSessionResponse = {
 
 /** Login social (ADR 0005): o app manda o ID token do provedor. */
 export type LoginSocialInput = {
-  provedor: 'google';
+  provedor: 'google' | 'apple';
   id_token: string;
+  /** Só Apple: a API troca por um refresh token para revogar na exclusão de conta. */
+  authorization_code?: string;
 };
 
 /** 202 do 1º login social: a Conta social só nasce depois de confirmar pelo e-mail (ADR 0004). */

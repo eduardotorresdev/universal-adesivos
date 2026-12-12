@@ -41,6 +41,18 @@ recursos paralelos por provedor.
 - **Apple adiado** (revisão 2026-10-01, #152): só o Android vai para a loja agora. O
   Apple entra com a ida à App Store (guideline 4.8), plugando JWKS/`iss`/`aud` no mesmo
   verificador.
+- **Apple implementado** (2026-12-13, ida à App Store): `provedor=apple` no mesmo endpoint;
+  JWKS `https://appleid.apple.com/auth/keys`, `iss` `https://appleid.apple.com`, `aud` =
+  bundle id (`APPLE_CLIENT_IDS`, padrão `com.universaladesivos.app`). O token da Apple pode
+  vir sem `email` (aí só entra quem já tem Conta social, pelo `sub`); com e-mail, ele precisa
+  estar verificado. Para a diretriz 5.1.1(v), o app manda também o `authorization_code`: com
+  a chave .p8 configurada (`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`), a API troca
+  por um refresh token (criptografado em `usuario_contas_sociais.refresh_token`) e o revoga na
+  exclusão de conta. Sem a chave, o login funciona e a revogação só fica no log. A troca só acontece
+  quando a Conta social ainda não tem refresh token (a Apple não entra no caminho de todo login).
+  **Deploy:** configurar `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` em prod **antes** de publicar o app
+  com o botão: quem entrar antes disso fica sem refresh token até o próximo login, e se excluir a
+  conta nesse meio-tempo a revogação não acontece (só fica no log).
 - O `ClienteSessionRequest` passa a validar **uma de duas formas** de credencial; o
   caminho e-mail/senha existente **não pode regredir** (travado por feature test).
 - O ID token do provedor é efêmero e usado só na troca; o app **não** o persiste. O que

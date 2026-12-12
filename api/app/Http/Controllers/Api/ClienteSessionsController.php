@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\ClienteSessionRequest;
 use App\Models\Usuario;
+use App\Services\LoginSocial\AppleTokens;
 use App\Services\LoginSocial\IdTokenInvalido;
 use App\Services\LoginSocial\LoginSocial;
 use Carbon\Carbon;
@@ -20,10 +21,10 @@ class ClienteSessionsController extends Controller
 
     const REFRESH_TOKEN_TTL = 8760; // horas - 1 ano deslizante: cliente fica logado até sair
 
-    public function store(ClienteSessionRequest $request, LoginSocial $loginSocial)
+    public function store(ClienteSessionRequest $request, LoginSocial $loginSocial, AppleTokens $appleTokens)
     {
         if ($request->isSocial()) {
-            return $this->storeSocial($request, $loginSocial);
+            return $this->storeSocial($request, $loginSocial, $appleTokens);
         }
 
         try {
@@ -53,7 +54,7 @@ class ClienteSessionsController extends Controller
      * → 202 com a mesma mensagem exista ou não o Cliente; a Conta social nasce quando ele
      * confirma pelo link enviado ao e-mail do cadastro.
      */
-    private function storeSocial(ClienteSessionRequest $request, LoginSocial $loginSocial)
+    private function storeSocial(ClienteSessionRequest $request, LoginSocial $loginSocial, AppleTokens $appleTokens)
     {
         $dados = $request->validated();
 
@@ -63,15 +64,19 @@ class ClienteSessionsController extends Controller
             Log::info('Login social: ID token rejeitado', ['provedor' => $dados['provedor'], 'motivo' => $e->getMessage()]);
 
             return response()->json([
-                'message' => 'Não foi possível entrar com o '.LoginSocial::NOMES[$dados['provedor']].'. Tente novamente.',
+                'message' => 'Não foi possível entrar '.($dados['provedor'] === 'apple' ? 'com a Apple' : 'com o Google').'. Tente novamente.',
             ], 400);
         }
 
-        if (! $usuario) {
+        if (is_string($usuario)) {
             return response()->json([
-                'message' => LoginSocial::MENSAGEM_CONFIRMACAO,
+                'message' => $usuario,
                 'confirmacao_pendente' => true,
             ], 202);
+        }
+
+        if ($dados['provedor'] === 'apple' && ! empty($dados['authorization_code'])) {
+            $appleTokens->guardarRefreshToken($usuario, $dados['authorization_code']);
         }
 
         $usuario->load(['Dados', 'Endereco.Cidade.Estado']);

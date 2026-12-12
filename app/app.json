@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.universaladesivos.app",
+      "usesAppleSignIn": true,
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -51,6 +52,7 @@
         }
       ],
       "expo-font",
+      "expo-apple-authentication",
       "./plugins/withGradleJvmArgs",
       [
         "@react-native-google-signin/google-signin",

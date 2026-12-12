@@ -14,7 +14,13 @@ class UsuarioContaSocial extends Model
         'provedor',
         'provedor_sub',
         'email_provedor',
+        'refresh_token',
     ];
+
+    protected $hidden = ['refresh_token'];
+
+    /** Refresh token da Apple, só para revogar na exclusão de conta. */
+    protected $casts = ['refresh_token' => 'encrypted'];
 
     public function Usuario()
     {

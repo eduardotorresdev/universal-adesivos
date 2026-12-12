@@ -6703,7 +6703,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=70 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6780,6 +6780,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (65,'2026_12_10_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (66,'2026_12_11_000001_create_arvore_catalogo',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (67,'2026_12_12_000001_create_catalogo_estado',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (68,'2026_12_12_000001_drop_filtros_legados',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000001_add_refresh_token_to_usuario_contas_sociais',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -7869,6 +7870,7 @@ CREATE TABLE `usuario_contas_sociais` (
   `provedor` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `provedor_sub` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email_provedor` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `refresh_token` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -8068,4 +8070,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-12 18:33:01
+-- Dump completed on 2026-12-12 20:40:04
