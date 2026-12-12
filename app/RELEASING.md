@@ -3,7 +3,9 @@
 > **Pelo CI (padrão):** GitHub → Actions → **Mobile** → *Run workflow*
 > (plataforma `android`/`ios`/`all`, perfil `test`/`production`). Roda jest + tsc,
 > builda com `eas build --local` no runner e envia (Play alpha / TestFlight).
-> Secrets: `EXPO_TOKEN`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_API_KEY_P8`.
+> Secrets: `EXPO_TOKEN`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_API_KEY_P8`, e para assinar o iOS
+> `IOS_DIST_P12_BASE64` + `IOS_PROVISIONING_PROFILE_BASE64` (`credentialsSource: local`;
+> `IOS_DIST_P12_PASSWORD` só se o .p12 tiver senha). O job iOS exige a variável `IOS_ENABLED=true`.
 > O número de build fica no EAS (`appVersionSource: remote`): não precisa mais
 > commitar o `versionCode`/`buildNumber`. O fluxo local abaixo continua valendo.
 
