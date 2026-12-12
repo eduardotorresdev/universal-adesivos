@@ -19,7 +19,7 @@ description: >
 
 ## Credenciais (runner, fora do repo)
 
-Ficam em `/home/admin/credentials/universal-adesivos/`: a pasta tem permissão 700 e os arquivos 600.
+Ficam em `~/credentials/universal-adesivos/`: a pasta tem permissão 700 e os arquivos 600.
 Nunca copie o conteúdo para commits, logs ou mensagens.
 
 | Arquivo | Uso |
@@ -29,7 +29,7 @@ Nunca copie o conteúdo para commits, logs ou mensagens.
 
 Em cada worktree, uma vez só:
 ```bash
-ln -sf /home/admin/credentials/universal-adesivos/play-service-account.json app/credentials/
+ln -sf ~/credentials/universal-adesivos/play-service-account.json app/credentials/
 ```
 A pasta `app/credentials/` é ignorada pelo git.
 
@@ -44,7 +44,7 @@ A pasta `app/credentials/` é ignorada pelo git.
 3. **Build e envio para o alpha.** O perfil `test` envia para o teste fechado:
    ```bash
    cd app
-   set -a; . /home/admin/credentials/universal-adesivos/expo.env; set +a
+   set -a; . ~/credentials/universal-adesivos/expo.env; set +a
    npx -y eas-cli@latest build -p android --profile test --auto-submit --non-interactive
    ```
    Leva cerca de 15 a 20 minutos. Rode em background e espere aparecer

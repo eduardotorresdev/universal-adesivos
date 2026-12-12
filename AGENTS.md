@@ -1,5 +1,3 @@
-@/Users/eduardo/.codex/RTK.md
-
 # Estrutura do repo
 
 - **`api/` é o único app Laravel e a fonte da verdade.** Apesar do nome, serve **o site** (Blade + Vite/React) **e** a **API JSON** consumida pelo app mobile. É o que vai para produção (`.github/workflows/prod.yml`, runbook em `docs/deploy-prod.md`, `working-directory: ./api`, rsync + `make post-deploy`). O antigo `www/` (duplicata herdada) foi **removido** na consolidação — não recriar.

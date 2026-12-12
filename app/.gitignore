@@ -50,5 +50,5 @@ yarn-error.*
 # Capturas do grafo de telas (geradas por scripts/screen-shots.mjs)
 docs/screens/
 
-# Config do Firebase: vem do secret GOOGLE_SERVICES_JSON (CI) ou de /home/admin/credentials (local)
+# Config do Firebase: vem do secret GOOGLE_SERVICES_JSON (CI) ou de app/google-services.json local
 /google-services.json

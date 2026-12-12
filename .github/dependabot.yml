@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /api
+    schedule: { interval: weekly }
+    groups: { composer: { patterns: ["*"] } }
+  - package-ecosystem: npm # yarn.lock
+    directory: /api
+    schedule: { interval: weekly }
+    groups: { api-npm: { patterns: ["*"] } }
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly }
+    groups: { app-npm: { patterns: ["*"] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }

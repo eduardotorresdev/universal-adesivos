@@ -20,19 +20,19 @@ jobs:
       run:
         working-directory: ./api
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
     - name: Validate composer.json and composer.lock
       run: composer validate --strict
     - name: Cache Composer packages
       id: composer-cache
-      uses: actions/cache@v4
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: vendor
         key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
         restore-keys: |
           ${{ runner.os }}-php-
     - name: Configure PHP 8.2
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:
         php-version: '8.2'
     - name: Install composer dependencies
@@ -72,7 +72,7 @@ jobs:
         MAIL_FROM_NAME="${APP_NAME}"
         ENV
         rm .env.example
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
         node-version: '20'
         cache: 'yarn'
@@ -136,66 +136,49 @@ jobs:
     # o site fica em manutenção de propósito, até alguém olhar. Se o que falhar
     # for o rsync (o SSH do HostGator recusa conexões de forma intermitente),
     # nada de código novo chegou: tenta de novo e, persistindo, tira da manutenção.
+    # ssh/rsync do próprio runner (sem actions de terceiros recebendo a chave).
     - name: Maintenance on
-      uses: garygrossgarten/github-action-ssh@release
-      with:
-        command: cd ${{ secrets.PROD_DEPLOY_PATH }} && /opt/cpanel/ea-php82/root/usr/bin/php artisan down --retry=60
-        host: ${{ secrets.PROD_DEPLOY_HOST }}
-        username: ${{ secrets.PROD_DEPLOY_USER }}
-        passphrase: ${{ secrets.PROD_DEPLOY_PASS }}
-        privateKey: ${{ secrets.PROD_DEPLOY_KEY }}
+      env:
+        HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+        PORT: ${{ secrets.PROD_DEPLOY_PORT }}
+        USER_: ${{ secrets.PROD_DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.PROD_DEPLOY_PATH }}
+      run: |
+        set -uo pipefail
+        for wait in 0 20 40 60; do
+          [ "$wait" -gt 0 ] && { echo "SSH caiu; nova tentativa em ${wait}s"; sleep "$wait"; }
+          ssh -i ~/.ssh/prod_key -p "${PORT:-22}" \
+            -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new \
+            "$USER_@$HOST" "cd '$DEPLOY_PATH' && /opt/cpanel/ea-php82/root/usr/bin/php artisan down --retry=60"
+          code=$?
+          [ "$code" -eq 0 ] && exit 0
+          [ "$code" -ne 255 ] && exit "$code"
+        done
+        exit 1
 
+    # Sem --delete: prod tem arquivos só-servidor (storage/ com uploads,
+    # demo.apk, legado/) que não podem sumir. Os excludes protegem o .env
+    # do servidor e o que o cPanel gera (backups de .htaccess, .user.ini).
+    # Duas tentativas: o SSH do HostGator recusa conexões de forma intermitente.
     - name: Deploy
-      id: rsync1
-      continue-on-error: true
-      uses: burnett01/rsync-deployments@5.1
-      with:
-        # Sem --delete: prod tem arquivos só-servidor (storage/ com uploads,
-        # demo.apk, legado/) que não podem sumir. Os excludes protegem o .env
-        # do servidor e o que o cPanel gera (backups de .htaccess, .user.ini).
-        switches: >-
-          -avzr
-          --exclude=node_modules
-          --exclude=.env
-          --exclude=/.htaccess.*
-          --exclude=/.user.ini
-          --exclude=/.well-known
-          --exclude=vendor/sentry/sentry-laravel/CLAUDE.md
-        path: api/
-        remote_path: ${{ secrets.PROD_DEPLOY_PATH }}
-        remote_host: ${{ secrets.PROD_DEPLOY_HOST }}
-        remote_port: ${{ secrets.PROD_DEPLOY_PORT }}
-        remote_user: ${{ secrets.PROD_DEPLOY_USER }}
-        remote_key: ${{ secrets.PROD_DEPLOY_KEY }}
-        remote_key_pass: ${{ secrets.PROD_DEPLOY_PASS }}
-
-    - name: Wait before rsync retry
-      if: steps.rsync1.outcome == 'failure'
-      run: sleep 45
-
-    - name: Deploy (retry)
-      id: rsync2
-      if: steps.rsync1.outcome == 'failure'
-      uses: burnett01/rsync-deployments@5.1
-      with:
-        # Sem --delete: prod tem arquivos só-servidor (storage/ com uploads,
-        # demo.apk, legado/) que não podem sumir. Os excludes protegem o .env
-        # do servidor e o que o cPanel gera (backups de .htaccess, .user.ini).
-        switches: >-
-          -avzr
-          --exclude=node_modules
-          --exclude=.env
-          --exclude=/.htaccess.*
-          --exclude=/.user.ini
-          --exclude=/.well-known
-          --exclude=vendor/sentry/sentry-laravel/CLAUDE.md
-        path: api/
-        remote_path: ${{ secrets.PROD_DEPLOY_PATH }}
-        remote_host: ${{ secrets.PROD_DEPLOY_HOST }}
-        remote_port: ${{ secrets.PROD_DEPLOY_PORT }}
-        remote_user: ${{ secrets.PROD_DEPLOY_USER }}
-        remote_key: ${{ secrets.PROD_DEPLOY_KEY }}
-        remote_key_pass: ${{ secrets.PROD_DEPLOY_PASS }}
+      id: rsync
+      env:
+        HOST: ${{ secrets.PROD_DEPLOY_HOST }}
+        PORT: ${{ secrets.PROD_DEPLOY_PORT }}
+        USER_: ${{ secrets.PROD_DEPLOY_USER }}
+        DEPLOY_PATH: ${{ secrets.PROD_DEPLOY_PATH }}
+      run: |
+        set -uo pipefail
+        for wait in 0 45; do
+          [ "$wait" -gt 0 ] && { echo "rsync falhou; nova tentativa em ${wait}s"; sleep "$wait"; }
+          rsync -avzr \
+            --exclude=node_modules --exclude=.env --exclude=/.htaccess.* \
+            --exclude=/.user.ini --exclude=/.well-known \
+            --exclude=vendor/sentry/sentry-laravel/CLAUDE.md \
+            -e "ssh -i $HOME/.ssh/prod_key -p ${PORT:-22} -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new" \
+            ./ "$USER_@$HOST:$DEPLOY_PATH/" && exit 0
+        done
+        exit 1
 
     # Idempotente (ensure_env/migrate/permissions:generate/FiltroSeeder/up):
     # seguro repetir. Só repete em falha de conexão (exit 255 do ssh); se o
@@ -263,7 +246,7 @@ jobs:
     # Só quando o rsync falhou nas duas tentativas: nenhum código novo foi
     # aplicado com sucesso, então o site não deve ficar em manutenção.
     - name: Maintenance off (rsync falhou)
-      if: failure() && steps.rsync2.outcome == 'failure'
+      if: failure() && steps.rsync.outcome == 'failure'
       env:
         HOST: ${{ secrets.PROD_DEPLOY_HOST }}
         PORT: ${{ secrets.PROD_DEPLOY_PORT }}

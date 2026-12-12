@@ -5,7 +5,7 @@ Faixas: alpha (teste fechado, padrão), production. Não usar internal. Requer P
 """
 import json, sys, time, urllib.request, jwt
 import os
-KEY = os.environ.get('PLAY_KEY', '/home/admin/credentials/universal-adesivos/play-service-account.json')
+KEY = os.environ.get('PLAY_KEY', os.path.expanduser('~/credentials/universal-adesivos/play-service-account.json'))
 PKG = 'com.universaladesivos.app'
 API = f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}'
 sa = json.load(open(KEY))
