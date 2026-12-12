@@ -3,50 +3,41 @@
 namespace App\Services;
 
 use App\Models\Categoria;
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
+use App\Models\Foto;
 use App\Models\Produto;
 use App\Models\Segmento;
 use App\Models\Usuario;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Serviço único da árvore de classificação (ADR 0022, fase 3a). A árvore inteira (~150 nós, todos os grupos)
- * é carregada numa query e descendentes/ancestrais saem em PHP (MySQL 5.7: sem CTE recursiva).
- *
- * Os filtros legados (`filtros`/`filtro_opcoes`/`produto_filtro_opcoes`) seguem como FONTE do contrato do app
- * vc <= 14; os nós e `categoria_produto` são o espelho em que a navegação nova e o segmento herdado leem.
+ * Serviço único de categorização (ADR 0022): a árvore de nós (`categorias`, todos os grupos) e `categoria_produto`
+ * são a única fonte. Navegação, facetas e contagens do app, filtros de `/api/produtos`, site, brinde, recomendação,
+ * segmento herdado e CRUD do CMS passam por aqui. A árvore inteira (~150 nós) vem numa query e descendentes/ancestrais
+ * saem em PHP (MySQL 5.7: sem CTE recursiva).
  */
 class CategoriaArvoreService
 {
-    public const GRUPO_POR_FILTRO = [
-        'marca_moto' => 'moto', 'modelo_moto' => 'moto', 'cilindrada' => 'cilindrada', 'ano' => 'ano',
-        'cor' => 'cor', 'acabamento' => 'acabamento', 'tema' => 'tema',
+    /**
+     * Facetas do catálogo do app: chave (contrato `filtros[chave][]=slug`) => [rótulo, grupo, depende de, tipo].
+     * A ordem é a do drawer.
+     */
+    public const FACETAS = [
+        'tipo_produto' => ['Tipo de produto', 'tipo', null, 'catalogo'],
+        'marca_moto' => ['Marca da moto', 'moto', null, 'moto'],
+        'modelo_moto' => ['Modelo da moto', 'moto', 'marca_moto', 'moto'],
+        'cilindrada' => ['Cilindrada', 'cilindrada', 'modelo_moto', 'moto'],
+        'ano' => ['Ano', 'ano', 'cilindrada', 'moto'],
+        'cor' => ['Cor', 'cor', null, 'visual'],
+        'acabamento' => ['Acabamento', 'acabamento', null, 'visual'],
+        'tema' => ['Tema', 'tema', null, 'visual'],
     ];
 
-    /** Marcas de estado da migração (tabela `catalogo_estado`). */
-    public const ESTADO_MIGRADA = 'arvore_migrada';
-
-    public const ESTADO_FINALIZADA = 'arvore_finalizada';
-
     private ?Collection $nos = null;
-
-    public function estado(string $chave): bool
-    {
-        return Schema::hasTable('catalogo_estado') && DB::table('catalogo_estado')->where('chave', $chave)->exists();
-    }
-
-    public function marcarEstado(string $chave): void
-    {
-        DB::table('catalogo_estado')->insertOrIgnore(['chave' => $chave, 'created_at' => now(), 'updated_at' => now()]);
-    }
-
-    public function limparEstado(string $chave): void
-    {
-        DB::table('catalogo_estado')->where('chave', $chave)->delete();
-    }
 
     /** @return Collection<int, Categoria> id => nó (todos os grupos, inclusive inativos; sem apagados) */
     public function nos(): Collection
@@ -101,175 +92,61 @@ class CategoriaArvoreService
         return $n?->id;
     }
 
-    // ------------------------------------------------------------------ espelho dos filtros legados
+    // ------------------------------------------------------------------ nós dos grupos planos e de moto (CMS)
 
-    /**
-     * Reconcilia nós e `categoria_produto` (origem manual) com `filtro_opcoes`/`produto_filtro_opcoes`. Idempotente;
-     * só toca nós com `legado_ref` e vínculos manuais deles (nunca os `legado`, nem os nós criados no CMS).
-     *
-     * @return array{nos_criados:int, vinculos_criados:int, vinculos_removidos:int}
-     */
-    public function sincronizarEspelho(): array
-    {
-        $r = ['nos_criados' => 0, 'vinculos_criados' => 0, 'vinculos_removidos' => 0];
-        $filtros = Filtro::query()->pluck('slug', 'id');
-        $opcoes = FiltroOpcao::query()->orderBy('filtro_id')->orderBy('sort_order')->orderBy('label')->get();
-        $noPorOpcao = [];
-        $existentes = Categoria::withoutGlobalScope('grupo')->withTrashed()->where('legado_ref', 'like', 'filtro_opcao:%')->get()->keyBy('legado_ref');
-
-        // Pais (marca) antes dos filhos (modelo).
-        foreach ($opcoes->sortBy(fn ($o) => $o->parent_id ? 1 : 0) as $o) {
-            $grupo = self::GRUPO_POR_FILTRO[$filtros[$o->filtro_id] ?? ''] ?? null;
-            if (! $grupo) {
-                continue;
-            }
-            $ref = 'filtro_opcao:'.$o->id;
-            $dados = [
-                'title' => $o->label, 'slug' => $o->slug, 'grupo' => $grupo, 'ordem' => $o->sort_order,
-                'status_id' => $o->is_active ? 1 : 2,
-                'parent_id' => $o->parent_id ? ($noPorOpcao[$o->parent_id] ?? null) : null,
-                'metadata' => array_filter(array_merge($o->metadata ?? [], [
-                    'valor' => $o->valor, 'ano_inicio' => $o->ano_inicio, 'ano_fim' => $o->ano_fim,
-                ]), fn ($v) => $v !== null),
-            ];
-            $no = $existentes->get($ref);
-            if (! $no) {
-                $no = new Categoria;
-                $no->legado_ref = $ref;
-                $r['nos_criados']++;
-            }
-            if ($no->trashed()) { // apagado no CMS: não ressuscita
-                $noPorOpcao[$o->id] = $no->id;
-
-                continue;
-            }
-            // Marca da migração (rollback) vive no nó e sobrevive à ressincronização.
-            if (isset($no->metadata['migracao_arvore'])) {
-                $dados['metadata']['migracao_arvore'] = $no->metadata['migracao_arvore'];
-            }
-            $no->forceFill($dados)->save();
-            $noPorOpcao[$o->id] = $no->id;
-        }
-        $this->esquecer();
-
-        $desejados = [];
-        DB::table('produto_filtro_opcoes')->orderBy('produto_id')->orderBy('filtro_opcao_id')->get()->each(function ($l) use (&$desejados, $noPorOpcao) {
-            if (isset($noPorOpcao[$l->filtro_opcao_id])) {
-                $desejados[$noPorOpcao[$l->filtro_opcao_id].':'.$l->produto_id] = [$noPorOpcao[$l->filtro_opcao_id], $l->produto_id];
-            }
-        });
-        $atuais = [];
-        DB::table('categoria_produto')->where('origem', 'manual')->whereIn('categoria_id', array_values($noPorOpcao))
-            ->get()->each(function ($l) use (&$atuais) {
-                $atuais[$l->categoria_id.':'.$l->produto_id] = [$l->categoria_id, $l->produto_id];
-            });
-
-        $novos = array_diff_key($desejados, $atuais);
-        $sobras = array_diff_key($atuais, $desejados);
-        // Quem ganha/perde nó com segmento precisa herdar/perder junto (B6): guarda os nós de antes dos produtos tocados.
-        $tocados = collect($novos)->merge($sobras)->pluck(1)->unique()->values()->all();
-        $comSegmento = $tocados && DB::table('categoria_segmento')->exists();
-        $nosAntes = $comSegmento ? $this->nosDosProdutos($tocados) : [];
-        foreach (array_chunk(array_values($novos), 500) as $lote) {
-            DB::table('categoria_produto')->insertOrIgnore(array_map(fn ($p) => [
-                'categoria_id' => $p[0], 'produto_id' => $p[1], 'origem' => 'manual', 'created_at' => now(), 'updated_at' => now(),
-            ], $lote));
-        }
-        $r['vinculos_criados'] = count($novos);
-
-        foreach (collect($sobras)->groupBy(0) as $noId => $pares) {
-            DB::table('categoria_produto')->where('origem', 'manual')->where('categoria_id', $noId)
-                ->whereIn('produto_id', $pares->pluck(1)->all())->delete();
-        }
-        $r['vinculos_removidos'] = count($sobras);
-
-        if ($comSegmento) {
-            foreach (Produto::query()->whereIn('id', $tocados)->get() as $produto) {
-                $this->sincronizarSegmentos($produto, $nosAntes[$produto->id] ?? []);
-            }
-        }
-
-        return $r;
-    }
-
-    // ------------------------------------------------------------------ nós de filtro (marca, modelo, cilindrada, ano, cor...)
-
-    /** Filtro legado que alimenta o contrato do app vc <= 14 para o par grupo/papel. */
-    public static function filtroDoGrupo(string $grupo, ?string $papel): string
-    {
-        return $grupo === 'moto' ? ($papel === 'modelo' ? 'modelo_moto' : 'marca_moto') : $grupo;
-    }
-
-    /** Nó de filtro editável pelo CMS: qualquer grupo != tipo com opção legada correspondente. */
+    /** Nó editável pelo CRUD de grupos (qualquer grupo != tipo). */
     public function noDeFiltro(int $id): ?Categoria
     {
-        return Categoria::withoutGlobalScope('grupo')->where('grupo', '!=', Categoria::GRUPO_TIPO)
-            ->where('legado_ref', 'like', 'filtro_opcao:%')->find($id);
+        return Categoria::withoutGlobalScope('grupo')->where('grupo', '!=', Categoria::GRUPO_TIPO)->find($id);
     }
 
-    /**
-     * Cria a opção em `filtro_opcoes` (fonte do contrato legado) e o nó espelhado, juntos.
-     *
-     * @param  array<string, mixed>  $d  grupo, papel, title, slug, parent_id, status_id, ordem, hex, ano_inicio, ano_fim
-     */
+    /** @param  array<string, mixed>  $d  grupo, title, slug, parent_id, status_id, ordem, hex, ano_inicio, ano_fim */
     public function criarNoDeFiltro(array $d): Categoria
     {
-        return DB::transaction(function () use ($d) {
-            $filtro = Filtro::query()->where('slug', self::filtroDoGrupo($d['grupo'], $d['papel'] ?? null))->firstOrFail();
-            $pai = ! empty($d['parent_id']) ? Categoria::withoutGlobalScope('grupo')->find($d['parent_id']) : null;
-            $opcao = FiltroOpcao::query()->create([
-                'filtro_id' => $filtro->id,
-                'parent_id' => $pai ? (int) substr((string) $pai->legado_ref, 13) : null,
-                'slug' => $d['slug'], 'label' => $d['title'], 'valor' => $d['slug'],
-                'ano_inicio' => $d['ano_inicio'] ?? null, 'ano_fim' => $d['ano_fim'] ?? null,
-                'sort_order' => $d['ordem'] ?? ((int) FiltroOpcao::where('filtro_id', $filtro->id)->max('sort_order') + 1),
-                'is_active' => (int) $d['status_id'] === 1,
-                'metadata' => ! empty($d['hex']) ? ['hex' => $d['hex']] : null,
-            ]);
-
-            return $this->noDaOpcao($opcao);
-        });
-    }
-
-    /** Atualiza título, status, ordem, hex e anos (slug, grupo e pai são imutáveis: o app antigo referencia o slug). */
-    public function atualizarNoDeFiltro(Categoria $no, array $d): Categoria
-    {
-        return DB::transaction(function () use ($no, $d) {
-            $opcao = FiltroOpcao::query()->findOrFail((int) substr($no->legado_ref, 13));
-            $opcao->fill(array_filter([
-                'label' => $d['title'] ?? null,
-                'sort_order' => $d['ordem'] ?? null,
-                'is_active' => isset($d['status_id']) ? (int) $d['status_id'] === 1 : null,
-            ], fn ($v) => $v !== null));
-            if ($no->grupo === 'ano') { // os dois extremos são reescritos: dá para tirar um deles
-                $opcao->ano_inicio = $d['ano_inicio'] ?? null;
-                $opcao->ano_fim = $d['ano_fim'] ?? null;
-            }
-            if (! empty($d['hex'])) {
-                $opcao->metadata = array_merge($opcao->metadata ?? [], ['hex' => $d['hex']]);
-            }
-            $opcao->save();
-
-            return $this->noDaOpcao($opcao);
-        });
-    }
-
-    /** Apaga o nó (soft) e desativa a opção legada (o slug fica reservado: nada do app antigo some por reaproveitamento). */
-    public function excluirNoDeFiltro(Categoria $no): void
-    {
-        DB::transaction(function () use ($no) {
-            FiltroOpcao::query()->whereKey((int) substr($no->legado_ref, 13))->update(['is_active' => false]);
-            $no->delete();
-            $this->esquecer();
-        });
-    }
-
-    private function noDaOpcao(FiltroOpcao $opcao): Categoria
-    {
-        $this->sincronizarEspelho();
+        $no = new Categoria;
+        $no->forceFill([
+            'grupo' => $d['grupo'], 'title' => $d['title'], 'slug' => $d['slug'], 'status_id' => $d['status_id'],
+            'parent_id' => $d['parent_id'] ?? null,
+            'ordem' => $d['ordem'] ?? ((int) Categoria::withoutGlobalScope('grupo')->where('grupo', $d['grupo'])->where('parent_id', $d['parent_id'] ?? null)->max('ordem') + 1),
+            'metadata' => $this->metadataDoNo($d['grupo'], [], $d),
+        ])->save();
         $this->esquecer();
 
-        return Categoria::withoutGlobalScope('grupo')->where('legado_ref', 'filtro_opcao:'.$opcao->id)->firstOrFail();
+        return $no->fresh();
+    }
+
+    /** Título, status, ordem, hex e anos (slug e grupo são imutáveis: filtros salvos no app referenciam o slug). */
+    public function atualizarNoDeFiltro(Categoria $no, array $d): Categoria
+    {
+        $no->forceFill(array_filter([
+            'title' => $d['title'] ?? null, 'ordem' => $d['ordem'] ?? null, 'status_id' => $d['status_id'] ?? null,
+        ], fn ($v) => $v !== null));
+        $no->metadata = $this->metadataDoNo($no->grupo, $no->metadata ?? [], $d);
+        $no->save();
+        $this->esquecer();
+
+        return $no->fresh();
+    }
+
+    public function excluirNoDeFiltro(Categoria $no): void
+    {
+        $no->delete();
+        $this->esquecer();
+    }
+
+    /** hex (cor, só se veio) e ano_inicio/ano_fim (ano: os dois extremos são reescritos, dá para tirar um). */
+    private function metadataDoNo(string $grupo, array $atual, array $d): ?array
+    {
+        if ($grupo === 'cor' && ! empty($d['hex'])) {
+            $atual['hex'] = $d['hex'];
+        }
+        if ($grupo === 'ano') {
+            $atual['ano_inicio'] = isset($d['ano_inicio']) ? (int) $d['ano_inicio'] : null;
+            $atual['ano_fim'] = isset($d['ano_fim']) ? (int) $d['ano_fim'] : null;
+        }
+        $atual = array_filter($atual, fn ($v) => $v !== null);
+
+        return $atual ?: null;
     }
 
     // ------------------------------------------------------------------ produto <-> nós
@@ -299,8 +176,28 @@ class CategoriaArvoreService
     }
 
     /**
-     * Define os nós do produto (além do tipo principal). Grava `categoria_produto` e também os filtros legados
-     * dos nós com `legado_ref` (e seus pais), para o contrato do app antigo seguir correto.
+     * Nós do TIPO PRINCIPAL de cada produto, com ancestrais: brinde e recomendação por categoria (ADR 0022, Dúvida 6)
+     * valem para a subárvore do nó. Inclui a subcategoria de origem (`legado`) para a regra que aponta para ela
+     * continuar valendo depois do `--finalizar`.
+     *
+     * @param  int[]  $produtoIds
+     * @return array<int, int[]> produto_id => ids
+     */
+    public function nosDoTipoPrincipal(array $produtoIds): array
+    {
+        $principal = Produto::withTrashed()->whereIn('id', $produtoIds)->pluck('categoria_id', 'id');
+        $legado = DB::table('categoria_produto')->whereIn('produto_id', $produtoIds)->where('origem', 'legado')->get()->groupBy('produto_id');
+        $out = [];
+        foreach ($produtoIds as $pid) {
+            $ids = $legado->get($pid, collect())->pluck('categoria_id')->push($principal->get($pid))->filter()->all();
+            $out[$pid] = $this->comAncestrais($ids);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Define os nós do produto (além do tipo principal) em `categoria_produto`; nó de filtro leva os ancestrais.
      *
      * @param  int[]  $nosIds
      * @return int[] ids gravados (com ancestrais dos nós de filtro)
@@ -326,32 +223,19 @@ class CategoriaArvoreService
                     'categoria_id' => $id, 'produto_id' => $produto->id, 'origem' => 'manual', 'created_at' => now(), 'updated_at' => now(),
                 ], $grava));
             }
-            // Dual-write: só os nós espelhados de filtro (legado_ref) existem como opção legada.
-            $opcaoIds = collect($grava)->map(fn ($id) => (string) $nos[$id]->legado_ref)
-                ->filter(fn ($ref) => str_starts_with($ref, 'filtro_opcao:'))->map(fn ($ref) => (int) substr($ref, 13))->all();
-            $dosNos = FiltroOpcao::query()->whereIn('id', $opcaoIds)->pluck('id')->all();
-            // Opções legadas de nós sem espelho (criadas só em filtro_opcoes e ainda não sincronizadas) não se perdem.
-            $espelhadas = DB::table('categorias')->whereNull('deleted_at')->where('legado_ref', 'like', 'filtro_opcao:%')->pluck('legado_ref')
-                ->map(fn ($ref) => (int) substr($ref, 13))->all();
-            $preservar = DB::table('produto_filtro_opcoes')->where('produto_id', $produto->id)
-                ->whereNotIn('filtro_opcao_id', $espelhadas)->pluck('filtro_opcao_id')->all();
-            $produto->FiltroOpcoes()->sync(array_values(array_unique(array_merge($dosNos, $preservar))));
         });
 
         return $grava;
     }
 
     /**
-     * Produtos distintos ligados ao nó (R7): tipo principal, `categoria_produto` (menos o vínculo `legado`) e, nos nós
-     * espelhados de filtro, a opção legada. Produto apagado não conta.
+     * Produtos distintos ligados ao nó (R7): tipo principal e `categoria_produto` (menos o vínculo `legado`). Produto
+     * apagado não conta.
      */
     public function contarProdutos(Categoria $no): int
     {
         $ids = Produto::query()->where('categoria_id', $no->id)->pluck('id')
             ->merge(DB::table('categoria_produto')->where('categoria_id', $no->id)->where('origem', '!=', 'legado')->pluck('produto_id'));
-        if (str_starts_with((string) $no->legado_ref, 'filtro_opcao:')) {
-            $ids = $ids->merge(DB::table('produto_filtro_opcoes')->where('filtro_opcao_id', (int) substr($no->legado_ref, 13))->pluck('produto_id'));
-        }
 
         return Produto::query()->whereIn('id', $ids->unique()->values())->count();
     }
@@ -440,6 +324,319 @@ class CategoriaArvoreService
         });
     }
 
+    // ------------------------------------------------------------------ site (Blade)
+
+    /** Menu do site: tipos ativos que não só agrupam filhas (ADR 0020). Lista tipo vazio, como sempre (R5 não vale no site). */
+    public function menuDoSite(): Collection
+    {
+        return Categoria::ativo()->vitrine()->orderBy('title', 'asc')->get();
+    }
+
+    /** Carrossel do site: o tipo de 1º nível (marca/modelo vêm da árvore), com o gate 0015. */
+    public function vitrineDoSite(?Usuario $cliente): Collection
+    {
+        return Categoria::with(['Produto' => fn ($q) => $q->has('Fotos'), 'Produto.Fotos'])
+            ->ativo()
+            ->whereNull('parent_id')
+            ->visivelPara($cliente)
+            ->get();
+    }
+
+    /** Ordena título como a collation `utf8mb4_unicode_ci` do legado ("Cb Twister" antes de "CBR 250"): sem caixa nem acento. */
+    private static function chaveDeTitulo(string $titulo): string
+    {
+        return Str::lower(Str::ascii($titulo));
+    }
+
+    // shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+    /** Vitrine de `GET /api/categorias` (app vc ≤ 15): tipos ativos sem filha ativa, visíveis ao cliente, por título. */
+    public function vitrineDoApp(?Usuario $cliente): Collection
+    {
+        return Categoria::with('Foto')->ativo()->vitrine()->visivelPara($cliente)->orderBy('title')->get();
+    }
+
+    // ------------------------------------------------------------------ facetas, filtros e contagens (app, /api/produtos)
+
+    /** Produtos da categoria por id ou slug: ela + filhas ativas (ADR 0021) + os movidos dela pelo --finalizar (`legado`). */
+    public function filtrarPorCategoria(Builder $query, ?int $id, ?string $slug): Builder
+    {
+        $raizes = collect();
+        if ($id !== null) {
+            $raizes->push($id);
+        }
+        if ($slug !== null) {
+            $raizes = $raizes->merge(Categoria::where('slug', $slug)->pluck('id'));
+        }
+        $ids = Categoria::query()->whereIn('parent_id', $raizes)->ativo()->pluck('id')->merge($raizes)->all();
+
+        return $query->where(fn ($q) => $q->whereIn('produtos.categoria_id', $ids)
+            ->orWhereIn('produtos.id', DB::table('categoria_produto')->where('origem', 'legado')->whereIn('categoria_id', $ids)->select('produto_id')));
+    }
+
+    /** Slugs dos tipos de 1º nível (inclui inativos: o onboarding não quebra por um tipo ainda vazio). */
+    public function slugsDosTipos(): array
+    {
+        return Categoria::query()->whereNull('parent_id')->pluck('slug')->all();
+    }
+
+    /** Nós candidatos da faceta (todos os status), na ordem do CMS. */
+    private function nosDaFaceta(string $faceta): Collection
+    {
+        $grupo = self::FACETAS[$faceta][1];
+
+        return $this->nos()->filter(fn (Categoria $n) => $n->grupo === $grupo && match ($faceta) {
+            'tipo_produto', 'marca_moto' => ! $n->parent_id,
+            'modelo_moto' => (bool) $n->parent_id,
+            default => true,
+        })->sortBy([['ordem', 'asc'], fn ($a, $b) => self::chaveDeTitulo($a['title']) <=> self::chaveDeTitulo($b['title'])]);
+    }
+
+    /**
+     * Seleção `filtros[faceta][]=slug` → ids por faceta (tipo: `produtos.categoria_id`; demais: nós de `categoria_produto`).
+     * OU dentro da faceta, E entre facetas. Faceta ou slug inexistente: 422; nó desativado existe mas não casa nada.
+     * Ano casa por interseção de intervalos; marca "universal" também casa produto sem marca (a mesma regra da navegação).
+     *
+     * @return array<string, array{ids: int[], universal: bool}>
+     */
+    public function selecao(mixed $filtros): array
+    {
+        if (! is_array($filtros)) {
+            throw ValidationException::withMessages(['filtros' => 'Filtros devem ser enviados como objeto.']);
+        }
+        $out = [];
+        foreach ($filtros as $faceta => $slugs) {
+            $slugs = collect(Arr::wrap($slugs))->flatten()->filter(fn ($v) => is_string($v) || is_numeric($v))
+                ->map(fn ($v) => (string) $v)->filter()->unique()->values()->all();
+            if (! $slugs) {
+                continue;
+            }
+            if (! isset(self::FACETAS[$faceta])) {
+                throw ValidationException::withMessages(["filtros.$faceta" => 'Filtro inválido.']);
+            }
+            $candidatos = $this->nosDaFaceta($faceta);
+            if ($faceta === 'tipo_produto') {
+                $raizes = $candidatos->where('status_id', 1)->whereIn('slug', $slugs);
+                if ($raizes->pluck('slug')->unique()->count() !== count($slugs)) {
+                    throw ValidationException::withMessages(["filtros.$faceta" => 'Opção de filtro inválida.']);
+                }
+                $ids = $raizes->keys()->merge($this->nos()->filter(fn ($n) => $n->status_id == 1 && $raizes->has($n->parent_id))->keys());
+                $out[$faceta] = ['ids' => $ids->values()->all(), 'universal' => false];
+
+                continue;
+            }
+            $existentes = $candidatos->whereIn('slug', $slugs);
+            if ($existentes->pluck('slug')->unique()->count() !== count($slugs)) {
+                throw ValidationException::withMessages(["filtros.$faceta" => 'Opção de filtro inválida.']);
+            }
+            $ativos = $existentes->where('status_id', 1);
+            $ids = $faceta === 'ano' ? $this->anosQueCruzam($ativos) : $ativos->keys()->all();
+            $out[$faceta] = ['ids' => $ids, 'universal' => $faceta === 'marca_moto' && $ativos->contains('slug', 'universal')];
+        }
+
+        return $out;
+    }
+
+    /** Nós de ano (qualquer status) cujo intervalo cruza algum dos escolhidos (extremo nulo = aberto). */
+    private function anosQueCruzam(Collection $escolhidos): array
+    {
+        $faixa = fn (Categoria $n) => [$n->metadata['ano_inicio'] ?? null, $n->metadata['ano_fim'] ?? null];
+
+        return $this->nos()->where('grupo', 'ano')->filter(function (Categoria $n) use ($escolhidos, $faixa) {
+            [$pi, $pf] = $faixa($n);
+
+            return $escolhidos->contains(function (Categoria $e) use ($pi, $pf, $faixa) {
+                [$si, $sf] = $faixa($e);
+
+                return ($sf === null || $pi === null || $pi <= $sf) && ($si === null || $pf === null || $pf >= $si);
+            });
+        })->keys()->all();
+    }
+
+    /** Aplica a seleção na query de produtos (`/api/produtos` e contagens). */
+    public function aplicarFiltros(Builder $query, mixed $filtros): Builder
+    {
+        foreach ($this->selecao($filtros) as $faceta => ['ids' => $ids, 'universal' => $universal]) {
+            if ($faceta === 'tipo_produto') {
+                $query->whereIn('produtos.categoria_id', $ids);
+
+                continue;
+            }
+            $vinculo = fn ($ids) => fn ($b) => $b->selectRaw('1')->from('categoria_produto')->whereColumn('categoria_produto.produto_id', 'produtos.id')
+                ->where('categoria_produto.origem', '!=', 'legado')->whereIn('categoria_produto.categoria_id', $ids);
+            $query->where(function ($q) use ($vinculo, $ids, $universal) {
+                $q->whereExists($vinculo($ids));
+                if ($universal) {
+                    $q->orWhereNotExists($vinculo($this->nos()->where('grupo', 'moto')->keys()->all()));
+                }
+            });
+        }
+
+        return $query;
+    }
+
+    /** O produto (categoria_id + nós vinculados) casa a faceta? Mesma regra de `aplicarFiltros`, em memória. */
+    private function casa(int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
+    {
+        if ($faceta === 'tipo_produto') {
+            return in_array($categoriaId, $sel['ids'], true);
+        }
+        if (array_intersect($nosDoProduto, $sel['ids'])) {
+            return true;
+        }
+
+        return $sel['universal'] && ! array_filter($nosDoProduto, fn ($id) => $this->nos()->get($id)?->grupo === 'moto');
+    }
+
+    /**
+     * Definição das facetas do drawer do app: opções ativas com ao menos um produto vivo visível ao cliente
+     * (`$todas`, admin: todas). Cilindrada traz `groups` (cilindrada × modelo com contagem).
+     */
+    public function facetas(?Usuario $cliente, bool $todas = false): array
+    {
+        $produtos = Produto::query()->vivo()->visivelPara($cliente)->get(['produtos.id', 'produtos.categoria_id']);
+        $links = DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
+            ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
+        $comProduto = $links->flatten()->merge($produtos->pluck('categoria_id'))->flip();
+        $nos = $this->nos();
+        $i = 0;
+
+        return collect(self::FACETAS)->map(function ($def, $faceta) use ($todas, $comProduto, $nos, $produtos, $links, &$i) {
+            [$label, , $dependeDe, $tipo] = $def;
+            $opcoes = $this->nosDaFaceta($faceta)->filter(function (Categoria $n) use ($todas, $comProduto, $nos, $faceta) {
+                if ($todas) {
+                    return true;
+                }
+                if ($n->status_id != 1) {
+                    return false;
+                }
+                // Tipo: ele ou uma filha ativa com produto.
+                return $faceta === 'tipo_produto'
+                    ? $comProduto->has($n->id) || $nos->contains(fn ($f) => (int) $f->parent_id === $n->id && $f->status_id == 1 && $comProduto->has($f->id))
+                    : $comProduto->has($n->id);
+            });
+            if ($faceta === 'tipo_produto') {
+                $opcoes = $opcoes->unique('slug');
+            }
+
+            return [
+                'id' => $i++,
+                'slug' => $faceta,
+                'label' => $label,
+                'tipo' => $tipo,
+                'parent_slug' => $dependeDe,
+                'depends_on' => $dependeDe,
+                'render_type' => match ($faceta) { 'ano' => 'year_range', 'cor' => 'color_swatch', default => 'default' },
+                'options' => $this->opcoesEmArvore($opcoes, $faceta),
+                'groups' => $faceta === 'cilindrada' ? $this->gruposDeCilindrada($produtos, $links) : [],
+            ];
+        })->values()->all();
+    }
+
+    private function opcoesEmArvore(Collection $opcoes, string $faceta, ?int $paiId = null): array
+    {
+        $itens = $paiId === null ? $opcoes->filter(fn ($n) => ! $n->parent_id || ! $opcoes->has($n->parent_id)) : $opcoes->where('parent_id', $paiId);
+
+        return $itens->map(fn (Categoria $n) => [
+            'id' => $n->id,
+            'slug' => $n->slug,
+            'label' => $this->rotulo($n),
+            'value' => (string) ($n->metadata['valor'] ?? $n->slug),
+            'parent_slug' => $n->parent_id && $faceta !== 'tipo_produto' ? $this->nos()->get($n->parent_id)?->slug : null,
+            'ano_inicio' => $n->metadata['ano_inicio'] ?? null,
+            'ano_fim' => $n->metadata['ano_fim'] ?? null,
+            'metadata' => isset($n->metadata['hex']) ? ['hex' => $n->metadata['hex']] : null,
+            'children' => $faceta === 'tipo_produto' ? [] : $this->opcoesEmArvore($opcoes, $faceta, $n->id),
+        ])->values()->all();
+    }
+
+    /** Rótulo de ano a partir do intervalo ("Até 2017", "2018+", "2009 a 2010"); demais grupos: o título. */
+    private function rotulo(Categoria $n): string
+    {
+        $i = $n->metadata['ano_inicio'] ?? null;
+        $f = $n->metadata['ano_fim'] ?? null;
+
+        return match (true) {
+            $n->grupo !== 'ano' => $n->title,
+            $i === null && $f !== null => "Até $f",
+            $i !== null && $f === null => "$i+",
+            $i !== null && $f !== null && $i !== $f => "$i a $f",
+            default => $n->title,
+        };
+    }
+
+    /** Cilindrada × modelo marcados no mesmo produto (vivo e visível), com contagem: "qual cilindrada é de qual modelo". */
+    private function gruposDeCilindrada(Collection $produtos, Collection $links): array
+    {
+        $nos = $this->nos();
+        $ativo = fn ($id, $grupo) => ($n = $nos->get($id)) && $n->grupo === $grupo && $n->status_id == 1;
+        $pares = [];
+        foreach ($produtos as $p) {
+            $ids = $links->get($p->id, []);
+            foreach (array_filter($ids, fn ($id) => $ativo($id, 'cilindrada')) as $c) {
+                foreach (array_filter($ids, fn ($id) => $ativo($id, 'moto') && $nos[$id]->parent_id) as $m) {
+                    $pares[$c][$m][$p->id] = true;
+                }
+            }
+        }
+
+        return collect($pares)->sortBy(fn ($_, $c) => self::chaveDeTitulo($nos[$c]->title))->map(fn ($modelos, $c) => [
+            'id' => $c, 'slug' => $nos[$c]->slug, 'label' => $nos[$c]->title,
+            'modelos' => collect($modelos)->sortBy(fn ($_, $m) => self::chaveDeTitulo($nos[$m]->title))->map(fn ($ps, $m) => [
+                'id' => $m, 'slug' => $nos[$m]->slug, 'label' => $nos[$m]->title,
+                'marca_slug' => $nos->get($nos[$m]->parent_id)?->slug, 'total' => count($ps),
+            ])->values()->all(),
+        ])->values()->all();
+    }
+
+    /**
+     * Contagens ao vivo do drawer: total e amostra da seleção e, para cada opção ativa de cada faceta, quantos produtos
+     * a seleção teria com aquela faceta trocada por ela. Base = vivos visíveis + categoria/busca/escopo da tela.
+     */
+    public function contagens(Builder $base, mixed $filtros, int $limite): array
+    {
+        $sel = $this->selecao($filtros);
+        $marcados = collect(is_array($filtros) ? $filtros : [])->map(fn ($v) => array_map('strval', Arr::flatten(Arr::wrap($v))));
+        $produtos = (clone $base)->get(['produtos.id', 'produtos.categoria_id']);
+        $links = DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
+            ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
+        $casaTudo = function ($p, array $sel) use ($links) {
+            foreach ($sel as $faceta => $s) {
+                if (! $this->casa((int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+
+        $facetas = collect(self::FACETAS)->map(function ($def, $faceta) use ($sel, $produtos, $casaTudo, $marcados) {
+            $opcoes = $this->nosDaFaceta($faceta)->where('status_id', 1);
+            if ($faceta === 'tipo_produto') {
+                $opcoes = $opcoes->unique('slug');
+            }
+
+            return [
+                'slug' => $faceta,
+                'label' => $def[0],
+                'options' => $opcoes->map(function (Categoria $n) use ($faceta, $sel, $produtos, $casaTudo, $marcados) {
+                    $trocada = array_merge($sel, $this->selecao([$faceta => [$n->slug]]));
+                    $total = $produtos->filter(fn ($p) => $casaTudo($p, $trocada))->count();
+
+                    return ['slug' => $n->slug, 'label' => $this->rotulo($n), 'total' => $total,
+                        'selected' => in_array($n->slug, $marcados->get($faceta, []), true), 'disabled' => $total === 0];
+                })->values()->all(),
+            ];
+        })->values()->all();
+
+        $query = $this->aplicarFiltros(clone $base, $filtros);
+
+        return [
+            'total' => (clone $query)->count(),
+            'produtos' => $query->orderBy('title')->limit($limite)->get(),
+            'filtros' => $facetas,
+        ];
+    }
+
     // ------------------------------------------------------------------ navegação Tipo > Marca > Modelo
 
     /**
@@ -498,7 +695,7 @@ class CategoriaArvoreService
             }
         }
         $no = fn ($id, $extra) => ['id' => $id, 'slug' => $this->nos()[$id]->slug, 'title' => $this->nos()[$id]->title, 'ordem' => (int) $this->nos()[$id]->ordem] + $extra;
-        $ordenar = fn (array $itens) => collect($itens)->sortBy([['ordem', 'asc'], ['title', 'asc']])->values()->map(fn ($i) => array_diff_key($i, ['ordem' => 1]))->all();
+        $ordenar = fn (array $itens) => collect($itens)->sortBy([['ordem', 'asc'], fn ($a, $b) => self::chaveDeTitulo($a['title']) <=> self::chaveDeTitulo($b['title'])])->values()->map(fn ($i) => array_diff_key($i, ['ordem' => 1]))->all();
 
         return $ordenar(array_map(fn ($t, $d) => $no($t, [
             'produtos' => count($d['p']),
@@ -551,6 +748,7 @@ class CategoriaArvoreService
         $porProduto = $this->nosDosProdutos($produtos->pluck('id')->all());
         $segPorProduto = DB::table('produto_segmento')->get()->groupBy('produto_id')->map(fn ($l) => $l->pluck('segmento_id')->all());
         $nomes = Segmento::query()->pluck('nome', 'id');
+        $fotos = Foto::query()->where('foto_type', Categoria::class)->whereIn('foto_id', $nos->keys())->get()->keyBy('foto_id');
         $porNo = [];
         foreach ($produtos as $p) {
             foreach ($porProduto[$p->id] as $noId) {
@@ -558,7 +756,7 @@ class CategoriaArvoreService
             }
         }
 
-        return $nos->map(function (Categoria $n) use ($porNo, $segPorProduto, $nomes) {
+        return $nos->map(function (Categoria $n) use ($porNo, $segPorProduto, $nomes, $fotos) {
             $ps = collect($porNo[$n->id] ?? [])->where('status_id', 1);
             $excl = $ps->filter(fn ($p) => ! empty($segPorProduto[$p->id] ?? []));
             $segIds = $excl->flatMap(fn ($p) => $segPorProduto[$p->id])->unique()->values();
@@ -568,6 +766,7 @@ class CategoriaArvoreService
                 'id' => $n->id, 'parent_id' => $n->parent_id, 'grupo' => $n->grupo, 'slug' => $n->slug, 'title' => $n->title,
                 'status_id' => $n->status_id, 'ordem' => $n->ordem, 'metadata' => $n->metadata, 'legado_ref' => $n->legado_ref,
                 'segmento_ids' => $this->segmentosDosNos([$n->id]),
+                'foto' => isset($fotos[$n->id]) ? ['id' => $fotos[$n->id]->id, 'url' => $fotos[$n->id]->url] : null,
                 'visibilidade' => [
                     'produtos' => $ps->count(),
                     'exclusivos' => $excl->count(),

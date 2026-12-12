@@ -348,7 +348,6 @@ CREATE TABLE `catalogo_estado` (
 
 LOCK TABLES `catalogo_estado` WRITE;
 /*!40000 ALTER TABLE `catalogo_estado` DISABLE KEYS */;
-INSERT INTO `catalogo_estado` (`chave`, `created_at`, `updated_at`) VALUES ('arvore_migrada','2025-03-10 09:00:00','2025-03-10 09:00:00');
 /*!40000 ALTER TABLE `catalogo_estado` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -378,188 +377,188 @@ CREATE TABLE `categoria_produto` (
 
 LOCK TABLES `categoria_produto` WRITE;
 /*!40000 ALTER TABLE `categoria_produto` DISABLE KEYS */;
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,33,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,34,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,35,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,1,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,2,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,5,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,6,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,9,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,10,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,29,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,30,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,765,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,13,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,14,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,17,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,18,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,31,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,21,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,22,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,25,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,26,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,32,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,13,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,14,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,31,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,1,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,2,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,25,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,26,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,29,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,5,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,6,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,21,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,22,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,30,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,32,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,9,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,10,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,765,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,17,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,18,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,1,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,5,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,9,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,13,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,17,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,21,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,25,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,2,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,6,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,10,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,14,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,18,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,22,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,26,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,1,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,5,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,9,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,13,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,17,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,21,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,25,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,35,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,2,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,6,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,10,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,14,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,18,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,22,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,26,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (29,33,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (30,34,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (31,1,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (31,2,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (31,3,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (31,4,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (31,29,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (32,5,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (32,6,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (32,7,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (32,8,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (32,30,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (33,9,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (33,10,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (33,11,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (33,12,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (33,765,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (34,13,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (34,14,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (34,15,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (34,16,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (34,31,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (35,17,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (35,18,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (35,19,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (35,20,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (36,21,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (36,22,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (36,23,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (36,24,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (36,32,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (37,25,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (37,26,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (37,27,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (37,28,'manual','2025-03-10 09:00:00','2025-03-10 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (1,33,'manual','2025-04-12 09:00:00','2025-04-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (1,34,'manual','2025-04-13 09:00:00','2025-04-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (1,35,'manual','2025-04-14 09:00:00','2025-04-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,1,'manual','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,2,'manual','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,5,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,6,'manual','2025-03-16 09:00:00','2025-03-16 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,9,'manual','2025-03-19 09:00:00','2025-03-19 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,10,'manual','2025-03-20 09:00:00','2025-03-20 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,29,'manual','2025-04-08 09:00:00','2025-04-08 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,30,'manual','2025-04-09 09:00:00','2025-04-09 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (2,765,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (3,1,'manual','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (3,2,'manual','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (3,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (3,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (3,29,'manual','2025-04-08 09:00:00','2025-04-08 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (4,5,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (4,6,'manual','2025-03-16 09:00:00','2025-03-16 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (4,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (4,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (4,30,'manual','2025-04-09 09:00:00','2025-04-09 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (5,9,'manual','2025-03-19 09:00:00','2025-03-19 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (5,10,'manual','2025-03-20 09:00:00','2025-03-20 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (5,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (5,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (5,765,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,13,'manual','2025-03-23 09:00:00','2025-03-23 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,14,'manual','2025-03-24 09:00:00','2025-03-24 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,17,'manual','2025-03-27 09:00:00','2025-03-27 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,18,'manual','2025-03-28 09:00:00','2025-03-28 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (6,31,'manual','2025-04-10 09:00:00','2025-04-10 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (7,13,'manual','2025-03-23 09:00:00','2025-03-23 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (7,14,'manual','2025-03-24 09:00:00','2025-03-24 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (7,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (7,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (7,31,'manual','2025-04-10 09:00:00','2025-04-10 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,17,'manual','2025-03-27 09:00:00','2025-03-27 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,18,'manual','2025-03-28 09:00:00','2025-03-28 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (8,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,21,'manual','2025-03-31 09:00:00','2025-03-31 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,22,'manual','2025-04-01 09:00:00','2025-04-01 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,25,'manual','2025-04-04 09:00:00','2025-04-04 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,26,'manual','2025-04-05 09:00:00','2025-04-05 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (9,32,'manual','2025-04-11 09:00:00','2025-04-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,21,'manual','2025-03-31 09:00:00','2025-03-31 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,22,'manual','2025-04-01 09:00:00','2025-04-01 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (10,32,'manual','2025-04-11 09:00:00','2025-04-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,25,'manual','2025-04-04 09:00:00','2025-04-04 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,26,'manual','2025-04-05 09:00:00','2025-04-05 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (11,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,13,'manual','2025-03-23 09:00:00','2025-03-23 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,14,'manual','2025-03-24 09:00:00','2025-03-24 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (12,31,'manual','2025-04-10 09:00:00','2025-04-10 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,1,'manual','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,2,'manual','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,25,'manual','2025-04-04 09:00:00','2025-04-04 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,26,'manual','2025-04-05 09:00:00','2025-04-05 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (13,29,'manual','2025-04-08 09:00:00','2025-04-08 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,5,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,6,'manual','2025-03-16 09:00:00','2025-03-16 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,21,'manual','2025-03-31 09:00:00','2025-03-31 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,22,'manual','2025-04-01 09:00:00','2025-04-01 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,30,'manual','2025-04-09 09:00:00','2025-04-09 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (14,32,'manual','2025-04-11 09:00:00','2025-04-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,9,'manual','2025-03-19 09:00:00','2025-03-19 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,10,'manual','2025-03-20 09:00:00','2025-03-20 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (15,765,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,17,'manual','2025-03-27 09:00:00','2025-03-27 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,18,'manual','2025-03-28 09:00:00','2025-03-28 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (16,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,1,'manual','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,5,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,9,'manual','2025-03-19 09:00:00','2025-03-19 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,13,'manual','2025-03-23 09:00:00','2025-03-23 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,17,'manual','2025-03-27 09:00:00','2025-03-27 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,21,'manual','2025-03-31 09:00:00','2025-03-31 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (17,25,'manual','2025-04-04 09:00:00','2025-04-04 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,2,'manual','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,6,'manual','2025-03-16 09:00:00','2025-03-16 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,10,'manual','2025-03-20 09:00:00','2025-03-20 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,14,'manual','2025-03-24 09:00:00','2025-03-24 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,18,'manual','2025-03-28 09:00:00','2025-03-28 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,22,'manual','2025-04-01 09:00:00','2025-04-01 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (18,26,'manual','2025-04-05 09:00:00','2025-04-05 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (20,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (21,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (22,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (23,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (24,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,3,'manual','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,7,'manual','2025-03-17 09:00:00','2025-03-17 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,11,'manual','2025-03-21 09:00:00','2025-03-21 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,15,'manual','2025-03-25 09:00:00','2025-03-25 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,19,'manual','2025-03-29 09:00:00','2025-03-29 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,23,'manual','2025-04-02 09:00:00','2025-04-02 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (25,27,'manual','2025-04-06 09:00:00','2025-04-06 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,4,'manual','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,8,'manual','2025-03-18 09:00:00','2025-03-18 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,12,'manual','2025-03-22 09:00:00','2025-03-22 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,16,'manual','2025-03-26 09:00:00','2025-03-26 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,20,'manual','2025-03-30 09:00:00','2025-03-30 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,24,'manual','2025-04-03 09:00:00','2025-04-03 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (26,28,'manual','2025-04-07 09:00:00','2025-04-07 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,1,'manual','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,5,'manual','2025-03-15 09:00:00','2025-03-15 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,9,'manual','2025-03-19 09:00:00','2025-03-19 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,13,'manual','2025-03-23 09:00:00','2025-03-23 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,17,'manual','2025-03-27 09:00:00','2025-03-27 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,21,'manual','2025-03-31 09:00:00','2025-03-31 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,25,'manual','2025-04-04 09:00:00','2025-04-04 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (27,35,'manual','2025-04-14 09:00:00','2025-04-14 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,2,'manual','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,6,'manual','2025-03-16 09:00:00','2025-03-16 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,10,'manual','2025-03-20 09:00:00','2025-03-20 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,14,'manual','2025-03-24 09:00:00','2025-03-24 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,18,'manual','2025-03-28 09:00:00','2025-03-28 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,22,'manual','2025-04-01 09:00:00','2025-04-01 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (28,26,'manual','2025-04-05 09:00:00','2025-04-05 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (29,33,'manual','2025-04-12 09:00:00','2025-04-12 09:00:00');
+INSERT INTO `categoria_produto` (`categoria_id`, `produto_id`, `origem`, `created_at`, `updated_at`) VALUES (30,34,'manual','2025-04-13 09:00:00','2025-04-13 09:00:00');
 /*!40000 ALTER TABLE `categoria_produto` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -588,7 +587,7 @@ CREATE TABLE `categoria_segmento` (
 
 LOCK TABLES `categoria_segmento` WRITE;
 /*!40000 ALTER TABLE `categoria_segmento` DISABLE KEYS */;
-INSERT INTO `categoria_segmento` (`categoria_id`, `segmento_id`, `created_at`, `updated_at`) VALUES (2,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
+INSERT INTO `categoria_segmento` (`categoria_id`, `segmento_id`, `created_at`, `updated_at`) VALUES (32,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
 /*!40000 ALTER TABLE `categoria_segmento` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -626,43 +625,43 @@ CREATE TABLE `categorias` (
 
 LOCK TABLES `categorias` WRITE;
 /*!40000 ALTER TABLE `categorias` DISABLE KEYS */;
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (1,'Adesivos de Tanque','adesivos-de-tanque',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (2,'Faixas Adesivas','faixas-adesivas',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (3,'Kits de Carenagem','kits-de-carenagem',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (4,'Emblemas Resinados','emblemas-resinados',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (5,'Protetores de Retrovisor','protetores-de-retrovisor',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (6,'Linha Clássica','linha-classica',1,1,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (7,'Linha Neon','linha-neon',1,1,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (8,'Universal','universal',1,NULL,1,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:1');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (9,'Aurora','aurora',1,NULL,2,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:2');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (10,'Tupã','tupa',1,NULL,6,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:6');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (11,'Velox','velox',1,NULL,9,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:9');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (12,'110','110',1,NULL,12,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada','{\"valor\": \"110\"}','filtro_opcao:12');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (13,'125','125',1,NULL,13,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada','{\"valor\": \"125\"}','filtro_opcao:13');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (14,'150','150',1,NULL,14,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada','{\"valor\": \"150\"}','filtro_opcao:14');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (15,'160','160',1,NULL,15,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada','{\"valor\": \"160\"}','filtro_opcao:15');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (16,'300','300',1,NULL,16,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada','{\"valor\": \"300\"}','filtro_opcao:16');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (17,'Até 2017','ate-2017',1,NULL,17,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_fim\": 2017}','filtro_opcao:17');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (18,'2018 a 2021','2018-a-2021',1,NULL,18,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_fim\": 2021, \"ano_inicio\": 2018}','filtro_opcao:18');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (19,'2022 em diante','2022-em-diante',1,NULL,19,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_inicio\": 2022}','filtro_opcao:19');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (20,'Vermelho','vermelho',1,NULL,20,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#d92828\"}','filtro_opcao:20');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (21,'Azul','azul',1,NULL,21,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#2367d1\"}','filtro_opcao:21');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (22,'Preto','preto',1,NULL,22,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#1a1a1a\"}','filtro_opcao:22');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (23,'Branco','branco',1,NULL,23,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#f5f5f5\"}','filtro_opcao:23');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (24,'Dourado','dourado',1,NULL,24,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#c9a227\"}','filtro_opcao:24');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (25,'Resinado','resinado',1,NULL,25,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'acabamento','[]','filtro_opcao:25');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (26,'Fosco','fosco',1,NULL,26,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'acabamento','[]','filtro_opcao:26');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (27,'Chamas','chamas',1,NULL,27,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema','[]','filtro_opcao:27');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (28,'Geométrico','geometrico',1,NULL,28,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema','[]','filtro_opcao:28');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (29,'Tribal','tribal',1,NULL,29,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema','[]','filtro_opcao:29');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (30,'Listras','listras',1,NULL,30,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema','[]','filtro_opcao:30');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (31,'Centauro','centauro',1,9,3,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:3');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (32,'Vega','vega',1,9,4,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:4');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (33,'Sirius','sirius',1,9,5,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:5');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (34,'Jaguar','jaguar',1,10,7,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:7');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (35,'Arara','arara',1,10,8,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:8');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (36,'Falcão','falcao',1,11,10,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:10');
-INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (37,'Corisco','corisco',1,11,11,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto','[]','filtro_opcao:11');
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (1,'Universal','universal',1,NULL,1,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (2,'Aurora','aurora',1,NULL,2,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (3,'Centauro','centauro',1,2,3,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (4,'Vega','vega',1,2,4,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (5,'Sirius','sirius',1,2,5,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (6,'Tupã','tupa',1,NULL,6,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (7,'Jaguar','jaguar',1,6,7,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (8,'Arara','arara',1,6,8,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (9,'Velox','velox',1,NULL,9,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (10,'Falcão','falcao',1,9,10,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (11,'Corisco','corisco',1,9,11,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'moto',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (12,'110','110',1,NULL,12,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (13,'125','125',1,NULL,13,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (14,'150','150',1,NULL,14,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (15,'160','160',1,NULL,15,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (16,'300','300',1,NULL,16,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cilindrada',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (17,'Até 2017','ate-2017',1,NULL,17,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_fim\": 2017}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (18,'2018 a 2021','2018-a-2021',1,NULL,18,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_fim\": 2021, \"ano_inicio\": 2018}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (19,'2022 em diante','2022-em-diante',1,NULL,19,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'ano','{\"ano_inicio\": 2022}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (20,'Vermelho','vermelho',1,NULL,20,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#d92828\"}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (21,'Azul','azul',1,NULL,21,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#2367d1\"}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (22,'Preto','preto',1,NULL,22,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#1a1a1a\"}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (23,'Branco','branco',1,NULL,23,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#f5f5f5\"}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (24,'Dourado','dourado',1,NULL,24,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'cor','{\"hex\": \"#c9a227\"}',NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (25,'Resinado','resinado',1,NULL,25,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'acabamento',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (26,'Fosco','fosco',1,NULL,26,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'acabamento',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (27,'Chamas','chamas',1,NULL,27,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (28,'Geométrico','geometrico',1,NULL,28,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (29,'Tribal','tribal',1,NULL,29,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (30,'Listras','listras',1,NULL,30,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tema',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (31,'Adesivos de Tanque','adesivos-de-tanque',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (32,'Faixas Adesivas','faixas-adesivas',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (33,'Kits de Carenagem','kits-de-carenagem',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (34,'Emblemas Resinados','emblemas-resinados',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (35,'Protetores de Retrovisor','protetores-de-retrovisor',1,NULL,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (36,'Linha Clássica','linha-classica',1,31,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
+INSERT INTO `categorias` (`id`, `title`, `slug`, `status_id`, `parent_id`, `ordem`, `created_at`, `updated_at`, `deleted_at`, `destaque`, `grupo`, `metadata`, `legado_ref`) VALUES (37,'Linha Neon','linha-neon',1,31,0,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL,1,'tipo',NULL,NULL);
 /*!40000 ALTER TABLE `categorias` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6537,119 +6536,6 @@ LOCK TABLES `favoritos` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `filtro_opcoes`
---
-
-DROP TABLE IF EXISTS `filtro_opcoes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `filtro_opcoes` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `filtro_id` bigint unsigned NOT NULL,
-  `parent_id` bigint unsigned DEFAULT NULL,
-  `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `label` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `valor` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ano_inicio` smallint unsigned DEFAULT NULL,
-  `ano_fim` smallint unsigned DEFAULT NULL,
-  `sort_order` int unsigned NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `metadata` json DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `filtro_opcoes_filtro_id_slug_unique` (`filtro_id`,`slug`),
-  KEY `filtro_opcoes_filtro_id_index` (`filtro_id`),
-  KEY `filtro_opcoes_parent_id_index` (`parent_id`),
-  KEY `filtro_opcoes_ano_inicio_ano_fim_index` (`ano_inicio`,`ano_fim`),
-  KEY `filtro_opcoes_is_active_index` (`is_active`),
-  CONSTRAINT `filtro_opcoes_filtro_id_foreign` FOREIGN KEY (`filtro_id`) REFERENCES `filtros` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `filtro_opcoes_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `filtro_opcoes` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `filtro_opcoes`
---
-
-LOCK TABLES `filtro_opcoes` WRITE;
-/*!40000 ALTER TABLE `filtro_opcoes` DISABLE KEYS */;
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (1,1,NULL,'universal','Universal',NULL,NULL,NULL,1,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (2,1,NULL,'aurora','Aurora',NULL,NULL,NULL,2,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (3,2,2,'centauro','Centauro',NULL,NULL,NULL,3,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (4,2,2,'vega','Vega',NULL,NULL,NULL,4,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (5,2,2,'sirius','Sirius',NULL,NULL,NULL,5,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (6,1,NULL,'tupa','Tupã',NULL,NULL,NULL,6,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (7,2,6,'jaguar','Jaguar',NULL,NULL,NULL,7,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (8,2,6,'arara','Arara',NULL,NULL,NULL,8,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (9,1,NULL,'velox','Velox',NULL,NULL,NULL,9,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (10,2,9,'falcao','Falcão',NULL,NULL,NULL,10,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (11,2,9,'corisco','Corisco',NULL,NULL,NULL,11,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (12,3,NULL,'110','110','110',NULL,NULL,12,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (13,3,NULL,'125','125','125',NULL,NULL,13,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (14,3,NULL,'150','150','150',NULL,NULL,14,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (15,3,NULL,'160','160','160',NULL,NULL,15,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (16,3,NULL,'300','300','300',NULL,NULL,16,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (17,4,NULL,'ate-2017','Até 2017',NULL,NULL,2017,17,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (18,4,NULL,'2018-a-2021','2018 a 2021',NULL,2018,2021,18,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (19,4,NULL,'2022-em-diante','2022 em diante',NULL,2022,NULL,19,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (20,5,NULL,'vermelho','Vermelho',NULL,NULL,NULL,20,1,'{\"hex\": \"#d92828\"}','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (21,5,NULL,'azul','Azul',NULL,NULL,NULL,21,1,'{\"hex\": \"#2367d1\"}','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (22,5,NULL,'preto','Preto',NULL,NULL,NULL,22,1,'{\"hex\": \"#1a1a1a\"}','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (23,5,NULL,'branco','Branco',NULL,NULL,NULL,23,1,'{\"hex\": \"#f5f5f5\"}','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (24,5,NULL,'dourado','Dourado',NULL,NULL,NULL,24,1,'{\"hex\": \"#c9a227\"}','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (25,6,NULL,'resinado','Resinado',NULL,NULL,NULL,25,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (26,6,NULL,'fosco','Fosco',NULL,NULL,NULL,26,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (27,7,NULL,'chamas','Chamas',NULL,NULL,NULL,27,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (28,7,NULL,'geometrico','Geométrico',NULL,NULL,NULL,28,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (29,7,NULL,'tribal','Tribal',NULL,NULL,NULL,29,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtro_opcoes` (`id`, `filtro_id`, `parent_id`, `slug`, `label`, `valor`, `ano_inicio`, `ano_fim`, `sort_order`, `is_active`, `metadata`, `created_at`, `updated_at`) VALUES (30,7,NULL,'listras','Listras',NULL,NULL,NULL,30,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-/*!40000 ALTER TABLE `filtro_opcoes` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `filtros`
---
-
-DROP TABLE IF EXISTS `filtros`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `filtros` (
-  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `label` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `tipo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `parent_id` bigint unsigned DEFAULT NULL,
-  `sort_order` int unsigned NOT NULL DEFAULT '0',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `filtros_slug_unique` (`slug`),
-  KEY `filtros_parent_id_index` (`parent_id`),
-  KEY `filtros_is_active_index` (`is_active`),
-  KEY `filtros_sort_order_index` (`sort_order`),
-  CONSTRAINT `filtros_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `filtros` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `filtros`
---
-
-LOCK TABLES `filtros` WRITE;
-/*!40000 ALTER TABLE `filtros` DISABLE KEYS */;
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (1,'marca_moto','Marca da moto','moto',NULL,10,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (2,'modelo_moto','Modelo da moto','moto',1,20,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (3,'cilindrada','Cilindrada','moto',2,30,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (4,'ano','Ano','moto',3,40,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (5,'cor','Cor','visual',NULL,50,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (6,'acabamento','Acabamento','visual',NULL,60,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `filtros` (`id`, `slug`, `label`, `tipo`, `parent_id`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES (7,'tema','Tema','visual',NULL,70,1,'2025-03-10 09:00:00','2025-03-10 09:00:00');
-/*!40000 ALTER TABLE `filtros` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `fotos`
 --
 
@@ -6817,7 +6703,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=70 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6893,7 +6779,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (64,'2026_12_09_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (65,'2026_12_10_000001_add_codigo_e_variantes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (66,'2026_12_11_000001_create_arvore_catalogo',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (67,'2026_12_12_000001_create_catalogo_estado',1);
-INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (68,'2026_12_13_000001_add_refresh_token_to_usuario_contas_sociais',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (68,'2026_12_12_000001_drop_filtros_legados',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000001_add_refresh_token_to_usuario_contas_sociais',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -7011,67 +6898,67 @@ CREATE TABLE `pedido_produtos` (
 
 LOCK TABLES `pedido_produtos` WRITE;
 /*!40000 ALTER TABLE `pedido_produtos` DISABLE KEYS */;
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (1,'Adesivo de Tanque Sirius Geométrico',3,1,12,10,0,NULL,NULL,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'TQ-006');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (2,'Adesivo Kit Carenagem Arara',4,3,12,20,0,NULL,NULL,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'KC-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (3,'Adesivo de Tanque Falcão Geométrico',1,1,15,22,0,NULL,NULL,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'TQ-012');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (4,'Emblema Adesivo Jaguar',2,4,15,31,0,NULL,NULL,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'EM-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (5,'Adesivo Kit Carenagem Vega',2,3,21,8,0,NULL,NULL,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'KC-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (6,'Adesivo de Tanque Arara Chamas',3,1,21,17,0,NULL,NULL,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'TQ-009');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (7,'Adesivo Kit Carenagem Arara',5,3,24,20,0,NULL,NULL,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'KC-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (8,'Emblema Adesivo Centauro',1,4,24,29,0,NULL,NULL,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'EM-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (9,'Emblema Adesivo Jaguar',3,4,27,31,0,NULL,NULL,'2025-04-16 09:00:00','2025-04-16 09:00:00',NULL,NULL,'EM-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (10,'Adesivo de Tanque Centauro Geométrico',4,1,27,2,0,NULL,NULL,'2025-04-16 09:00:00','2025-04-16 09:00:00',NULL,NULL,'TQ-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (11,'Adesivo de Tanque Centauro Chamas',5,1,29,1,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'TQ-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (12,'Adesivo de Tanque Sirius Geométrico',1,1,29,10,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'TQ-006');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (13,'Adesivo Kit Carenagem Arara',2,3,29,20,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'KC-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (14,'Emblema Adesivo Centauro',3,4,29,29,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'EM-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (15,'Emblema Adesivo Jaguar',1,4,10,31,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'EM-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (16,'Adesivo de Tanque Centauro Geométrico',2,1,10,2,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'TQ-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (17,'Adesivo de Tanque Sirius Chamas',3,1,10,9,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'TQ-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (18,'Protetor Adesivo de Retrovisor Listras',2,5,11,34,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'PR-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (19,'Adesivo de Tanque Vega Chamas',3,1,11,5,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'TQ-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (20,'Adesivo Kit Carenagem Sirius',4,3,11,12,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'KC-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (21,'Faixa Adesiva Arara Esportiva',5,2,11,19,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'FX-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (22,'Adesivo de Tanque Jaguar Geométrico',4,1,13,14,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'TQ-008');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (23,'Adesivo Kit Carenagem Falcão',5,3,13,24,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'KC-006');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (24,'Emblema Adesivo Falcão',1,4,13,32,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'EM-004');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (25,'Adesivo de Tanque Arara Geométrico',5,1,14,18,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'TQ-010');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (26,'Adesivo Kit Carenagem Corisco',1,3,14,28,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-007');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (27,'Protetor Adesivo de Retrovisor Chamas',2,5,14,35,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'PR-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (28,'Adesivo Kit Carenagem Vega',3,3,14,8,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (29,'Adesivo de Tanque Corisco Geométrico',2,1,16,26,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-014');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (30,'Protetor Adesivo de Retrovisor Listras',3,5,16,34,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'PR-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (31,'Adesivo de Tanque Vega Geométrico',4,1,16,6,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-004');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (32,'Emblema Adesivo Vega',3,4,17,30,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'EM-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (33,'Adesivo de Tanque Centauro Chamas',4,1,17,1,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'TQ-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (34,'Adesivo de Tanque Sirius Geométrico',5,1,17,10,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'TQ-006');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (35,'Adesivo Kit Carenagem Arara',1,3,17,20,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'KC-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (36,'Protetor Adesivo de Retrovisor Tribal',4,5,18,33,0,NULL,NULL,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'PR-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (37,'Adesivo de Tanque Vega Chamas',5,1,18,5,0,NULL,NULL,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'TQ-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (38,'Kit Emblema Adesivo Sirius',5,4,19,765,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'EM-765');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (39,'Adesivo de Tanque Sirius Chamas',1,1,19,9,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'TQ-005');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (40,'Adesivo de Tanque Arara Geométrico',2,1,19,18,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'TQ-010');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (41,'Adesivo Kit Carenagem Centauro',1,3,20,4,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'KC-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (42,'Adesivo de Tanque Jaguar Chamas',2,1,20,13,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'TQ-007');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (43,'Adesivo de Tanque Falcão Geométrico',3,1,20,22,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'TQ-012');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (44,'Emblema Adesivo Jaguar',4,4,20,31,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'EM-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (45,'Adesivo Kit Carenagem Sirius',3,3,22,12,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'KC-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (46,'Adesivo de Tanque Falcão Chamas',4,1,22,21,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'TQ-011');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (47,'Emblema Adesivo Vega',5,4,22,30,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'EM-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (48,'Adesivo Kit Carenagem Jaguar',4,3,23,16,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'KC-004');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (49,'Adesivo de Tanque Corisco Chamas',5,1,23,25,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'TQ-013');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (50,'Protetor Adesivo de Retrovisor Tribal',1,5,23,33,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'PR-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (51,'Adesivo de Tanque Vega Chamas',2,1,23,5,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'TQ-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (52,'Adesivo Kit Carenagem Falcão',1,3,25,24,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'KC-006');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (53,'Emblema Adesivo Falcão',2,4,25,32,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'EM-004');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (54,'Adesivo Kit Carenagem Centauro',3,3,25,4,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'KC-001');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (55,'Adesivo Kit Carenagem Corisco',2,3,26,28,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'KC-007');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (56,'Protetor Adesivo de Retrovisor Chamas',3,5,26,35,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'PR-003');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (57,'Adesivo Kit Carenagem Vega',4,3,26,8,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'KC-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (58,'Adesivo de Tanque Arara Chamas',5,1,26,17,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'TQ-009');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (59,'Protetor Adesivo de Retrovisor Listras',4,5,28,34,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'PR-002');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (60,'Adesivo de Tanque Vega Geométrico',5,1,28,6,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'TQ-004');
-INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (61,'Adesivo Kit Carenagem Jaguar',1,3,28,16,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'KC-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (1,'Adesivo de Tanque Sirius Geométrico',3,31,12,10,0,NULL,NULL,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'TQ-006');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (2,'Adesivo Kit Carenagem Arara',4,33,12,20,0,NULL,NULL,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'KC-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (3,'Adesivo de Tanque Falcão Geométrico',1,31,15,22,0,NULL,NULL,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'TQ-012');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (4,'Emblema Adesivo Jaguar',2,34,15,31,0,NULL,NULL,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'EM-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (5,'Adesivo Kit Carenagem Vega',2,33,21,8,0,NULL,NULL,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'KC-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (6,'Adesivo de Tanque Arara Chamas',3,31,21,17,0,NULL,NULL,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'TQ-009');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (7,'Adesivo Kit Carenagem Arara',5,33,24,20,0,NULL,NULL,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'KC-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (8,'Emblema Adesivo Centauro',1,34,24,29,0,NULL,NULL,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'EM-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (9,'Emblema Adesivo Jaguar',3,34,27,31,0,NULL,NULL,'2025-04-16 09:00:00','2025-04-16 09:00:00',NULL,NULL,'EM-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (10,'Adesivo de Tanque Centauro Geométrico',4,31,27,2,0,NULL,NULL,'2025-04-16 09:00:00','2025-04-16 09:00:00',NULL,NULL,'TQ-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (11,'Adesivo de Tanque Centauro Chamas',5,31,29,1,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'TQ-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (12,'Adesivo de Tanque Sirius Geométrico',1,31,29,10,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'TQ-006');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (13,'Adesivo Kit Carenagem Arara',2,33,29,20,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'KC-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (14,'Emblema Adesivo Centauro',3,34,29,29,0,NULL,NULL,'2025-04-18 09:00:00','2025-04-18 09:00:00',NULL,NULL,'EM-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (15,'Emblema Adesivo Jaguar',1,34,10,31,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'EM-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (16,'Adesivo de Tanque Centauro Geométrico',2,31,10,2,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'TQ-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (17,'Adesivo de Tanque Sirius Chamas',3,31,10,9,0,NULL,NULL,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'TQ-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (18,'Protetor Adesivo de Retrovisor Listras',2,35,11,34,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'PR-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (19,'Adesivo de Tanque Vega Chamas',3,31,11,5,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'TQ-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (20,'Adesivo Kit Carenagem Sirius',4,33,11,12,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'KC-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (21,'Faixa Adesiva Arara Esportiva',5,32,11,19,0,NULL,NULL,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'FX-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (22,'Adesivo de Tanque Jaguar Geométrico',4,31,13,14,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'TQ-008');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (23,'Adesivo Kit Carenagem Falcão',5,33,13,24,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'KC-006');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (24,'Emblema Adesivo Falcão',1,34,13,32,0,NULL,NULL,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'EM-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (25,'Adesivo de Tanque Arara Geométrico',5,31,14,18,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'TQ-010');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (26,'Adesivo Kit Carenagem Corisco',1,33,14,28,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-007');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (27,'Protetor Adesivo de Retrovisor Chamas',2,35,14,35,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'PR-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (28,'Adesivo Kit Carenagem Vega',3,33,14,8,0,NULL,NULL,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (29,'Adesivo de Tanque Corisco Geométrico',2,31,16,26,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-014');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (30,'Protetor Adesivo de Retrovisor Listras',3,35,16,34,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'PR-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (31,'Adesivo de Tanque Vega Geométrico',4,31,16,6,0,NULL,NULL,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (32,'Emblema Adesivo Vega',3,34,17,30,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'EM-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (33,'Adesivo de Tanque Centauro Chamas',4,31,17,1,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'TQ-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (34,'Adesivo de Tanque Sirius Geométrico',5,31,17,10,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'TQ-006');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (35,'Adesivo Kit Carenagem Arara',1,33,17,20,0,NULL,NULL,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'KC-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (36,'Protetor Adesivo de Retrovisor Tribal',4,35,18,33,0,NULL,NULL,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'PR-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (37,'Adesivo de Tanque Vega Chamas',5,31,18,5,0,NULL,NULL,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'TQ-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (38,'Kit Emblema Adesivo Sirius',5,34,19,765,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'EM-765');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (39,'Adesivo de Tanque Sirius Chamas',1,31,19,9,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'TQ-005');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (40,'Adesivo de Tanque Arara Geométrico',2,31,19,18,0,NULL,NULL,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'TQ-010');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (41,'Adesivo Kit Carenagem Centauro',1,33,20,4,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'KC-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (42,'Adesivo de Tanque Jaguar Chamas',2,31,20,13,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'TQ-007');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (43,'Adesivo de Tanque Falcão Geométrico',3,31,20,22,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'TQ-012');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (44,'Emblema Adesivo Jaguar',4,34,20,31,0,NULL,NULL,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'EM-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (45,'Adesivo Kit Carenagem Sirius',3,33,22,12,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'KC-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (46,'Adesivo de Tanque Falcão Chamas',4,31,22,21,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'TQ-011');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (47,'Emblema Adesivo Vega',5,34,22,30,0,NULL,NULL,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'EM-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (48,'Adesivo Kit Carenagem Jaguar',4,33,23,16,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'KC-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (49,'Adesivo de Tanque Corisco Chamas',5,31,23,25,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'TQ-013');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (50,'Protetor Adesivo de Retrovisor Tribal',1,35,23,33,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'PR-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (51,'Adesivo de Tanque Vega Chamas',2,31,23,5,0,NULL,NULL,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'TQ-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (52,'Adesivo Kit Carenagem Falcão',1,33,25,24,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'KC-006');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (53,'Emblema Adesivo Falcão',2,34,25,32,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'EM-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (54,'Adesivo Kit Carenagem Centauro',3,33,25,4,0,NULL,NULL,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'KC-001');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (55,'Adesivo Kit Carenagem Corisco',2,33,26,28,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'KC-007');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (56,'Protetor Adesivo de Retrovisor Chamas',3,35,26,35,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'PR-003');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (57,'Adesivo Kit Carenagem Vega',4,33,26,8,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'KC-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (58,'Adesivo de Tanque Arara Chamas',5,31,26,17,0,NULL,NULL,'2025-04-15 09:00:00','2025-04-15 09:00:00',NULL,NULL,'TQ-009');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (59,'Protetor Adesivo de Retrovisor Listras',4,35,28,34,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'PR-002');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (60,'Adesivo de Tanque Vega Geométrico',5,31,28,6,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'TQ-004');
+INSERT INTO `pedido_produtos` (`id`, `title`, `quantidade`, `categoria_id`, `pedido_id`, `original_id`, `brinde`, `brinde_id`, `recomendacao_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`) VALUES (61,'Adesivo Kit Carenagem Jaguar',1,33,28,16,0,NULL,NULL,'2025-04-17 09:00:00','2025-04-17 09:00:00',NULL,NULL,'KC-004');
 /*!40000 ALTER TABLE `pedido_produtos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -7351,216 +7238,6 @@ LOCK TABLES `preferencias` WRITE;
 UNLOCK TABLES;
 
 --
--- Table structure for table `produto_filtro_opcoes`
---
-
-DROP TABLE IF EXISTS `produto_filtro_opcoes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `produto_filtro_opcoes` (
-  `produto_id` bigint unsigned NOT NULL,
-  `filtro_opcao_id` bigint unsigned NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  UNIQUE KEY `produto_filtro_opcoes_produto_id_filtro_opcao_id_unique` (`produto_id`,`filtro_opcao_id`),
-  KEY `produto_filtro_opcoes_filtro_opcao_id_produto_id_index` (`filtro_opcao_id`,`produto_id`),
-  CONSTRAINT `produto_filtro_opcoes_filtro_opcao_id_foreign` FOREIGN KEY (`filtro_opcao_id`) REFERENCES `filtro_opcoes` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `produto_filtro_opcoes_produto_id_foreign` FOREIGN KEY (`produto_id`) REFERENCES `produtos` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `produto_filtro_opcoes`
---
-
-LOCK TABLES `produto_filtro_opcoes` WRITE;
-/*!40000 ALTER TABLE `produto_filtro_opcoes` DISABLE KEYS */;
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (1,2,'2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (1,3,'2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (1,13,'2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (1,17,'2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (1,27,'2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (2,2,'2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (2,3,'2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (2,13,'2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (2,18,'2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (2,28,'2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,2,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,3,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,13,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,20,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,21,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,22,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (3,25,'2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,2,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,3,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,13,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,22,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,23,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (4,26,'2025-03-14 09:00:00','2025-03-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (5,2,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (5,4,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (5,14,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (5,17,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (5,27,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (6,2,'2025-03-16 09:00:00','2025-03-16 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (6,4,'2025-03-16 09:00:00','2025-03-16 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (6,14,'2025-03-16 09:00:00','2025-03-16 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (6,18,'2025-03-16 09:00:00','2025-03-16 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (6,28,'2025-03-16 09:00:00','2025-03-16 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,2,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,4,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,14,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,21,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,22,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,23,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (7,25,'2025-03-17 09:00:00','2025-03-17 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,2,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,4,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,14,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,22,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,23,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (8,26,'2025-03-18 09:00:00','2025-03-18 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (9,2,'2025-03-19 09:00:00','2025-03-19 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (9,5,'2025-03-19 09:00:00','2025-03-19 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (9,15,'2025-03-19 09:00:00','2025-03-19 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (9,17,'2025-03-19 09:00:00','2025-03-19 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (9,27,'2025-03-19 09:00:00','2025-03-19 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (10,2,'2025-03-20 09:00:00','2025-03-20 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (10,5,'2025-03-20 09:00:00','2025-03-20 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (10,15,'2025-03-20 09:00:00','2025-03-20 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (10,18,'2025-03-20 09:00:00','2025-03-20 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (10,28,'2025-03-20 09:00:00','2025-03-20 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,2,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,5,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,15,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,22,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,23,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,24,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (11,25,'2025-03-21 09:00:00','2025-03-21 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,2,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,5,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,15,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,22,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,23,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (12,26,'2025-03-22 09:00:00','2025-03-22 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (13,6,'2025-03-23 09:00:00','2025-03-23 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (13,7,'2025-03-23 09:00:00','2025-03-23 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (13,12,'2025-03-23 09:00:00','2025-03-23 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (13,17,'2025-03-23 09:00:00','2025-03-23 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (13,27,'2025-03-23 09:00:00','2025-03-23 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (14,6,'2025-03-24 09:00:00','2025-03-24 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (14,7,'2025-03-24 09:00:00','2025-03-24 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (14,12,'2025-03-24 09:00:00','2025-03-24 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (14,18,'2025-03-24 09:00:00','2025-03-24 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (14,28,'2025-03-24 09:00:00','2025-03-24 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,6,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,7,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,12,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,20,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,23,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,24,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (15,25,'2025-03-25 09:00:00','2025-03-25 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,6,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,7,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,12,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,22,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,23,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (16,26,'2025-03-26 09:00:00','2025-03-26 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (17,6,'2025-03-27 09:00:00','2025-03-27 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (17,8,'2025-03-27 09:00:00','2025-03-27 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (17,16,'2025-03-27 09:00:00','2025-03-27 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (17,17,'2025-03-27 09:00:00','2025-03-27 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (17,27,'2025-03-27 09:00:00','2025-03-27 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (18,6,'2025-03-28 09:00:00','2025-03-28 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (18,8,'2025-03-28 09:00:00','2025-03-28 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (18,16,'2025-03-28 09:00:00','2025-03-28 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (18,18,'2025-03-28 09:00:00','2025-03-28 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (18,28,'2025-03-28 09:00:00','2025-03-28 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,6,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,8,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,16,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,20,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,21,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,24,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (19,25,'2025-03-29 09:00:00','2025-03-29 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,6,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,8,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,16,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,22,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,23,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (20,26,'2025-03-30 09:00:00','2025-03-30 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (21,9,'2025-03-31 09:00:00','2025-03-31 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (21,10,'2025-03-31 09:00:00','2025-03-31 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (21,14,'2025-03-31 09:00:00','2025-03-31 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (21,17,'2025-03-31 09:00:00','2025-03-31 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (21,27,'2025-03-31 09:00:00','2025-03-31 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (22,9,'2025-04-01 09:00:00','2025-04-01 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (22,10,'2025-04-01 09:00:00','2025-04-01 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (22,14,'2025-04-01 09:00:00','2025-04-01 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (22,18,'2025-04-01 09:00:00','2025-04-01 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (22,28,'2025-04-01 09:00:00','2025-04-01 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,9,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,10,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,14,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,20,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,21,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,22,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (23,25,'2025-04-02 09:00:00','2025-04-02 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,9,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,10,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,14,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,22,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,23,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (24,26,'2025-04-03 09:00:00','2025-04-03 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (25,9,'2025-04-04 09:00:00','2025-04-04 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (25,11,'2025-04-04 09:00:00','2025-04-04 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (25,13,'2025-04-04 09:00:00','2025-04-04 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (25,17,'2025-04-04 09:00:00','2025-04-04 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (25,27,'2025-04-04 09:00:00','2025-04-04 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (26,9,'2025-04-05 09:00:00','2025-04-05 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (26,11,'2025-04-05 09:00:00','2025-04-05 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (26,13,'2025-04-05 09:00:00','2025-04-05 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (26,18,'2025-04-05 09:00:00','2025-04-05 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (26,28,'2025-04-05 09:00:00','2025-04-05 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,9,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,11,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,13,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,21,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,22,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,23,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (27,25,'2025-04-06 09:00:00','2025-04-06 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,9,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,11,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,13,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,22,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,23,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (28,26,'2025-04-07 09:00:00','2025-04-07 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (29,2,'2025-04-08 09:00:00','2025-04-08 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (29,3,'2025-04-08 09:00:00','2025-04-08 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (29,13,'2025-04-08 09:00:00','2025-04-08 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (30,2,'2025-04-09 09:00:00','2025-04-09 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (30,4,'2025-04-09 09:00:00','2025-04-09 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (30,14,'2025-04-09 09:00:00','2025-04-09 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (31,6,'2025-04-10 09:00:00','2025-04-10 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (31,7,'2025-04-10 09:00:00','2025-04-10 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (31,12,'2025-04-10 09:00:00','2025-04-10 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (32,9,'2025-04-11 09:00:00','2025-04-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (32,10,'2025-04-11 09:00:00','2025-04-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (32,14,'2025-04-11 09:00:00','2025-04-11 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (33,1,'2025-04-12 09:00:00','2025-04-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (33,29,'2025-04-12 09:00:00','2025-04-12 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (34,1,'2025-04-13 09:00:00','2025-04-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (34,30,'2025-04-13 09:00:00','2025-04-13 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (35,1,'2025-04-14 09:00:00','2025-04-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (35,27,'2025-04-14 09:00:00','2025-04-14 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (765,2,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (765,5,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-INSERT INTO `produto_filtro_opcoes` (`produto_id`, `filtro_opcao_id`, `created_at`, `updated_at`) VALUES (765,15,'2025-03-15 09:00:00','2025-03-15 09:00:00');
-/*!40000 ALTER TABLE `produto_filtro_opcoes` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `produto_segmento`
 --
 
@@ -7626,42 +7303,42 @@ CREATE TABLE `produtos` (
 
 LOCK TABLES `produtos` WRITE;
 /*!40000 ALTER TABLE `produtos` DISABLE KEYS */;
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (1,'Adesivo de Tanque Centauro Chamas','Adesivo de Tanque Centauro Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-11 09:00:00','2025-03-11 09:00:00',NULL,NULL,'TQ-001',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (2,'Adesivo de Tanque Centauro Geométrico','Adesivo de Tanque Centauro Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-12 09:00:00','2025-03-12 09:00:00',NULL,NULL,'TQ-002',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (3,'Faixa Adesiva Centauro Esportiva','Faixa Adesiva Centauro Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-03-13 09:00:00','2025-03-13 09:00:00',NULL,NULL,'FX-001','[{\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (4,'Adesivo Kit Carenagem Centauro','Adesivo Kit Carenagem Centauro: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-03-14 09:00:00','2025-03-14 09:00:00',NULL,NULL,'KC-001','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (5,'Adesivo de Tanque Vega Chamas','Adesivo de Tanque Vega Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-15 09:00:00','2025-03-15 09:00:00',NULL,NULL,'TQ-003',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (6,'Adesivo de Tanque Vega Geométrico','Adesivo de Tanque Vega Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-16 09:00:00','2025-03-16 09:00:00',NULL,NULL,'TQ-004',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (7,'Faixa Adesiva Vega Esportiva','Faixa Adesiva Vega Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-03-17 09:00:00','2025-03-17 09:00:00',NULL,NULL,'FX-002','[{\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (8,'Adesivo Kit Carenagem Vega','Adesivo Kit Carenagem Vega: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-03-18 09:00:00','2025-03-18 09:00:00',NULL,NULL,'KC-002','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (9,'Adesivo de Tanque Sirius Chamas','Adesivo de Tanque Sirius Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-19 09:00:00','2025-03-19 09:00:00',NULL,NULL,'TQ-005',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (10,'Adesivo de Tanque Sirius Geométrico','Adesivo de Tanque Sirius Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-20 09:00:00','2025-03-20 09:00:00',NULL,NULL,'TQ-006',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (11,'Faixa Adesiva Sirius Esportiva','Faixa Adesiva Sirius Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-03-21 09:00:00','2025-03-21 09:00:00',NULL,NULL,'FX-003','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (12,'Adesivo Kit Carenagem Sirius','Adesivo Kit Carenagem Sirius: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-03-22 09:00:00','2025-03-22 09:00:00',NULL,NULL,'KC-003','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (13,'Adesivo de Tanque Jaguar Chamas','Adesivo de Tanque Jaguar Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-23 09:00:00','2025-03-23 09:00:00',NULL,NULL,'TQ-007',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (14,'Adesivo de Tanque Jaguar Geométrico','Adesivo de Tanque Jaguar Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-24 09:00:00','2025-03-24 09:00:00',NULL,NULL,'TQ-008',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (15,'Faixa Adesiva Jaguar Esportiva','Faixa Adesiva Jaguar Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-03-25 09:00:00','2025-03-25 09:00:00',NULL,NULL,'FX-004','[{\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (16,'Adesivo Kit Carenagem Jaguar','Adesivo Kit Carenagem Jaguar: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-03-26 09:00:00','2025-03-26 09:00:00',NULL,NULL,'KC-004','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (17,'Adesivo de Tanque Arara Chamas','Adesivo de Tanque Arara Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-27 09:00:00','2025-03-27 09:00:00',NULL,NULL,'TQ-009',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (18,'Adesivo de Tanque Arara Geométrico','Adesivo de Tanque Arara Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-28 09:00:00','2025-03-28 09:00:00',NULL,NULL,'TQ-010',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (19,'Faixa Adesiva Arara Esportiva','Faixa Adesiva Arara Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-03-29 09:00:00','2025-03-29 09:00:00',NULL,NULL,'FX-005','[{\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (20,'Adesivo Kit Carenagem Arara','Adesivo Kit Carenagem Arara: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'KC-005','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (21,'Adesivo de Tanque Falcão Chamas','Adesivo de Tanque Falcão Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'TQ-011',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (22,'Adesivo de Tanque Falcão Geométrico','Adesivo de Tanque Falcão Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'TQ-012',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (23,'Faixa Adesiva Falcão Esportiva','Faixa Adesiva Falcão Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'FX-006','[{\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (24,'Adesivo Kit Carenagem Falcão','Adesivo Kit Carenagem Falcão: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-006','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (25,'Adesivo de Tanque Corisco Chamas','Adesivo de Tanque Corisco Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'TQ-013',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (26,'Adesivo de Tanque Corisco Geométrico','Adesivo de Tanque Corisco Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,1,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-014',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (27,'Faixa Adesiva Corisco Esportiva','Faixa Adesiva Corisco Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,2,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'FX-007','[{\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Pro\"}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (28,'Adesivo Kit Carenagem Corisco','Adesivo Kit Carenagem Corisco: adesivo fictício de demonstração, recorte e aplicação a seco.',1,3,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'KC-007','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (29,'Emblema Adesivo Centauro','Emblema Adesivo Centauro: adesivo fictício de demonstração, recorte e aplicação a seco.',1,4,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'EM-001',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (30,'Emblema Adesivo Vega','Emblema Adesivo Vega: adesivo fictício de demonstração, recorte e aplicação a seco.',1,4,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'EM-002',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (31,'Emblema Adesivo Jaguar','Emblema Adesivo Jaguar: adesivo fictício de demonstração, recorte e aplicação a seco.',1,4,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'EM-003',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (32,'Emblema Adesivo Falcão','Emblema Adesivo Falcão: adesivo fictício de demonstração, recorte e aplicação a seco.',1,4,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'EM-004',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (33,'Protetor Adesivo de Retrovisor Tribal','Protetor Adesivo de Retrovisor Tribal: adesivo fictício de demonstração, recorte e aplicação a seco.',1,5,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'PR-001',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (34,'Protetor Adesivo de Retrovisor Listras','Protetor Adesivo de Retrovisor Listras: adesivo fictício de demonstração, recorte e aplicação a seco.',1,5,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'PR-002',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (35,'Protetor Adesivo de Retrovisor Chamas','Protetor Adesivo de Retrovisor Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,5,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'PR-003',NULL);
-INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (765,'Kit Emblema Adesivo Sirius','Kit Emblema Adesivo Sirius: adesivo fictício de demonstração, recorte e aplicação a seco.',1,4,'2025-03-15 09:00:00','2025-03-15 09:00:00',NULL,NULL,'EM-765',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (1,'Adesivo de Tanque Centauro Chamas','Adesivo de Tanque Centauro Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-11 09:00:00','2025-03-11 09:00:00',NULL,NULL,'TQ-001',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (2,'Adesivo de Tanque Centauro Geométrico','Adesivo de Tanque Centauro Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-12 09:00:00','2025-03-12 09:00:00',NULL,NULL,'TQ-002',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (3,'Faixa Adesiva Centauro Esportiva','Faixa Adesiva Centauro Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-03-13 09:00:00','2025-03-13 09:00:00',NULL,NULL,'FX-001','[{\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (4,'Adesivo Kit Carenagem Centauro','Adesivo Kit Carenagem Centauro: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-03-14 09:00:00','2025-03-14 09:00:00',NULL,NULL,'KC-001','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (5,'Adesivo de Tanque Vega Chamas','Adesivo de Tanque Vega Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-15 09:00:00','2025-03-15 09:00:00',NULL,NULL,'TQ-003',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (6,'Adesivo de Tanque Vega Geométrico','Adesivo de Tanque Vega Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-16 09:00:00','2025-03-16 09:00:00',NULL,NULL,'TQ-004',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (7,'Faixa Adesiva Vega Esportiva','Faixa Adesiva Vega Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-03-17 09:00:00','2025-03-17 09:00:00',NULL,NULL,'FX-002','[{\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (8,'Adesivo Kit Carenagem Vega','Adesivo Kit Carenagem Vega: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-03-18 09:00:00','2025-03-18 09:00:00',NULL,NULL,'KC-002','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (9,'Adesivo de Tanque Sirius Chamas','Adesivo de Tanque Sirius Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-19 09:00:00','2025-03-19 09:00:00',NULL,NULL,'TQ-005',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (10,'Adesivo de Tanque Sirius Geométrico','Adesivo de Tanque Sirius Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-20 09:00:00','2025-03-20 09:00:00',NULL,NULL,'TQ-006',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (11,'Faixa Adesiva Sirius Esportiva','Faixa Adesiva Sirius Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-03-21 09:00:00','2025-03-21 09:00:00',NULL,NULL,'FX-003','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (12,'Adesivo Kit Carenagem Sirius','Adesivo Kit Carenagem Sirius: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-03-22 09:00:00','2025-03-22 09:00:00',NULL,NULL,'KC-003','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (13,'Adesivo de Tanque Jaguar Chamas','Adesivo de Tanque Jaguar Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-23 09:00:00','2025-03-23 09:00:00',NULL,NULL,'TQ-007',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (14,'Adesivo de Tanque Jaguar Geométrico','Adesivo de Tanque Jaguar Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-24 09:00:00','2025-03-24 09:00:00',NULL,NULL,'TQ-008',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (15,'Faixa Adesiva Jaguar Esportiva','Faixa Adesiva Jaguar Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-03-25 09:00:00','2025-03-25 09:00:00',NULL,NULL,'FX-004','[{\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (16,'Adesivo Kit Carenagem Jaguar','Adesivo Kit Carenagem Jaguar: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-03-26 09:00:00','2025-03-26 09:00:00',NULL,NULL,'KC-004','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (17,'Adesivo de Tanque Arara Chamas','Adesivo de Tanque Arara Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-27 09:00:00','2025-03-27 09:00:00',NULL,NULL,'TQ-009',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (18,'Adesivo de Tanque Arara Geométrico','Adesivo de Tanque Arara Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-28 09:00:00','2025-03-28 09:00:00',NULL,NULL,'TQ-010',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (19,'Faixa Adesiva Arara Esportiva','Faixa Adesiva Arara Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-03-29 09:00:00','2025-03-29 09:00:00',NULL,NULL,'FX-005','[{\"cor\": {\"hex\": \"#c9a227\", \"nome\": \"Dourado\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (20,'Adesivo Kit Carenagem Arara','Adesivo Kit Carenagem Arara: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-03-30 09:00:00','2025-03-30 09:00:00',NULL,NULL,'KC-005','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (21,'Adesivo de Tanque Falcão Chamas','Adesivo de Tanque Falcão Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-03-31 09:00:00','2025-03-31 09:00:00',NULL,NULL,'TQ-011',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (22,'Adesivo de Tanque Falcão Geométrico','Adesivo de Tanque Falcão Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-04-01 09:00:00','2025-04-01 09:00:00',NULL,NULL,'TQ-012',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (23,'Faixa Adesiva Falcão Esportiva','Faixa Adesiva Falcão Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-04-02 09:00:00','2025-04-02 09:00:00',NULL,NULL,'FX-006','[{\"cor\": {\"hex\": \"#d92828\", \"nome\": \"Vermelho\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (24,'Adesivo Kit Carenagem Falcão','Adesivo Kit Carenagem Falcão: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-04-03 09:00:00','2025-04-03 09:00:00',NULL,NULL,'KC-006','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (25,'Adesivo de Tanque Corisco Chamas','Adesivo de Tanque Corisco Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-04-04 09:00:00','2025-04-04 09:00:00',NULL,NULL,'TQ-013',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (26,'Adesivo de Tanque Corisco Geométrico','Adesivo de Tanque Corisco Geométrico: adesivo fictício de demonstração, recorte e aplicação a seco.',1,31,'2025-04-05 09:00:00','2025-04-05 09:00:00',NULL,NULL,'TQ-014',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (27,'Faixa Adesiva Corisco Esportiva','Faixa Adesiva Corisco Esportiva: adesivo fictício de demonstração, recorte e aplicação a seco.',1,32,'2025-04-06 09:00:00','2025-04-06 09:00:00',NULL,NULL,'FX-007','[{\"cor\": {\"hex\": \"#2367d1\", \"nome\": \"Azul\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": \"Standard\"}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": \"Pro\"}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (28,'Adesivo Kit Carenagem Corisco','Adesivo Kit Carenagem Corisco: adesivo fictício de demonstração, recorte e aplicação a seco.',1,33,'2025-04-07 09:00:00','2025-04-07 09:00:00',NULL,NULL,'KC-007','[{\"cor\": {\"hex\": \"#1a1a1a\", \"nome\": \"Preto\"}, \"versao\": null}, {\"cor\": {\"hex\": \"#f5f5f5\", \"nome\": \"Branco\"}, \"versao\": null}]');
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (29,'Emblema Adesivo Centauro','Emblema Adesivo Centauro: adesivo fictício de demonstração, recorte e aplicação a seco.',1,34,'2025-04-08 09:00:00','2025-04-08 09:00:00',NULL,NULL,'EM-001',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (30,'Emblema Adesivo Vega','Emblema Adesivo Vega: adesivo fictício de demonstração, recorte e aplicação a seco.',1,34,'2025-04-09 09:00:00','2025-04-09 09:00:00',NULL,NULL,'EM-002',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (31,'Emblema Adesivo Jaguar','Emblema Adesivo Jaguar: adesivo fictício de demonstração, recorte e aplicação a seco.',1,34,'2025-04-10 09:00:00','2025-04-10 09:00:00',NULL,NULL,'EM-003',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (32,'Emblema Adesivo Falcão','Emblema Adesivo Falcão: adesivo fictício de demonstração, recorte e aplicação a seco.',1,34,'2025-04-11 09:00:00','2025-04-11 09:00:00',NULL,NULL,'EM-004',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (33,'Protetor Adesivo de Retrovisor Tribal','Protetor Adesivo de Retrovisor Tribal: adesivo fictício de demonstração, recorte e aplicação a seco.',1,35,'2025-04-12 09:00:00','2025-04-12 09:00:00',NULL,NULL,'PR-001',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (34,'Protetor Adesivo de Retrovisor Listras','Protetor Adesivo de Retrovisor Listras: adesivo fictício de demonstração, recorte e aplicação a seco.',1,35,'2025-04-13 09:00:00','2025-04-13 09:00:00',NULL,NULL,'PR-002',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (35,'Protetor Adesivo de Retrovisor Chamas','Protetor Adesivo de Retrovisor Chamas: adesivo fictício de demonstração, recorte e aplicação a seco.',1,35,'2025-04-14 09:00:00','2025-04-14 09:00:00',NULL,NULL,'PR-003',NULL);
+INSERT INTO `produtos` (`id`, `title`, `description`, `status_id`, `categoria_id`, `created_at`, `updated_at`, `deleted_at`, `variacoes`, `codigo`, `variantes`) VALUES (765,'Kit Emblema Adesivo Sirius','Kit Emblema Adesivo Sirius: adesivo fictício de demonstração, recorte e aplicação a seco.',1,34,'2025-03-15 09:00:00','2025-03-15 09:00:00',NULL,NULL,'EM-765',NULL);
 /*!40000 ALTER TABLE `produtos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8393,4 +8070,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-12 20:26:29
+-- Dump completed on 2026-12-12 20:40:04

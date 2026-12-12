@@ -180,7 +180,7 @@ jobs:
         done
         exit 1
 
-    # Idempotente (ensure_env/migrate/permissions:generate/FiltroSeeder/up):
+    # Idempotente (ensure_env/migrate/permissions:generate/up):
     # seguro repetir. Só repete em falha de conexão (exit 255 do ssh); se o
     # comando remoto falhar (ex.: migration quebrada), para na hora e o site
     # fica em manutenção de propósito, até alguém olhar. Não sobe o site sem

@@ -17,24 +17,19 @@ class ProdutosController extends Controller
         $banners = Banner::with('Foto')->ativo()->get();
 
         $arvore = app(CategoriaArvoreService::class);
-        // Árvore Tipo > Marca > Modelo só depois da migração (ADR 0022); antes, o comportamento de sempre.
-        $migrada = $arvore->estado(CategoriaArvoreService::ESTADO_MIGRADA);
-        // Slug pode se repetir entre categorias (o CMS não impedia): lista todas, e as filhas ativas de cada (ADR 0021).
+        // Slug pode se repetir entre categorias (o CMS não impedia): lista todas.
         $categorias = Categoria::where('slug', $slug)->get();
-        $categoriaIds = $categorias->pluck('id');
+        // Slug que não existe (nem como subcategoria antiga, desativada) é link quebrado: 404, não lista vazia.
+        abort_if($slug !== null && $categorias->isEmpty(), 404);
         $navegacao = null;
 
-        if ($migrada && $categorias->isNotEmpty() && $categorias->every(fn ($c) => ! $c->parent_id)) {
-            // Tipo de 1º nível: lista pela derivação da árvore (inclui produtos de subcategorias antigas) e filtra por marca/modelo.
+        if ($categorias->isNotEmpty() && $categorias->every(fn ($c) => ! $c->parent_id)) {
+            // Tipo de 1º nível: Tipo > Marca > Modelo e filtros planos pela árvore.
             [$ids, $navegacao] = $this->porArvore($arvore, $categorias);
             $model = Produto::whereIn('produtos.id', $ids);
         } else {
-            $ids = Categoria::idsComFilhas($categoriaIds);
-            // Produto movido da subcategoria para o tipo-pai pelo --finalizar continua achável pela página dela (vínculo `legado`).
-            $model = $categoriaIds->isNotEmpty()
-                ? Produto::where(fn ($q) => $q->whereIn('categoria_id', $ids)
-                    ->orWhereIn('produtos.id', DB::table('categoria_produto')->where('origem', 'legado')->whereIn('categoria_id', $ids)->select('produto_id')))
-                : new Produto;
+            // Sem slug: todos. Subcategoria: ela + filhas + os movidos dela pelo --finalizar.
+            $model = $slug === null ? Produto::query() : $arvore->filtrarPorCategoria(Produto::query(), null, $slug);
         }
         $produtos = $model->with('Quantidades', 'Fotos')->whereHas('Categoria', function ($query) {
             $query->where('status_id', 1);

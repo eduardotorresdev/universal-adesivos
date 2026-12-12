@@ -103,11 +103,6 @@ class Produto extends Model
         return $this->morphOne(QuantidadeProduto::class, 'produto');
     }
 
-    public function FiltroOpcoes()
-    {
-        return $this->belongsToMany(FiltroOpcao::class, 'produto_filtro_opcoes');
-    }
-
     /** Nós da árvore (qualquer grupo) ligados ao produto, além do tipo principal (ADR 0022). */
     public function Nos()
     {

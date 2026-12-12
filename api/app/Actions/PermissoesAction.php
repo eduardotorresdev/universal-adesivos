@@ -84,7 +84,8 @@ class PermissoesAction
                 continue;
             }
 
-            $object = $class->newInstanceArgs();
+            // Sem construtor: controllers com dependência injetada (CategoriasArvoresController) também declaram.
+            $object = $class->newInstanceWithoutConstructor();
             $name = $class->getProperty('name')->getValue($object);
             $label = $class->getProperty('label')->getValue($object);
 

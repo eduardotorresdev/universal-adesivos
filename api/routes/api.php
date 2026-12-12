@@ -12,7 +12,6 @@ use App\Http\Controllers\Api\CarrinhoItensController;
 use App\Http\Controllers\Api\CarrinhoRecomendacoesController;
 use App\Http\Controllers\Api\CarrinhosController;
 use App\Http\Controllers\Api\CategoriasArvoresController;
-use App\Http\Controllers\Api\CategoriasController;
 use App\Http\Controllers\Api\CepController;
 use App\Http\Controllers\Api\CidadesController;
 use App\Http\Controllers\Api\ClientePedidosController;
@@ -23,7 +22,6 @@ use App\Http\Controllers\Api\CuponsController;
 use App\Http\Controllers\Api\DispositivoTokensController;
 use App\Http\Controllers\Api\EstadosController;
 use App\Http\Controllers\Api\FavoritosController;
-use App\Http\Controllers\Api\FiltrosController;
 use App\Http\Controllers\Api\FotosController;
 use App\Http\Controllers\Api\PedidoProdutosController;
 use App\Http\Controllers\Api\PedidosController;
@@ -52,11 +50,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('ceps/{cep}/endereco', [CepController::class, 'show']);
 Route::get('banners', [VitrinesController::class, 'banners']);
-Route::get('categorias', [VitrinesController::class, 'categorias']);
 Route::get('categorias/arvores', [CategoriasArvoresController::class, 'index']);
+Route::get('categorias/facetas', [CategoriasArvoresController::class, 'facetas']);
+Route::get('categorias/contagens', [CategoriasArvoresController::class, 'contagens']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('categorias', [CategoriasArvoresController::class, 'vitrine']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('filtros', [CategoriasArvoresController::class, 'facetas']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('filtros/previews', [CategoriasArvoresController::class, 'contagens']);
 Route::get('categorias/{id}/produtos', [CategoriasArvoresController::class, 'produtos'])->whereNumber('id');
-Route::get('filtros', [FiltrosController::class, 'index']);
-Route::get('filtros/previews', [FiltrosController::class, 'previews']);
 Route::get('produtos', [VitrinesController::class, 'produtos']);
 Route::get('produtos/{id}', [VitrinesController::class, 'produto'])->whereNumber('id');
 Route::post('clientes/sessoes', [ClienteSessionsController::class, 'store'])->middleware('throttle:login');
@@ -148,12 +151,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('categorias/nos', [CategoriasArvoresController::class, 'storeNo']);
         Route::put('categorias/nos/{id}', [CategoriasArvoresController::class, 'updateNo'])->whereNumber('id');
         Route::delete('categorias/nos/{id}', [CategoriasArvoresController::class, 'destroyNo'])->whereNumber('id');
-        Route::get('categorias/table', [CategoriasController::class, 'table']);
-        Route::get('categorias/cadastros', [CategoriasController::class, 'index']);
-        Route::put('categorias/{id}', [CategoriasController::class, 'update']);
-        Route::get('categorias/{id}', [CategoriasController::class, 'show']);
-        Route::post('categorias', [CategoriasController::class, 'store']);
-        Route::delete('categorias/{id}', [CategoriasController::class, 'destroy']);
 
         Route::get('clientes/table', [ClientesController::class, 'table']);
         Route::get('clientes/{id}', [ClientesController::class, 'show']);

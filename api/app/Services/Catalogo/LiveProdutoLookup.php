@@ -30,7 +30,7 @@ class LiveProdutoLookup
         }
 
         $query = Produto::query()
-            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo', 'FiltroOpcoes'])
+            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo', 'Nos'])
             ->withCount('Segmentos')
             ->vivo()
             ->whereIn('id', array_values(array_unique($ids)));

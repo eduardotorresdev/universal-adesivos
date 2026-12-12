@@ -241,3 +241,13 @@ it('supressao nao dispara se houve conversao', function () {
 
     expect($resultado->servidas->pluck('produto_recomendado_id')->all())->toBe([$y->id]);
 });
+
+it('regra categoria gatilho vale para a subárvore do nó (produto da subcategoria dispara a regra do pai)', function () {
+    $pai = createTipo('protetores');
+    $sub = createTipo('protetor-biz', 'Protetor Biz', $pai);
+    $x = createCatalogProduto('X', [], $sub);
+    $y = createCatalogProduto('Y', [], createTipo('capas'));
+    createRecomendacao(['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $pai->id, 'produto_recomendado_id' => $y->id]);
+
+    expect(avaliarCarrinho([$x->id], [$x])->servidas->pluck('produto_recomendado_id')->all())->toBe([$y->id]);
+});

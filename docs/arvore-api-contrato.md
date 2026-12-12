@@ -1,17 +1,17 @@
 # Contrato da API da árvore (ADR 0022, Fase 3a)
 
-Para quem vai consumir (CMS: lista e cadastro de produto). As respostas de exemplo foram **capturadas rodando os endpoints** sobre as fixtures do de-para (`tests/Feature/Api/ArvoreCatalogoTest.php`) depois de `catalogo:migrar-arvore`; ids mudam por banco; respostas longas aparecem cortadas com `…`. **Exceções, que não vieram da captura:** o `motivo` "7 produtos, todos exclusivos de Faixas" (e `visivel_para_visitante: false` da KIT FAIXAS) é o valor verificado pelo teste `KIT FAIXAS ADESIVAS segue visível só para o segmento 3`; o exemplo de GET de produto (`categoria_ids: [2, 85]`) é de antes da correção do vínculo legado, e hoje o `85` não vem mais.
+Para quem vai consumir (CMS: lista e cadastro de produto). As respostas de exemplo foram **capturadas rodando os endpoints** sobre as fixtures do de-para (`tests/Feature/Api/ArvoreCatalogoTest.php`) depois do antigo `catalogo:migrar-arvore` (o comando saiu junto com os filtros legados); ids mudam por banco; respostas longas aparecem cortadas com `…`. **Exceções, que não vieram da captura:** o `motivo` "7 produtos, todos exclusivos de Faixas" (e `visivel_para_visitante: false` da KIT FAIXAS) é o valor verificado pelo teste `KIT FAIXAS ADESIVAS segue visível só para o segmento 3`; o exemplo de GET de produto (`categoria_ids: [2, 85]`) é de antes da correção do vínculo legado, e hoje o `85` não vem mais.
 
 Convenções:
 - Base `/api`. Admin = usuário com `tipo_id = 1`, token Sanctum (`Authorization: Bearer ...`). **Não há permissão por cargo na API** (só o frontend esconde menus): o middleware `admin` é tudo. Sem token: 401; token de cliente em rota admin: 403 (corpo `{"message": ""}`).
 - Erro de validação: HTTP 422, `{"message": "<1º erro> (and N more errors)", "errors": {"campo": ["msg", ...]}}`, mensagens em pt-BR.
 - 404 devolve `{"message": ""}`.
-- **Nó** = linha de `categorias`. Cada nó tem `grupo`: `tipo` (categorias de navegação, 2 níveis), `moto` (marca na raiz, modelo filho), `cilindrada`, `ano`, `cor`, `acabamento`, `tema` (planos). Hoje só os nós de `tipo` são criados/editados pelo CMS; os demais são **espelho** dos filtros legados (`filtro_opcoes`), com `legado_ref = "filtro_opcao:<id>"`.
-- Leitores antigos (`/api/categorias`, `/api/categorias/cadastros`, `/api/filtros`) só enxergam `tipo` (escopo global) e **não mudaram de formato**.
+- **Nó** = linha de `categorias`. Cada nó tem `grupo`: `tipo` (categorias de navegação, 2 níveis), `moto` (marca na raiz, modelo filho), `cilindrada`, `ano`, `cor`, `acabamento`, `tema` (planos). Todos os grupos são criados/editados pelo CMS em `categorias/nos`. **A árvore é a fonte única**: as tabelas legadas `filtros`, `filtro_opcoes` e `produto_filtro_opcoes` foram apagadas (migration `2026_12_12_000001_drop_filtros_legados`); `legado_ref = "filtro_opcao:<id>"` fica só como histórico nos nós que vieram delas.
+- O app novo lê `GET /api/categorias/facetas` e `GET /api/categorias/contagens` (abaixo). **Aliases para o app vc ≤ 15** (saem quando o app novo estiver no alpha e no iOS): `GET /api/filtros` = facetas, `GET /api/filtros/previews` = contagens, `GET /api/categorias` = vitrine de tipos (ativos, sem filha ativa, visíveis ao cliente, por título, com `Foto`), todos servidos pelo `CategoriaArvoreService`.
 
-**Estado da migração (decisão do PO):** o `catalogo:migrar-arvore --force` só **espelha** (não muda `categoria_id` nem desativa subcategorias); mover os produtos para o tipo-pai e desativar as 23 subcategorias é um passo posterior (`--finalizar`), só com ok do PO. Por isso, **até o `--finalizar`, um produto pode ter como tipo principal (`categoria_id`) uma subcategoria**, e o tipo "de verdade" é o ancestral raiz: `categorias/arvores` já sobe da subcategoria até o tipo e nunca lista subcategoria antiga como caminho. O `GET produtos/{id}/categorias` devolve `categoria_antiga` (informativo). Detalhes em `docs/migracao-arvore-runbook.md`.
+**Migração:** o `--finalizar` já rodou em prod (pré-requisito do deploy que apaga os filtros legados; ordem em `docs/migracao-arvore-runbook.md`). As 23 subcategorias antigas ficam desativadas, com o vínculo `legado` dos produtos que moravam nelas; `GET produtos/{id}/categorias` devolve `categoria_antiga` (informativo).
 
-**JSON público de categoria:** `metadata` e `legado_ref` **não** saem em `/api/categorias`, em `produto.categoria` nem em `categorias/cadastros`/`categorias/{id}` (o modelo os esconde); o admin os lê em `GET /api/categorias/nos`. Os exemplos abaixo que mostram esses campos num `categoria` embutido são anteriores a isso.
+**JSON público de categoria:** `metadata` e `legado_ref` **não** saem em `/api/categorias`, em `produto.categoria` (o modelo os esconde); o admin os lê em `GET /api/categorias/nos`. Os exemplos abaixo que mostram esses campos num `categoria` embutido são anteriores a isso.
 
 ## Regras de negócio
 
@@ -107,7 +107,7 @@ Estado atual do produto na árvore. Resposta 200:
 - `categoria_id`: tipo principal (de `produtos`).
 - `categoria_ids`: nós extras (`categoria_produto`): tipos adicionais, marcas, modelos, cilindrada, ano, acabamento, tema, cor. **Os ancestrais vêm junto** (modelo + marca). Produto inexistente: 404.
 - Não devolve o vínculo `origem=legado` (a subcategoria de onde a migração tirou o produto, só serve ao rollback): o GET mostra apenas o que o PUT grava.
-- **Simétrico com o PUT:** reenviar no PUT exatamente o `categoria_ids` que o GET devolveu é **no-op** (não cria nem remove vínculo, nem em `categoria_produto`, nem em `produto_filtro_opcoes`, nem em `produto_segmento`; teste `reenviar no PUT exatamente o que o GET devolveu é no-op`). Vale inclusive para produto com marca Universal + modelo Pop **sem** a marca Honda, para o que tem vínculo legado escondido e para produto exclusivo.
+- **Simétrico com o PUT:** reenviar no PUT exatamente o `categoria_ids` que o GET devolveu é **no-op** (não cria nem remove vínculo, nem em `categoria_produto`, nem em `produto_segmento`; teste `reenviar no PUT exatamente o que o GET devolveu é no-op`). Vale inclusive para produto com marca Universal + modelo Pop **sem** a marca Honda, para o que tem vínculo legado escondido e para produto exclusivo.
 
 ## PUT /api/produtos/{id}/categorias (admin)
 
@@ -125,10 +125,10 @@ Aqui `62` Titan, `1` Honda (ancestral adicionado), `8` cilindrada 160, `69` Capa
 
 O que grava:
 1. `categoria_produto` (`origem=manual`): apaga os `manual` do produto e insere o conjunto (tipos extras + nós de filtro com ancestrais). Vínculos `origem=legado` não são tocados.
-2. **Dual-write nos filtros legados** (o app vc ≤ 14 lê daqui): `produto_filtro_opcoes` do produto passa a ser as opções dos nós gravados que têm `legado_ref` (marca, modelo, cilindrada, ano, cor, acabamento, tema), mais as opções legadas sem nó correspondente (preservadas). Exemplo real: depois do PUT acima, as opções legadas do produto são `marca_moto:honda, modelo_moto:titan, cilindrada:160` e `GET /api/produtos?filtros[modelo_moto][]=titan` passa a achá-lo.
+2. O produto entra nos filtros do app pelos nós gravados (ex.: depois do PUT acima, `GET /api/produtos?filtros[modelo_moto][]=titan` o acha).
 3. Segmento herdado: o produto herda os segmentos dos nós novos e perde os herdados (`origem=categoria`) de nós de que saiu; vínculo manual nunca é removido.
 
-Consequência: **é substituição total**. Quem não enviar a marca "Universal" que o produto já tinha a perde (também nos filtros legados). Por isso a UI deve sempre partir do estado lido (GET), alterar só o que o usuário mexeu e reenviar o conjunto completo.
+Consequência: **é substituição total**. Quem não enviar a marca "Universal" que o produto já tinha a perde Por isso a UI deve sempre partir do estado lido (GET), alterar só o que o usuário mexeu e reenviar o conjunto completo.
 
 Regras que garantem o no-op: (a) um nó **novo** traz os seus ancestrais (marca de um modelo); um nó já vinculado preserva os ancestrais que o produto já tinha e não ganha os que faltavam, então um modelo sem a marca no legado continua sem ela; (b) só os vínculos `manual` de nós **não apagados** são substituídos; o vínculo `legado` e o de nó apagado nunca são tocados; (c) opções legadas sem nó espelhado (ou de nó apagado) são preservadas.
 
@@ -147,29 +147,34 @@ Rotas existentes (`segmentos/{id}/categorias`) agora aceitam **qualquer nó**; o
 - `DELETE /api/segmentos/{id}/categorias/{categoria_id}` → 200 `{"message": "Categoria desvinculada: os produtos dela saíram deste segmento"}`. Saem do segmento os produtos da subárvore com vínculo `origem=categoria`, exceto os cobertos por outro nó do mesmo segmento; os vinculados à mão (`POST segmentos/{id}/produtos`) ficam.
 - Produto que entra num nó vinculado (por `PUT /api/produtos/{id}` com outro `categoria_id`, ou `PUT produtos/{id}/categorias`) herda; o que sai perde (só `origem=categoria`).
 
-## CRUD de categorias (só nós `tipo`) (admin)
+## Facetas e contagens do app (público)
 
-Todos operam apenas em nós `grupo=tipo`; id de nó de outro grupo dá **404** (verificado em `PUT` com id de modelo).
+Mesmo formato de `/api/filtros` e `/api/filtros/previews` (que viraram aliases delas; o app novo só trocou a URL). Visitante vê só o que pode ver (produtos exclusivos de segmento contam só para o membro).
 
-- `GET /api/categorias/cadastros` → lista plana de todos os `tipo` (inclui inativos e subcategorias desativadas), para selects. `GET /api/categorias/{id}` → o nó com `foto`. `GET /api/categorias/table` → tabela do CMS (`records`, `page_count`, `total_items`).
-- `POST /api/categorias`: `{"title", "status_id": 1|2, "foto_id", "parent_id"?: id de tipo de 1º nível | null, "ordem"?}` → 200 `{"message": "Categoria cadastrado com sucesso"}`. O slug sai do título. Erros 422: slug já existente (título "diferente" com mesmo endereço): `errors.title: ["Já existe uma categoria com este nome (o endereço seria o mesmo)."]`; título repetido sob o mesmo pai; `foto_id` obrigatório e existente.
-- **Mover/reordenar/ativar = `PUT /api/categorias/{id}`** com o mesmo corpo do POST (todos os campos obrigatórios de novo: `status_id`, `foto_id`, `title`; sem eles → 422 com os 3 erros: `"O campo status id é obrigatório."`, `"O campo foto id é obrigatório."`, `"O campo título é obrigatório."`). Mover = mudar `parent_id`; reordenar = `ordem`; ativar/desativar = `status_id`. O slug **não** muda no PUT. Resposta 200 `{"message": "Categoria atualizada com sucesso"}`. Mover recalcula o segmento herdado dos produtos da subárvore. Erros de `parent_id` (422): `"A categoria pai precisa ser de 1º nível (no máximo 2 níveis)."`, `"A categoria não pode ser pai de si mesma."`, `"Uma categoria que já tem filhas não pode ter pai."`.
-- `DELETE /api/categorias/{id}` → 200 `{"message": "Registro removido com sucesso"}` (soft delete). **Com produtos ligados: 422** `{"message": "Esta categoria tem 2 produtos. Mova os produtos para outra categoria antes de apagá-la."}` (singular: "tem 1 produto. Mova o produto ..."). Conta produtos distintos, não apagados, por tipo principal (`categoria_id`) e por `categoria_produto` (o vínculo `legado` não conta). Subcategoria tratada pela migração (com `metadata.migracao_arvore` ou vínculo `legado`): 422 `Esta subcategoria foi tratada pela migração da árvore e guarda a origem dos produtos (rollback): não pode ser apagada.` Com filhas (de qualquer grupo): 422 `{"message": "Esta categoria tem categorias filhas. Mova ou remova as filhas antes de apagá-la."}`.
+- `GET /api/categorias/facetas` → `{"data": [{slug, label, type, render_type, depends_on, options: [...], groups?}]}`. Facetas (chave → grupo): `tipo_produto` → `tipo` (1º nível), `marca_moto`/`modelo_moto` → `moto` (raiz/filho), `cilindrada`, `ano`, `cor`, `acabamento`, `tema`. Só opção ativa e com produto vivo e visível. Opção: `{id, slug, label, value, parent_slug, ano_inicio, ano_fim, metadata: {hex}|null, children}`. `include_disabled=1` só vale para admin.
+- `GET /api/categorias/contagens?filtros[faceta][]=slug&categoria_id=&categoria_slug=&search=&scope=promocoes&preview_limit=` → `{"data": {total, produtos: [...], filtros: [{slug, label, options: [{slug, label, total, selected, disabled}]}]}}`.
+- `filtros[faceta][]=slug` (também em `GET /api/produtos`): OU dentro da faceta, E entre facetas; tipo inclui as filhas ativas; `marca_moto=universal` casa também produto sem nenhuma moto. Opção desativada: lista vazia (200); slug inexistente: 422 `Opção de filtro inválida.`
 
-## CRUD de nós de filtro: marca, modelo, cilindrada, ano, acabamento, tema, cor (admin)
+## CRUD legado de categorias: removido
 
-**Decisão:** recurso novo `categorias/nos` (plural, sem hífen), em vez de estender `categorias` com `grupo`: aquele só trata `tipo`, exige foto e tem regras de 2 níveis. Cada escrita grava o **nó** e a **opção em `filtro_opcoes`** (a fonte do contrato do app vc ≤ 14), na mesma transação; o item novo aparece em `/api/filtros` (quando tiver produto) e em `filtros[...]` como qualquer opção de hoje. Valores abaixo vieram dos testes `CRUD de nós: ...` (não de captura).
+`GET categorias/table|cadastros|{id}`, `POST categorias`, `PUT|DELETE categorias/{id}` (CategoriasController) saíram. O tipo é criado, editado e apagado por `categorias/nos` (abaixo), com as mesmas travas de exclusão.
+
+## CRUD de nós: tipo, marca, modelo, cilindrada, ano, acabamento, tema, cor (admin)
+
+**Tipo (desde o módulo Categorias do CMS):** `POST /api/categorias/nos` com `grupo=tipo` cria o tipo (`title`, `status_id`, `parent_id` opcional = tipo de 1º nível, no máximo 2 níveis; `foto_id` opcional; slug do título, único entre os tipos). `PUT` muda `title`, `status_id`, `ordem`, `foto_id` e `parent_id` (mover, abaixo); o slug é fixo. `DELETE` tem as mesmas travas (filhos, produtos, subcategoria da migração). `GET categorias/nos` devolve `foto: {id, url}|null`.
+
+
+**Decisão:** recurso novo `categorias/nos` (plural, sem hífen), em vez de estender `categorias` com `grupo`: aquele só trata `tipo`, exige foto e tem regras de 2 níveis. Cada escrita grava só o **nó**; o item novo aparece em `categorias/facetas` (quando tiver produto) e em `filtros[...]`. Valores abaixo vieram dos testes `CRUD de nós: ...` (não de captura).
 
 - `POST /api/categorias/nos`. Corpo: `grupo` (`moto|cilindrada|ano|cor|acabamento|tema`; `tipo` dá 422, use `categorias`), `papel` (`marca|modelo`, **obrigatório só em `moto`**), `title` (≤ 120), `status_id` (1|2), `ordem` (opcional; padrão = último), `slug` (opcional, `a-z0-9-`; padrão = slug do título; no grupo `ano`, o padrão dos existentes: `2008`, `2009-2010`, `ate-2017`, `2018-acima`), `parent_id` (**obrigatório e só aqui**: o id de uma marca existente, quando `papel=modelo`), `hex` (cor, `#rrggbb`), `ano_inicio`/`ano_fim` (grupo `ano`: inteiros 1900–2100, ao menos um, fim ≥ início). Resposta 200:
   ```json
   {"message": "Item cadastrado com sucesso",
-   "data": {"id": 108, "parent_id": null, "grupo": "moto", "slug": "suzuki", "title": "Suzuki", "status_id": 1, "ordem": 12, "metadata": {"valor": "suzuki"}, "legado_ref": "filtro_opcao:75"}}
+   "data": {"id": 108, "parent_id": null, "grupo": "moto", "slug": "suzuki", "title": "Suzuki", "status_id": 1, "ordem": 12, "metadata": null, "legado_ref": null}}
   ```
-  Efeito legado: marca → opção em `marca_moto`; modelo → `modelo_moto` com `parent_id` = opção da marca; demais grupos → filtro de mesmo nome; `slug`/`valor` = slug, `label` = título, `is_active` = `status_id == 1`, `metadata.hex` na cor, `ano_inicio/ano_fim` no ano (o rótulo "2018 a 2024" do `/api/filtros` continua sendo calculado deles).
-- Erros 422 (mensagens exatas): `Todo modelo precisa de uma marca (parent_id de uma marca existente).` (`errors.parent_id`); `Só o modelo de moto tem pai (a marca).`; `Já existe um item com este nome/endereço neste grupo.` (`errors.title`; slug único **por grupo**, entre os nós não apagados); `Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.` (o slug de item apagado fica reservado, porque o app antigo pode referenciá-lo); `O título não gera um endereço válido.`; `O filtro deste grupo ainda não foi cadastrado no banco.`; validações padrão de `grupo`, `papel`, `title`, `hex`, `ano_inicio`, `ano_fim`.
-- `PUT /api/categorias/nos/{id}`: corpo `title`, `status_id` (obrigatórios), `ordem`, `hex`, `ano_inicio`/`ano_fim` (no grupo `ano` os dois extremos são **reescritos**: omitir um limpa-o; ao menos um é obrigatório). **Slug, grupo e pai são imutáveis** (ignorados). `status_id: 2` desativa a opção legada (some de `/api/filtros`, mas produtos já ligados não mudam). Resposta 200 `{"message": "Item atualizado com sucesso", "data": {...}}`. Id de `tipo` ou inexistente: 404 (tipos continuam em `PUT /api/categorias/{id}`).
-- `DELETE /api/categorias/nos/{id}`: 200 `{"message": "Registro removido com sucesso"}`. 422 com filhos: `Este item tem 1 item filho. Apague os filhos antes.` (marca com modelos); 422 com produtos ligados (por `categoria_produto` **ou** pela opção legada `produto_filtro_opcoes`): `Este item tem 1 produto. Mova o produto para outro item antes de apagá-lo.` (para `tipo` a mensagem diz "categoria"). Ao apagar: nó em soft delete e opção legada **desativada, não apagada**.
-- Para mover/reordenar estes nós use `PUT` (só `ordem`); mover de marca não é suportado.
+- Erros 422 (mensagens exatas): `Todo modelo precisa de uma marca (parent_id de uma marca existente).` (`errors.parent_id`); `Só o modelo de moto tem pai (a marca).`; `Já existe um item com este nome/endereço neste grupo.` (`errors.title`; slug único **por grupo**, entre os nós não apagados); `Este endereço já foi usado por um item apagado; escolha outro nome.` (o slug de item apagado fica reservado, porque um filtro salvo no app pode referenciá-lo); `O título não gera um endereço válido.`; validações padrão de `grupo`, `papel`, `title`, `hex`, `ano_inicio`, `ano_fim`.
+- `PUT /api/categorias/nos/{id}`: corpo `title`, `status_id` (obrigatórios), `ordem`, `hex`, `ano_inicio`/`ano_fim` (no grupo `ano` os dois extremos são **reescritos**: omitir um limpa-o; ao menos um é obrigatório). **Slug e grupo são imutáveis** (ignorados). `parent_id` move o nó (abaixo). `status_id: 2` desativa (some das facetas; produtos já ligados não mudam). Resposta 200 `{"message": "Item atualizado com sucesso", "data": {...}}`. Id de `tipo`: edita o tipo (ver acima); inexistente: 404.
+- `DELETE /api/categorias/nos/{id}`: 200 `{"message": "Registro removido com sucesso"}`. 422 com filhos: `Este item tem 1 item filho. Apague os filhos antes.` (marca com modelos); 422 com produtos ligados (por `categoria_produto`): `Este item tem 1 produto. Mova o produto para outro item antes de apagá-lo.` (para `tipo` a mensagem diz "categoria"). Ao apagar: nó em soft delete.
+- **Mover** (`PUT categorias/nos/{id}` com `parent_id`; chave ausente = não muda; `null` = vira raiz): o nó vai para o fim da lista do novo pai (ou para `ordem`, se vier) e os produtos da subárvore re-herdam segmento. 422 em `errors.parent_id`: `Um item não pode ser filho de si mesmo nem de um descendente.`; `O pai precisa ser do mesmo grupo.`; `O pai precisa ser um tipo de 1º nível (no máximo 2 níveis).`; `Um item que tem filhos não pode ganhar pai.`; `O modelo precisa de uma marca como pai.`; `Este item não tem pai.`
 
 ## Filtro de nós na tabela do admin: GET /api/produtos/table
 
@@ -205,13 +210,13 @@ Exemplo: `GET /api/produtos/table?offset=0&limit=2&orderColumn=title&orderDir=as
 ## Pendências conhecidas
 
 1. ~~GET devolvia o vínculo `legado`~~ **corrigido** (e coberto por teste).
-2. ~~Não existia CRUD de nós de outros grupos~~ **feito** (`categorias/nos`, acima). Fica de fora: mover modelo para outra marca; criar nó por `categorias` (só `tipo`).
+2. ~~Não existia CRUD de nós de outros grupos~~ **feito** (`categorias/nos`, acima). Mover nó (inclusive modelo para outra marca) também **feito**.
 3. ~~`POST /api/produtos` não devolvia o id~~ **feito**.
-4. ~~O deploy re-adicionava vínculos e desfazia edições do CMS~~ **corrigido**: o `FiltroSyncService` só cria o que falta (renomear, reordenar, desativar, cor e apagar pelo CMS não voltam) e, depois da migração (`--force`), não deduz mais vínculos pelo título. **Atenção:** antes desta correção cada `make post-deploy` regravava rótulo, ordem, ativo e cor dos slugs padrão, então edições feitas no CMS desses cadastros podem ter sido revertidas.
+4. ~~O deploy re-adicionava vínculos e desfazia edições do CMS~~ **encerrado**: o `FiltroSyncService`/`FiltroSeeder` saíram do deploy junto com os filtros legados.
 5. ~~Sem filtro de nós na tabela~~ **feito** (`categoria_nos[]`). Ainda não existe `pendencia=tipo|moto|cor` (produtos sem classificação) nem `visibilidade` por produto.
 6. `GET /api/categorias/{id}/produtos` e `arvores` são visões do **cliente** (não listam inativos nem escondidos); para o admin use a tabela com `categoria_nos[]`.
 7. ~~DELETE sem trava~~ **feito** (422 com N produtos, ver acima).
 8. Sem permissão por cargo na API; qualquer admin faz tudo.
 9. Reordenar nós de filtro só por `PUT categorias/nos/{id}` (`ordem`); não há endpoint de reordenação em lote.
 10. Filtro salvo no app com opção **desativada** pelo admin (`filtros[modelo_moto][]=bros`) deixa de dar 422: devolve lista vazia (200). Slug que não existe continua 422 `Opção de filtro inválida.`
-11. Brindes por categoria, recomendações por categoria e `categoria_segmento` que apontam para as 23 subcategorias comparam o `categoria_id` exato: o dry-run lista; tratar antes do `--finalizar`.
+11. ~~Brindes/recomendações por categoria comparavam o `categoria_id` exato~~ **corrigido**: usam a subárvore (com o vínculo `legado`).

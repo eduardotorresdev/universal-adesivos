@@ -1,5 +1,5 @@
-// "Onde aparece": hoje o produto mora numa categoria (`categoria_id`), em até 2 níveis (ADR 0021).
-// Na fase 3 da ADR 0022 este seletor vira Tipo › Marca › Modelo; a tela só conhece `opcoesDeCategoria`.
+// Classificação do produto na árvore (ADR 0022): ids extras (marca, modelo, detalhes, outros tipos) e leitura dos nós.
+// `opcoesDeCategoria` monta o filtro de categoria da lista de produtos.
 
 import api from "@cms/api";
 
@@ -43,6 +43,7 @@ export type No = {
     grupo: string;
     title: string;
     status_id: number;
+    ordem?: number;
     visibilidade?: { motivo: string | null };
 };
 
@@ -74,27 +75,6 @@ export async function lerExtras(produtoId: number | string): Promise<number[]> {
 /** Grava o conjunto completo de nós extras (substituição). */
 export const gravarExtras = (produtoId: number | string, ids: number[]) =>
     api.put(`produtos/${produtoId}/categorias`, { categoria_ids: ids });
-
-/** O que dá para escolher: só nós ativos, marcas com seus modelos e os detalhes por grupo. */
-export function montarEscolhas(nos: No[]) {
-    const ativos = nos.filter((no) => no.status_id === 1);
-    const doGrupo = (grupo: string) => ativos.filter((no) => no.grupo === grupo);
-    const motos = doGrupo("moto");
-    return {
-        tipos: doGrupo("tipo"),
-        marcas: motos
-            .filter((no) => no.parent_id === null)
-            .map((marca) => ({
-                marca,
-                modelos: motos.filter((no) => no.parent_id === marca.id),
-            })),
-        detalhes: DETALHES.map(([grupo, titulo]) => ({
-            grupo,
-            titulo,
-            nos: doGrupo(grupo),
-        })).filter((detalhe) => detalhe.nos.length > 0),
-    };
-}
 
 /**
  * Marca ou desmarca um nó nos extras. Marcar o modelo leva a marca junto (a API faz o mesmo);

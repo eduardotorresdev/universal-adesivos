@@ -7,8 +7,6 @@ use App\Models\Categoria;
 use App\Models\Cidade;
 use App\Models\Cupom;
 use App\Models\Estado;
-use App\Models\Filtro;
-use App\Models\FiltroOpcao;
 use App\Models\Foto;
 use App\Models\Produto;
 use App\Models\QuantidadeProduto;
@@ -19,6 +17,7 @@ use App\Models\Status;
 use App\Models\Usuario;
 use App\Models\UsuarioDado;
 use App\Models\UsuarioEndereco;
+use App\Services\CategoriaArvoreService;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -140,10 +139,11 @@ function seedRecomendacaoEvento(string $tipo, array $overrides = []): Recomendac
     return $evento;
 }
 
-function attachFiltroOpcao(Produto $produto, FiltroOpcao $opcao): void
+/** Liga o produto a um nó de detalhe (`categoria_produto` manual). */
+function attachFiltroOpcao(Produto $produto, Categoria $no): void
 {
-    $produto->FiltroOpcoes()->attach($opcao->id);
-    $produto->load('FiltroOpcoes');
+    $produto->Nos()->attach($no->id, ['origem' => 'manual']);
+    $produto->load('Nos');
 }
 
 // ---------------------------------------------------------------------------
@@ -270,8 +270,9 @@ function createCatalogProduto(string $title, array $filtroOpcoes = [], ?Categori
         'categoria_id' => $categoria->id,
     ]);
 
+    // Nós de detalhe (ids de nós da árvore criados com createOpcao).
     if (count($filtroOpcoes)) {
-        $produto->FiltroOpcoes()->sync($filtroOpcoes);
+        $produto->Nos()->syncWithPivotValues($filtroOpcoes, ['origem' => 'manual']);
     }
 
     return $produto;
@@ -290,28 +291,32 @@ function createTipo(string $slug, ?string $title = null, ?Categoria $pai = null,
     ], $overrides));
 }
 
-function createFiltro(string $slug, string $label, ?Filtro $parent = null): Filtro
+/** Faceta do catálogo (constante, ADR 0022): devolve a chave; existe para os testes lerem como antes. */
+function createFiltro(string $slug, string $label = '', ?string $parent = null): string
 {
-    return Filtro::query()->create([
-        'slug' => $slug,
-        'label' => $label,
-        'tipo' => 'catalogo',
-        'parent_id' => $parent?->id,
-        'sort_order' => 0,
-        'is_active' => true,
-    ]);
+    expect(CategoriaArvoreService::FACETAS)->toHaveKey($slug);
+
+    return $slug;
 }
 
-function createOpcao(Filtro $filtro, string $slug, string $label, array $overrides = []): FiltroOpcao
+/**
+ * Nó de detalhe da árvore na faceta (marca_moto/modelo_moto = grupo moto; ano com ano_inicio/ano_fim; cor com
+ * metadata.hex). Overrides no formato antigo (`parent_id`, `is_active`, `sort_order`, `ano_*`, `metadata`).
+ */
+function createOpcao(string $faceta, string $slug, string $label, array $overrides = []): Categoria
 {
-    return FiltroOpcao::query()->create(array_merge([
-        'filtro_id' => $filtro->id,
-        'slug' => $slug,
-        'label' => $label,
-        'valor' => $slug,
-        'sort_order' => 0,
-        'is_active' => true,
-    ], $overrides));
+    seedCatalogStatus();
+    $metadata = array_filter(array_merge($overrides['metadata'] ?? [], [
+        'ano_inicio' => $overrides['ano_inicio'] ?? null, 'ano_fim' => $overrides['ano_fim'] ?? null,
+    ]), fn ($v) => $v !== null);
+    $no = new Categoria;
+    $no->forceFill([
+        'grupo' => CategoriaArvoreService::FACETAS[$faceta][1], 'slug' => $slug, 'title' => $label,
+        'parent_id' => $overrides['parent_id'] ?? null, 'ordem' => $overrides['sort_order'] ?? 0,
+        'status_id' => ($overrides['is_active'] ?? true) ? 1 : 2, 'metadata' => $metadata ?: null,
+    ])->save();
+
+    return $no;
 }
 
 // ---------------------------------------------------------------------------

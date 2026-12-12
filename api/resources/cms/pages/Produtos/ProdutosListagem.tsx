@@ -18,7 +18,7 @@ const NovoProduto = () => (
 
 export const ProdutosListagem = () => {
     const { data: categorias } = useHttp<Categoria>({
-        url: "categorias/cadastros",
+        url: "categorias/nos?grupo=tipo",
         method: "get",
     });
 

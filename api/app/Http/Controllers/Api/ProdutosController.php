@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\ProdutoRequest;
 use App\Models\Categoria;
-use App\Models\FiltroOpcao;
 use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
@@ -83,12 +82,6 @@ class ProdutosController extends ApiController
         }
 
         $this->arvore()->sincronizarSegmentos($produto);
-
-        // Produto novo sem "Onde aparece" precisa de marca nos chips do app antigo: Universal. Só depois da migração (antes, o deploy deduz a marca pelo título e somaria).
-        $universal = FiltroOpcao::query()->where('slug', 'universal')->whereHas('Filtro', fn ($q) => $q->where('slug', 'marca_moto'))->value('id');
-        if ($universal && $this->arvore()->estado(CategoriaArvoreService::ESTADO_MIGRADA)) {
-            $produto->FiltroOpcoes()->syncWithoutDetaching([$universal]);
-        }
 
         return response()->json(['message' => 'Produto cadastrado com sucesso', 'id' => $produto->id]);
     }

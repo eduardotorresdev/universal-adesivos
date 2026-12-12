@@ -1,5 +1,5 @@
 /**
- * Drawer de filtros — dinâmico a partir de `/api/filtros`, com preview ao vivo.
+ * Drawer de filtros — dinâmico a partir de `/api/categorias/facetas`, com preview ao vivo.
  * Renderiza cada filtro pela sua `render_type`, honra a cascata `depends_on`
  * (seção dependente só aparece com o pai selecionado) e mostra contagem/disabled
  * por opção + total real no rodapé. A seleção (draft) é commit no "Ver N

@@ -1,0 +1,319 @@
+@use '@sass/variables' as *
+
+// Árvore à esquerda, detalhe à direita (no celular, um embaixo do outro).
+.cat
+    display: grid
+    grid-template-columns: minmax(280px, 380px) 1fr
+    gap: 24px
+    align-items: start
+
+    @media (max-width: 900px)
+        grid-template-columns: 1fr
+
+.cat__arvore,
+.cat__painel
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 12px
+    padding: 16px
+
+.cat__painel
+    position: sticky
+    top: 16px
+    min-height: 200px
+
+    @media (max-width: 900px)
+        position: static
+
+.cat__busca
+    width: 100%
+    min-height: 44px
+    padding: 0 14px
+    margin-bottom: 12px
+    border: 1px solid $grey-400
+    border-radius: 8px
+    font-family: $font-primary
+    font-size: 0.9rem
+
+.cat__grupo + .cat__grupo
+    border-top: 1px solid $grey-300
+    margin-top: 6px
+    padding-top: 6px
+
+.cat__grupo-topo,
+.cat__no
+    display: flex
+    align-items: center
+    gap: 4px
+
+.cat__grupo-nome
+    flex: 1
+    display: flex
+    align-items: center
+    gap: 8px
+    min-height: 44px
+    padding: 0 6px
+    background: none
+    border: 0
+    font-family: $font-primary
+    font-size: 0.95rem
+    font-weight: 700
+    text-align: left
+    cursor: pointer
+
+.cat__conta
+    margin-left: auto
+    min-width: 24px
+    padding: 1px 8px
+    border-radius: 10px
+    background: $grey-300
+    color: $grey-650
+    font-size: 0.75rem
+    font-weight: 600
+    text-align: center
+
+.cat__lista,
+.cat__filhos,
+.cat__produtos
+    list-style: none
+    margin: 0
+    padding: 0
+
+.cat__filhos
+    margin-left: 22px
+    border-left: 1px solid $grey-400
+
+.cat__seta
+    flex: 0 0 28px
+    height: 36px
+    background: none
+    border: 0
+    color: $grey-600
+    cursor: pointer
+
+.cat__nome
+    flex: 1
+    display: flex
+    align-items: center
+    gap: 8px
+    min-height: 40px
+    padding: 0 10px
+    background: none
+    border: 0
+    border-radius: 8px
+    font-family: $font-primary
+    font-size: 0.9rem
+    text-align: left
+    cursor: pointer
+
+    &:hover
+        background: $grey-250
+
+.cat__no--atual .cat__nome
+    background: rgba($primary-color, .12)
+    font-weight: 700
+
+.cat__no--inativo .cat__nome > span:first-of-type
+    color: $grey-600
+
+.cat__etiqueta
+    padding: 1px 6px
+    border-radius: 6px
+    background: rgba($warning-color, .3)
+    font-size: 0.7rem
+
+.cat__cor
+    width: 14px
+    height: 14px
+    border-radius: 50%
+    border: 1px solid $grey-400
+
+.cat__mais
+    flex: 0 0 36px
+    transition: opacity .15s
+    height: 36px
+    background: $white
+    border: 1px dashed $grey-500
+    border-radius: 8px
+    font-size: 1.1rem
+    color: $grey-650
+    cursor: pointer
+
+    &:hover, &:focus-visible
+        border-color: $primary-color
+        color: $black
+
+// O "+" de cada item só aparece na linha em foco (com mouse); no toque fica sempre, mais claro.
+.cat__no .cat__mais
+    opacity: 0
+
+.cat__no:hover .cat__mais,
+.cat__no:focus-within .cat__mais,
+.cat__no--atual .cat__mais
+    opacity: 1
+
+@media (hover: none)
+    .cat__no .cat__mais
+        opacity: .5
+
+.cat__vazio,
+.cat__mudo
+    color: $grey-600
+    font-size: 0.85rem
+
+.cat__caminho
+    margin: 0 0 4px
+    color: $grey-600
+    font-size: 0.8rem
+
+.cat__cabeca
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    margin-bottom: 12px
+
+.cat__titulo
+    margin: 0 0 12px
+    font-size: 1.3rem
+
+.cat__cabeca .cat__titulo
+    margin: 0
+
+.cat__form
+    display: grid
+    gap: 4px
+
+.cat__anos
+    display: grid
+    grid-template-columns: 1fr 1fr
+    gap: 12px
+
+.cat__campo
+    display: grid
+    gap: 6px
+    margin-bottom: 12px
+
+    input[type=color]
+        width: 64px
+        height: 40px
+        border: 1px solid $grey-400
+        border-radius: 8px
+
+.cat__ativo
+    display: flex
+    align-items: center
+    gap: 8px
+    min-height: 44px
+    font-size: 0.9rem
+
+    input
+        width: 20px
+        height: 20px
+
+.cat__botoes
+    display: flex
+    justify-content: flex-end
+    gap: 8px
+    margin-top: 8px
+
+.cat__bloco
+    margin-top: 16px
+    padding-top: 16px
+    border-top: 1px solid $grey-300
+
+.cat__bloco--linha
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+
+    .input__label
+        margin-right: 4px
+
+.cat__chips
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    margin-top: 6px
+
+.cat__acao,
+.cat__chip
+    min-height: 36px
+    padding: 0 12px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 18px
+    font-family: $font-primary
+    font-size: 0.8rem
+    cursor: pointer
+
+    &:disabled
+        opacity: .4
+        cursor: default
+
+.cat__chip
+    border-color: $info-color
+    color: $info-color
+
+.cat__produtos
+    margin-top: 6px
+    max-height: 360px
+    overflow: auto
+
+    a
+        display: flex
+        align-items: center
+        gap: 10px
+        min-height: 44px
+        padding: 4px 6px
+        border-radius: 8px
+        color: inherit
+        text-decoration: none
+        font-size: 0.85rem
+
+        &:hover
+            background: $grey-250
+
+    img, .cat__sem-foto
+        width: 40px
+        height: 36px
+        border-radius: 6px
+        object-fit: cover
+        background: $grey-300
+
+.cat__perigo
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 12px
+
+.cat__apagar
+    min-height: 36px
+    padding: 0 14px
+    background: $white
+    border: 1px solid $danger-color
+    border-radius: 8px
+    color: $danger-color
+    font-family: $font-primary
+    cursor: pointer
+
+    &:disabled
+        opacity: .4
+        cursor: default
+
+.cat__aviso
+    padding: 12px 16px
+    border-radius: 8px
+    background: rgba($warning-color, .25)
+
+.cat__mover
+    min-height: 36px
+    padding: 0 10px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 18px
+    font-family: $font-primary
+    font-size: 0.8rem
+    cursor: pointer

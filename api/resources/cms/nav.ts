@@ -9,7 +9,6 @@ import {
     faImage,
     faLayerGroup,
     faPeopleGroup,
-    faTags,
     faTicket,
     faUserGear,
     faWandMagicSparkles,
@@ -91,32 +90,9 @@ export const nav = [
     },
     {
         title: "Categorias",
-        icon: faTags,
-        permissions: ['view categorias', 'create categorias'],
-        list: [
-            {
-                title: "Listagem",
-                permission: 'view categorias',
-                to: '/categorias/listagem'
-            },
-            {
-                title: "Cadastro",
-                permission: 'create categorias',
-                to: '/categorias/cadastro'
-            },
-        ] 
-    },
-    {
-        title: "Catálogo",
         icon: faSitemap,
-        permissions: ['view categorias'],
-        list: [
-            {
-                title: "Árvore",
-                permission: 'view categorias',
-                to: '/catalogo/arvore'
-            },
-        ]
+        permissions: ['list categorias'],
+        to: '/categorias'
     },
     {
         title: "Recomendações",
