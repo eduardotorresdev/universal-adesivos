@@ -40,6 +40,7 @@ PORT_OFFSET=$(( WORKTREE_HASH % 200 ))
 COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-ua-${WORKTREE_HASH}}"
 APP_PORT="${APP_PORT:-$(( 8100 + PORT_OFFSET ))}"       # api/ backend (Apache): site + JSON API
 ADMINER_PORT="${ADMINER_PORT:-$(( 8400 + PORT_OFFSET ))}"
+MAILPIT_PORT="${MAILPIT_PORT:-$(( 8700 + PORT_OFFSET ))}"
 DB_HOST_PORT="${DB_HOST_PORT:-$(( 33100 + PORT_OFFSET ))}"  # host-published MySQL port (Laravel talks to db:3306 internally)
 VITE_PORT="${VITE_PORT:-$(( 5300 + PORT_OFFSET ))}"
 
@@ -89,15 +90,13 @@ set_env_var api/.env FILESYSTEM_DISK "public"
 set_env_var api/.env APP_URL         "http://${LAN_IP}:${APP_PORT}"
 set_env_var api/.env APP_PORT        "$APP_PORT"
 set_env_var api/.env ADMINER_PORT    "$ADMINER_PORT"
+set_env_var api/.env MAILPIT_PORT    "$MAILPIT_PORT"
 set_env_var api/.env DB_HOST_PORT    "$DB_HOST_PORT"
 set_env_var api/.env VITE_PORT       "$VITE_PORT"
-# Mail -> mailhog (catcher local, sem envio real). Sem isso Laravel cai no SMTP
-# default (mailtrap fake), e qualquer fluxo que manda e-mail (ex.: confirmação de
-# pedido) quebra com TransportException. mailhog roda fora deste compose (container
-# global "mailhog-dev", 1 por máquina — não por worktree); host.docker.internal é
-# como o container app alcança o host no Docker Desktop for Mac.
+# Mail -> mailpit (serviço do compose, sem envio real; UI em MAILPIT_PORT). Sem isso Laravel
+# cai no SMTP default e todo fluxo que manda e-mail (recuperação de senha, pedido) dá 500.
 set_env_var api/.env MAIL_MAILER      "smtp"
-set_env_var api/.env MAIL_HOST        "host.docker.internal"
+set_env_var api/.env MAIL_HOST        "mailpit"
 set_env_var api/.env MAIL_PORT        "1025"
 set_env_var api/.env MAIL_USERNAME    "null"
 set_env_var api/.env MAIL_PASSWORD    "null"
@@ -187,7 +186,11 @@ dc exec -T app php artisan seed:images
 # 9. Expo app dependencies (npm — app/ uses package-lock.json).
 ( cd app && npm install )
 
+# Os artisan acima rodam como root no container e criam storage/logs/laravel.log sem escrita
+# para o Apache (www-data): sem este ajuste final, a 1ª exceção vira 500 sem log.
+dc exec -T app chown -R www-data:www-data storage bootstrap/cache
+
 echo "Setup complete."
-echo "  api (site + API): http://localhost:${APP_PORT}  |  Adminer: http://localhost:${ADMINER_PORT}"
+echo "  api (site + API): http://localhost:${APP_PORT}  |  Adminer: http://localhost:${ADMINER_PORT}  |  Mailpit: http://localhost:${MAILPIT_PORT}"
 echo "Run button (scripts/run.sh): sobe o api/, atualiza o IP da LAN e roda o Expo."
 echo "          Expo aponta para http://${LAN_IP}:${APP_PORT}"
