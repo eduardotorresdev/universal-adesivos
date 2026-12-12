@@ -18,8 +18,10 @@ class ClienteSessionRequest extends FormRequest
     {
         if ($this->isSocial()) {
             return [
-                'provedor' => 'required|string|in:google',
+                'provedor' => 'required|string|in:google,apple',
                 'id_token' => 'required|string|max:4096',
+                // Apple: troca por refresh token, usado para revogar na exclusão de conta.
+                'authorization_code' => 'nullable|string|max:1024',
             ];
         }
 

@@ -20,7 +20,7 @@ class VerificadorIdToken
     const LEEWAY = 60;
 
     /**
-     * @return array{sub: string, email: string}
+     * @return array{sub: string, email: string} `email` vazio quando o provedor não o manda (Apple)
      *
      * @throws IdTokenInvalido
      */
@@ -49,18 +49,19 @@ class VerificadorIdToken
             throw new IdTokenInvalido('aud inválido');
         }
 
-        if (empty($claims->sub) || empty($claims->email)) {
-            throw new IdTokenInvalido('Token sem sub/e-mail');
+        if (empty($claims->sub)) {
+            throw new IdTokenInvalido('Token sem sub');
         }
 
+        // Sem e-mail o token só serve para entrar pela Conta social (casada pelo sub).
         $verificado = $claims->email_verified ?? false;
-        if ($verificado !== true && $verificado !== 'true') {
+        if (! empty($claims->email) && $verificado !== true && $verificado !== 'true') {
             throw new IdTokenInvalido('E-mail não verificado no provedor');
         }
 
         return [
             'sub' => (string) $claims->sub,
-            'email' => mb_strtolower(trim((string) $claims->email)),
+            'email' => mb_strtolower(trim((string) ($claims->email ?? ''))),
         ];
     }
 

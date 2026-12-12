@@ -43,6 +43,18 @@ return [
             'issuers' => ['https://accounts.google.com', 'accounts.google.com'],
             'client_ids' => array_filter(explode(',', (string) env('GOOGLE_CLIENT_IDS', '985900862530-p76ln9uvrdecnkljk26ma8tdm5ifsh1n.apps.googleusercontent.com'))),
         ],
+        // Fluxo nativo do iOS: o `aud` do identityToken é o bundle id. team/key/private_key
+        // só servem para trocar o authorization_code e revogar o token na exclusão de
+        // conta (diretriz 5.1.1(v)); sem a chave .p8, o login funciona e a revogação só loga.
+        'apple' => [
+            'jwks_url' => 'https://appleid.apple.com/auth/keys',
+            'issuers' => ['https://appleid.apple.com'],
+            'client_ids' => array_filter(explode(',', (string) env('APPLE_CLIENT_IDS', 'com.universaladesivos.app'))),
+            'team_id' => env('APPLE_TEAM_ID', 'K3HGB23928'),
+            'key_id' => env('APPLE_KEY_ID'),
+            // PEM da chave .p8 numa linha só no .env, com \n no lugar das quebras.
+            'private_key' => str_replace('\\n', "\n", (string) env('APPLE_PRIVATE_KEY', '')),
+        ],
     ],
 
 ];

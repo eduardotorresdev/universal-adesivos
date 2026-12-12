@@ -4,6 +4,8 @@ namespace App\Actions;
 
 use App\Mail\ExclusaoConta;
 use App\Models\Usuario;
+use App\Models\UsuarioContaSocial;
+use App\Services\LoginSocial\AppleTokens;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -20,6 +22,8 @@ use Throwable;
  * exigida pela LGPD). A telemetria (recomendacao_eventos, brinde_eventos, brinde_resgates,
  * cupom_usos) segue ligada ao id, que deixa de identificar alguém.
  *
+ * Quem entrou com a Apple tem o token revogado na Apple depois da transação (5.1.1(v)).
+ *
  * Em transação e idempotente: repetir sobre uma conta já excluída não muda nada nem
  * reenvia o e-mail.
  */
@@ -27,6 +31,10 @@ class ExcluirConta
 {
     /** Nome que fica no lugar do Cliente no registro anonimizado e nos pedidos mantidos. */
     const NOME_ANONIMO = 'Cliente excluído';
+
+    public function __construct(private AppleTokens $appleTokens)
+    {
+    }
 
     public function executar(Usuario $cliente): void
     {
@@ -39,6 +47,9 @@ class ExcluirConta
 
             // E-mail e nome originais, guardados antes de anonimizar para o aviso.
             $contato = ['email' => $usuario->email, 'nome' => $usuario->nome];
+            // Lido antes de apagar a Conta social: a revogação na Apple roda fora da transação.
+            $apple = UsuarioContaSocial::where('usuario_id', $usuario->id)->where('provedor', 'apple')->first();
+            $contato['apple'] = $apple ? ['refresh_token' => $apple->refresh_token] : null;
 
             $this->apagarDados($usuario->id);
             $this->anonimizarPedidos($usuario->id);
@@ -54,6 +65,10 @@ class ExcluirConta
 
             return $contato;
         });
+
+        if ($contato && $contato['apple']) {
+            $this->appleTokens->revogar($cliente->id, $contato['apple']['refresh_token']);
+        }
 
         if ($contato && $contato['email']) {
             $this->avisar($cliente->id, $contato['email'], $contato['nome']);

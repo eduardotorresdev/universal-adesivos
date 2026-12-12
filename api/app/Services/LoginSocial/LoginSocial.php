@@ -18,9 +18,15 @@ use Illuminate\Support\Facades\URL;
  */
 class LoginSocial
 {
-    const NOMES = ['google' => 'Google'];
+    const NOMES = ['google' => 'Google', 'apple' => 'Apple'];
 
-    const MENSAGEM_CONFIRMACAO = 'Se houver uma conta com este e-mail, enviamos um link para ativar o login com Google. Depois de confirmar, toque em "Continuar com Google" de novo.';
+    /** Como o provedor aparece no botão e nas mensagens ("Continuar com a Apple", guia da Apple em pt-BR). */
+    const COM = ['google' => 'com Google', 'apple' => 'com a Apple'];
+
+    /** E-mail de relay do "Ocultar meu e-mail" da Apple: nunca casa com o e-mail do cadastro (ADR 0004). */
+    const DOMINIO_RELAY_APPLE = '@privaterelay.appleid.com';
+
+    const MENSAGEM_RELAY_APPLE = 'Não conseguimos achar sua conta porque o e-mail foi ocultado na Apple. Em Ajustes > [seu nome] > Iniciar Sessão com a Apple, remova a Universal Adesivos e entre de novo escolhendo "Compartilhar meu e-mail" (o mesmo do seu cadastro).';
 
     /** Validade do link de confirmação, em minutos. */
     const VALIDADE_LINK = 60;
@@ -32,13 +38,20 @@ class LoginSocial
     {
     }
 
+    public static function mensagemConfirmacao(string $provedor): string
+    {
+        $com = self::COM[$provedor];
+
+        return "Se houver uma conta com este e-mail, enviamos um link para ativar o login {$com}. Depois de confirmar, toque em \"Continuar {$com}\" de novo.";
+    }
+
     /**
      * Devolve o Cliente se a identidade já tem Conta social; senão dispara (quando
-     * cabe) o e-mail de confirmação e devolve null.
+     * cabe) o e-mail de confirmação e devolve a mensagem do 1º uso.
      *
      * @throws IdTokenInvalido
      */
-    public function autenticar(string $provedor, string $idToken): ?Usuario
+    public function autenticar(string $provedor, string $idToken): Usuario|string
     {
         $identidade = $this->verificador->verificar($provedor, $idToken);
 
@@ -51,9 +64,16 @@ class LoginSocial
             return $conta->Usuario;
         }
 
-        $this->solicitarConfirmacao($provedor, $identidade);
+        // O relay não casa com ninguém, então dizer isso não revela se há conta (#160).
+        if (str_ends_with($identidade['email'], self::DOMINIO_RELAY_APPLE)) {
+            return self::MENSAGEM_RELAY_APPLE;
+        }
 
-        return null;
+        if ($identidade['email'] !== '') {
+            $this->solicitarConfirmacao($provedor, $identidade);
+        }
+
+        return self::mensagemConfirmacao($provedor);
     }
 
     private function solicitarConfirmacao(string $provedor, array $identidade): void
