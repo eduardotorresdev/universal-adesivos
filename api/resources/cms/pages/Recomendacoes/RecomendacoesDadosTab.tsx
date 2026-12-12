@@ -63,7 +63,7 @@ export const RecomendacoesDadosTab = ({ id }: RecomendacoesDadosTabProps) => {
     const [produtoRecomendado, setProdutoRecomendado] =
         useState<ProdutoOpcao | null>(null);
     const { data: categorias } = useHttp<Categoria>({
-        url: "categorias",
+        url: "categorias/nos?grupo=tipo",
         method: "get",
     });
 

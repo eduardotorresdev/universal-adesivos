@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Categoria;
 use App\Models\Filtro;
 use App\Models\FiltroOpcao;
+use App\Models\Foto;
 use App\Models\Produto;
 use App\Models\Segmento;
 use App\Models\Usuario;
@@ -551,6 +552,7 @@ class CategoriaArvoreService
         $porProduto = $this->nosDosProdutos($produtos->pluck('id')->all());
         $segPorProduto = DB::table('produto_segmento')->get()->groupBy('produto_id')->map(fn ($l) => $l->pluck('segmento_id')->all());
         $nomes = Segmento::query()->pluck('nome', 'id');
+        $fotos = Foto::query()->where('foto_type', Categoria::class)->whereIn('foto_id', $nos->keys())->get()->keyBy('foto_id');
         $porNo = [];
         foreach ($produtos as $p) {
             foreach ($porProduto[$p->id] as $noId) {
@@ -558,7 +560,7 @@ class CategoriaArvoreService
             }
         }
 
-        return $nos->map(function (Categoria $n) use ($porNo, $segPorProduto, $nomes) {
+        return $nos->map(function (Categoria $n) use ($porNo, $segPorProduto, $nomes, $fotos) {
             $ps = collect($porNo[$n->id] ?? [])->where('status_id', 1);
             $excl = $ps->filter(fn ($p) => ! empty($segPorProduto[$p->id] ?? []));
             $segIds = $excl->flatMap(fn ($p) => $segPorProduto[$p->id])->unique()->values();
@@ -568,6 +570,7 @@ class CategoriaArvoreService
                 'id' => $n->id, 'parent_id' => $n->parent_id, 'grupo' => $n->grupo, 'slug' => $n->slug, 'title' => $n->title,
                 'status_id' => $n->status_id, 'ordem' => $n->ordem, 'metadata' => $n->metadata, 'legado_ref' => $n->legado_ref,
                 'segmento_ids' => $this->segmentosDosNos([$n->id]),
+                'foto' => isset($fotos[$n->id]) ? ['id' => $fotos[$n->id]->id, 'url' => $fotos[$n->id]->url] : null,
                 'visibilidade' => [
                     'produtos' => $ps->count(),
                     'exclusivos' => $excl->count(),

@@ -8,7 +8,6 @@ import {
     gravarExtras,
     lerExtras,
     lerNos,
-    montarEscolhas,
     No,
     opcoesDeCategoria,
     resumoDasMotos,
@@ -55,16 +54,6 @@ describe("opcoesDeCategoria", () => {
 
 describe("árvore Tipo › Marca › Modelo", () => {
     beforeEach(() => vi.clearAllMocks());
-
-    it("monta as escolhas só com nós ativos: marcas com modelos e detalhes com opção", () => {
-        const escolhas = montarEscolhas(NOS);
-        expect(escolhas.tipos.map((n) => n.title)).toEqual(["Protetores"]);
-        expect(escolhas.marcas.map((m) => [m.marca.title, m.modelos.map((n) => n.title)])).toEqual([
-            ["Honda", ["Biz", "Pop"]],
-            ["Universal", []],
-        ]);
-        expect(escolhas.detalhes.map((d) => d.titulo)).toEqual(["Cilindrada"]);
-    });
 
     it("marcar o modelo leva a marca; desmarcar a marca tira os modelos e preserva o resto", () => {
         const biz = NOS[2];

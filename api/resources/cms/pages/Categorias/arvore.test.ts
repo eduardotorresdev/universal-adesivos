@@ -2,22 +2,59 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@cms/api", () => ({ default: {} }));
 
-import { avisoDeVinculo, corpoDoPost, corpoDoPut, montarArvore, NoAdmin, reordenar } from "./catalogo";
+import {
+    anoDoTexto,
+    avisoDeVinculo,
+    caminho,
+    corpoDoPost,
+    corpoDoPut,
+    filhosDe,
+    idsDaBusca,
+    NoAdmin,
+    podeTerFilho,
+    reordenar,
+} from "./arvore";
 
 const no = (id: number, extra: Partial<NoAdmin> = {}): NoAdmin => ({
     id, parent_id: null, grupo: "moto", title: `N${id}`, status_id: 1, ordem: 0, ...extra,
 });
 
-describe("montarArvore", () => {
-    it("aninha modelos na marca, ordena e separa os planos", () => {
-        const arvore = montarArvore([
-            no(1, { title: "Yamaha", ordem: 2 }), no(2, { title: "Honda", ordem: 1 }),
-            no(3, { parent_id: 2, title: "Biz" }), no(4, { grupo: "ano" }), no(5, { grupo: "tipo", title: "Capas" }),
-        ]);
-        expect(arvore.marcas.map((m) => m.marca.title)).toEqual(["Honda", "Yamaha"]);
-        expect(arvore.marcas[0].modelos.map((m) => m.title)).toEqual(["Biz"]);
-        expect(arvore.planos.find((p) => p.grupo === "ano")!.nos).toHaveLength(1);
-        expect(arvore.tipos.map((t) => t.title)).toEqual(["Capas"]);
+const NOS = [
+    no(1, { title: "Yamaha", ordem: 2 }), no(2, { title: "Honda", ordem: 1 }),
+    no(3, { parent_id: 2, title: "Biz" }), no(4, { grupo: "ano", title: "Até 2017" }),
+    no(5, { grupo: "tipo", title: "Protetores" }), no(6, { grupo: "tipo", title: "Protetor de tanque", parent_id: 5 }),
+];
+
+describe("árvore", () => {
+    it("filhos por grupo e pai, em ordem", () => {
+        expect(filhosDe(NOS, "moto", null).map((n) => n.title)).toEqual(["Honda", "Yamaha"]);
+        expect(filhosDe(NOS, "moto", 2).map((n) => n.title)).toEqual(["Biz"]);
+        expect(filhosDe(NOS, "tipo", null).map((n) => n.title)).toEqual(["Protetores"]);
+    });
+    it("caminho da raiz até o nó", () => {
+        expect(caminho(NOS[2], NOS).map((n) => n.title)).toEqual(["Honda", "Biz"]);
+    });
+    it("só cria filho até o limite de níveis do grupo", () => {
+        expect(podeTerFilho(NOS[1], NOS)).toBe(true); // marca -> modelo
+        expect(podeTerFilho(NOS[2], NOS)).toBe(false); // modelo
+        expect(podeTerFilho(NOS[3], NOS)).toBe(false); // ano é plano
+        expect(podeTerFilho(NOS[4], NOS)).toBe(true); // tipo -> subtipo
+        expect(podeTerFilho(NOS[5], NOS)).toBe(false);
+    });
+    it("busca sem acento mantém os ancestrais", () => {
+        expect([...idsDaBusca(NOS, "biz")!].sort()).toEqual([2, 3]);
+        expect([...idsDaBusca(NOS, "ate")!]).toEqual([4]);
+        expect(idsDaBusca(NOS, "  ")).toBeNull();
+    });
+});
+
+describe("anoDoTexto", () => {
+    it("entende as formas comuns", () => {
+        expect(anoDoTexto("2019")).toEqual({ ano_inicio: 2019, ano_fim: 2019 });
+        expect(anoDoTexto("2022 a 2019")).toEqual({ ano_inicio: 2019, ano_fim: 2022 });
+        expect(anoDoTexto("Até 2017")).toEqual({ ano_fim: 2017 });
+        expect(anoDoTexto("2018 em diante")).toEqual({ ano_inicio: 2018 });
+        expect(anoDoTexto("novo")).toBeNull();
     });
 });
 
@@ -42,10 +79,12 @@ describe("corpos", () => {
     it("PUT da cor mantém o hex", () => {
         expect(corpoDoPut(no(1, { grupo: "cor", metadata: { hex: "#aabbcc" } }), { status_id: 2 })).toMatchObject({ hex: "#aabbcc", status_id: 2 });
     });
-    it("POST: marca, modelo e ano", () => {
+    it("POST: marca, modelo, tipo, subtipo e ano", () => {
         const honda = no(9);
         expect(corpoDoPost("moto", { title: " Honda " })).toEqual({ grupo: "moto", papel: "marca", title: "Honda", status_id: 1 });
         expect(corpoDoPost("moto", { title: "Biz" }, honda)).toMatchObject({ papel: "modelo", parent_id: 9 });
+        expect(corpoDoPost("tipo", { title: "Capas" })).toEqual({ grupo: "tipo", title: "Capas", status_id: 1 });
+        expect(corpoDoPost("tipo", { title: "Capa de banco" }, { id: 5 })).toMatchObject({ parent_id: 5 });
         expect(corpoDoPost("ano", { title: "x", ano_inicio: "2018", ano_fim: "" })).toMatchObject({ ano_inicio: 2018 });
     });
 });

@@ -72,7 +72,8 @@ function api(url) {
         return { records, page_count: 1, total_items: records.length };
     }
     if (rota === "categorias" || rota === "categorias/cadastros") return categorias;
-    if (rota === "categorias/nos") return arvore ? { data: nos } : null;
+    // O CMS só lê categorias por `categorias/nos` desde o módulo Categorias.
+    if (rota === "categorias/nos") return { data: nos.filter((n) => !q.get("grupo") || n.grupo === q.get("grupo")) };
     if (/^produtos\/\d+\/categorias$/.test(rota)) return arvore ? { categoria_id: 1, categoria_ids: [10, 11, 12, 41, 60] } : null;
     if (rota === "quantidade-tipos")
         return [

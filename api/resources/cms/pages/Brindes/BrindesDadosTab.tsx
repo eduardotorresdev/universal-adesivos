@@ -59,7 +59,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
         null
     );
     const { data: categorias } = useHttp<Categoria>({
-        url: "categorias",
+        url: "categorias/nos?grupo=tipo",
         method: "get",
     });
 

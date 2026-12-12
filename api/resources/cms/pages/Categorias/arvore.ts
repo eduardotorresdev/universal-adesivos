@@ -1,5 +1,5 @@
-// Tela Catálogo › Árvore (ADR 0022, fase 3b). Lógica pura + chamadas de `categorias/nos`
-// (contrato em docs/arvore-api-contrato.md). Tipos continuam em Categorias.
+// Módulo Categorias: a árvore inteira (tipos, marcas › modelos e detalhes) num CRUD só, sobre `categorias/nos`
+// (contrato em docs/arvore-api-contrato.md). Lógica pura + chamadas; a tela é Categorias.tsx.
 
 import api from "@cms/api";
 
@@ -12,33 +12,74 @@ export type NoAdmin = {
     ordem: number;
     metadata?: { hex?: string; ano_inicio?: number; ano_fim?: number } | null;
     segmento_ids?: number[];
+    foto?: { id: number; url: string } | null;
     visibilidade?: { produtos: number; exclusivos: number; motivo: string | null };
 };
 
 export type Segmento = { id: number; nome: string };
 
-/** Grupos planos, na ordem da tela. `moto` é tratado à parte (marca › modelo). */
-export const PLANOS: [string, string][] = [
-    ["cilindrada", "Cilindrada"],
-    ["ano", "Ano"],
-    ["acabamento", "Acabamento"],
-    ["tema", "Tema"],
-    ["cor", "Cor"],
+export type Grupo = {
+    grupo: string;
+    titulo: string;
+    /** Nome de um item da raiz e de um filho ("marca" / "modelo"). */
+    item: string;
+    filho?: string;
+    /** Profundidade máxima da API: tipo e moto têm 2 níveis, os detalhes 1. */
+    niveis: number;
+};
+
+export const GRUPOS: Grupo[] = [
+    { grupo: "tipo", titulo: "Tipos de produto", item: "tipo", filho: "subtipo", niveis: 2 },
+    { grupo: "moto", titulo: "Marcas e modelos", item: "marca", filho: "modelo", niveis: 2 },
+    { grupo: "cilindrada", titulo: "Cilindradas", item: "cilindrada", niveis: 1 },
+    { grupo: "ano", titulo: "Anos", item: "ano", niveis: 1 },
+    { grupo: "acabamento", titulo: "Acabamentos", item: "acabamento", niveis: 1 },
+    { grupo: "tema", titulo: "Temas", item: "tema", niveis: 1 },
+    { grupo: "cor", titulo: "Cores", item: "cor", niveis: 1 },
 ];
 
-const porOrdem = (a: NoAdmin, b: NoAdmin) =>
-    a.ordem - b.ordem || a.title.localeCompare(b.title, "pt-BR");
+export const grupoDe = (grupo: string) => GRUPOS.find((g) => g.grupo === grupo)!;
 
-export function montarArvore(nos: NoAdmin[]) {
-    const doGrupo = (g: string) => nos.filter((n) => n.grupo === g).sort(porOrdem);
-    const motos = doGrupo("moto");
-    return {
-        tipos: doGrupo("tipo").filter((n) => n.parent_id === null),
-        marcas: motos
-            .filter((n) => n.parent_id === null)
-            .map((marca) => ({ marca, modelos: motos.filter((n) => n.parent_id === marca.id) })),
-        planos: PLANOS.map(([grupo, titulo]) => ({ grupo, titulo, nos: doGrupo(grupo) })),
-    };
+type Ordenavel = { title: string; ordem?: number };
+const porOrdem = (a: Ordenavel, b: Ordenavel) =>
+    (a.ordem ?? 0) - (b.ordem ?? 0) || a.title.localeCompare(b.title, "pt-BR");
+
+export const filhosDe = <T extends Ordenavel & { grupo: string; parent_id: number | null }>(
+    nos: T[],
+    grupo: string,
+    paiId: number | null
+): T[] => nos.filter((n) => n.grupo === grupo && n.parent_id === paiId).sort(porOrdem);
+
+/** O nó e seus ancestrais, da raiz até ele. */
+export function caminho<T extends { id: number; parent_id: number | null }>(no: T, nos: T[]): T[] {
+    const lista = [no];
+    for (let pai = nos.find((n) => n.id === no.parent_id); pai; pai = nos.find((n) => n.id === pai!.parent_id))
+        lista.unshift(pai);
+    return lista;
+}
+
+export const podeTerFilho = (no: NoAdmin, nos: NoAdmin[]) =>
+    caminho(no, nos).length < grupoDe(no.grupo).niveis;
+
+/** Ids que ficam na tela com a busca: quem casa e os ancestrais (para mostrar onde está). */
+export function idsDaBusca(nos: NoAdmin[], busca: string): Set<number> | null {
+    const termo = semAcento(busca.trim());
+    if (!termo) return null;
+    const ids = new Set<number>();
+    nos.filter((n) => semAcento(n.title).includes(termo)).forEach((n) => caminho(n, nos).forEach((c) => ids.add(c.id)));
+    return ids;
+}
+
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** "2019", "2019 a 2022", "até 2017", "2018 em diante" -> extremos do ano (null se não entendeu). */
+export function anoDoTexto(texto: string): { ano_inicio?: number; ano_fim?: number } | null {
+    const anos = (texto.match(/\d{4}/g) ?? []).map(Number);
+    if (!anos.length || anos.length > 2) return null;
+    if (anos.length === 2) return { ano_inicio: Math.min(...anos), ano_fim: Math.max(...anos) };
+    if (/at[eé]/i.test(texto)) return { ano_fim: anos[0] };
+    if (/diante|acima|\+/i.test(texto)) return { ano_inicio: anos[0] };
+    return { ano_inicio: anos[0], ano_fim: anos[0] };
 }
 
 /**
@@ -64,6 +105,7 @@ type Mudanca = Partial<{
     hex: string;
     ano_inicio: number | null;
     ano_fim: number | null;
+    foto_id: number | null;
 }>;
 
 /** Corpo do PUT: título/situação/ordem + extremos do ano e a cor, que o PUT reescreve (omitir limpa). */
@@ -84,17 +126,15 @@ export function corpoDoPut(no: NoAdmin, mudanca: Mudanca = {}) {
     );
 }
 
-/** Corpo do POST. `pai` só para modelo (a marca). */
+/** Corpo do POST. `pai`: subtipo (tipo) ou modelo (moto). */
 export function corpoDoPost(
     grupo: string,
-    form: { title: string; hex?: string; ano_inicio?: string; ano_fim?: string },
-    pai?: NoAdmin
+    form: { title: string; hex?: string; ano_inicio?: string | number; ano_fim?: string | number },
+    pai?: Pick<NoAdmin, "id"> | null
 ) {
     const corpo: Record<string, unknown> = { grupo, title: form.title.trim(), status_id: 1 };
-    if (grupo === "moto") {
-        corpo.papel = pai ? "modelo" : "marca";
-        if (pai) corpo.parent_id = pai.id;
-    }
+    if (grupo === "moto") corpo.papel = pai ? "modelo" : "marca";
+    if (pai) corpo.parent_id = pai.id;
     if (grupo === "cor" && form.hex) corpo.hex = form.hex;
     if (grupo === "ano") {
         if (form.ano_inicio) corpo.ano_inicio = Number(form.ano_inicio);
@@ -130,3 +170,10 @@ export const vincularSegmento = (segmentoId: number, noId: number) =>
     api.post(`segmentos/${segmentoId}/categorias`, { categoria_id: noId });
 export const desvincularSegmento = (segmentoId: number, noId: number) =>
     api.delete(`segmentos/${segmentoId}/categorias/${noId}`);
+/** Produtos do nó na visão do admin (inclui inativos e escondidos). */
+export const lerProdutosDoNo = async (id: number, limite = 50) =>
+    (
+        await api.get("produtos/table", {
+            params: { offset: 0, limit: limite, orderColumn: "title", orderDir: "asc", categoria_no: id },
+        })
+    ).data as { records: any[]; total_items: number };

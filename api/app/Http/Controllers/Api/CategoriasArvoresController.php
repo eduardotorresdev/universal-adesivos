@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Categoria;
 use App\Models\Filtro;
 use App\Models\FiltroOpcao;
+use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
 use Illuminate\Http\Request;
@@ -62,14 +63,17 @@ class CategoriasArvoresController extends Controller
         return response()->json(['data' => $this->arvore->nosParaAdmin($request->input('grupo'))]);
     }
 
-    // ------------------------------------------------------------------ CRUD de nós de filtro (admin)
-    // Recurso próprio (`categorias/nos`) em vez de estender `categorias`: aquele só trata tipo, tem foto obrigatória e
-    // regras de 2 níveis. Cada escrita grava o nó E a opção em `filtro_opcoes`, que continua alimentando o app vc <= 14.
+    // ------------------------------------------------------------------ CRUD de nós (admin)
+    // Único CRUD de categorias do CMS. Nós de filtro gravam o nó E a opção em `filtro_opcoes` (app vc <= 14);
+    // nós `tipo` são só a linha de `categorias` (até 2 níveis, foto opcional, slug único entre os tipos).
 
-    private const GRUPOS_EDITAVEIS = ['moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
+    private const GRUPOS_EDITAVEIS = ['tipo', 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
 
     public function storeNo(Request $request)
     {
+        if ($request->input('grupo') === Categoria::GRUPO_TIPO) {
+            return $this->storeTipo($request);
+        }
         $d = $request->validate([
             'grupo' => ['required', 'in:'.implode(',', self::GRUPOS_EDITAVEIS)],
             'papel' => ['required_if:grupo,moto', 'nullable', 'in:marca,modelo'],
@@ -112,6 +116,9 @@ class CategoriasArvoresController extends Controller
 
     public function updateNo(Request $request, int $id)
     {
+        if ($tipo = Categoria::find($id)) {
+            return $this->updateTipo($request, $tipo);
+        }
         $no = $this->arvore->noDeFiltro($id);
         abort_if(! $no, 404);
 
@@ -127,7 +134,7 @@ class CategoriasArvoresController extends Controller
 
     public function destroyNo(int $id)
     {
-        $no = $this->arvore->noDeFiltro($id);
+        $no = Categoria::find($id) ?? $this->arvore->noDeFiltro($id);
         abort_if(! $no, 404);
 
         if ($filhos = Categoria::withoutGlobalScope('grupo')->where('parent_id', $id)->count()) {
@@ -136,9 +143,73 @@ class CategoriasArvoresController extends Controller
         if ($trava = $this->arvore->travaDeExclusao($no)) {
             return response()->json(['message' => $trava], 422);
         }
-        $this->arvore->excluirNoDeFiltro($no);
+        $no->grupo === Categoria::GRUPO_TIPO ? $no->delete() : $this->arvore->excluirNoDeFiltro($no);
+        $this->arvore->esquecer();
 
         return response()->json(['message' => 'Registro removido com sucesso']);
+    }
+
+    /** Tipo novo: 1º nível ou filho de um tipo de 1º nível (no máximo 2 níveis, ADR 0021). */
+    private function storeTipo(Request $request)
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            'parent_id' => ['nullable', 'integer'],
+            'foto_id' => ['nullable', 'integer', 'exists:fotos,id'],
+        ]);
+        $pai = null;
+        if (! empty($d['parent_id'])) {
+            $pai = Categoria::find($d['parent_id']);
+            if (! $pai || $pai->parent_id !== null) {
+                throw ValidationException::withMessages(['parent_id' => 'O tipo pai precisa ser de 1º nível (no máximo 2 níveis).']);
+            }
+        }
+        $slug = Str::slug($d['title']);
+        if ($slug === '') {
+            throw ValidationException::withMessages(['title' => 'O título não gera um endereço válido.']);
+        }
+        // O site resolve /categorias/{slug} sem pai: o slug é único entre todos os tipos.
+        if (Categoria::where('slug', $slug)->exists()) {
+            throw ValidationException::withMessages(['title' => 'Já existe um tipo com este nome (o endereço seria o mesmo).']);
+        }
+        $no = Categoria::create([
+            'title' => $d['title'], 'slug' => $slug, 'status_id' => $d['status_id'], 'parent_id' => $pai?->id,
+            'ordem' => $d['ordem'] ?? ((int) Categoria::where('parent_id', $pai?->id)->max('ordem') + 1),
+        ]);
+        $this->salvarFoto($no, $d['foto_id'] ?? null);
+        $this->arvore->esquecer();
+
+        return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no->fresh())]);
+    }
+
+    /** Título, situação, ordem e foto. Slug e pai não mudam (o site e o onboarding apontam para o slug). */
+    private function updateTipo(Request $request, Categoria $no)
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'status_id' => ['required', 'in:1,2'],
+            'ordem' => ['nullable', 'integer', 'min:0'],
+            'foto_id' => ['nullable', 'integer', 'exists:fotos,id'],
+        ]);
+        $repetido = Categoria::where('title', $d['title'])->where('id', '!=', $no->id)
+            ->where(fn ($q) => $no->parent_id ? $q->where('parent_id', $no->parent_id) : $q->whereNull('parent_id'))->exists();
+        if ($repetido) {
+            throw ValidationException::withMessages(['title' => 'Já existe um tipo com este nome neste nível.']);
+        }
+        $no->update(array_filter($d, fn ($v, $k) => $k !== 'foto_id' && $v !== null, ARRAY_FILTER_USE_BOTH));
+        $this->salvarFoto($no, $d['foto_id'] ?? null);
+        $this->arvore->esquecer();
+
+        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($no->fresh())]);
+    }
+
+    private function salvarFoto(Categoria $no, ?int $fotoId): void
+    {
+        if ($fotoId && ($foto = Foto::find($fotoId))) {
+            $no->Foto()->save($foto);
+        }
     }
 
     /** hex (cor) e ano_inicio/ano_fim (ano). `$grupo` null = lê do request (criação). */

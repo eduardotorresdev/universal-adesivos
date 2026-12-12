@@ -543,13 +543,13 @@ it('CRUD de nós: moto nova (marca + modelo) grava o nó e o filtro legado e apa
     expect(idsDoFiltro(['filtros' => ['modelo_moto' => ['gsx-150']]]))->toBe([$p->id]);
 });
 
-it('CRUD de nós: validações (papel, pai, slug único, ano, hex, grupo tipo)', function () {
+it('CRUD de nós: validações (papel, pai, slug único, ano, hex)', function () {
     actingAsAdmin();
     montarDePara();
     $honda = Categoria::withoutGlobalScope('grupo')->where('grupo', 'moto')->where('slug', 'honda')->firstOrFail();
     $novo = fn (array $d) => $this->postJson('/api/categorias/nos', $d + ['status_id' => 1]);
 
-    $novo(['grupo' => 'tipo', 'title' => 'X'])->assertUnprocessable()->assertJsonValidationErrors(['grupo']);
+    $novo(['grupo' => 'pneu', 'title' => 'X'])->assertUnprocessable()->assertJsonValidationErrors(['grupo']);
     $novo(['grupo' => 'moto', 'title' => 'X'])->assertUnprocessable()->assertJsonValidationErrors(['papel']);
     $novo(['grupo' => 'moto', 'papel' => 'modelo', 'title' => 'Sem pai'])->assertUnprocessable()
         ->assertJsonPath('errors.parent_id.0', 'Todo modelo precisa de uma marca (parent_id de uma marca existente).');
@@ -593,9 +593,35 @@ it('CRUD de nós: editar, desativar e apagar (422 com filhos e com N produtos; s
     $this->postJson('/api/categorias/nos', ['grupo' => 'moto', 'papel' => 'marca', 'title' => 'Kawasaki', 'status_id' => 1])->assertUnprocessable()
         ->assertJsonPath('errors.title.0', 'Este endereço já foi usado por um item apagado ou desativado; escolha outro nome.');
 
-    // id de tipo ou inexistente: 404 neste recurso (tipos seguem em /api/categorias)
-    $this->putJson('/api/categorias/nos/'.$f['pais']['Capas']->id, ['title' => 'X', 'status_id' => 1])->assertNotFound();
+    $this->putJson('/api/categorias/nos/99999', ['title' => 'X', 'status_id' => 1])->assertNotFound();
     $this->deleteJson('/api/categorias/nos/99999')->assertNotFound();
+});
+
+it('CRUD de nós: tipo (criar 1º e 2º nível, limite de 2 níveis, slug único, editar, apagar com trava)', function () {
+    actingAsAdmin();
+    $f = montarDePara();
+    $novo = fn (array $d) => $this->postJson('/api/categorias/nos', $d + ['grupo' => 'tipo', 'status_id' => 1]);
+
+    $pai = $novo(['title' => 'Retrovisores'])->assertOk()->assertJsonPath('data.grupo', 'tipo')->assertJsonPath('data.slug', 'retrovisores')->json('data');
+    $filho = $novo(['title' => 'Retrovisor esportivo', 'parent_id' => $pai['id']])->assertOk()->assertJsonPath('data.parent_id', $pai['id'])->json('data');
+    $novo(['title' => 'Neto', 'parent_id' => $filho['id']])->assertUnprocessable()
+        ->assertJsonPath('errors.parent_id.0', 'O tipo pai precisa ser de 1º nível (no máximo 2 níveis).');
+    $novo(['title' => 'RETROVISORES'])->assertUnprocessable()->assertJsonValidationErrors(['title']);
+    // o tipo novo aparece para os leitores legados (escopo `tipo`)
+    expect(Categoria::find($pai['id']))->not->toBeNull();
+
+    $this->putJson("/api/categorias/nos/{$filho['id']}", ['title' => 'Esportivo', 'status_id' => 2])->assertOk()
+        ->assertJsonPath('data.title', 'Esportivo')->assertJsonPath('data.slug', 'retrovisor-esportivo')->assertJsonPath('data.status_id', 2);
+
+    $this->deleteJson("/api/categorias/nos/{$pai['id']}")->assertUnprocessable()->assertJsonPath('message', 'Este item tem 1 item filho. Apague os filhos antes.');
+    $p = $f['produtos']['Gravata universal'];
+    $this->putJson("/api/produtos/{$p->id}/categorias", ['categoria_ids' => [$filho['id']]])->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$filho['id']}")->assertUnprocessable()
+        ->assertJsonPath('message', 'Esta categoria tem 1 produto. Mova o produto para outra categoria antes de apagá-la.');
+    $this->putJson("/api/produtos/{$p->id}/categorias", ['categoria_ids' => []])->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$filho['id']}")->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$pai['id']}")->assertOk();
+    expect(Categoria::find($pai['id']))->toBeNull();
 });
 
 it('rollback (e o dry-run dele) lista os produtos que ganharam segmento herdado depois da migração', function () {
