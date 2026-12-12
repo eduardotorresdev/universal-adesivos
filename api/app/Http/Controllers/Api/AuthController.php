@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\RecuperarSenha;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AuthRecoverRequest;
 use App\Http\Requests\AuthUpdateRequest;
 use App\Http\Requests\Cms\AuthRequest;
-use App\Mail\EsqueciSenha;
 use App\Models\Usuario;
 use App\Models\UsuarioToken;
 use Carbon\Carbon;
@@ -14,7 +14,6 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -23,7 +22,7 @@ class AuthController extends Controller
 
     const REFRESH_TOKEN_TTL = 168; // horas - 168 = 1 SEMANA
 
-    const MENSAGEM_RECUPERACAO = 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha';
+    const MENSAGEM_RECUPERACAO = RecuperarSenha::MENSAGEM;
 
     public function login(AuthRequest $request)
     {
@@ -111,35 +110,11 @@ class AuthController extends Controller
         }
     }
 
-    public function recuperarSenha(AuthRecoverRequest $request)
+    public function recuperarSenha(AuthRecoverRequest $request, RecuperarSenha $recuperarSenha)
     {
-        $dados = $request->validated();
-
-        $usuario = Usuario::where('email', $dados['email'])
-            ->where('tipo_id', 1)
-            ->first();
+        $recuperarSenha->executar($request->validated()['email'], Usuario::TIPO_ADMIN, 'admin');
 
         // Mesma resposta exista ou não a conta (#160).
-        if (! $usuario) {
-            return response()->json(['message' => self::MENSAGEM_RECUPERACAO]);
-        }
-
-        $usuarioToken = UsuarioToken::where('usuario_id', $usuario->id)
-            ->orderBy('created_at', 'desc')
-            ->first();
-
-        if (! $usuarioToken || ! $usuarioToken->is_valid) {
-            $usuarioToken = UsuarioToken::create([
-                'status_id' => 1,
-                'tipo' => 'recover',
-                'token' => md5(Hash::make($dados['email'].date('hmYHis'))),
-                'data_validade' => Carbon::now()->addHours(3),
-                'usuario_id' => $usuario->id,
-            ]);
-        }
-
-        Mail::to($usuario)->send(new EsqueciSenha($usuarioToken->token, 'admin'));
-
         return response()->json(['message' => self::MENSAGEM_RECUPERACAO]);
     }
 

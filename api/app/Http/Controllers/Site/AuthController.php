@@ -3,22 +3,19 @@
 namespace App\Http\Controllers\Site;
 
 use App\Actions\Feedback;
+use App\Actions\RecuperarSenha;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AuthRecoverRequest;
 use App\Http\Requests\AuthUpdateRequest;
 use App\Http\Requests\Site\LoginRequest;
-use App\Mail\EsqueciSenha;
 use App\Models\Usuario;
 use App\Models\UsuarioToken;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 class AuthController extends Controller
 {
-    const MENSAGEM_RECUPERACAO = 'Se houver uma conta com este e-mail, enviamos um link para redefinir a senha';
+    const MENSAGEM_RECUPERACAO = RecuperarSenha::MENSAGEM;
 
     public function index()
     {
@@ -132,36 +129,12 @@ class AuthController extends Controller
         return view('site.esqueci-senha');
     }
 
-    public function recuperarConta(AuthRecoverRequest $request)
+    public function recuperarConta(AuthRecoverRequest $request, RecuperarSenha $recuperarSenha)
     {
-        $dados = $request->validated();
-
-        $usuario = Usuario::where('email', $dados['email'])
-            ->where('tipo_id', 2)
-            ->first();
+        $recuperarSenha->executar($request->validated()['email'], Usuario::TIPO_CLIENTE);
 
         // Mesma resposta exista ou não a conta (#160).
         Feedback::create(self::MENSAGEM_RECUPERACAO);
-
-        if (! $usuario) {
-            return redirect()->route('login');
-        }
-
-        $usuarioToken = UsuarioToken::where('usuario_id', $usuario->id)
-            ->orderBy('created_at', 'desc')
-            ->first();
-
-        if (! $usuarioToken || ! $usuarioToken->is_valid) {
-            $usuarioToken = UsuarioToken::create([
-                'status_id' => 1,
-                'tipo' => 'recover',
-                'token' => md5(Hash::make($dados['email'].date('hmYHis'))),
-                'data_validade' => Carbon::now()->addHours(3),
-                'usuario_id' => $usuario->id,
-            ]);
-        }
-
-        Mail::to($usuario)->send(new EsqueciSenha($usuarioToken->token));
 
         return redirect()->route('login');
     }
