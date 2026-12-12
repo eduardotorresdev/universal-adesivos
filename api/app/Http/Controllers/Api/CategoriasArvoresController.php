@@ -13,9 +13,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Recursos aditivos da árvore (ADR 0022, fase 3a). O contrato legado (`/api/categorias`, `/api/filtros`) não muda. */
+/** Categorias = nós da árvore (ADR 0022). Único CRUD de categorias; o público legado (`/api/categorias`, `/api/filtros`) sai na PR do app novo. */
 class CategoriasArvoresController extends Controller
 {
+    // Permissões do menu Categorias do CMS (PermissoesAction lê estes metadados; eram do CategoriasController).
+    public $name = 'categorias';
+
+    public $label = 'Categorias';
+
+    public $permissions = ['create', 'edit', 'delete', 'list', 'view'];
+
     public function __construct(private CategoriaArvoreService $arvore)
     {
     }

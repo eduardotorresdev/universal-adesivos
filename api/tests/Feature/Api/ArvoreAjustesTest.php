@@ -14,12 +14,12 @@ it('DELETE: subcategoria tratada pela migração (metadata ou vínculo legado) n
     $this->artisan('catalogo:migrar-arvore --force')->assertSuccessful();
     $this->artisan('catalogo:migrar-arvore --finalizar --force')->assertSuccessful();
 
-    $this->deleteJson("/api/categorias/{$sub->id}")->assertUnprocessable()
+    $this->deleteJson("/api/categorias/nos/{$sub->id}")->assertUnprocessable()
         ->assertJsonPath('message', 'Esta subcategoria foi tratada pela migração da árvore e guarda a origem dos produtos (rollback): não pode ser apagada.');
     // só o vínculo legado (sem a marca no metadata) também trava
     DB::table('categorias')->where('id', $vazia->id)->update(['metadata' => null]);
     expect(DB::table('categoria_produto')->where('categoria_id', $vazia->id)->where('origem', 'legado')->exists())->toBeTrue();
-    $this->deleteJson("/api/categorias/{$vazia->id}")->assertUnprocessable();
+    $this->deleteJson("/api/categorias/nos/{$vazia->id}")->assertUnprocessable();
     expect(Categoria::find($sub->id))->not->toBeNull();
 });
 

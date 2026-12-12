@@ -467,15 +467,15 @@ it('DELETE de categoria com produtos ligados responde 422 com N e não apaga; se
     $q = createCatalogProduto('Capa Fan', [], createTipo('rodas'));
     DB::table('categoria_produto')->insert(['categoria_id' => $tipo->id, 'produto_id' => $q->id, 'origem' => 'manual', 'created_at' => now(), 'updated_at' => now()]);
 
-    $this->deleteJson("/api/categorias/{$tipo->id}")->assertUnprocessable()
+    $this->deleteJson("/api/categorias/nos/{$tipo->id}")->assertUnprocessable()
         ->assertJsonPath('message', 'Esta categoria tem 2 produtos. Mova os produtos para outra categoria antes de apagá-la.');
     expect(Categoria::find($tipo->id))->not->toBeNull()->and(Produto::vivo()->find($p->id))->not->toBeNull();
 
     // categoria sem produto apaga; produto apagado não conta
-    $this->deleteJson("/api/categorias/{$extra->id}")->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$extra->id}")->assertOk();
     $q->delete();
     $p->delete();
-    $this->deleteJson("/api/categorias/{$tipo->id}")->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$tipo->id}")->assertOk();
 });
 
 it('POST /api/produtos devolve o id (aditivo) e o produto novo já aceita vínculo de nós', function () {

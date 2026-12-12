@@ -9,6 +9,7 @@ use App\Models\BrindeResgate;
 use App\Models\Produto;
 use App\Models\Usuario;
 use App\Services\Catalogo\LiveProdutoLookup;
+use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Support\Collection;
  */
 class BrindeResolver
 {
-    public function __construct(private LiveProdutoLookup $liveProdutoLookup)
+    public function __construct(private LiveProdutoLookup $liveProdutoLookup, private CategoriaArvoreService $arvore)
     {
     }
 
@@ -106,10 +107,13 @@ class BrindeResolver
         };
     }
 
+    /** A categoria da regra vale para a subárvore: conta a linha cujo tipo principal está nela (ADR 0022). */
     private function somaCategoria(Collection $linhas, ?int $categoriaId): float
     {
+        $nos = $this->arvore->nosDoTipoPrincipal($linhas->map(fn (array $linha) => $linha['produto']->id)->unique()->values()->all());
+
         return round((float) $linhas
-            ->filter(fn (array $linha) => $linha['categoria_id'] === $categoriaId)
+            ->filter(fn (array $linha) => in_array($categoriaId, $nos[$linha['produto']->id] ?? [], true))
             ->sum(fn (array $linha) => $linha['price'] * $linha['quantidade']), 2);
     }
 

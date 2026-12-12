@@ -52,53 +52,48 @@ it('GET /api/categorias (vitrine) não lista nó de outro grupo', function () {
     expect(collect($this->getJson('/api/categorias')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['capas']);
 });
 
-it('CategoriasController index (selects do CMS) e table não listam nó de outro grupo', function () {
+it('categorias/nos?grupo=tipo (selects do CMS) não lista nó de outro grupo', function () {
     actingAsAdmin();
     createTipo('capas');
     noDeGrupo('cor', 'vermelho');
 
-    expect(collect($this->getJson('/api/categorias/cadastros')->assertOk()->json())->pluck('slug')->all())->toBe(['capas']);
-    expect(collect($this->getJson('/api/categorias/table')->assertOk()->json('records'))->pluck('slug')->all())->toBe(['capas']);
+    expect(collect($this->getJson('/api/categorias/nos?grupo=tipo')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['capas']);
 });
 
-it('CategoriasController store: nó de outro grupo não colide em slug e não pode ser pai', function () {
+it('categorias/nos cria tipo: nó de outro grupo não colide em slug e não pode ser pai', function () {
     actingAsAdmin();
-    $foto = createFoto();
     $cor = noDeGrupo('cor', 'vermelho');
 
-    $this->postJson('/api/categorias', ['title' => 'Vermelho', 'status_id' => 1, 'foto_id' => $foto->id])->assertOk();
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Vermelho', 'status_id' => 1])->assertOk();
     expect(Categoria::where('slug', 'vermelho')->sole()->grupo)->toBe('tipo');
 
-    $this->postJson('/api/categorias', ['title' => 'Filha', 'status_id' => 1, 'foto_id' => $foto->id, 'parent_id' => $cor->id])
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Filha', 'status_id' => 1, 'parent_id' => $cor->id])
         ->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
 });
 
-it('CategoriasController destroy: filho de outro grupo bloqueia e nó de outro grupo não é apagável por aqui', function () {
+it('categorias/nos apaga tipo: filho de outro grupo bloqueia', function () {
     actingAsAdmin();
     $tipo = createTipo('capas');
-    $moto = noDeGrupo('moto', 'honda', $tipo->id);
+    noDeGrupo('moto', 'honda', $tipo->id);
 
-    $this->deleteJson("/api/categorias/{$tipo->id}")->assertUnprocessable();
-    $this->deleteJson("/api/categorias/{$moto->id}")->assertNotFound();
+    $this->deleteJson("/api/categorias/nos/{$tipo->id}")->assertUnprocessable();
     expect(Categoria::withoutGlobalScope('grupo')->count())->toBe(2);
 });
 
-it('CategoriaRequest: título único por pai e slug único entre tipos (o site resolve o slug sem pai)', function () {
+it('categorias/nos: slug único entre tipos (o site resolve o slug sem pai) e título único por nível', function () {
     actingAsAdmin();
-    $foto = createFoto();
     noDeGrupo('cor', 'vermelho', null, ['title' => 'Vermelho']);
     $a = createTipo('a', 'A');
     $b = createTipo('b', 'B');
-    createTipo('biz-a', 'Biz', $a);
-
-    $payload = fn ($pai) => ['title' => 'Biz', 'status_id' => 1, 'foto_id' => $foto->id, 'parent_id' => $pai];
-    $this->postJson('/api/categorias', $payload($a->id))->assertUnprocessable()->assertJsonValidationErrors(['title']);
-    // Slug diferente ("biz-b"): título repetido sob outro pai passa na regra do request.
-    $this->postJson('/api/categorias', ['title' => 'Biz B', 'status_id' => 1, 'foto_id' => $foto->id, 'parent_id' => $b->id])->assertOk();
-    // Mesmo título e slug "biz" (já existente sob A) sob outro pai: o slug barra, mesmo com pais diferentes.
     createTipo('biz', 'Biz', $a);
-    $this->postJson('/api/categorias', $payload($b->id))->assertUnprocessable()->assertJsonValidationErrors(['title']);
-    $this->postJson('/api/categorias', ['title' => 'Vermelho', 'status_id' => 1, 'foto_id' => $foto->id])->assertOk();
+
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Biz', 'status_id' => 1, 'parent_id' => $b->id])
+        ->assertUnprocessable()->assertJsonValidationErrors(['title']);
+    $bizB = $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Biz B', 'status_id' => 1, 'parent_id' => $b->id])->assertOk()->json('data.id');
+    $this->putJson("/api/categorias/nos/{$bizB}", ['title' => 'Biz', 'status_id' => 1])->assertOk();
+    $outra = $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Outra', 'status_id' => 1, 'parent_id' => $b->id])->json('data.id');
+    $this->putJson("/api/categorias/nos/{$outra}", ['title' => 'Biz', 'status_id' => 1])->assertUnprocessable()->assertJsonValidationErrors(['title']);
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Vermelho', 'status_id' => 1])->assertOk();
 });
 
 it('CategoriaService::tipos e idsDosTipos ignoram nó de outro grupo', function () {

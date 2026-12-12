@@ -12,7 +12,6 @@ use App\Http\Controllers\Api\CarrinhoItensController;
 use App\Http\Controllers\Api\CarrinhoRecomendacoesController;
 use App\Http\Controllers\Api\CarrinhosController;
 use App\Http\Controllers\Api\CategoriasArvoresController;
-use App\Http\Controllers\Api\CategoriasController;
 use App\Http\Controllers\Api\CepController;
 use App\Http\Controllers\Api\CidadesController;
 use App\Http\Controllers\Api\ClientePedidosController;
@@ -148,12 +147,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('categorias/nos', [CategoriasArvoresController::class, 'storeNo']);
         Route::put('categorias/nos/{id}', [CategoriasArvoresController::class, 'updateNo'])->whereNumber('id');
         Route::delete('categorias/nos/{id}', [CategoriasArvoresController::class, 'destroyNo'])->whereNumber('id');
-        Route::get('categorias/table', [CategoriasController::class, 'table']);
-        Route::get('categorias/cadastros', [CategoriasController::class, 'index']);
-        Route::put('categorias/{id}', [CategoriasController::class, 'update']);
-        Route::get('categorias/{id}', [CategoriasController::class, 'show']);
-        Route::post('categorias', [CategoriasController::class, 'store']);
-        Route::delete('categorias/{id}', [CategoriasController::class, 'destroy']);
 
         Route::get('clientes/table', [ClientesController::class, 'table']);
         Route::get('clientes/{id}', [ClientesController::class, 'show']);

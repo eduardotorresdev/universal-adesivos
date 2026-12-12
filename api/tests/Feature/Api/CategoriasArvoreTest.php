@@ -17,9 +17,8 @@ function tiposDoFiltro(): array
 it('Faixa adesiva criada pelo CMS vira botão da barra e filtra seus produtos, sem deploy', function () {
     actingAsAdmin();
     seedCatalogStatus();
-    $foto = createFoto();
 
-    $this->postJson('/api/categorias', ['title' => 'Faixa adesiva', 'status_id' => 1, 'foto_id' => $foto->id])->assertOk();
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Faixa adesiva', 'status_id' => 1, 'foto_id' => createFoto()->id])->assertOk();
     $faixa = Categoria::where('slug', 'faixa-adesiva')->sole();
     $produto = createCatalogProduto('Faixa refletiva', [], $faixa);
     createCatalogProduto('Outro adesivo');
@@ -103,27 +102,22 @@ it('aceita como interesse qualquer categoria de 1º nível e recusa filhas', fun
         ->assertUnprocessable()->assertJsonValidationErrors(['interesses.0']);
 });
 
-it('valida a árvore no CMS: 2 níveis, sem ciclo e sem pai em quem tem filhas', function () {
+it('valida a árvore no CMS: no máximo 2 níveis; pai e slug não mudam na edição', function () {
     actingAsAdmin();
-    $foto = createFoto();
-    $payload = fn (array $extra) => array_merge(['status_id' => 1, 'foto_id' => $foto->id], $extra);
+    $payload = fn (array $extra) => array_merge(['grupo' => 'tipo', 'status_id' => 1], $extra);
 
     $raiz = createTipo('raiz');
     $filha = createTipo('filha', 'Filha', $raiz);
     $outra = createTipo('outra');
 
-    $this->postJson('/api/categorias', $payload(['title' => 'Nova', 'parent_id' => $raiz->id, 'ordem' => 3]))->assertOk();
+    $this->postJson('/api/categorias/nos', $payload(['title' => 'Nova', 'parent_id' => $raiz->id, 'ordem' => 3]))->assertOk();
     expect(Categoria::where('slug', 'nova')->sole()->only(['parent_id', 'ordem']))->toBe(['parent_id' => $raiz->id, 'ordem' => 3]);
 
     // neto
-    $this->postJson('/api/categorias', $payload(['title' => 'Neto', 'parent_id' => $filha->id]))->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
-    // ciclo: a própria categoria
-    $this->putJson("/api/categorias/{$raiz->id}", $payload(['title' => 'Raiz', 'parent_id' => $raiz->id]))->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
-    // quem tem filhas não ganha pai
-    $this->putJson("/api/categorias/{$raiz->id}", $payload(['title' => 'Raiz', 'parent_id' => $outra->id]))->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
-    // folha pode trocar de pai
-    $this->putJson("/api/categorias/{$filha->id}", $payload(['title' => 'Filha', 'parent_id' => $outra->id]))->assertOk();
-    expect($filha->fresh()->parent_id)->toBe($outra->id);
+    $this->postJson('/api/categorias/nos', $payload(['title' => 'Neto', 'parent_id' => $filha->id]))->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
+    // a edição ignora parent_id (mover nó não é suportado pelo CMS)
+    $this->putJson("/api/categorias/nos/{$filha->id}", ['title' => 'Filha', 'status_id' => 1, 'parent_id' => $outra->id])->assertOk();
+    expect($filha->fresh()->parent_id)->toBe($raiz->id);
 });
 
 it('migration de dados: tipos viram categorias de 1º nível, as de hoje viram filhas e o relatório lista as mudanças', function () {
@@ -195,7 +189,7 @@ it('renomear a categoria no CMS não muda o slug (interesses e links do site dep
     actingAsAdmin();
     $manetes = createTipo('manetes', 'MANETES');
 
-    $this->putJson("/api/categorias/{$manetes->id}", ['title' => 'Manetes', 'status_id' => 1, 'foto_id' => createFoto()->id])->assertOk();
+    $this->putJson("/api/categorias/nos/{$manetes->id}", ['title' => 'Manetes', 'status_id' => 1, 'foto_id' => createFoto()->id])->assertOk();
 
     expect($manetes->fresh()->only(['title', 'slug']))->toBe(['title' => 'Manetes', 'slug' => 'manetes']);
 });
@@ -205,11 +199,11 @@ it('não apaga categoria que tem filhas (422), mas apaga a folha', function () {
     $pai = createTipo('pai');
     $filha = createTipo('filha', 'Filha', $pai);
 
-    $this->deleteJson("/api/categorias/{$pai->id}")->assertUnprocessable()->assertJsonPath('message', fn ($m) => str_contains($m, 'filhas'));
+    $this->deleteJson("/api/categorias/nos/{$pai->id}")->assertUnprocessable()->assertJsonPath('message', fn ($m) => str_contains($m, 'filho'));
     expect($pai->fresh())->not->toBeNull();
 
-    $this->deleteJson("/api/categorias/{$filha->id}")->assertOk();
-    $this->deleteJson("/api/categorias/{$pai->id}")->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$filha->id}")->assertOk();
+    $this->deleteJson("/api/categorias/nos/{$pai->id}")->assertOk();
 });
 
 it('tipo com slug duplicado entre categorias de 1º nível ainda filtra (soma as duas)', function () {

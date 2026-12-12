@@ -300,6 +300,27 @@ class CategoriaArvoreService
     }
 
     /**
+     * Nós do TIPO PRINCIPAL de cada produto, com ancestrais: brinde e recomendação por categoria (ADR 0022, Dúvida 6)
+     * valem para a subárvore do nó. Inclui a subcategoria de origem (`legado`) para a regra que aponta para ela
+     * continuar valendo depois do `--finalizar`.
+     *
+     * @param  int[]  $produtoIds
+     * @return array<int, int[]> produto_id => ids
+     */
+    public function nosDoTipoPrincipal(array $produtoIds): array
+    {
+        $principal = Produto::withTrashed()->whereIn('id', $produtoIds)->pluck('categoria_id', 'id');
+        $legado = DB::table('categoria_produto')->whereIn('produto_id', $produtoIds)->where('origem', 'legado')->get()->groupBy('produto_id');
+        $out = [];
+        foreach ($produtoIds as $pid) {
+            $ids = $legado->get($pid, collect())->pluck('categoria_id')->push($principal->get($pid))->filter()->all();
+            $out[$pid] = $this->comAncestrais($ids);
+        }
+
+        return $out;
+    }
+
+    /**
      * Define os nós do produto (além do tipo principal). Grava `categoria_produto` e também os filtros legados
      * dos nós com `legado_ref` (e seus pais), para o contrato do app antigo seguir correto.
      *
@@ -439,6 +460,24 @@ class CategoriaArvoreService
             DB::table('produto_segmento')->where('segmento_id', $segmento->id)->where('origem', 'categoria')
                 ->whereIn('produto_id', $this->produtoIdsDoNo($noId)->diff($cobertos)->values())->delete();
         });
+    }
+
+    // ------------------------------------------------------------------ site (Blade)
+
+    /** Menu do site: tipos ativos que não só agrupam filhas (ADR 0020). Lista tipo vazio, como sempre (R5 não vale no site). */
+    public function menuDoSite(): Collection
+    {
+        return Categoria::ativo()->vitrine()->orderBy('title', 'asc')->get();
+    }
+
+    /** Carrossel do site: migrada, o tipo de 1º nível (marca/modelo vêm da árvore); antes, só as folhas. Com o gate 0015. */
+    public function vitrineDoSite(?Usuario $cliente): Collection
+    {
+        return Categoria::with(['Produto' => fn ($q) => $q->has('Fotos'), 'Produto.Fotos'])
+            ->ativo()
+            ->when($this->estado(self::ESTADO_MIGRADA), fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->vitrine())
+            ->visivelPara($cliente)
+            ->get();
     }
 
     // ------------------------------------------------------------------ navegação Tipo > Marca > Modelo

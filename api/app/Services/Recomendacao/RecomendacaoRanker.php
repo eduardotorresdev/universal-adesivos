@@ -8,6 +8,7 @@ use App\Models\Produto;
 use App\Models\Recomendacao;
 use App\Models\Usuario;
 use App\Services\Catalogo\LiveProdutoLookup;
+use App\Services\CategoriaArvoreService;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 class RecomendacaoRanker
 {
-    public function __construct(private LiveProdutoLookup $liveProdutoLookup)
+    public function __construct(private LiveProdutoLookup $liveProdutoLookup, private CategoriaArvoreService $arvore)
     {
     }
 
@@ -43,11 +44,14 @@ class RecomendacaoRanker
             ->values()
             ->all();
 
+        // Gatilho por categoria vale para a subárvore do nó (tipo principal + ancestrais, ADR 0022).
+        $cartNoIds = collect($this->arvore->nosDoTipoPrincipal($produtosCarrinho->pluck('id')->all()))->flatten()->unique()->values()->all();
+
         $disparo = $regrasAtivas
             ->filter(fn (Recomendacao $regra) => match ($regra->gatilho_tipo) {
                 GatilhoRecomendacao::Global => true,
                 GatilhoRecomendacao::Produto => in_array($regra->gatilho_produto_id, $cartProdutoIds, true),
-                GatilhoRecomendacao::Categoria => in_array($regra->gatilho_categoria_id, $cartCategoriaIds, true),
+                GatilhoRecomendacao::Categoria => in_array($regra->gatilho_categoria_id, $cartNoIds, true),
             })
             ->values();
 
