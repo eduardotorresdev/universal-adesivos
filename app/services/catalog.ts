@@ -3,7 +3,6 @@ import { ApiCollectionResponse, ApiPaginatedResponse, ApiResourceResponse } from
 import {
   Banner,
   ArvoreTipo,
-  Categoria,
   FiltroCatalogo,
   FiltrosPreview,
   FiltrosPreviewParams,
@@ -17,23 +16,13 @@ export async function getBanners() {
   return response.data.data;
 }
 
-export async function getCategorias() {
-  const response = await api.get<Categoria[] | ApiCollectionResponse<Categoria>>('/api/categorias');
-
-  if (Array.isArray(response.data)) {
-    return response.data;
-  }
-
-  return response.data.data;
-}
-
 export async function getFiltros() {
-  const response = await api.get<ApiCollectionResponse<FiltroCatalogo>>('/api/filtros');
+  const response = await api.get<ApiCollectionResponse<FiltroCatalogo>>('/api/categorias/facetas');
   return response.data.data;
 }
 
 export async function getFiltrosPreview(params?: FiltrosPreviewParams) {
-  const response = await api.get<ApiResourceResponse<FiltrosPreview>>('/api/filtros/previews', {
+  const response = await api.get<ApiResourceResponse<FiltrosPreview>>('/api/categorias/contagens', {
     params: {
       categoria_id: params?.categoriaId,
       categoria_slug: params?.categoriaSlug,
@@ -70,7 +59,7 @@ export async function getProduto(id: number) {
   return response.data.data;
 }
 
-/** Árvore do cliente. Servidor sem a Fase 3a (404/erro/formato inesperado) → `null`: o app volta ao catálogo por filtros. */
+/** Árvore do cliente. Erro ou formato inesperado → `null`: o app volta ao catálogo por filtros. */
 export async function getArvores(): Promise<ArvoreTipo[] | null> {
   try {
     const response = await api.get<ApiCollectionResponse<ArvoreTipo>>('/api/categorias/arvores');
