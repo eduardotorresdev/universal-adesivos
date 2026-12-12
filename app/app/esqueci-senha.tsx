@@ -61,8 +61,11 @@ export default function EsqueciSenhaScreen() {
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
+                autoComplete="email"
+                textContentType="emailAddress"
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="send"
                 onSubmitEditing={enviar}
               />
             </FormField>
