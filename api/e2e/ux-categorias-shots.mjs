@@ -1,5 +1,5 @@
 // Prints do módulo Categorias e do cadastro de produto ("Onde aparece" em árvore), tirados da app local.
-// Uso: node e2e/ux-categorias-shots.mjs <pasta de saída> [url do painel, padrão http://localhost:8189/admin]
+// Uso: node e2e/ux-categorias-shots.mjs <pasta de saída> [url do painel, padrão http://localhost:8162/admin]
 // Precisa do stack de pé (scripts/setup.sh), do build do CMS (`npx vite build`) e da árvore espelhada
 // (`php artisan catalogo:migrar-arvore --force`). Login: admin@local.test / password (seed).
 // Os prints saem do banco local: com o baseline real, não publique telas com dados de cliente.
@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
-const [saida, base = "http://localhost:8189/admin"] = process.argv.slice(2);
+const [saida, base = "http://localhost:8162/admin"] = process.argv.slice(2);
 if (!saida) {
     console.error("Uso: node e2e/ux-categorias-shots.mjs <pasta de saída> [url do painel]");
     process.exit(1);
@@ -46,28 +46,35 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     const linha = (titulo) => page.locator(".cat__no", { has: page.locator(".cat__nome", { hasText: new RegExp(`^${titulo}`) }) }).first();
     const grupo = (titulo) => page.locator(".cat__grupo-nome", { hasText: titulo });
 
+    // Nomes vêm do banco (seed fictício ou real): tipo com subtipos, marca com modelos e outra marca.
+    const nos = (await api("categorias/nos")).data;
+    const raizCom = (grupo) => nos.filter((n) => n.grupo === grupo && !n.parent_id && n.status_id === 1 && nos.some((f) => f.parent_id === n.id));
+    const tipoPai = raizCom("tipo")[0];
+    const [marca, outraMarca] = raizCom("moto");
+    const modelos = nos.filter((n) => n.parent_id === marca.id);
+
     // ---------------- Categorias
     await page.goto(`${base}/categorias`);
     await page.waitForSelector(".cat__arvore");
     await foto("categorias-1-visao-geral");
 
-    await linha("Protetores").locator(".cat__nome").click();
+    await linha(tipoPai.title).locator(".cat__nome").click();
     await page.waitForSelector(".cat__produtos, .cat__bloco .cat__mudo");
     await page.waitForTimeout(800);
     await foto("categorias-2-tipo-com-produtos");
 
-    await linha("Honda").locator(".cat__seta").click();
-    await linha("Biz").locator(".cat__nome").click();
+    await linha(marca.title).locator(".cat__seta").click();
+    await linha(modelos[0].title).locator(".cat__nome").click();
     await page.waitForTimeout(800);
     await foto("categorias-3-marca-aberta-modelo");
 
-    await linha("Honda").hover();
-    await linha("Honda").locator(".cat__mais").click();
+    await linha(marca.title).hover();
+    await linha(marca.title).locator(".cat__mais").click();
     await page.waitForSelector(".cat__form input[name=title]");
-    await page.fill(".cat__form input[name=title]", "CB 300F");
+    await page.fill(".cat__form input[name=title]", "Modelo novo");
     await foto("categorias-4-novo-modelo");
 
-    await page.fill(".cat__busca", "titan");
+    await page.fill(".cat__busca", modelos[1].title.slice(0, 4));
     await foto("categorias-5-busca");
     await page.fill(".cat__busca", "");
 
@@ -76,26 +83,29 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     await page.waitForTimeout(800);
     await foto("categorias-6-cor");
 
-    // Mover: um modelo sem produtos vai da Honda para a Yamaha (e volta, para não mudar o banco).
-    const nosAntes = (await api("categorias/nos")).data;
-    const honda = nosAntes.find((n) => n.grupo === "moto" && n.title === "Honda");
-    const avulso = nosAntes.find((n) => n.parent_id === honda.id && !n.visibilidade?.produtos);
-    if (avulso) {
-        await page.fill(".cat__busca", avulso.title);
-        await linha(avulso.title).locator(".cat__nome").click();
+    // Mover: escolhe o destino em "Mover para…", confirma, fotografa e devolve ao pai original (o banco não muda).
+    const moverEVoltar = async (no, destino, origem, prefixo) => {
+        await page.fill(".cat__busca", no.title);
+        await linha(no.title).locator(".cat__nome").click();
         await page.waitForSelector(".cat__mover");
-        await foto("categorias-7-mover-opcao");
-        await page.selectOption(".cat__mover", { label: "Yamaha" });
+        await foto(`${prefixo}-a-opcao`);
+        await page.selectOption(".cat__mover", { label: destino });
         await page.waitForSelector(".swal2-popup");
-        await foto("categorias-8-mover-confirmar", { pagina: false });
+        await foto(`${prefixo}-b-confirmar`, { pagina: false });
         await page.click(".swal2-confirm");
         await page.waitForTimeout(1200);
-        await foto("categorias-9-movido");
-        await page.selectOption(".cat__mover", { label: "Honda" });
+        await page.fill(".cat__busca", "");
+        await foto(`${prefixo}-c-movido`);
+        await page.selectOption(".cat__mover", { label: origem });
         await page.click(".swal2-confirm");
         await page.waitForTimeout(1000);
-        await page.fill(".cat__busca", "");
-    }
+    };
+    const subtipo = nos.find((n) => n.parent_id === tipoPai.id);
+    const outroTipo = nos.find((n) => n.grupo === "tipo" && !n.parent_id && n.id !== tipoPai.id && n.status_id === 1);
+    if (subtipo && outroTipo) await moverEVoltar(subtipo, outroTipo.title, tipoPai.title, "categorias-7-mover-tipo");
+    // MOVER_MODELO=1: modelo para a outra marca (depende da API de mover modelo).
+    if (process.env.MOVER_MODELO && outraMarca)
+        await moverEVoltar(modelos[modelos.length - 1], outraMarca.title, marca.title, "categorias-8-mover-modelo");
 
     // ---------------- Produtos
     await page.goto(`${base}/produtos/listagem`);
@@ -109,18 +119,16 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
 
     const chip = (texto, dentro = ".onde") => page.locator(`${dentro} .produtos__chip`, { hasText: new RegExp(`^${texto}`) }).first();
     // Tipo com subtipo abre o 2º nível; marca abre os modelos.
-    const nos = (await api("categorias/nos")).data;
-    const comFilho = nos.find((n) => n.grupo === "tipo" && !n.parent_id && n.status_id === 1 && nos.some((f) => f.parent_id === n.id && f.status_id === 1));
-    if (comFilho) await chip(comFilho.title).click();
-    await chip("Honda").click();
-    await chip("Biz").click();
-    await chip("Titan").click();
+    await chip(tipoPai.title).click();
+    await chip(marca.title).click();
+    await chip(modelos[0].title).click();
+    await chip(modelos[1].title).click();
     await page.locator(".onde__detalhes summary").click();
-    await chip("125").click();
+    await page.locator(".onde__detalhes .produtos__chip:not(.produtos__chip--novo)").first().click();
     await foto("produtos-3-novo-tipo-marca-modelos", { alvo: card });
 
-    await page.locator(".onde .produtos__chip--novo", { hasText: "Novo modelo Honda" }).click();
-    await page.fill(".onde__novo input", "CB 300F");
+    await page.locator(".onde .produtos__chip--novo", { hasText: `Novo modelo ${marca.title}` }).click();
+    await page.fill(".onde__novo input", "Modelo novo");
     await foto("produtos-4-novo-criando-modelo", { alvo: card });
     await page.keyboard.press("Escape");
 
@@ -128,8 +136,7 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     await page.waitForTimeout(600);
     await foto("produtos-5-novo-erros");
 
-    const biz = nos.find((n) => n.grupo === "moto" && n.title === "Biz");
-    const tabela = await api(`produtos/table?offset=0&limit=1&orderColumn=title&orderDir=asc&categoria_no=${biz.id}`);
+    const tabela = await api(`produtos/table?offset=0&limit=1&orderColumn=title&orderDir=asc&categoria_no=${modelos[0].id}`);
     const produtoId = tabela.records[0]?.id;
     if (produtoId) {
         await page.goto(`${base}/produtos/cadastro/${produtoId}`);
