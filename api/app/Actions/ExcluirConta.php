@@ -6,6 +6,7 @@ use App\Mail\ExclusaoConta;
 use App\Models\Usuario;
 use App\Models\UsuarioContaSocial;
 use App\Services\LoginSocial\AppleTokens;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -49,7 +50,7 @@ class ExcluirConta
             $contato = ['email' => $usuario->email, 'nome' => $usuario->nome];
             // Lido antes de apagar a Conta social: a revogação na Apple roda fora da transação.
             $apple = UsuarioContaSocial::where('usuario_id', $usuario->id)->where('provedor', 'apple')->first();
-            $contato['apple'] = $apple ? ['refresh_token' => $apple->refresh_token] : null;
+            $contato['apple'] = $apple ? ['refresh_token' => $this->refreshTokenApple($apple)] : null;
 
             $this->apagarDados($usuario->id);
             $this->anonimizarPedidos($usuario->id);
@@ -72,6 +73,18 @@ class ExcluirConta
 
         if ($contato && $contato['email']) {
             $this->avisar($cliente->id, $contato['email'], $contato['nome']);
+        }
+    }
+
+    /** Token ilegível (ex.: APP_KEY trocada) não pode abortar a exclusão: segue sem revogar, com log. */
+    private function refreshTokenApple(UsuarioContaSocial $conta): ?string
+    {
+        try {
+            return $conta->refresh_token;
+        } catch (DecryptException) {
+            Log::warning('Apple: refresh token ilegível na exclusão de conta', ['usuario_id' => $conta->usuario_id]);
+
+            return null;
         }
     }
 

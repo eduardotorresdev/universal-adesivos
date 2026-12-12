@@ -36,16 +36,21 @@ class AppleTokens
             return;
         }
 
+        $conta = UsuarioContaSocial::where('usuario_id', $cliente->id)->where('provedor', 'apple')->first();
+        // Já tem token: não põe a Apple de novo no caminho do login (o refresh token não expira).
+        if (! $conta || $conta->getRawOriginal('refresh_token')) {
+            return;
+        }
+
         try {
-            $resposta = Http::asForm()->timeout(10)->post(self::URL.'/token', [
+            $resposta = Http::asForm()->timeout(5)->post(self::URL.'/token', [
                 'client_id' => $this->clientId(),
                 'client_secret' => $this->clientSecret(),
                 'code' => $codigo,
                 'grant_type' => 'authorization_code',
             ])->throw()->json();
 
-            $conta = UsuarioContaSocial::where('usuario_id', $cliente->id)->where('provedor', 'apple')->first();
-            if ($conta && ! empty($resposta['refresh_token'])) {
+            if (! empty($resposta['refresh_token'])) {
                 $conta->forceFill(['refresh_token' => $resposta['refresh_token']])->save();
             }
         } catch (Throwable $e) {
@@ -65,7 +70,7 @@ class AppleTokens
         }
 
         try {
-            Http::asForm()->timeout(10)->post(self::URL.'/revoke', [
+            Http::asForm()->timeout(5)->post(self::URL.'/revoke', [
                 'client_id' => $this->clientId(),
                 'client_secret' => $this->clientSecret(),
                 'token' => $refreshToken,

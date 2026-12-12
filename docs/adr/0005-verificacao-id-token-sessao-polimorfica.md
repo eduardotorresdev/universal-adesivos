@@ -48,7 +48,11 @@ recursos paralelos por provedor.
   estar verificado. Para a diretriz 5.1.1(v), o app manda também o `authorization_code`: com
   a chave .p8 configurada (`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`), a API troca
   por um refresh token (criptografado em `usuario_contas_sociais.refresh_token`) e o revoga na
-  exclusão de conta. Sem a chave, o login funciona e a revogação só fica no log.
+  exclusão de conta. Sem a chave, o login funciona e a revogação só fica no log. A troca só acontece
+  quando a Conta social ainda não tem refresh token (a Apple não entra no caminho de todo login).
+  **Deploy:** configurar `APPLE_KEY_ID` e `APPLE_PRIVATE_KEY` em prod **antes** de publicar o app
+  com o botão: quem entrar antes disso fica sem refresh token até o próximo login, e se excluir a
+  conta nesse meio-tempo a revogação não acontece (só fica no log).
 - O `ClienteSessionRequest` passa a validar **uma de duas formas** de credencial; o
   caminho e-mail/senha existente **não pode regredir** (travado por feature test).
 - O ID token do provedor é efêmero e usado só na troca; o app **não** o persiste. O que

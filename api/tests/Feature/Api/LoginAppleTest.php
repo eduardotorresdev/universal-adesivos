@@ -184,7 +184,33 @@ it('exclusão sem a chave .p8 ou de quem não usa Apple não chama a Apple e exc
     app(ExcluirConta::class)->executar($google);
 
     Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/auth/revoke'));
-    expect($apple->fresh())->toBeNull()->and($google->fresh())->toBeNull();
+    foreach ([$apple, $google] as $cliente) {
+        $excluido = $cliente->fresh(); // anonimizado, não apagado
+        expect($excluido->email)->toBeNull()->and($excluido->nome)->toBe(ExcluirConta::NOME_ANONIMO)
+            ->and(UsuarioContaSocial::where('usuario_id', $cliente->id)->exists())->toBeFalse();
+    }
+});
+
+it('conta que já tem refresh token não troca o code de novo (login sem esperar a Apple)', function () {
+    configurarChaveApple();
+    $cliente = createCliente();
+    UsuarioContaSocial::create(['usuario_id' => $cliente->id, 'provedor' => 'apple', 'provedor_sub' => '001234.apple-sub.0001', 'refresh_token' => 'rt-antigo']);
+
+    loginApple($this, idTokenApple(), 'codigo-2')->assertOk();
+
+    Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/auth/token'));
+});
+
+it('refresh token ilegível (APP_KEY trocada) não impede a exclusão', function () {
+    configurarChaveApple();
+    $cliente = createCliente();
+    $conta = UsuarioContaSocial::create(['usuario_id' => $cliente->id, 'provedor' => 'apple', 'provedor_sub' => 's']);
+    DB::table('usuario_contas_sociais')->where('id', $conta->id)->update(['refresh_token' => 'nao-criptografado']);
+
+    app(ExcluirConta::class)->executar($cliente);
+
+    expect($cliente->fresh()->email)->toBeNull();
+    Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/auth/revoke'));
 });
 
 it('o refresh token não sai no JSON da Conta social', function () {
