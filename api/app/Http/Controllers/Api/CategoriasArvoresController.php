@@ -10,6 +10,7 @@ use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -135,8 +136,69 @@ class CategoriasArvoresController extends Controller
             'ordem' => ['nullable', 'integer', 'min:0'],
             ...$this->regrasDeDetalhe($request, $no->grupo),
         ]);
+        $pai = $this->novoPai($request, $no);
 
-        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($this->arvore->atualizarNoDeFiltro($no, $d))]);
+        $atualizado = DB::transaction(function () use ($no, $d, $pai) {
+            $no = $this->arvore->atualizarNoDeFiltro($no, $d);
+            $this->mover($no, $pai, $d['ordem'] ?? null);
+
+            return $no->fresh();
+        });
+
+        return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($atualizado)]);
+    }
+
+    /**
+     * Pai pedido no PUT (`parent_id`; ausente = não muda, devolve o atual). Mesmas regras de forma da criação:
+     * tipo em até 2 níveis e sem ganhar pai se já tem filhos; modelo sob uma marca; marca e grupos planos sem pai;
+     * nunca o próprio nó nem um descendente; o pai é do mesmo grupo.
+     */
+    private function novoPai(Request $request, Categoria $no): ?int
+    {
+        if (! $request->exists('parent_id')) {
+            return $no->parent_id === null ? null : (int) $no->parent_id;
+        }
+        $request->validate(['parent_id' => ['nullable', 'integer']]);
+        $paiId = $request->input('parent_id') === null ? null : $request->integer('parent_id');
+        $falha = fn (string $m) => throw ValidationException::withMessages(['parent_id' => $m]);
+        $pai = null;
+        if ($paiId !== null) {
+            if (in_array($paiId, $this->arvore->descendentes([$no->id]), true)) {
+                $falha('Um item não pode ser filho de si mesmo nem de um descendente.');
+            }
+            $pai = Categoria::withoutGlobalScope('grupo')->find($paiId);
+            if (! $pai || $pai->grupo !== $no->grupo) {
+                $falha('O pai precisa ser do mesmo grupo.');
+            }
+        }
+        $temFilhos = Categoria::withoutGlobalScope('grupo')->where('parent_id', $no->id)->exists();
+        match (true) {
+            $no->grupo === Categoria::GRUPO_TIPO && $pai && $pai->parent_id !== null => $falha('O pai precisa ser um tipo de 1º nível (no máximo 2 níveis).'),
+            $no->grupo === Categoria::GRUPO_TIPO && $pai && $temFilhos => $falha('Um item que tem filhos não pode ganhar pai.'),
+            $no->grupo === 'moto' && $no->parent_id !== null && (! $pai || $pai->parent_id !== null) => $falha('O modelo precisa de uma marca como pai.'),
+            $no->grupo !== Categoria::GRUPO_TIPO && $no->parent_id === null && $pai !== null => $falha('Este item não tem pai.'),
+            default => null,
+        };
+
+        return $paiId;
+    }
+
+    /** Troca o pai (fim da fila do novo pai, salvo `ordem`) e recalcula o segmento herdado dos produtos da subárvore. */
+    private function mover(Categoria $no, ?int $paiId, ?int $ordem): void
+    {
+        if ($paiId === ($no->parent_id === null ? null : (int) $no->parent_id)) {
+            return;
+        }
+        $afetados = $this->arvore->produtoIdsDoNo($no->id)->all();
+        $antes = $this->arvore->nosDosProdutos($afetados);
+        $no->forceFill([
+            'parent_id' => $paiId,
+            'ordem' => $ordem ?? ((int) Categoria::withoutGlobalScope('grupo')->where('grupo', $no->grupo)->where('parent_id', $paiId)->max('ordem') + 1),
+        ])->save();
+        $this->arvore->esquecer();
+        foreach (Produto::query()->whereIn('id', $afetados)->get() as $produto) {
+            $this->arvore->sincronizarSegmentos($produto, $antes[$produto->id] ?? []);
+        }
     }
 
     public function destroyNo(int $id)
@@ -191,7 +253,7 @@ class CategoriasArvoresController extends Controller
         return response()->json(['message' => 'Item cadastrado com sucesso', 'data' => $this->resumo($no->fresh())]);
     }
 
-    /** Título, situação, ordem e foto. Slug e pai não mudam (o site e o onboarding apontam para o slug). */
+    /** Título, situação, ordem, foto e pai (mover). O slug não muda (o site e o onboarding apontam para ele). */
     private function updateTipo(Request $request, Categoria $no)
     {
         $d = $request->validate([
@@ -200,14 +262,18 @@ class CategoriasArvoresController extends Controller
             'ordem' => ['nullable', 'integer', 'min:0'],
             'foto_id' => ['nullable', 'integer', 'exists:fotos,id'],
         ]);
+        $pai = $this->novoPai($request, $no);
         $repetido = Categoria::where('title', $d['title'])->where('id', '!=', $no->id)
-            ->where(fn ($q) => $no->parent_id ? $q->where('parent_id', $no->parent_id) : $q->whereNull('parent_id'))->exists();
+            ->where(fn ($q) => $pai ? $q->where('parent_id', $pai) : $q->whereNull('parent_id'))->exists();
         if ($repetido) {
             throw ValidationException::withMessages(['title' => 'Já existe um tipo com este nome neste nível.']);
         }
-        $no->update(array_filter($d, fn ($v, $k) => $k !== 'foto_id' && $v !== null, ARRAY_FILTER_USE_BOTH));
-        $this->salvarFoto($no, $d['foto_id'] ?? null);
-        $this->arvore->esquecer();
+        DB::transaction(function () use ($no, $d, $pai) {
+            $no->update(array_filter($d, fn ($v, $k) => $k !== 'foto_id' && $v !== null, ARRAY_FILTER_USE_BOTH));
+            $this->salvarFoto($no, $d['foto_id'] ?? null);
+            $this->mover($no, $pai, $d['ordem'] ?? null);
+            $this->arvore->esquecer();
+        });
 
         return response()->json(['message' => 'Item atualizado com sucesso', 'data' => $this->resumo($no->fresh())]);
     }
