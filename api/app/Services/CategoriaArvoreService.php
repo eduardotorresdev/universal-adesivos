@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -341,6 +342,19 @@ class CategoriaArvoreService
             ->get();
     }
 
+    /** Ordena título como a collation `utf8mb4_unicode_ci` do legado ("Cb Twister" antes de "CBR 250"): sem caixa nem acento. */
+    private static function chaveDeTitulo(string $titulo): string
+    {
+        return Str::lower(Str::ascii($titulo));
+    }
+
+    // shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+    /** Vitrine de `GET /api/categorias` (app vc ≤ 15): tipos ativos sem filha ativa, visíveis ao cliente, por título. */
+    public function vitrineDoApp(?Usuario $cliente): Collection
+    {
+        return Categoria::with('Foto')->ativo()->vitrine()->visivelPara($cliente)->orderBy('title')->get();
+    }
+
     // ------------------------------------------------------------------ facetas, filtros e contagens (app, /api/produtos)
 
     /** Produtos da categoria por id ou slug: ela + filhas ativas (ADR 0021) + os movidos dela pelo --finalizar (`legado`). */
@@ -374,7 +388,7 @@ class CategoriaArvoreService
             'tipo_produto', 'marca_moto' => ! $n->parent_id,
             'modelo_moto' => (bool) $n->parent_id,
             default => true,
-        })->sortBy([['ordem', 'asc'], ['title', 'asc']]);
+        })->sortBy([['ordem', 'asc'], fn ($a, $b) => self::chaveDeTitulo($a['title']) <=> self::chaveDeTitulo($b['title'])]);
     }
 
     /**
@@ -565,9 +579,9 @@ class CategoriaArvoreService
             }
         }
 
-        return collect($pares)->sortBy(fn ($_, $c) => $nos[$c]->title)->map(fn ($modelos, $c) => [
+        return collect($pares)->sortBy(fn ($_, $c) => self::chaveDeTitulo($nos[$c]->title))->map(fn ($modelos, $c) => [
             'id' => $c, 'slug' => $nos[$c]->slug, 'label' => $nos[$c]->title,
-            'modelos' => collect($modelos)->sortBy(fn ($_, $m) => $nos[$m]->title)->map(fn ($ps, $m) => [
+            'modelos' => collect($modelos)->sortBy(fn ($_, $m) => self::chaveDeTitulo($nos[$m]->title))->map(fn ($ps, $m) => [
                 'id' => $m, 'slug' => $nos[$m]->slug, 'label' => $nos[$m]->title,
                 'marca_slug' => $nos->get($nos[$m]->parent_id)?->slug, 'total' => count($ps),
             ])->values()->all(),
@@ -681,7 +695,7 @@ class CategoriaArvoreService
             }
         }
         $no = fn ($id, $extra) => ['id' => $id, 'slug' => $this->nos()[$id]->slug, 'title' => $this->nos()[$id]->title, 'ordem' => (int) $this->nos()[$id]->ordem] + $extra;
-        $ordenar = fn (array $itens) => collect($itens)->sortBy([['ordem', 'asc'], ['title', 'asc']])->values()->map(fn ($i) => array_diff_key($i, ['ordem' => 1]))->all();
+        $ordenar = fn (array $itens) => collect($itens)->sortBy([['ordem', 'asc'], fn ($a, $b) => self::chaveDeTitulo($a['title']) <=> self::chaveDeTitulo($b['title'])])->values()->map(fn ($i) => array_diff_key($i, ['ordem' => 1]))->all();
 
         return $ordenar(array_map(fn ($t, $d) => $no($t, [
             'produtos' => count($d['p']),

@@ -193,8 +193,27 @@ it('opção desativada existe (200, lista vazia) e slug inexistente é 422', fun
     $this->getJson('/api/produtos?filtros[cor][]=roxo')->assertUnprocessable()->assertJsonValidationErrors(['filtros.cor']);
 });
 
-it('as rotas legadas saíram', function () {
-    $this->getJson('/api/filtros')->assertNotFound();
-    $this->getJson('/api/filtros/previews')->assertNotFound();
-    $this->getJson('/api/categorias')->assertNotFound();
+it('aliases do app vc≤15: /api/filtros e /api/filtros/previews devolvem o mesmo JSON das rotas novas', function () {
+    $marca = createFiltro('marca_moto', 'Marca da moto');
+    $honda = createOpcao($marca, 'honda', 'Honda');
+    createCatalogProduto('Protetor Honda', [$honda->id]);
+    createCatalogProduto('Outro');
+
+    expect($this->getJson('/api/filtros')->assertOk()->json())->toBe($this->getJson('/api/categorias/facetas')->json());
+    $q = '?filtros[marca_moto][]=honda&preview_limit=2';
+    expect($this->getJson('/api/filtros/previews'.$q)->assertOk()->json())->toBe($this->getJson('/api/categorias/contagens'.$q)->json())
+        ->and($this->getJson('/api/filtros/previews'.$q)->json('data.total'))->toBe(1);
+});
+
+it('ordena por título como a collation do legado: sem caixa ("Cb Twister" antes de "CBR 250")', function () {
+    $honda = createOpcao('marca_moto', 'honda', 'Honda');
+    $cbr = createOpcao('modelo_moto', 'cbr-250', 'CBR 250', ['parent_id' => $honda->id]);
+    $cb = createOpcao('modelo_moto', 'cb-twister', 'Cb Twister', ['parent_id' => $honda->id]);
+    $c250 = createOpcao('cilindrada', '250', '250');
+    createCatalogProduto('Tank CBR', [$honda->id, $cbr->id, $c250->id]);
+    createCatalogProduto('Tank Twister', [$honda->id, $cb->id, $c250->id]);
+
+    $facetas = collect($this->getJson('/api/categorias/facetas')->assertOk()->json('data'))->keyBy('slug');
+    expect(collect($facetas['modelo_moto']['options'])->pluck('slug')->all())->toBe(['cb-twister', 'cbr-250'])
+        ->and(collect($facetas['cilindrada']['groups'][0]['modelos'])->pluck('slug')->all())->toBe(['cb-twister', 'cbr-250']);
 });

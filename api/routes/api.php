@@ -53,6 +53,12 @@ Route::get('banners', [VitrinesController::class, 'banners']);
 Route::get('categorias/arvores', [CategoriasArvoresController::class, 'index']);
 Route::get('categorias/facetas', [CategoriasArvoresController::class, 'facetas']);
 Route::get('categorias/contagens', [CategoriasArvoresController::class, 'contagens']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('categorias', [CategoriasArvoresController::class, 'vitrine']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('filtros', [CategoriasArvoresController::class, 'facetas']);
+// shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
+Route::get('filtros/previews', [CategoriasArvoresController::class, 'contagens']);
 Route::get('categorias/{id}/produtos', [CategoriasArvoresController::class, 'produtos'])->whereNumber('id');
 Route::get('produtos', [VitrinesController::class, 'produtos']);
 Route::get('produtos/{id}', [VitrinesController::class, 'produto'])->whereNumber('id');

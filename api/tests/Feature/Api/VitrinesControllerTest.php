@@ -296,3 +296,65 @@ it('mantém visível a categoria que mistura produto aberto e exclusivo', functi
 
     expect(app(\App\Services\CategoriaArvoreService::class)->vitrineDoSite(null)->pluck('title')->all())->toBe(['Mista']);
 });
+
+// shortcut: alias p/ app vc≤15, remover estes testes junto com a rota
+
+it('[alias vc≤15 GET /api/categorias] returns only active categorias ordered by title', function () {
+    seedOrderStatuses();
+
+    Categoria::create(['title' => 'Zebra', 'slug' => 'zebra', 'status_id' => 1]);
+    Categoria::create(['title' => 'Abacaxi', 'slug' => 'abacaxi', 'status_id' => 1]);
+    Categoria::create(['title' => 'Inativa', 'slug' => 'inativa', 'status_id' => 2]);
+
+    $this->getJson('/api/categorias')
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.title', 'Abacaxi')
+        ->assertJsonPath('data.1.title', 'Zebra');
+});
+
+
+it('[alias vc≤15 GET /api/categorias] includes slug and the eager-loaded foto in the categoria response', function () {
+    seedOrderStatuses();
+    $foto = createFoto();
+    $cat = Categoria::create(['title' => 'Capas', 'slug' => 'capas', 'status_id' => 1]);
+    $cat->foto()->save($foto);
+
+    $response = $this->getJson('/api/categorias')->assertOk();
+
+    expect($response->json('data.0.slug'))->toBe('capas')
+        ->and($response->json('data.0.foto'))->toHaveKeys(['id', 'url'])
+        ->and($response->json('data.0.foto.id'))->toBe($foto->id);
+});
+
+
+it('[alias vc≤15 GET /api/categorias] esconde do visitante e do cliente sem acesso a categoria cujos produtos são todos exclusivos', function () {
+    $exclusiva = makeCatalogProduct(['categoria_title' => 'Adesivos de moto', 'title' => 'Adesivo Titan']);
+    $aberta = makeCatalogProduct(['categoria_title' => 'Capas', 'title' => 'Capa Bros']);
+    Categoria::create(['title' => 'Vazia', 'slug' => 'vazia', 'status_id' => 1]);
+
+    $segmento = createSegmento();
+    $segmento->produtos()->attach($exclusiva['produto']->id);
+
+    // Visitante: some a exclusiva; a vazia e a aberta continuam.
+    $titulos = collect($this->getJson('/api/categorias')->assertOk()->json('data'))->pluck('title')->all();
+    expect($titulos)->toBe(['Capas', 'Vazia']);
+
+    // Cliente fora do segmento: idem.
+    $cliente = actingAsCliente();
+    expect(collect($this->getJson('/api/categorias')->json('data'))->pluck('title')->all())->toBe(['Capas', 'Vazia']);
+
+    // Cliente do segmento: vê a categoria.
+    $segmento->clientes()->attach($cliente->id);
+    expect(collect($this->getJson('/api/categorias')->json('data'))->pluck('title')->all())
+        ->toBe(['Adesivos de moto', 'Capas', 'Vazia']);
+});
+
+
+it('[alias vc≤15 GET /api/categorias] mantém visível a categoria que mistura produto aberto e exclusivo', function () {
+    $mista = makeCatalogProduct(['categoria_title' => 'Mista', 'title' => 'Exclusivo']);
+    Produto::create(['title' => 'Aberto', 'status_id' => 1, 'categoria_id' => $mista['categoria']->id]);
+    createSegmento()->produtos()->attach($mista['produto']->id);
+
+    $this->getJson('/api/categorias')->assertOk()->assertJsonPath('data.0.title', 'Mista');
+});

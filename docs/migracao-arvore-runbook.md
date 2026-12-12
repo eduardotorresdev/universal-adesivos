@@ -9,7 +9,10 @@ A #46 apaga as tabelas legadas de filtros (`filtros`, `filtro_opcoes`, `produto_
 3. **Deploy da #46** (pipeline `prod.yml`). O `make post-deploy` roda `migrate`, que executa `2026_12_12_000001_drop_filtros_legados`:
    - **aborta** (exceção, nada é apagado) se `arvore_migrada` existe sem `arvore_finalizada` (passo 2 não rodou) ou se alguma `filtro_opcoes` não tem nó com `legado_ref`;
    - senão, copia para `categoria_produto` (`origem=manual`) todo vínculo de `produto_filtro_opcoes` que ainda falte na árvore (só acrescenta) e dropa as três tabelas.
-4. Conferir: app (filtros e contagens), site (`/categorias/{slug}`), CMS (Categorias e "Onde aparece").
+4. Conferir: app atual (vc ≤ 15, pelos aliases), site (`/categorias/{slug}`), CMS (Categorias e "Onde aparece").
+5. **Publicar o app novo** (lê `categorias/facetas` e `categorias/contagens`) no alpha e no iOS. Depois, a PR que remove os aliases (issue #54).
+
+**Critério do `--finalizar` revisado:** ele não depende mais do app novo publicado. Com os aliases, o app vc ≤ 15 segue com catálogo e filtros: `tipo_produto` lista os tipos de 1º nível (os produtos movidos para o pai continuam achados) e marca/modelo/cilindrada/ano/cor saem dos nós. Basta o backup (passo 1) e o ok do PO.
 
 ## Se a migration abortar
 
@@ -24,4 +27,4 @@ Não há rollback por código: o `down()` só recria as tabelas **vazias**. Volt
 
 ## Apps
 
-O app com versionCode ≤ 15 lê `/api/filtros` e fica sem filtros depois da #46 (o catálogo e a navegação pela árvore seguem). Publicar o app novo (lê `categorias/facetas`) antes, ou aceitar a janela.
+`GET /api/categorias`, `/api/filtros` e `/api/filtros/previews` continuam no ar como **aliases** (mesmo JSON, servidos pela árvore) para o app vc ≤ 15; nenhuma janela sem filtros. Saem quando o app novo estiver no alpha e no iOS (issue #54).
