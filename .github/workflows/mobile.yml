@@ -127,6 +127,14 @@ jobs:
           printf '%s' "$IOS_P12" | base64 --decode > credentials/ios-dist.p12
           printf '%s' "$IOS_PROFILE" | base64 --decode > credentials/ios-appstore.mobileprovision
           jq -n --arg pw "$IOS_P12_PASSWORD" '{ios: {provisioningProfilePath: "credentials/ios-appstore.mobileprovision", distributionCertificate: {path: "credentials/ios-dist.p12", password: $pw}}}' > credentials.json
+      - name: DNS do CDN do CocoaPods
+        # O DNS do runner macOS não resolve cdn.jsdelivr.net (podspecs do GoogleSignIn) e o pod install falha.
+        run: |
+          set -euo pipefail
+          host cdn.jsdelivr.net >/dev/null 2>&1 && exit 0
+          ip=$( (dig +short @1.1.1.1 cdn.jsdelivr.net; dig +short @8.8.8.8 cdn.jsdelivr.net) | grep -E '^[0-9.]+$' | head -1)
+          [ -n "$ip" ] || { echo "cdn.jsdelivr.net não resolve nem por DNS público" >&2; exit 1; }
+          echo "$ip cdn.jsdelivr.net" | sudo tee -a /etc/hosts
       - name: Build IPA
         run: eas build --local --non-interactive --platform ios --profile "$PROFILE" --output build/app.ipa
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
