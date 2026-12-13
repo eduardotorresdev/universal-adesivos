@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Usuario;
+
 it('logs in a cliente and returns access token, refresh token, and user data', function () {
     $cliente = createCliente(['senha' => 'secret123']);
 
@@ -78,12 +80,56 @@ it('requires auth on refresh endpoint', function () {
     $this->postJson('/api/clientes/sessoes/atualizacoes')->assertUnauthorized();
 });
 
-it('destroys session and deletes all tokens', function () {
-    $cliente = actingAsCliente();
+function loginNoAparelho(Usuario $cliente): array
+{
+    return test()->postJson('/api/clientes/sessoes', [
+        'email' => $cliente->email,
+        'senha' => 'secret123',
+    ])->assertOk()->json();
+}
 
-    $this->deleteJson('/api/clientes/sessoes')->assertOk();
+it('logout revokes only the tokens of the current device (#10)', function () {
+    $cliente = createCliente(['senha' => 'secret123']);
+    $celular = loginNoAparelho($cliente);
+    $tablet = loginNoAparelho($cliente);
 
-    $this->assertDatabaseCount('personal_access_tokens', 0);
+    $this->withHeader('Authorization', 'Bearer '.$celular['token'])
+        ->deleteJson('/api/clientes/sessoes')
+        ->assertOk();
+
+    // Só o par do tablet sobra, e ele continua valendo.
+    expect($cliente->tokens()->pluck('name')->sort()->values()->all())->toBe(['access', 'refresh']);
+
+    app('auth')->forgetGuards();
+    $this->withHeader('Authorization', 'Bearer '.$tablet['refresh_token'])
+        ->postJson('/api/clientes/sessoes/atualizacoes')
+        ->assertOk();
+});
+
+it('refresh on one device keeps the access token of the other devices', function () {
+    $cliente = createCliente(['senha' => 'secret123']);
+    $celular = loginNoAparelho($cliente);
+    loginNoAparelho($cliente);
+
+    $this->withHeader('Authorization', 'Bearer '.$celular['refresh_token'])
+        ->postJson('/api/clientes/sessoes/atualizacoes')
+        ->assertOk();
+
+    // tablet: access+refresh; celular: refresh + access novo (o antigo saiu).
+    expect($cliente->tokens()->where('name', 'access')->count())->toBe(2);
+    expect($cliente->tokens()->count())->toBe(4);
+});
+
+it('logout with a pre-#10 token (no session mark) revokes only that token', function () {
+    $cliente = createCliente(['senha' => 'secret123']);
+    $legado = $cliente->createToken('access', ['*'], now()->addHours(2))->plainTextToken;
+    loginNoAparelho($cliente);
+
+    $this->withHeader('Authorization', "Bearer $legado")
+        ->deleteJson('/api/clientes/sessoes')
+        ->assertOk();
+
+    expect($cliente->tokens()->count())->toBe(2);
 });
 
 it('requires auth on destroy endpoint', function () {

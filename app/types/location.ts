@@ -18,6 +18,6 @@ export type CepEndereco = {
   bairro: string;
   localidade: string;
   uf: string;
-  estado_id: number;
-  cidade_id: number;
+  estado_id: number | null;
+  cidade_id: number | null;
 };
