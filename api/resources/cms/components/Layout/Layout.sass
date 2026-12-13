@@ -17,6 +17,8 @@
 
 .layout__content
     grid-area: content
+    // Sem isso o item do grid cresce até o min-content do conteúdo (tabelas) e a página rola de lado (#99).
+    min-width: 0
     width: 100%
     box-sizing: border-box
     padding: 30px 40px

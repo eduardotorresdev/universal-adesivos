@@ -16,6 +16,7 @@ import { AcoesEmMassa } from "./AcoesEmMassa";
 import {
     alternar,
     alternarPagina,
+    confirmacaoEmMassa,
     corpo,
     filtrosDaListagem,
     marcado,
@@ -70,20 +71,8 @@ export const ProdutosListagem = () => {
         const acao = ativar ? "ativar" : "desativar";
         // "Todos" sem busca nem filtro = o catálogo inteiro: o título deixa isso explícito.
         const catalogoInteiro = selecao.todosDoFiltro && Object.keys(pagina.filtros).length === 0;
-        const alvo = catalogoInteiro
-            ? `todos os ${n} produtos da loja`
-            : n === 1 ? "1 produto" : `${n} produtos`;
         Swal.fire({
-            title: `${ativar ? "Ativar" : "Desativar"} ${alvo}?`,
-            text: ativar
-                ? "Eles voltam a aparecer na loja (se a categoria deles estiver ativa)."
-                : "Eles saem da loja, mas continuam aqui no painel.",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: `Sim, ${acao}`,
-            cancelButtonText: "Cancelar",
-            cancelButtonColor: "#9da5b1",
-            showLoaderOnConfirm: true,
+            ...confirmacaoEmMassa(ativar, n, catalogoInteiro),
             preConfirm: async () => {
                 try {
                     const resposta = await api.post(
@@ -241,7 +230,8 @@ export const ProdutosListagem = () => {
                         {
                             Header: "Produto",
                             accessor: "title",
-                            width: 380,
+                            // Seleção 44 + 290 + 200 + 100 + Ações 240 + padding da linha cabem nos 900 px úteis em 1280 (#99).
+                            width: 290,
                             Cell: function (cell: any) {
                                 const produto = cell.row.original;
                                 const foto = produto.fotos?.[0];
@@ -329,7 +319,7 @@ export const ProdutosListagem = () => {
                         {
                             Header: "Preço",
                             accessor: "quantidade.price",
-                            width: 90,
+                            width: 100,
                             Cell: function (cell: any) {
                                 const quantidade = cell.row.original.quantidade;
 
