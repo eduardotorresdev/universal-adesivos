@@ -313,7 +313,6 @@ it('[alias vc≤15 GET /api/categorias] returns only active categorias ordered b
         ->assertJsonPath('data.1.title', 'Zebra');
 });
 
-
 it('[alias vc≤15 GET /api/categorias] includes slug and the eager-loaded foto in the categoria response', function () {
     seedOrderStatuses();
     $foto = createFoto();
@@ -326,7 +325,6 @@ it('[alias vc≤15 GET /api/categorias] includes slug and the eager-loaded foto 
         ->and($response->json('data.0.foto'))->toHaveKeys(['id', 'url'])
         ->and($response->json('data.0.foto.id'))->toBe($foto->id);
 });
-
 
 it('[alias vc≤15 GET /api/categorias] esconde do visitante e do cliente sem acesso a categoria cujos produtos são todos exclusivos', function () {
     $exclusiva = makeCatalogProduct(['categoria_title' => 'Adesivos de moto', 'title' => 'Adesivo Titan']);
@@ -349,7 +347,6 @@ it('[alias vc≤15 GET /api/categorias] esconde do visitante e do cliente sem ac
     expect(collect($this->getJson('/api/categorias')->json('data'))->pluck('title')->all())
         ->toBe(['Adesivos de moto', 'Capas', 'Vazia']);
 });
-
 
 it('[alias vc≤15 GET /api/categorias] mantém visível a categoria que mistura produto aberto e exclusivo', function () {
     $mista = makeCatalogProduct(['categoria_title' => 'Mista', 'title' => 'Exclusivo']);

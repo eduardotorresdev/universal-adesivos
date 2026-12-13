@@ -390,7 +390,7 @@ class CategoriaArvoreService
     /** Carrossel do site: o tipo de 1º nível (marca/modelo vêm da árvore), com o gate 0015. */
     public function vitrineDoSite(?Usuario $cliente): Collection
     {
-        return Categoria::with(['Produto' => fn ($q) => $q->has('Fotos'), 'Produto.Fotos'])
+        return Categoria::with(['Produto' => fn ($q) => $q->has('Fotos'), 'Produto.Fotos', 'Foto', 'Filhas.Foto'])
             ->ativo()
             ->whereNull('parent_id')
             ->visivelPara($cliente)
@@ -596,6 +596,7 @@ class CategoriaArvoreService
                 if ($n->status_id != 1) {
                     return false;
                 }
+
                 // Tipo: ele ou uma filha ativa com produto.
                 return $faceta === 'tipo_produto'
                     ? $comProduto->has($n->id) || $nos->contains(fn ($f) => (int) $f->parent_id === $n->id && $f->status_id == 1 && $comProduto->has($f->id))

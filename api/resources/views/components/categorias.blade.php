@@ -16,7 +16,7 @@
                         <li class="categorias__slide splide__slide {{ $categoria->slug === Request::route('slug') ? 'categorias__slide--active' : '' }}">
                             <a href="{{ route('categoria', $categoria->slug) }}" class="categorias__link">
                                 <div class="categorias__media">
-                                    <img src="{{ $categoria->foto ? $categoria->foto->url : '' }}" alt="{{ $categoria->title }}" class="categorias__img">
+                                    <img src="{{ $categoria->foto?->url ?? $categoria->filhas->first(fn ($f) => $f->foto)?->foto->url ?? $categoria->produto?->fotos->first()?->url ?? '' }}" alt="{{ $categoria->title }}" class="categorias__img">
                                 </div>
                                 <h3 class="categorias__title title">
                                     {{ $categoria->title }}
