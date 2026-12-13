@@ -57,4 +57,9 @@ return [
         ],
     ],
 
+    // Expo Push (#102): token só se o projeto ligar a "segurança reforçada" de push.
+    'expo' => [
+        'access_token' => env('EXPO_ACCESS_TOKEN'),
+    ],
+
 ];

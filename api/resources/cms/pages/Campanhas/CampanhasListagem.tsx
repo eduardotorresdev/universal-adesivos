@@ -5,7 +5,7 @@ import {
 } from "@cms/components/Breadcrumb/Breadcrumb";
 import Table from "@cms/components/Table/Table";
 import api from "@cms/api";
-import { Button } from "@components";
+import { Button, Tag } from "@components";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -13,6 +13,7 @@ import Swal from "sweetalert2";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
     faBullhorn,
+    faEye,
     faMagnifyingGlass,
     faPencil,
     faTrash,
@@ -22,6 +23,8 @@ import {
     descreverAgendamento,
     descreverAlvo,
     descreverCanais,
+    descreverEnvio,
+    statusCampanha,
 } from "./campanhaHelpers";
 import "./Campanhas.sass";
 
@@ -73,7 +76,7 @@ export const CampanhasListagem = () => {
                     <h2 className="title">Campanhas</h2>
                     <p>
                         Campanhas de divulgação por WhatsApp e notificações no
-                        app. Aqui você cria e edita rascunhos.
+                        app. Aqui você cria, testa e envia as campanhas.
                     </p>
                 </div>
                 <Button link to="/campanhas/cadastro" style="primary">
@@ -140,28 +143,47 @@ export const CampanhasListagem = () => {
                         },
                     },
                     {
+                        Header: "Status",
+                        accessor: "status",
+                        Cell: function (cell: any) {
+                            const row: CampanhaRow = cell.row.original;
+                            const status = statusCampanha(row.status);
+                            return (
+                                <div className="campanhas__status">
+                                    <Tag style={status.estilo}>{status.rotulo}</Tag>
+                                    {row.status === "enviada" && <small>{descreverEnvio(row)}</small>}
+                                </div>
+                            );
+                        },
+                    },
+                    {
                         Header: "Ações",
                         accessor: "id",
                         id: "acoes",
                         width: 120,
                         Cell: function (cell: any) {
                             const row: CampanhaRow = cell.row.original;
+                            // Enviada (ou em envio) não se edita nem remove (#102): só abre para ver.
+                            const rascunho = row.status === "rascunho";
+                            const acao = `${rascunho ? "Editar" : "Ver"} a campanha ${row.titulo}`;
                             return (
                                 <div className="campanhas__acoes">
                                     <Link
                                         className="button button--primary"
-                                        title={`Editar a campanha ${row.titulo}`}
-                                        aria-label={`Editar a campanha ${row.titulo}`}
+                                        title={acao}
+                                        aria-label={acao}
                                         to={`/campanhas/cadastro/${row.id}`}
                                     >
-                                        <FontAwesomeIcon icon={faPencil} />
+                                        <FontAwesomeIcon icon={rascunho ? faPencil : faEye} />
                                     </Link>
-                                    <Button
-                                        style="secondary"
-                                        onClick={() => removerCampanha(row)}
-                                    >
-                                        <FontAwesomeIcon icon={faTrash} />
-                                    </Button>
+                                    {rascunho && (
+                                        <Button
+                                            style="secondary"
+                                            onClick={() => removerCampanha(row)}
+                                        >
+                                            <FontAwesomeIcon icon={faTrash} />
+                                        </Button>
+                                    )}
                                 </div>
                             );
                         },

@@ -28,11 +28,13 @@ import "./Campanhas.sass";
 interface CampanhasDadosTabProps {
     id?: string;
     onSaved?: () => void;
+    // Campanha enviada (ou em envio) não muda mais (#102): a API devolve 409.
+    somenteLeitura?: boolean;
 }
 
 type CupomOption = { id: number; codigo: string };
 
-export const CampanhasDadosTab = ({ id, onSaved }: CampanhasDadosTabProps) => {
+export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: CampanhasDadosTabProps) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     // O input de ids de segmento é texto livre ("1, 2, 3"); o array parseado
@@ -191,222 +193,230 @@ export const CampanhasDadosTab = ({ id, onSaved }: CampanhasDadosTabProps) => {
     return (
         <Card
             span="full"
-            subtitle="Monte a campanha — a prévia ao lado resume canais, alvo e agendamento. Rascunho: o envio é configurado depois."
+            subtitle={
+                somenteLeitura
+                    ? "Campanha enviada: o conteúdo fica registrado como foi e não pode mais ser editado."
+                    : "Monte a campanha — a prévia ao lado resume canais, alvo e agendamento. Salve e use o envio abaixo."
+            }
         >
             <div className="campanhas__layout">
                 <form
                     className="form form--flex campanhas__form"
                     onSubmit={handleSubmit(onSubmit)}
                 >
-                    {/* Conteúdo */}
-                    <section className="campanhas__step">
-                        <h4>Conteúdo</h4>
+                    <fieldset className="campanhas__fieldset" disabled={somenteLeitura}>
+                        {/* Conteúdo */}
+                        <section className="campanhas__step">
+                            <h4>Conteúdo</h4>
 
-                        <TextInput
-                            name="titulo"
-                            label="Título"
-                            placeholder="Ex.: Promoção de inverno"
-                            register={register}
-                            errorMessage={errors.titulo?.message}
-                        />
-
-                        <TextArea
-                            name="corpo"
-                            label="Mensagem"
-                            placeholder="Escreva a mensagem que os clientes vão receber"
-                            register={register}
-                            errorMessage={errors.corpo?.message}
-                        />
-
-                        <TextInput
-                            name="imagem"
-                            label="Imagem (URL) — opcional"
-                            placeholder="https://..."
-                            register={register}
-                            errorMessage={errors.imagem?.message}
-                        />
-
-                        <div className="campanhas__grid">
                             <TextInput
-                                name="link_produto"
-                                label="Link de produto — opcional"
+                                name="titulo"
+                                label="Título"
+                                placeholder="Ex.: Promoção de inverno"
+                                register={register}
+                                errorMessage={errors.titulo?.message}
+                            />
+
+                            <TextArea
+                                name="corpo"
+                                label="Mensagem"
+                                placeholder="Escreva a mensagem que os clientes vão receber"
+                                register={register}
+                                errorMessage={errors.corpo?.message}
+                            />
+
+                            <TextInput
+                                name="imagem"
+                                label="Imagem (URL) — opcional"
                                 placeholder="https://..."
                                 register={register}
-                                errorMessage={errors.link_produto?.message}
+                                errorMessage={errors.imagem?.message}
                             />
-                            <TextInput
-                                name="link_promocao"
-                                label="Link de promoção — opcional"
-                                placeholder="https://..."
-                                register={register}
-                                errorMessage={errors.link_promocao?.message}
-                            />
-                        </div>
 
-                        <Select
-                            name="cupom_id"
-                            label="Cupom — opcional"
-                            register={register}
-                            errorMessage={errors.cupom_id?.message}
-                        >
-                            <option value="">Sem cupom</option>
-                            {cupons.map((cupom) => (
-                                <option key={cupom.id} value={cupom.id}>
-                                    {cupom.codigo}
-                                </option>
-                            ))}
-                        </Select>
-                    </section>
-
-                    {/* Canais */}
-                    <section className="campanhas__step">
-                        <h4>Canais</h4>
-                        <div
-                            className="campanhas__canais"
-                            role="group"
-                            aria-label="Canais de envio"
-                        >
-                            {CANAIS.map((canal) => (
-                                <button
-                                    key={canal.valor}
-                                    type="button"
-                                    aria-pressed={canaisSelecionados.includes(
-                                        canal.valor
-                                    )}
-                                    className={`campanhas__chip ${
-                                        canaisSelecionados.includes(canal.valor)
-                                            ? "campanhas__chip--active"
-                                            : ""
-                                    }`}
-                                    onClick={() => alternarCanal(canal.valor)}
-                                >
-                                    {canal.rotulo}
-                                </button>
-                            ))}
-                        </div>
-                        {errors.canais && (
-                            <span className="input__error">
-                                {errors.canais.message as string}
-                            </span>
-                        )}
-                    </section>
-
-                    {/* Alvo */}
-                    <section className="campanhas__step">
-                        <h4>Alvo</h4>
-                        <div
-                            className="campanhas__alvo"
-                            role="radiogroup"
-                            aria-label="Alvo da campanha"
-                        >
-                            {ALVOS.map((alvo) => (
-                                <button
-                                    key={alvo.valor}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={alvoModo === alvo.valor}
-                                    className={`campanhas__chip ${
-                                        alvoModo === alvo.valor
-                                            ? "campanhas__chip--active"
-                                            : ""
-                                    }`}
-                                    onClick={() => selecionarAlvo(alvo.valor)}
-                                >
-                                    {alvo.rotulo}
-                                </button>
-                            ))}
-                        </div>
-
-                        {alvoModo === "segmento" && (
-                            <TextInput
-                                name="alvo_segmentos_texto"
-                                label="IDs de segmento"
-                                placeholder="Ex.: 1, 2, 3"
-                                helperText="Separe os ids por vírgula."
-                                value={segmentosTexto}
-                                onChange={(e) =>
-                                    alterarSegmentos(e.target.value)
-                                }
-                                errorMessage={
-                                    errors.alvo_segmentos?.message as string
-                                }
-                            />
-                        )}
-                    </section>
-
-                    {/* Agendamento */}
-                    <section className="campanhas__step">
-                        <h4>Agendamento</h4>
-                        <div
-                            className="campanhas__alvo"
-                            role="radiogroup"
-                            aria-label="Tipo de agendamento"
-                        >
-                            {AGENDAMENTOS.map((ag) => (
-                                <button
-                                    key={ag.valor}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={agendamentoTipo === ag.valor}
-                                    className={`campanhas__chip ${
-                                        agendamentoTipo === ag.valor
-                                            ? "campanhas__chip--active"
-                                            : ""
-                                    }`}
-                                    onClick={() =>
-                                        setValue("agendamento_tipo", ag.valor, {
-                                            shouldValidate: true,
-                                        })
-                                    }
-                                >
-                                    {ag.rotulo}
-                                </button>
-                            ))}
-                        </div>
-
-                        {agendamentoTipo === "pontual" && (
-                            <div className="input">
-                                <label
-                                    htmlFor="agendado_para"
-                                    className="input__label"
-                                >
-                                    Enviar em — opcional
-                                </label>
-                                <div className="input__wrap">
-                                    <input
-                                        {...register("agendado_para")}
-                                        id="agendado_para"
-                                        type="datetime-local"
-                                        className="input__field"
-                                    />
-                                </div>
-                                {errors.agendado_para && (
-                                    <span className="input__error">
-                                        {errors.agendado_para.message}
-                                    </span>
-                                )}
+                            <div className="campanhas__grid">
+                                <TextInput
+                                    name="link_produto"
+                                    label="Link de produto — opcional"
+                                    placeholder="https://..."
+                                    register={register}
+                                    errorMessage={errors.link_produto?.message}
+                                />
+                                <TextInput
+                                    name="link_promocao"
+                                    label="Link de promoção — opcional"
+                                    placeholder="https://..."
+                                    register={register}
+                                    errorMessage={errors.link_promocao?.message}
+                                />
                             </div>
-                        )}
-                        {agendamentoTipo === "recorrente" && (
-                            <p className="campanhas__nota">
-                                A configuração de cadência e janela da campanha
-                                recorrente é definida em uma etapa futura.
-                            </p>
-                        )}
-                    </section>
 
-                    <div className="campanhas__form-acoes">
-                        <Button
-                            type="button"
-                            style="secondary"
-                            onClick={() => navigate("/campanhas/listagem")}
-                        >
-                            Cancelar
-                        </Button>
-                        <Button loading={loading}>
-                            {id ? "Salvar alterações" : "Criar campanha"}
-                        </Button>
-                    </div>
+                            <Select
+                                name="cupom_id"
+                                label="Cupom — opcional"
+                                register={register}
+                                errorMessage={errors.cupom_id?.message}
+                            >
+                                <option value="">Sem cupom</option>
+                                {cupons.map((cupom) => (
+                                    <option key={cupom.id} value={cupom.id}>
+                                        {cupom.codigo}
+                                    </option>
+                                ))}
+                            </Select>
+                        </section>
+
+                        {/* Canais */}
+                        <section className="campanhas__step">
+                            <h4>Canais</h4>
+                            <div
+                                className="campanhas__canais"
+                                role="group"
+                                aria-label="Canais de envio"
+                            >
+                                {CANAIS.map((canal) => (
+                                    <button
+                                        key={canal.valor}
+                                        type="button"
+                                        aria-pressed={canaisSelecionados.includes(
+                                            canal.valor
+                                        )}
+                                        className={`campanhas__chip ${
+                                            canaisSelecionados.includes(canal.valor)
+                                                ? "campanhas__chip--active"
+                                                : ""
+                                        }`}
+                                        onClick={() => alternarCanal(canal.valor)}
+                                    >
+                                        {canal.rotulo}
+                                    </button>
+                                ))}
+                            </div>
+                            {errors.canais && (
+                                <span className="input__error">
+                                    {errors.canais.message as string}
+                                </span>
+                            )}
+                        </section>
+
+                        {/* Alvo */}
+                        <section className="campanhas__step">
+                            <h4>Alvo</h4>
+                            <div
+                                className="campanhas__alvo"
+                                role="radiogroup"
+                                aria-label="Alvo da campanha"
+                            >
+                                {ALVOS.map((alvo) => (
+                                    <button
+                                        key={alvo.valor}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={alvoModo === alvo.valor}
+                                        className={`campanhas__chip ${
+                                            alvoModo === alvo.valor
+                                                ? "campanhas__chip--active"
+                                                : ""
+                                        }`}
+                                        onClick={() => selecionarAlvo(alvo.valor)}
+                                    >
+                                        {alvo.rotulo}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {alvoModo === "segmento" && (
+                                <TextInput
+                                    name="alvo_segmentos_texto"
+                                    label="IDs de segmento"
+                                    placeholder="Ex.: 1, 2, 3"
+                                    helperText="Separe os ids por vírgula."
+                                    value={segmentosTexto}
+                                    onChange={(e) =>
+                                        alterarSegmentos(e.target.value)
+                                    }
+                                    errorMessage={
+                                        errors.alvo_segmentos?.message as string
+                                    }
+                                />
+                            )}
+                        </section>
+
+                        {/* Agendamento */}
+                        <section className="campanhas__step">
+                            <h4>Agendamento</h4>
+                            <div
+                                className="campanhas__alvo"
+                                role="radiogroup"
+                                aria-label="Tipo de agendamento"
+                            >
+                                {AGENDAMENTOS.map((ag) => (
+                                    <button
+                                        key={ag.valor}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={agendamentoTipo === ag.valor}
+                                        className={`campanhas__chip ${
+                                            agendamentoTipo === ag.valor
+                                                ? "campanhas__chip--active"
+                                                : ""
+                                        }`}
+                                        onClick={() =>
+                                            setValue("agendamento_tipo", ag.valor, {
+                                                shouldValidate: true,
+                                            })
+                                        }
+                                    >
+                                        {ag.rotulo}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {agendamentoTipo === "pontual" && (
+                                <div className="input">
+                                    <label
+                                        htmlFor="agendado_para"
+                                        className="input__label"
+                                    >
+                                        Enviar em — opcional
+                                    </label>
+                                    <div className="input__wrap">
+                                        <input
+                                            {...register("agendado_para")}
+                                            id="agendado_para"
+                                            type="datetime-local"
+                                            className="input__field"
+                                        />
+                                    </div>
+                                    {errors.agendado_para && (
+                                        <span className="input__error">
+                                            {errors.agendado_para.message}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+                            {agendamentoTipo === "recorrente" && (
+                                <p className="campanhas__nota">
+                                    A configuração de cadência e janela da campanha
+                                    recorrente é definida em uma etapa futura.
+                                </p>
+                            )}
+                        </section>
+                    </fieldset>
+
+                    {!somenteLeitura && (
+                        <div className="campanhas__form-acoes">
+                            <Button
+                                type="button"
+                                style="secondary"
+                                onClick={() => navigate("/campanhas/listagem")}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button loading={loading}>
+                                {id ? "Salvar alterações" : "Criar campanha"}
+                            </Button>
+                        </div>
+                    )}
                 </form>
 
                 <aside className="campanhas__preview" aria-live="polite">
@@ -438,7 +448,7 @@ export const CampanhasDadosTab = ({ id, onSaved }: CampanhasDadosTabProps) => {
                             </dd>
                         </div>
                     </dl>
-                    <span className="campanhas__preview-status">Rascunho</span>
+                    {!somenteLeitura && <span className="campanhas__preview-status">Rascunho</span>}
                 </aside>
             </div>
         </Card>

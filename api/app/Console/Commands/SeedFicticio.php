@@ -80,6 +80,7 @@ class SeedFicticio extends Command
             $this->catalogo();
             $this->segmentos();
             $this->clientesEPedidos();
+            $this->aparelhos();
         });
 
         // Permissions semeadas por migration levam now(): fixa para o dump ser reproduzível.
@@ -269,6 +270,15 @@ class SeedFicticio extends Command
                     'pedido_id' => $pid, 'original_id' => $prod, 'brinde' => 0, 'codigo' => $this->produtos[$prod]['codigo'], 'created_at' => $t, 'updated_at' => $t]);
                 $this->snapshot($item, $prod, $t, $pid === 27 && $j === 0);
             }
+        }
+    }
+
+    /** Aparelhos com o app (#102): tokens Expo inventados (a Expo responde DeviceNotRegistered), com e sem login. */
+    private function aparelhos(): void
+    {
+        foreach ([[3, 'android'], [3, 'ios'], [13, 'android'], [null, 'android'], [null, 'ios']] as $i => [$uid, $plataforma]) {
+            DB::table('device_tokens')->insert(['usuario_id' => $uid, 'token' => sprintf('ExponentPushToken[ficticio-%02d]', $i + 1), 'plataforma' => $plataforma,
+                'created_at' => $this->ts($i), 'updated_at' => $this->ts($i)]);
         }
     }
 

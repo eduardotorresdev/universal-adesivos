@@ -16,6 +16,10 @@ class Kernel extends ConsoleKernel
     {
         // Logout por aparelho (#10) não apaga mais todos os tokens: limpa os expirados há mais de 1 dia.
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
+
+        // Campanhas (#102, ADR 0023): sem fila nem worker, o envio roda aqui. A trava expira em 5/10 min.
+        $schedule->command('campanhas:enviar')->everyMinute()->withoutOverlapping(5);
+        $schedule->command('campanhas:recibos')->everyFifteenMinutes()->withoutOverlapping(10);
     }
 
     /**

@@ -1,6 +1,6 @@
 # Campanha de marketing — canais atrás de adapters (dry-run primeiro), atribuição last-touch + cupom, telemetria server-side
 
-**Status:** accepted
+**Status:** accepted. §1 substituído em parte pela [ADR 0023](0023-envio-de-notificacoes-via-expo-push-no-schedule.md): "notificações no app" envia de verdade pela Expo Push API.
 
 O dono quer um módulo de **Campanhas**: o admin divulga produtos/promoções (com ou sem
 imagem) por **WhatsApp** (API oficial de marketing da Meta) e por **notificações no app**
