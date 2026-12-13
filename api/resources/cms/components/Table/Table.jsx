@@ -335,6 +335,15 @@ function TableEngine({
     );
 }
 
+function TextoTruncado({ value }) {
+    const texto = value == null ? "" : String(value);
+    return (
+        <span className="table__truncar" title={texto}>
+            {texto}
+        </span>
+    );
+}
+
 function Table(
     {
         url,
@@ -364,7 +373,11 @@ function Table(
     ref
 ) {
     const columnsMemo = React.useMemo(() => {
-        const cols = [...columns];
+        // `truncar: true`: texto numa linha só, com reticências e o valor inteiro no title
+        // (ex.: e-mail longo invadindo Ações, sobra do #99).
+        const cols = columns.map((col) =>
+            col.truncar && !col.Cell ? { ...col, Cell: TextoTruncado } : col
+        );
 
         if (actions) {
             cols.push({
