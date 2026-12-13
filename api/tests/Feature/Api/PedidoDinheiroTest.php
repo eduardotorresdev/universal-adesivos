@@ -40,7 +40,7 @@ it('o JSON do pedido na API não traz float cru nos campos de dinheiro', functio
     foreach (['valor', 'subtotal', 'total', 'economia', 'total_unitario'] as $campo) {
         expect((float) $json[$campo])->toBe(round((float) $json[$campo], 2), $campo);
     }
-    expect((float) $json["valor"])->toBe(0.3);
+    expect((float) $json['valor'])->toBe(0.3);
 });
 
 it('price do item do pedido é arredondado a 2 casas', function () {

@@ -488,4 +488,3 @@ it('CRUD de nós: tipo (criar 1º e 2º nível, limite de 2 níveis, slug único
     $this->deleteJson("/api/categorias/nos/{$pai['id']}")->assertOk();
     expect(Categoria::find($pai['id']))->toBeNull();
 });
-

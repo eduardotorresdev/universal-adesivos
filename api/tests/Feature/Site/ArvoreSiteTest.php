@@ -154,3 +154,20 @@ it('categoria inexistente no site é 404; subcategoria antiga desativada segue a
     $this->get("/categorias/{$antiga->slug}")->assertOk();
     $this->get('/categorias/protetores')->assertOk()->assertSee('Protetor Biz 125');
 });
+
+it('thumb do tipo na home cai para a foto da subcategoria e, sem ela, para a de um produto', function () {
+    \Illuminate\Support\Facades\Storage::fake();
+    foreach (['produtos/pop.jpg', 'categorias/tanque.jpg', 'categorias/protetores.jpg'] as $f) {
+        \Illuminate\Support\Facades\Storage::put($f, 'x'); // Foto::url só existe se o arquivo existe
+    }
+    ['tipo' => $tipo, 'p' => $p] = arvoreMigrada();
+    $p['pop']->Fotos()->create(['path' => 'produtos/pop.jpg']);
+
+    $this->get('/')->assertOk()->assertSee('produtos/pop.jpg');
+
+    noArvore('tipo', 'protetor-tanque', 'Protetor de tanque', $tipo)->Foto()->create(['path' => 'categorias/tanque.jpg']);
+    $this->get('/')->assertOk()->assertSee('categorias/tanque.jpg');
+
+    $tipo->Foto()->create(['path' => 'categorias/protetores.jpg']);
+    $this->get('/')->assertOk()->assertSee('categorias/protetores.jpg');
+});
