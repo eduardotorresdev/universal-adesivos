@@ -29,6 +29,10 @@ class Campanha extends Model
         'janela_inicio',
         'janela_fim',
         'status',
+        'enviada_em',
+        'envio_total',
+        'envio_aceitos',
+        'envio_erros',
     ];
 
     protected $casts = [
@@ -40,7 +44,16 @@ class Campanha extends Model
         'agendado_para' => 'datetime',
         'janela_inicio' => 'datetime',
         'janela_fim' => 'datetime',
+        'enviada_em' => 'datetime',
+        'envio_total' => 'integer',
+        'envio_aceitos' => 'integer',
+        'envio_erros' => 'integer',
     ];
+
+    public function envios()
+    {
+        return $this->hasMany(CampanhaEnvio::class);
+    }
 
     public function cupom()
     {

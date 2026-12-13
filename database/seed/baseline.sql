@@ -210,6 +210,41 @@ LOCK TABLES `cache_locks` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `campanha_envios`
+--
+
+DROP TABLE IF EXISTS `campanha_envios`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `campanha_envios` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `campanha_id` bigint unsigned NOT NULL,
+  `device_token_id` bigint unsigned DEFAULT NULL,
+  `status` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pendente',
+  `ticket_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `erro` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `recibo_em` datetime DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `campanha_envios_campanha_id_device_token_id_unique` (`campanha_id`,`device_token_id`),
+  KEY `campanha_envios_device_token_id_foreign` (`device_token_id`),
+  KEY `campanha_envios_status_recibo_em_index` (`status`,`recibo_em`),
+  CONSTRAINT `campanha_envios_campanha_id_foreign` FOREIGN KEY (`campanha_id`) REFERENCES `campanhas` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `campanha_envios_device_token_id_foreign` FOREIGN KEY (`device_token_id`) REFERENCES `device_tokens` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `campanha_envios`
+--
+
+LOCK TABLES `campanha_envios` WRITE;
+/*!40000 ALTER TABLE `campanha_envios` DISABLE KEYS */;
+/*!40000 ALTER TABLE `campanha_envios` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `campanhas`
 --
 
@@ -233,6 +268,10 @@ CREATE TABLE `campanhas` (
   `janela_inicio` datetime DEFAULT NULL,
   `janela_fim` datetime DEFAULT NULL,
   `status` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'rascunho',
+  `enviada_em` datetime DEFAULT NULL,
+  `envio_total` int unsigned NOT NULL DEFAULT '0',
+  `envio_aceitos` int unsigned NOT NULL DEFAULT '0',
+  `envio_erros` int unsigned NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -6374,7 +6413,7 @@ CREATE TABLE `device_tokens` (
   UNIQUE KEY `device_tokens_token_unique` (`token`),
   KEY `device_tokens_usuario_id_foreign` (`usuario_id`),
   CONSTRAINT `device_tokens_usuario_id_foreign` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6383,6 +6422,11 @@ CREATE TABLE `device_tokens` (
 
 LOCK TABLES `device_tokens` WRITE;
 /*!40000 ALTER TABLE `device_tokens` DISABLE KEYS */;
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (1,3,'ExponentPushToken[ficticio-01]','android','2025-03-10 09:00:00','2025-03-10 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (2,3,'ExponentPushToken[ficticio-02]','ios','2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (3,13,'ExponentPushToken[ficticio-03]','android','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (4,NULL,'ExponentPushToken[ficticio-04]','android','2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (5,NULL,'ExponentPushToken[ficticio-05]','ios','2025-03-14 09:00:00','2025-03-14 09:00:00');
 /*!40000 ALTER TABLE `device_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6663,7 +6707,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=71 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6742,6 +6786,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (67,'2026_12_12_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (68,'2026_12_12_000001_drop_filtros_legados',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000001_add_refresh_token_to_usuario_contas_sociais',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (70,'2026_12_13_000002_cor_da_arvore_vira_variante',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (71,'2026_12_13_000003_envio_de_campanhas',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8031,4 +8076,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-13 16:17:58
+-- Dump completed on 2026-12-13 22:24:05

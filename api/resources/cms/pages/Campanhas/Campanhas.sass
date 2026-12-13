@@ -18,6 +18,15 @@
         font-size: 0.85rem
         line-height: 1
 
+.campanhas__status
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 4px
+
+    small
+        color: $grey-600
+
 .campanhas__page-header
     display: flex
     align-items: flex-start
@@ -166,3 +175,52 @@
     border-radius: 6px
     padding: 4px 10px
     font-size: 0.8rem
+
+// ---------------------------------------------------------------------------
+// Envio (#102)
+// ---------------------------------------------------------------------------
+.campanhas__fieldset
+    border: 0
+    padding: 0
+    margin: 0
+    min-width: 0
+
+.campanhas__envio
+    display: flex
+    flex-direction: column
+    gap: 12px
+
+.campanhas__nota--alerta
+    color: $grey-800
+    font-weight: 600
+
+.campanhas__envio-acoes
+    display: flex
+    gap: 12px
+    flex-wrap: wrap
+
+    .button
+        margin: 0
+
+.campanhas__envio-resultado
+    display: grid
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))
+    gap: 16px
+    margin: 0
+
+    dt
+        color: $grey-600
+        font-size: 0.85rem
+
+    dd
+        margin: 4px 0 0
+        font-weight: 600
+
+// Botões da confirmação (SweetAlert) com as classes do painel; foco visível em Cancelar.
+.campanhas__swal-acoes
+    gap: 12px
+
+    .button:focus-visible,
+    .button:focus
+        outline: 3px solid darken($primary-color, 18%)
+        outline-offset: 2px

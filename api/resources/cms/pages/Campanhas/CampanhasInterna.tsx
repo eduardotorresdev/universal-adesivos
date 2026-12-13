@@ -8,14 +8,15 @@ import { useParams } from "react-router-dom";
 import { Tag } from "@components";
 import api from "@cms/api";
 import { CampanhasDadosTab } from "./CampanhasDadosTab";
-import { CampanhaRow } from "./campanhaHelpers";
+import { CampanhaEnvio } from "./CampanhaEnvio";
+import { CampanhaRow, statusCampanha } from "./campanhaHelpers";
 import "./Campanhas.sass";
 
-// Shell da campanha (#131). Rascunho apenas: por ora só há a aba "Dados".
-// TODO(#136): abas de métricas (funil, custo, ROI) entram com o envio/dry-run.
+// Shell da campanha (#131): dados + envio pelo canal "notificações no app" (#102).
 export const CampanhasInterna = () => {
     const { id } = useParams();
     const [campanha, setCampanha] = useState<CampanhaRow | null>(null);
+    const [editado, setEditado] = useState(false);
 
     const carregarCampanha = useCallback(() => {
         if (!id) return;
@@ -27,6 +28,13 @@ export const CampanhasInterna = () => {
     useEffect(() => {
         carregarCampanha();
     }, [carregarCampanha]);
+
+    // O envio roda no schedule (a cada minuto): acompanha até sair de "enviando".
+    useEffect(() => {
+        if (campanha?.status !== "enviando") return;
+        const timer = setInterval(carregarCampanha, 10000);
+        return () => clearInterval(timer);
+    }, [campanha?.status, carregarCampanha]);
 
     return (
         <Content>
@@ -45,13 +53,28 @@ export const CampanhasInterna = () => {
                     <h2 className="title">
                         {campanha ? campanha.titulo : "Campanha"}
                     </h2>
-                    <Tag style="warning">Rascunho</Tag>
+                    {campanha && (
+                        <Tag style={statusCampanha(campanha.status).estilo}>
+                            {statusCampanha(campanha.status).rotulo}
+                        </Tag>
+                    )}
                 </div>
             ) : (
                 <h2 className="title">Cadastro de campanha</h2>
             )}
 
-            <CampanhasDadosTab id={id} onSaved={carregarCampanha} />
+            {(campanha || !id) && (
+                <CampanhasDadosTab
+                    id={id}
+                    onSaved={carregarCampanha}
+                    somenteLeitura={!!campanha && campanha.status !== "rascunho"}
+                    onEditadoChange={setEditado}
+                />
+            )}
+
+            {campanha && (
+                <CampanhaEnvio campanha={campanha} editado={editado} onEnviada={carregarCampanha} />
+            )}
         </Content>
     );
 };

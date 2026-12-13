@@ -18,8 +18,83 @@ export type CampanhaRow = {
     alvo_segmentos: number[] | null;
     agendamento_tipo: AgendamentoTipo;
     agendado_para: string | null;
-    status: string;
+    status: StatusCampanha;
+    enviada_em?: string | null;
+    envio_total?: number;
+    envio_aceitos?: number;
+    envio_erros?: number;
 };
+
+export type StatusCampanha = "rascunho" | "enviando" | "enviada" | "falhou";
+
+const STATUS: Record<StatusCampanha, { rotulo: string; estilo: "warning" | "info" | "success" | "danger" }> = {
+    rascunho: { rotulo: "Rascunho", estilo: "warning" },
+    enviando: { rotulo: "Enviando", estilo: "info" },
+    enviada: { rotulo: "Enviada", estilo: "success" },
+    falhou: { rotulo: "Falhou", estilo: "danger" },
+};
+
+export const statusCampanha = (status: string) =>
+    STATUS[status as StatusCampanha] ?? { rotulo: status, estilo: "info" as const };
+
+// Envio (#102): só o canal "notificações no app" envia; WhatsApp ainda não.
+export const avisoDeCanal = (canais: CanalCampanha[] | null | undefined): string | null => {
+    if (!canais?.includes("notificacoes")) return "Envio por WhatsApp não disponível.";
+    if (canais.includes("whatsapp"))
+        return "Só a notificação no app será enviada: envio por WhatsApp não disponível.";
+    return null;
+};
+
+export const podeEnviar = (row: Pick<CampanhaRow, "status" | "canais">) =>
+    row.status === "rascunho" && !!row.canais?.includes("notificacoes");
+
+export const aparelhos = (n: number) => (n === 1 ? "1 aparelho" : `${n} aparelhos`);
+
+// Instante gravado pelo servidor (UTC, ex. enviada_em) no horário de Brasília: "13/12/2026 12:00".
+export const formatarInstante = (iso: string | null | undefined): string => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).replace(",", "");
+};
+
+// "250 aparelhos · 248 aceitos · 2 com erro" (aceitos pelo serviço de notificações, não "entregues").
+export const descreverEnvio = (row: Pick<CampanhaRow, "envio_total" | "envio_aceitos" | "envio_erros">): string => {
+    const total = row.envio_total ?? 0;
+    const erros = row.envio_erros ?? 0;
+    return `${aparelhos(total)} · ${row.envio_aceitos ?? 0} aceitos${erros ? ` · ${erros} com erro` : ""}`;
+};
+
+/** Opções da confirmação do envio (SweetAlert): foco em Cancelar, como a confirmação em massa (#99). */
+export const AVISO_NAO_SALVO =
+    "Há alterações não salvas no formulário: o envio usa a última versão salva. Salve antes de enviar.";
+
+export function confirmacaoDeEnvio(titulo: string, total: number, editado = false) {
+    return {
+        title: `Enviar para ${aparelhos(total)}?`,
+        text:
+            (editado ? `${AVISO_NAO_SALVO} ` : "") +
+            `A campanha "${titulo}" vai como notificação no app em até 1 minuto. Depois de enviada, ela não pode ser editada nem enviada de novo.`,
+        icon: "warning" as const,
+        showCancelButton: true,
+        focusCancel: true,
+        reverseButtons: true,
+        buttonsStyling: false,
+        customClass: {
+            actions: "campanhas__swal-acoes",
+            confirmButton: "button button--primary",
+            cancelButton: "button button--default",
+        },
+        confirmButtonText: "Sim, enviar",
+        cancelButtonText: "Cancelar",
+        showLoaderOnConfirm: true,
+    };
+}
+
+export const resultadoDoTeste = (r: { aparelhos: number; aceitos: number; erros: number }): string =>
+    `Teste enviado para ${aparelhos(r.aparelhos)}: ${r.aceitos} aceito${r.aceitos === 1 ? "" : "s"}` +
+    (r.erros ? `, ${r.erros} com erro` : "") +
+    ".";
 
 export const CANAIS: { valor: CanalCampanha; rotulo: string }[] = [
     { valor: "whatsapp", rotulo: "WhatsApp" },

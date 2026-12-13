@@ -225,6 +225,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('campanhas', [CampanhasController::class, 'store']);
         Route::put('campanhas/{id}', [CampanhasController::class, 'update']);
         Route::delete('campanhas/{id}', [CampanhasController::class, 'destroy']);
+        Route::get('campanhas/{id}/destinatarios', [CampanhasController::class, 'destinatarios'])->whereNumber('id');
+        Route::post('campanhas/{id}/envios', [CampanhasController::class, 'envios'])->whereNumber('id');
+        Route::post('campanhas/{id}/testes', [CampanhasController::class, 'testes'])->whereNumber('id');
 
         Route::get('recomendacoes/table', [RecomendacoesController::class, 'table']);
         Route::get('recomendacoes/metricas', [RecomendacoesController::class, 'metricas']);
