@@ -44,6 +44,8 @@ class AuthController extends Controller
                 $permissions[$permission->name] = $permission->label." $permission->title";
             });
 
+            $sessao = Usuario::novaSessao();
+
             return response()->json([
                 'user' => [
                     'id' => $usuario->id,
@@ -51,10 +53,10 @@ class AuthController extends Controller
                     'email' => $usuario->email,
                 ],
                 'token' => $usuario
-                    ->createToken('access', ['*'], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
+                    ->createToken('access', ['*', $sessao], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
                     ->plainTextToken,
                 'refresh_token' => $dados['lembrar_senha'] ? $usuario
-                    ->createToken('refresh', ['*'], Carbon::now()->addHours(self::REFRESH_TOKEN_TTL))
+                    ->createToken('refresh', ['*', $sessao], Carbon::now()->addHours(self::REFRESH_TOKEN_TTL))
                     ->plainTextToken : null,
                 'permissions' => $permissions,
             ]);
@@ -68,9 +70,9 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         try {
+            // Só a sessão deste navegador (#10). Sem Auth::logout: a API é stateless e ele estourava 400.
             $usuario = $request->user();
-            $usuario->tokens()->delete();
-            Auth::logout($usuario);
+            $usuario->encerrarSessao($usuario->currentAccessToken());
 
             return response()->json([
                 'message' => 'Sessão encerrada com sucesso',
@@ -92,16 +94,8 @@ class AuthController extends Controller
                 throw new Exception('Atualização de sessão inválida');
             }
 
-            $usuario->tokens()->each(function ($token) {
-                if ($token->name === 'access') {
-                    $token->delete();
-                }
-            });
-
             return response()->json([
-                'token' => $usuario
-                    ->createToken('access', ['*'], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
-                    ->plainTextToken,
+                'token' => $usuario->renovarAcesso($refreshToken, self::ACCESS_TOKEN_TTL),
             ]);
         } catch (Exception $e) {
             return response()->json([

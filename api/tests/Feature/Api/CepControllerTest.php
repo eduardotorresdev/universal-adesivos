@@ -71,3 +71,54 @@ it('caches the viacep result after the first lookup', function () {
 
     Http::assertSentCount(1);
 });
+
+it('returns 404 "CEP não encontrado" when viacep answers {"erro": true}', function () {
+    Http::fake(['viacep.com.br/*' => Http::response(['erro' => true], 200)]);
+
+    $this->getJson('/api/ceps/99999-999/endereco')
+        ->assertNotFound()
+        ->assertJsonPath('message', 'CEP não encontrado');
+
+    expect(Cache::has('cep[99999-999]'))->toBeFalse();
+});
+
+it('returns 503 when viacep is down or times out', function () {
+    Http::fake(['viacep.com.br/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout')]);
+
+    $this->getJson('/api/ceps/60000-000/endereco')->assertStatus(503);
+
+    Http::fake(['viacep.com.br/*' => Http::response('Bad Gateway', 502)]);
+
+    $this->getJson('/api/ceps/60000-000/endereco')->assertStatus(503);
+
+    expect(Cache::has('cep[60000-000]'))->toBeFalse();
+});
+
+it('resolves the cidade by name and estado (homonymous cities in other UFs)', function () {
+    $pi = Estado::create(['uf' => 'PI', 'nome' => 'Piauí']);
+    $rs = Estado::create(['uf' => 'RS', 'nome' => 'Rio Grande do Sul']);
+    Cidade::create(['nome' => 'Bom Jesus', 'estado_id' => $pi->id]);
+    $bomJesusRs = Cidade::create(['nome' => 'Bom Jesus', 'estado_id' => $rs->id]);
+
+    Http::fake(['viacep.com.br/*' => Http::response([
+        'cep' => '95290-000', 'logradouro' => '', 'bairro' => '', 'localidade' => 'Bom Jesus', 'uf' => 'RS',
+    ], 200)]);
+
+    $this->getJson('/api/ceps/95290-000/endereco')
+        ->assertOk()
+        ->assertJsonPath('estado_id', $rs->id)
+        ->assertJsonPath('cidade_id', $bomJesusRs->id);
+});
+
+it('returns null ids instead of 500 when the cidade is not in the database', function () {
+    $estado = Estado::create(['uf' => 'CE', 'nome' => 'Ceará']);
+
+    Http::fake(['viacep.com.br/*' => Http::response([
+        'cep' => '60000-000', 'logradouro' => 'Rua Teste', 'bairro' => 'Centro', 'localidade' => 'Inexistente', 'uf' => 'CE',
+    ], 200)]);
+
+    $this->getJson('/api/ceps/60000-000/endereco')
+        ->assertOk()
+        ->assertJsonPath('estado_id', $estado->id)
+        ->assertJsonPath('cidade_id', null);
+});

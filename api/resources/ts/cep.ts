@@ -13,8 +13,8 @@ interface Endereco {
     gia: string;
     ddd: string;
     siafi: string;
-    estado_id: number;
-    cidade_id: number;
+    estado_id: number | null;
+    cidade_id: number | null;
 }
 
 let timeout = 0;
@@ -43,10 +43,11 @@ cep?.addEventListener('input', (e) => {
                 bairro.value = endereco.bairro
 
             if (cidade_id) 
-                cidade_id.setAttribute('data-id', endereco.cidade_id.toString())
+                cidade_id.setAttribute('data-id', String(endereco.cidade_id ?? ''))
 
-            if (estado_id) {
-                estado_id.value = endereco.estado_id.toString()
+            // Estado fora do banco: não dispara o change (evita GET /api/estados//cidades).
+            if (estado_id && endereco.estado_id) {
+                estado_id.value = String(endereco.estado_id)
                 const event = new Event('change');
                 estado_id.dispatchEvent(event);
             }

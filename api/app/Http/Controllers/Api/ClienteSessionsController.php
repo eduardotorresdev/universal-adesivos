@@ -86,13 +86,15 @@ class ClienteSessionsController extends Controller
 
     private function sessao(Usuario $usuario): array
     {
+        $sessao = Usuario::novaSessao();
+
         return [
             'user' => $this->serializeUsuario($usuario),
             'token' => $usuario
-                ->createToken('access', ['*'], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
+                ->createToken('access', ['*', $sessao], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
                 ->plainTextToken,
             'refresh_token' => $usuario
-                ->createToken('refresh', ['*'], Carbon::now()->addHours(self::REFRESH_TOKEN_TTL))
+                ->createToken('refresh', ['*', $sessao], Carbon::now()->addHours(self::REFRESH_TOKEN_TTL))
                 ->plainTextToken,
         ];
     }
@@ -110,16 +112,8 @@ class ClienteSessionsController extends Controller
             // Janela deslizante: quem abre o app dentro de 1 ano não precisa logar de novo.
             $refreshToken->forceFill(['expires_at' => Carbon::now()->addHours(self::REFRESH_TOKEN_TTL)])->save();
 
-            $usuario->tokens()->each(function ($token) {
-                if ($token->name === 'access') {
-                    $token->delete();
-                }
-            });
-
             return response()->json([
-                'token' => $usuario
-                    ->createToken('access', ['*'], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
-                    ->plainTextToken,
+                'token' => $usuario->renovarAcesso($refreshToken, self::ACCESS_TOKEN_TTL),
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -132,10 +126,7 @@ class ClienteSessionsController extends Controller
     {
         try {
             $usuario = $request->user();
-
-            if ($usuario) {
-                $usuario->tokens()->delete();
-            }
+            $usuario?->encerrarSessao($usuario->currentAccessToken());
 
             return response()->json([
                 'message' => 'Sessão encerrada com sucesso',
