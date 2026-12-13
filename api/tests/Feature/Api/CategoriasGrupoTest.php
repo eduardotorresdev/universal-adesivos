@@ -4,7 +4,7 @@ use App\Models\Categoria;
 use App\Models\Segmento;
 use Illuminate\Support\Facades\DB;
 
-// ADR 0022, fase 1: nó de grupo != 'tipo' (moto, cor...) não vaza para nenhum leitor de categorias.
+// ADR 0022, fase 1: nó de grupo != 'tipo' (moto, tema...) não vaza para nenhum leitor de categorias.
 
 /** Insere o nó direto na tabela (`grupo` não é fillable; só a fase 2 em diante cria nós assim). */
 function noDeGrupo(string $grupo, string $slug, ?int $paiId = null, array $extra = []): Categoria
@@ -17,14 +17,14 @@ function noDeGrupo(string $grupo, string $slug, ?int $paiId = null, array $extra
     return Categoria::withoutGlobalScope('grupo')->findOrFail($id);
 }
 
-it('o grupo padrão é tipo e a constante lista os 7 grupos', function () {
+it('o grupo padrão é tipo e a constante lista os 6 grupos (cor é variante, não grupo)', function () {
     expect(createTipo('capas')->fresh()->grupo)->toBe('tipo')
-        ->and(Categoria::GRUPOS)->toBe(['tipo', 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema']);
+        ->and(Categoria::GRUPOS)->toBe(['tipo', 'moto', 'cilindrada', 'ano', 'acabamento', 'tema']);
 });
 
 it('o escopo global esconde o nó e withoutGlobalScope o devolve', function () {
     createTipo('capas');
-    noDeGrupo('cor', 'vermelho');
+    noDeGrupo('tema', 'vermelho');
 
     expect(Categoria::pluck('slug')->all())->toBe(['capas'])
         ->and(Categoria::withoutGlobalScope('grupo')->count())->toBe(2);
@@ -39,7 +39,7 @@ it('Nav (menu do site) não lista nó de outro grupo', function () {
 
 it('componente Categorias (carrossel do site) não lista nó de outro grupo', function () {
     createTipo('capas');
-    noDeGrupo('cor', 'vermelho');
+    noDeGrupo('tema', 'vermelho');
 
     expect((new \App\View\Components\Categorias)->categorias->pluck('slug')->all())->toBe(['capas']);
 });
@@ -54,19 +54,19 @@ it('facetas do app: tipo_produto não lista nó de outro grupo', function () {
 it('categorias/nos?grupo=tipo (selects do CMS) não lista nó de outro grupo', function () {
     actingAsAdmin();
     createTipo('capas');
-    noDeGrupo('cor', 'vermelho');
+    noDeGrupo('tema', 'vermelho');
 
     expect(collect($this->getJson('/api/categorias/nos?grupo=tipo')->assertOk()->json('data'))->pluck('slug')->all())->toBe(['capas']);
 });
 
 it('categorias/nos cria tipo: nó de outro grupo não colide em slug e não pode ser pai', function () {
     actingAsAdmin();
-    $cor = noDeGrupo('cor', 'vermelho');
+    $outroGrupo = noDeGrupo('tema', 'vermelho');
 
     $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Vermelho', 'status_id' => 1])->assertOk();
     expect(Categoria::where('slug', 'vermelho')->sole()->grupo)->toBe('tipo');
 
-    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Filha', 'status_id' => 1, 'parent_id' => $cor->id])
+    $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Filha', 'status_id' => 1, 'parent_id' => $outroGrupo->id])
         ->assertUnprocessable()->assertJsonValidationErrors(['parent_id']);
 });
 
@@ -81,7 +81,7 @@ it('categorias/nos apaga tipo: filho de outro grupo bloqueia', function () {
 
 it('categorias/nos: slug único entre tipos (o site resolve o slug sem pai) e título único por nível', function () {
     actingAsAdmin();
-    noDeGrupo('cor', 'vermelho', null, ['title' => 'Vermelho']);
+    noDeGrupo('tema', 'vermelho', null, ['title' => 'Vermelho']);
     $a = createTipo('a', 'A');
     $b = createTipo('b', 'B');
     createTipo('biz', 'Biz', $a);
@@ -95,10 +95,10 @@ it('categorias/nos: slug único entre tipos (o site resolve o slug sem pai) e t�
     $this->postJson('/api/categorias/nos', ['grupo' => 'tipo', 'title' => 'Vermelho', 'status_id' => 1])->assertOk();
 });
 
-it('filtro tipo_produto ignora nó de outro grupo (slug de cor não é tipo)', function () {
+it('filtro tipo_produto ignora nó de outro grupo (slug de tema não é tipo)', function () {
     $capas = createTipo('capas');
     createCatalogProduto('Capa', [], $capas);
-    noDeGrupo('cor', 'vermelho');
+    noDeGrupo('tema', 'vermelho');
 
     $this->getJson('/api/produtos?filtros[tipo_produto][]=vermelho')->assertUnprocessable()->assertJsonValidationErrors(['filtros.tipo_produto']);
     $this->getJson('/api/produtos?filtros[tipo_produto][]=capas')->assertOk()->assertJsonPath('meta.total', 1);
@@ -106,7 +106,7 @@ it('filtro tipo_produto ignora nó de outro grupo (slug de cor não é tipo)', f
 
 it('PreferenciasController::tiposProduto não aceita slug de nó de outro grupo', function () {
     createTipo('capas');
-    noDeGrupo('cor', 'vermelho');
+    noDeGrupo('tema', 'vermelho');
 
     $this->postJson('/api/preferencias', [
         'dispositivo_id' => 'dev-1', 'interesses' => ['capas', 'vermelho'], 'optin_whatsapp' => false, 'origem' => 'onboarding',
@@ -126,17 +126,17 @@ it('Site/ProdutosController: /categorias/{slug} não traz produto de nó de outr
 
 it('ProdutoRequest rejeita categoria_id de nó de outro grupo', function () {
     actingAsAdmin();
-    $cor = noDeGrupo('cor', 'vermelho');
+    $outroGrupo = noDeGrupo('tema', 'vermelho');
 
-    $this->postJson('/api/produtos', ['title' => 'X', 'categoria_id' => $cor->id])
+    $this->postJson('/api/produtos', ['title' => 'X', 'categoria_id' => $outroGrupo->id])
         ->assertUnprocessable()->assertJsonValidationErrors(['categoria_id']);
 });
 
 it('RecomendacaoRequest rejeita gatilho_categoria_id de nó de outro grupo', function () {
     actingAsAdmin();
-    $cor = noDeGrupo('cor', 'vermelho');
+    $outroGrupo = noDeGrupo('tema', 'vermelho');
 
-    $this->postJson('/api/recomendacoes', ['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $cor->id])
+    $this->postJson('/api/recomendacoes', ['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $outroGrupo->id])
         ->assertUnprocessable()->assertJsonValidationErrors(['gatilho_categoria_id']);
 });
 
@@ -151,10 +151,10 @@ it('BrindeRequest rejeita condicao_categoria_id de nó de outro grupo', function
 // ADR 0022, fase 3a (decisão 3): segmento vale para QUALQUER nó, então a proteção da fase 1 aqui foi trocada.
 it('SegmentosController::addCategoria aceita nó de outro grupo mas rejeita id inexistente', function () {
     actingAsAdmin();
-    $cor = noDeGrupo('cor', 'vermelho');
+    $outroGrupo = noDeGrupo('tema', 'vermelho');
     $segmento = Segmento::create(['nome' => 'Revenda', 'ativo' => true]);
 
-    $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => $cor->id])->assertOk();
+    $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => $outroGrupo->id])->assertOk();
     $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => 99999])
         ->assertUnprocessable()->assertJsonValidationErrors(['categoria_id']);
 });
@@ -162,9 +162,9 @@ it('SegmentosController::addCategoria aceita nó de outro grupo mas rejeita id i
 it('SegmentosController::categorias lista também o nó de outro grupo vinculado, com o grupo', function () {
     actingAsAdmin();
     $segmento = Segmento::create(['nome' => 'Revenda', 'ativo' => true]);
-    $cor = noDeGrupo('cor', 'vermelho');
+    $outroGrupo = noDeGrupo('tema', 'vermelho');
     $tipo = createTipo('capas');
-    $segmento->categorias()->attach([$cor->id, $tipo->id]);
+    $segmento->categorias()->attach([$outroGrupo->id, $tipo->id]);
 
-    expect(collect($this->getJson("/api/segmentos/{$segmento->id}/categorias")->assertOk()->json())->pluck('grupo', 'title')->all())->toBe(['Capas' => 'tipo', 'Vermelho' => 'cor']);
+    expect(collect($this->getJson("/api/segmentos/{$segmento->id}/categorias")->assertOk()->json())->pluck('grupo', 'title')->all())->toBe(['Capas' => 'tipo', 'Vermelho' => 'tema']);
 });

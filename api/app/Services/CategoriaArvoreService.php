@@ -7,6 +7,7 @@ use App\Models\Foto;
 use App\Models\Produto;
 use App\Models\Segmento;
 use App\Models\Usuario;
+use App\Support\Variacoes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -24,7 +25,7 @@ class CategoriaArvoreService
 {
     /**
      * Facetas do catálogo do app: chave (contrato `filtros[chave][]=slug`) => [rótulo, grupo, depende de, tipo].
-     * A ordem é a do drawer.
+     * A ordem é a do drawer. `cor` não tem grupo: as opções vêm das variantes dos produtos (`cores()`).
      */
     public const FACETAS = [
         'tipo_produto' => ['Tipo de produto', 'tipo', null, 'catalogo'],
@@ -32,12 +33,14 @@ class CategoriaArvoreService
         'modelo_moto' => ['Modelo da moto', 'moto', 'marca_moto', 'moto'],
         'cilindrada' => ['Cilindrada', 'cilindrada', 'modelo_moto', 'moto'],
         'ano' => ['Ano', 'ano', 'cilindrada', 'moto'],
-        'cor' => ['Cor', 'cor', null, 'visual'],
+        'cor' => ['Cor', null, null, 'visual'],
         'acabamento' => ['Acabamento', 'acabamento', null, 'visual'],
         'tema' => ['Tema', 'tema', null, 'visual'],
     ];
 
     private ?Collection $nos = null;
+
+    private ?array $cores = null;
 
     /** @return Collection<int, Categoria> id => nó (todos os grupos, inclusive inativos; sem apagados) */
     public function nos(): Collection
@@ -48,6 +51,61 @@ class CategoriaArvoreService
     public function esquecer(): void
     {
         $this->nos = null;
+        $this->cores = null;
+    }
+
+    /**
+     * Cores das variantes (ADR 0022): slug => [label, hex, produtos (ids, inclusive inativos; sem apagados)], na ordem
+     * do rótulo. Bicolor ("Branco/Preto", ver `Variacoes::coresDoNome`) entra nas duas cores. O slug é o `Str::slug`
+     * do nome (o mesmo dos antigos nós de cor); rótulo e hex vêm de preferência de uma variante de cor única.
+     * Resolvido em PHP numa leitura de `produtos.variantes`: filtro, facetas e contagens usam o mesmo mapa, sem
+     * depender de JSON no banco (MySQL 5.7 de prod; SQLite dos testes não tem JSON_CONTAINS).
+     *
+     * @return array<string, array{label: string, hex: ?string, produtos: int[]}>
+     */
+    public function cores(): array
+    {
+        if ($this->cores !== null) {
+            return $this->cores;
+        }
+        $cores = [];
+        $deCorUnica = [];
+        foreach (DB::table('produtos')->whereNull('deleted_at')->whereNotNull('variantes')->get(['id', 'variantes']) as $p) {
+            foreach (Variacoes::limparVariantes(json_decode($p->variantes, true)) as $v) {
+                $partes = $v['cor'] ? Variacoes::coresDoNome($v['cor']['nome']) : [];
+                foreach ($partes as $i => $nome) {
+                    $slug = Str::slug($nome);
+                    if ($slug === '') {
+                        continue;
+                    }
+                    $cores[$slug] ??= ['label' => $nome, 'hex' => null, 'produtos' => []];
+                    $cores[$slug]['produtos'][(int) $p->id] = true;
+                    $unica = count($partes) === 1;
+                    // A bicolor guarda um hex só, o da 1ª cor; o de uma variante de cor única prevalece.
+                    $hex = $i === 0 ? $v['cor']['hex'] : null;
+                    if ($unica && ! isset($deCorUnica[$slug])) {
+                        $deCorUnica[$slug] = true;
+                        $cores[$slug]['label'] = $nome;
+                        $cores[$slug]['hex'] = $hex ?? $cores[$slug]['hex'];
+                    } elseif ($hex && $cores[$slug]['hex'] === null) {
+                        $cores[$slug]['hex'] = $hex;
+                    }
+                }
+            }
+        }
+        uasort($cores, fn ($a, $b) => self::chaveDeTitulo($a['label']) <=> self::chaveDeTitulo($b['label']));
+
+        return $this->cores = array_map(fn ($c) => ['label' => $c['label'], 'hex' => $c['hex'], 'produtos' => array_keys($c['produtos'])], $cores);
+    }
+
+    /** Opção da faceta `cor` no formato das opções de nó (contrato do app; id sintético estável, negativo e em int32: cor não é nó). */
+    private function opcaoDeCor(string $slug, array $cor): array
+    {
+        return [
+            'id' => -(crc32('cor:'.$slug) & 0x7FFFFFFF), 'slug' => (string) $slug, 'label' => $cor['label'], 'value' => (string) $slug,
+            'parent_slug' => null, 'ano_inicio' => null, 'ano_fim' => null,
+            'metadata' => $cor['hex'] ? ['hex' => $cor['hex']] : null, 'children' => [],
+        ];
     }
 
     /** @return int[] os ids + todos os descendentes (qualquer grupo). */
@@ -100,7 +158,7 @@ class CategoriaArvoreService
         return Categoria::withoutGlobalScope('grupo')->where('grupo', '!=', Categoria::GRUPO_TIPO)->find($id);
     }
 
-    /** @param  array<string, mixed>  $d  grupo, title, slug, parent_id, status_id, ordem, hex, ano_inicio, ano_fim */
+    /** @param  array<string, mixed>  $d  grupo, title, slug, parent_id, status_id, ordem, ano_inicio, ano_fim */
     public function criarNoDeFiltro(array $d): Categoria
     {
         $no = new Categoria;
@@ -115,7 +173,7 @@ class CategoriaArvoreService
         return $no->fresh();
     }
 
-    /** Título, status, ordem, hex e anos (slug e grupo são imutáveis: filtros salvos no app referenciam o slug). */
+    /** Título, status, ordem e anos (slug e grupo são imutáveis: filtros salvos no app referenciam o slug). */
     public function atualizarNoDeFiltro(Categoria $no, array $d): Categoria
     {
         $no->forceFill(array_filter([
@@ -134,12 +192,9 @@ class CategoriaArvoreService
         $this->esquecer();
     }
 
-    /** hex (cor, só se veio) e ano_inicio/ano_fim (ano: os dois extremos são reescritos, dá para tirar um). */
+    /** ano_inicio/ano_fim (ano: os dois extremos são reescritos, dá para tirar um). */
     private function metadataDoNo(string $grupo, array $atual, array $d): ?array
     {
-        if ($grupo === 'cor' && ! empty($d['hex'])) {
-            $atual['hex'] = $d['hex'];
-        }
         if ($grupo === 'ano') {
             $atual['ano_inicio'] = isset($d['ano_inicio']) ? (int) $d['ano_inicio'] : null;
             $atual['ano_fim'] = isset($d['ano_fim']) ? (int) $d['ano_fim'] : null;
@@ -392,11 +447,12 @@ class CategoriaArvoreService
     }
 
     /**
-     * Seleção `filtros[faceta][]=slug` → ids por faceta (tipo: `produtos.categoria_id`; demais: nós de `categoria_produto`).
+     * Seleção `filtros[faceta][]=slug` → ids por faceta (tipo: `produtos.categoria_id`; cor: ids de produto com a cor
+     * numa variante, em `produtos`; demais: nós de `categoria_produto`).
      * OU dentro da faceta, E entre facetas. Faceta ou slug inexistente: 422; nó desativado existe mas não casa nada.
      * Ano casa por interseção de intervalos; marca "universal" também casa produto sem marca (a mesma regra da navegação).
      *
-     * @return array<string, array{ids: int[], universal: bool}>
+     * @return array<string, array{ids: int[], universal: bool, produtos?: int[]}>
      */
     public function selecao(mixed $filtros): array
     {
@@ -412,6 +468,16 @@ class CategoriaArvoreService
             }
             if (! isset(self::FACETAS[$faceta])) {
                 throw ValidationException::withMessages(["filtros.$faceta" => 'Filtro inválido.']);
+            }
+            if ($faceta === 'cor') {
+                $cores = $this->cores();
+                if (array_diff($slugs, array_map('strval', array_keys($cores)))) {
+                    throw ValidationException::withMessages(["filtros.$faceta" => 'Opção de filtro inválida.']);
+                }
+                $produtos = array_merge(...array_map(fn ($slug) => $cores[$slug]['produtos'], $slugs));
+                $out[$faceta] = ['ids' => [], 'universal' => false, 'produtos' => array_values(array_unique($produtos))];
+
+                continue;
             }
             $candidatos = $this->nosDaFaceta($faceta);
             if ($faceta === 'tipo_produto') {
@@ -455,9 +521,15 @@ class CategoriaArvoreService
     /** Aplica a seleção na query de produtos (`/api/produtos` e contagens). */
     public function aplicarFiltros(Builder $query, mixed $filtros): Builder
     {
-        foreach ($this->selecao($filtros) as $faceta => ['ids' => $ids, 'universal' => $universal]) {
+        foreach ($this->selecao($filtros) as $faceta => $sel) {
+            ['ids' => $ids, 'universal' => $universal] = $sel;
             if ($faceta === 'tipo_produto') {
                 $query->whereIn('produtos.categoria_id', $ids);
+
+                continue;
+            }
+            if ($faceta === 'cor') {
+                $query->whereIn('produtos.id', $sel['produtos']);
 
                 continue;
             }
@@ -474,11 +546,14 @@ class CategoriaArvoreService
         return $query;
     }
 
-    /** O produto (categoria_id + nós vinculados) casa a faceta? Mesma regra de `aplicarFiltros`, em memória. */
-    private function casa(int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
+    /** O produto (id, categoria_id + nós vinculados) casa a faceta? Mesma regra de `aplicarFiltros`, em memória. */
+    private function casa(int $produtoId, int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
     {
         if ($faceta === 'tipo_produto') {
             return in_array($categoriaId, $sel['ids'], true);
+        }
+        if ($faceta === 'cor') {
+            return in_array($produtoId, $sel['produtos'], true);
         }
         if (array_intersect($nosDoProduto, $sel['ids'])) {
             return true;
@@ -500,8 +575,20 @@ class CategoriaArvoreService
         $nos = $this->nos();
         $i = 0;
 
-        return collect(self::FACETAS)->map(function ($def, $faceta) use ($todas, $comProduto, $nos, $produtos, $links, &$i) {
+        $visiveis = $produtos->pluck('id')->map(fn ($id) => (int) $id)->flip();
+
+        return collect(self::FACETAS)->map(function ($def, $faceta) use ($todas, $comProduto, $nos, $produtos, $links, $visiveis, &$i) {
             [$label, , $dependeDe, $tipo] = $def;
+            if ($faceta === 'cor') {
+                $cores = array_filter($this->cores(), fn ($c) => $todas || array_filter($c['produtos'], fn ($id) => $visiveis->has($id)));
+
+                return [
+                    'id' => $i++, 'slug' => $faceta, 'label' => $label, 'tipo' => $tipo, 'parent_slug' => $dependeDe, 'depends_on' => $dependeDe,
+                    'render_type' => 'color_swatch',
+                    'options' => array_values(array_map(fn ($slug) => $this->opcaoDeCor($slug, $cores[$slug]), array_keys($cores))),
+                    'groups' => [],
+                ];
+            }
             $opcoes = $this->nosDaFaceta($faceta)->filter(function (Categoria $n) use ($todas, $comProduto, $nos, $faceta) {
                 if ($todas) {
                     return true;
@@ -525,7 +612,7 @@ class CategoriaArvoreService
                 'tipo' => $tipo,
                 'parent_slug' => $dependeDe,
                 'depends_on' => $dependeDe,
-                'render_type' => match ($faceta) { 'ano' => 'year_range', 'cor' => 'color_swatch', default => 'default' },
+                'render_type' => $faceta === 'ano' ? 'year_range' : 'default',
                 'options' => $this->opcoesEmArvore($opcoes, $faceta),
                 'groups' => $faceta === 'cilindrada' ? $this->gruposDeCilindrada($produtos, $links) : [],
             ];
@@ -544,7 +631,7 @@ class CategoriaArvoreService
             'parent_slug' => $n->parent_id && $faceta !== 'tipo_produto' ? $this->nos()->get($n->parent_id)?->slug : null,
             'ano_inicio' => $n->metadata['ano_inicio'] ?? null,
             'ano_fim' => $n->metadata['ano_fim'] ?? null,
-            'metadata' => isset($n->metadata['hex']) ? ['hex' => $n->metadata['hex']] : null,
+            'metadata' => null,
             'children' => $faceta === 'tipo_produto' ? [] : $this->opcoesEmArvore($opcoes, $faceta, $n->id),
         ])->values()->all();
     }
@@ -601,7 +688,7 @@ class CategoriaArvoreService
             ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
         $casaTudo = function ($p, array $sel) use ($links) {
             foreach ($sel as $faceta => $s) {
-                if (! $this->casa((int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
+                if (! $this->casa((int) $p->id, (int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
                     return false;
                 }
             }
@@ -610,6 +697,17 @@ class CategoriaArvoreService
         };
 
         $facetas = collect(self::FACETAS)->map(function ($def, $faceta) use ($sel, $produtos, $casaTudo, $marcados) {
+            $contar = function (string $slug, string $label) use ($faceta, $sel, $produtos, $casaTudo, $marcados) {
+                $trocada = array_merge($sel, $this->selecao([$faceta => [$slug]]));
+                $total = $produtos->filter(fn ($p) => $casaTudo($p, $trocada))->count();
+
+                return ['slug' => $slug, 'label' => $label, 'total' => $total,
+                    'selected' => in_array($slug, $marcados->get($faceta, []), true), 'disabled' => $total === 0];
+            };
+            if ($faceta === 'cor') {
+                return ['slug' => $faceta, 'label' => $def[0],
+                    'options' => array_map(fn ($slug) => $contar((string) $slug, $this->cores()[$slug]['label']), array_keys($this->cores()))];
+            }
             $opcoes = $this->nosDaFaceta($faceta)->where('status_id', 1);
             if ($faceta === 'tipo_produto') {
                 $opcoes = $opcoes->unique('slug');
@@ -618,13 +716,7 @@ class CategoriaArvoreService
             return [
                 'slug' => $faceta,
                 'label' => $def[0],
-                'options' => $opcoes->map(function (Categoria $n) use ($faceta, $sel, $produtos, $casaTudo, $marcados) {
-                    $trocada = array_merge($sel, $this->selecao([$faceta => [$n->slug]]));
-                    $total = $produtos->filter(fn ($p) => $casaTudo($p, $trocada))->count();
-
-                    return ['slug' => $n->slug, 'label' => $this->rotulo($n), 'total' => $total,
-                        'selected' => in_array($n->slug, $marcados->get($faceta, []), true), 'disabled' => $total === 0];
-                })->values()->all(),
+                'options' => $opcoes->map(fn (Categoria $n) => $contar($n->slug, $this->rotulo($n)))->values()->all(),
             ];
         })->values()->all();
 

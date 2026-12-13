@@ -300,8 +300,19 @@ function createFiltro(string $slug, string $label = '', ?string $parent = null):
 }
 
 /**
- * Nó de detalhe da árvore na faceta (marca_moto/modelo_moto = grupo moto; ano com ano_inicio/ano_fim; cor com
- * metadata.hex). Overrides no formato antigo (`parent_id`, `is_active`, `sort_order`, `ano_*`, `metadata`).
+ * Cores do produto como variantes (ADR 0022: cor é variante, não nó): uma variante por cor, `'Preto'` ou
+ * `['Preto', '#111111']`; bicolor numa variante só = `'Branco/Preto'`.
+ */
+function comCores(Produto $produto, string|array ...$cores): Produto
+{
+    $produto->update(['variantes' => array_map(fn ($c) => ['versao' => null, 'cor' => ['nome' => is_array($c) ? $c[0] : $c, 'hex' => is_array($c) ? $c[1] : null]], $cores)]);
+
+    return $produto;
+}
+
+/**
+ * Nó de detalhe da árvore na faceta (marca_moto/modelo_moto = grupo moto; ano com ano_inicio/ano_fim). Overrides no
+ * formato antigo (`parent_id`, `is_active`, `sort_order`, `ano_*`, `metadata`). Cor não tem nó: use `comCores`.
  */
 function createOpcao(string $faceta, string $slug, string $label, array $overrides = []): Categoria
 {

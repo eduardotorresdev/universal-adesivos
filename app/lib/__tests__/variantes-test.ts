@@ -34,6 +34,10 @@ describe('variantes (ADR 0022)', () => {
     expect(gruposDeVariantes([])).toEqual([]);
   });
 
+  it('variante única não vira grade (nada a escolher)', () => {
+    expect(gruposDeVariantes([{ versao: null, cor: { nome: 'Preto', hex: '#111111' } }])).toEqual([]);
+  });
+
   it('seleção: a cor da linha vem da variante do produto pelo rótulo; o snapshot do pedido tem prioridade', () => {
     const v = limparVariantes(api);
     expect(corDaLinha({ opcoes: ['KSS / Vermelho'], quantidade: 2 }, v)).toEqual({ nome: 'Vermelho', hex: '#d92828' });

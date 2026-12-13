@@ -99,7 +99,7 @@ it('exclui produto recomendado indisponivel do catalogo', function () {
 });
 
 it('rank prioriza maior similaridade', function () {
-    $filtro = createFiltro('cor', 'Cor');
+    $filtro = createFiltro('tema', 'Tema');
     $vermelho = createOpcao($filtro, 'vermelho', 'Vermelho');
     $azul = createOpcao($filtro, 'azul', 'Azul');
 

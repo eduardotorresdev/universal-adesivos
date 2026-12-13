@@ -24,11 +24,11 @@ it('stores guest preferences by dispositivo_id without a consentimento', functio
 
 it('rejects interesses outside the tipo_produto filter', function () {
     createTipo('capas');
-    createOpcao(createFiltro('cor', 'Cor'), 'vermelho', 'Vermelho');
+    createOpcao(createFiltro('tema', 'Tema'), 'chamas', 'Chamas');
 
     $this->postJson('/api/preferencias', [
         'dispositivo_id' => 'dev-1',
-        'interesses' => ['capas', 'vermelho'],
+        'interesses' => ['capas', 'chamas'],
         'optin_whatsapp' => false,
         'origem' => 'onboarding',
     ])->assertUnprocessable()->assertJsonValidationErrors(['interesses.1']);

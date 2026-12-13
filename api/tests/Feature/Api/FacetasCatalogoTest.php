@@ -65,18 +65,17 @@ it('returns cylinder groups with related motorcycle models', function () {
 
 it('filters produtos with AND between filters and OR inside a filter', function () {
     $modelo = createFiltro('modelo_moto', 'Modelo da moto');
-    $cor = createFiltro('cor', 'Cor');
 
     $protetores = createTipo('protetores');
     $kitTank = createTipo('kit-tank');
     $honda = createOpcao('marca_moto', 'honda', 'Honda');
     $biz = createOpcao($modelo, 'biz', 'Biz', ['parent_id' => $honda->id]);
     $titan = createOpcao($modelo, 'titan', 'Titan', ['parent_id' => $honda->id]);
-    $vermelho = createOpcao($cor, 'vermelho', 'Vermelho');
 
-    $match = createCatalogProduto('Protetor Biz Vermelho', [$biz->id, $vermelho->id], $protetores);
-    createCatalogProduto('Kit Tank Titan Vermelho', [$titan->id, $vermelho->id], $kitTank);
-    createCatalogProduto('Protetor Titan Vermelho', [$titan->id, $vermelho->id], $protetores);
+    $match = comCores(createCatalogProduto('Protetor Biz Vermelho', [$biz->id], $protetores), 'Vermelho');
+    comCores(createCatalogProduto('Kit Tank Titan Vermelho', [$titan->id], $kitTank), 'Vermelho');
+    comCores(createCatalogProduto('Protetor Titan Vermelho', [$titan->id], $protetores), 'Vermelho', 'Azul');
+    comCores(createCatalogProduto('Protetor Biz Azul', [$biz->id], $protetores), 'Azul');
 
     $this->getJson('/api/produtos?filtros[tipo_produto][]=protetores&filtros[modelo_moto][]=biz&filtros[cor][]=vermelho')
         ->assertOk()
@@ -90,18 +89,15 @@ it('filters produtos with AND between filters and OR inside a filter', function 
 
 it('returns a product preview and option counts for selected filters', function () {
     $modelo = createFiltro('modelo_moto', 'Modelo da moto');
-    $cor = createFiltro('cor', 'Cor');
 
     $protetores = createTipo('protetores');
     $honda = createOpcao('marca_moto', 'honda', 'Honda');
     $biz = createOpcao($modelo, 'biz', 'Biz', ['parent_id' => $honda->id]);
     $titan = createOpcao($modelo, 'titan', 'Titan', ['parent_id' => $honda->id]);
-    $vermelho = createOpcao($cor, 'vermelho', 'Vermelho');
-    $azul = createOpcao($cor, 'azul', 'Azul');
 
-    $match = createCatalogProduto('Protetor Biz Vermelho', [$biz->id, $vermelho->id], $protetores);
-    createCatalogProduto('Protetor Biz Azul', [$biz->id, $azul->id], $protetores);
-    createCatalogProduto('Protetor Titan Vermelho', [$titan->id, $vermelho->id], $protetores);
+    $match = comCores(createCatalogProduto('Protetor Biz Vermelho', [$biz->id], $protetores), 'Vermelho');
+    comCores(createCatalogProduto('Protetor Biz Azul', [$biz->id], $protetores), 'Azul');
+    comCores(createCatalogProduto('Protetor Titan Vermelho', [$titan->id], $protetores), 'Vermelho');
 
     $response = $this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=protetores&filtros[modelo_moto][]=biz&filtros[cor][]=vermelho')
         ->assertOk()
@@ -187,8 +183,11 @@ it('marca Universal casa também o produto sem marca (a mesma regra da navegaç�
 });
 
 it('opção desativada existe (200, lista vazia) e slug inexistente é 422', function () {
-    createOpcao('cor', 'vermelho', 'Vermelho', ['is_active' => false]);
+    createOpcao('tema', 'chamas', 'Chamas', ['is_active' => false]);
+    // Cor que só existe num produto inativo: a opção existe, mas não casa nada visível.
+    comCores(createCatalogProduto('Inativo vermelho'), 'Vermelho')->update(['status_id' => 2]);
 
+    $this->getJson('/api/produtos?filtros[tema][]=chamas')->assertOk()->assertJsonPath('meta.total', 0);
     $this->getJson('/api/produtos?filtros[cor][]=vermelho')->assertOk()->assertJsonPath('meta.total', 0);
     $this->getJson('/api/produtos?filtros[cor][]=roxo')->assertUnprocessable()->assertJsonValidationErrors(['filtros.cor']);
 });

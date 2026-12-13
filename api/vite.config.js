@@ -10,6 +10,8 @@ export default defineConfig({
     publicDir: false,
     test: {
         environment: 'jsdom',
+        // Só resources/: storage/ (o Pest no container o deixa com dono root) dava EACCES na varredura.
+        dir: 'resources',
         setupFiles: ['resources/ts/vitest.setup.ts'],
         exclude: ['**/node_modules/**', '**/e2e/**'],
     },

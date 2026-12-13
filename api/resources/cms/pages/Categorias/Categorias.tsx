@@ -35,7 +35,7 @@ import {
 import "./Categorias.sass";
 
 type Painel = { modo: "editar"; id: number } | { modo: "novo"; grupo: string; paiId: number | null } | null;
-type Campos = { title: string; hex: string; ano_inicio: string; ano_fim: string; foto_id: number; ativo: boolean };
+type Campos = { title: string; ano_inicio: string; ano_fim: string; foto_id: number; ativo: boolean };
 
 const nomeDoNovo = (g: Grupo, pai: NoAdmin | null | undefined) =>
     pai ? `Novo ${g.filho} em ${pai.title}` : `Novo ${g.item}`;
@@ -111,9 +111,6 @@ export const Categorias = () => {
                         aria-current={selecionado?.id === no.id ? "true" : undefined}
                         onClick={() => abrir({ modo: "editar", id: no.id })}
                     >
-                        {no.grupo === "cor" && no.metadata?.hex && (
-                            <i className="cat__cor" style={{ background: no.metadata.hex }} />
-                        )}
                         <span>{no.title}</span>
                         {no.status_id === 2 && <span className="cat__etiqueta">inativo</span>}
                         {n > 0 && <span className="cat__conta" title={`${n} produto${n === 1 ? "" : "s"} ativo${n === 1 ? "" : "s"}`}>{n}</span>}
@@ -258,7 +255,6 @@ const Formulario = ({
     const { register, handleSubmit, setValue, watch, setError, formState: { errors, isSubmitting, isDirty } } = useForm<Campos>({
         defaultValues: {
             title: no?.title ?? "",
-            hex: no?.metadata?.hex ?? "#000000",
             ano_inicio: String(no?.metadata?.ano_inicio ?? ""),
             ano_fim: String(no?.metadata?.ano_fim ?? ""),
             foto_id: no?.foto?.id ?? 0,
@@ -275,7 +271,6 @@ const Formulario = ({
                 await atualizarNo(no.id, corpoDoPut(no, {
                     title: c.title.trim(),
                     status_id: c.ativo ? 1 : 2,
-                    ...(grupo === "cor" ? { hex: c.hex } : {}),
                     ...(grupo === "ano" ? { ano_inicio: c.ano_inicio ? Number(c.ano_inicio) : null, ano_fim: c.ano_fim ? Number(c.ano_fim) : null } : {}),
                     ...foto,
                 }));
@@ -288,7 +283,7 @@ const Formulario = ({
             }
         } catch (e) {
             const campos = Object.entries((e as any)?.response?.data?.errors ?? {}) as [keyof Campos, string[]][];
-            campos.forEach(([campo, msgs]) => setError(campo in ({ title: 1, hex: 1, ano_inicio: 1, ano_fim: 1 }) ? campo : "title", { message: msgs[0] }));
+            campos.forEach(([campo, msgs]) => setError(campo in ({ title: 1, ano_inicio: 1, ano_fim: 1 }) ? campo : "title", { message: msgs[0] }));
             if (!campos.length) toast.error(mensagemDeErro(e, "Não deu para salvar."));
         }
     };
@@ -302,12 +297,6 @@ const Formulario = ({
                 </>
             )}
             <TextInput name="title" label="Nome" register={register} errorMessage={errors.title?.message} />
-            {grupo === "cor" && (
-                <label className="cat__campo">
-                    <span className="input__label">Tom</span>
-                    <input type="color" {...register("hex")} />
-                </label>
-            )}
             {grupo === "ano" && (
                 <div className="cat__anos">
                     <TextInput type="number" name="ano_inicio" label="Do ano" register={register} errorMessage={errors.ano_inicio?.message} />

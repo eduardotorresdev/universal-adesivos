@@ -43,13 +43,13 @@ it('recusa ciclo, 3 níveis, pai de outro grupo e tipo com filhos ganhando pai',
     $a = createTipo('a');
     $b = createTipo('b');
     $filha = createTipo('filha', 'Filha', $a);
-    $cor = noMover('cor', 'vermelho');
+    $tema = noMover('tema', 'chamas');
 
     moverPara($a, $a->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'Um item não pode ser filho de si mesmo nem de um descendente.');
     moverPara($a, $filha->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'Um item não pode ser filho de si mesmo nem de um descendente.');
     moverPara($b, $filha->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'O pai precisa ser um tipo de 1º nível (no máximo 2 níveis).');
     moverPara($a, $b->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'Um item que tem filhos não pode ganhar pai.');
-    moverPara($b, $cor->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'O pai precisa ser do mesmo grupo.');
+    moverPara($b, $tema->id)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'O pai precisa ser do mesmo grupo.');
     moverPara($b, 99999)->assertUnprocessable()->assertJsonPath('errors.parent_id.0', 'O pai precisa ser do mesmo grupo.');
 
     expect([$a->fresh()->parent_id, $b->fresh()->parent_id])->toBe([null, null]);

@@ -26,6 +26,9 @@ class Variacoes
     /** Nome do grupo único que o app antigo (vc ≤ 14) recebe no lugar das variantes. */
     public const GRUPO_LEGADO = 'Opção';
 
+    /** Bicolor numa variante só: "Branco/Preto" (ver `coresDoNome`). */
+    public const SEPARADOR_DE_CORES = '/';
+
     /**
      * Grupos de opção limpos do produto: [['nome' => 'Cor', 'valores' => ['Azul', ...]], ...].
      */
@@ -67,7 +70,9 @@ class Variacoes
      */
     public static function normalizar(?Produto $produto, mixed $entrada): ?array
     {
-        $grupos = self::grupos($produto);
+        // Variante única não vira grupo (sem seletor), mas o app já distribuído ainda a manda como "Opção".
+        $unica = self::varianteUnica($produto);
+        $grupos = self::grupos($produto) ?: ($unica ? [['nome' => self::GRUPO_LEGADO, 'valores' => [self::rotulo($unica)]]] : []);
         if (count($grupos) === 0 || ! is_array($entrada)) {
             return null;
         }
@@ -151,19 +156,26 @@ class Variacoes
         return count(array_unique(array_map(fn ($v) => mb_strtolower($v['cor']['nome'] ?? ''), array_filter($variantes, fn ($v) => ! empty($v['cor'])))));
     }
 
-    /** Cópia derivada para o app antigo: as variantes viram os valores de um único grupo "Opção". */
+    /**
+     * Cópia derivada para o app antigo: as variantes viram os valores de um único grupo "Opção". Com uma variante só
+     * não há o que escolher: sem grupo (nenhum app nem o site mostram seletor) e o pedido leva a variante sozinho.
+     */
     public static function gruposLegados(array $variantes): array
     {
-        return $variantes ? [['nome' => self::GRUPO_LEGADO, 'valores' => array_map(self::rotulo(...), $variantes)]] : [];
+        return count($variantes) > 1 ? [['nome' => self::GRUPO_LEGADO, 'valores' => array_map(self::rotulo(...), $variantes)]] : [];
     }
 
     /**
      * Snapshot da variante em cada linha do detalhamento (aditivo: `opcoes`/`quantidade` seguem iguais).
      * Só quando o produto tem variantes e a linha casa, pelo rótulo, com uma delas.
      */
-    public static function comSnapshotDaVariante(?Produto $produto, ?array $variacoes): ?array
+    public static function comSnapshotDaVariante(?Produto $produto, ?array $variacoes, int $quantidade = 0): ?array
     {
         $porRotulo = collect(self::limparVariantes($produto?->variantes))->keyBy(fn ($v) => self::rotulo($v));
+        // Variante única: o cliente não escolhe nada (sem seletor), o item leva a variante (e a cor) mesmo assim.
+        if ($variacoes === null && $porRotulo->count() === 1 && $quantidade > 0) {
+            return [['opcoes' => [$porRotulo->keys()->first()], 'quantidade' => $quantidade, 'variante' => $porRotulo->first()]];
+        }
         if ($variacoes === null || $porRotulo->isEmpty()) {
             return $variacoes;
         }
@@ -173,5 +185,22 @@ class Variacoes
 
             return $v ? $linha + ['variante' => $v] : $linha;
         }, $variacoes);
+    }
+
+    /** A variante do produto quando ele tem exatamente uma (cor única, ou bicolor numa variante só). */
+    public static function varianteUnica(?Produto $produto): ?array
+    {
+        $variantes = self::limparVariantes($produto?->variantes);
+
+        return count($variantes) === 1 ? $variantes[0] : null;
+    }
+
+    /**
+     * Cores de um nome de cor de variante: "Preto" → ["Preto"]; bicolor "Branco/Preto" → ["Branco", "Preto"] (o produto
+     * aparece no filtro das duas). Comparação sem caixa e sem espaço nas pontas, como `limparVariantes`.
+     */
+    public static function coresDoNome(string $nome): array
+    {
+        return array_values(array_filter(array_map('trim', explode(self::SEPARADOR_DE_CORES, $nome)), fn ($c) => $c !== ''));
     }
 }

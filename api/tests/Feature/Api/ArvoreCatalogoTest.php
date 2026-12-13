@@ -35,8 +35,8 @@ function deParaFixture(): array
         'ADESIVO PROT. TANK TITAN 150' => ['Kit tank', true, [['Tank Titan 150', $h, $m('titan'), 'cilindrada:150']]],
         'CAPA BANCO MOD ORIGINAL' => ['Capas', true, [['Capa original biz', $h, $m('biz'), 'cilindrada:125'], ['Capa original lander', $y, $m('lander')], ['Capa original universal', $u], ['Capa original fan titan', $h, $m('fan'), $m('titan')]]],
         'CAPA DE BANCO PERSONALIZADA' => ['Capas', true, [['Capa pers honda', $h], ['Capa pers yamaha', $y], ['Capa pers bros titan', $h, $m('bros'), $m('titan')]]],
-        'CAPA BANCO BEJE' => ['Capas', false, [['Capa beje oculta', $h, $m('bros'), 'cor:bege']]],
-        'CAPA BANCO VERMELHA' => ['Capas', false, [['Capa vermelha oculta', $h, $m('pop'), 'cor:vermelho']]],
+        'CAPA BANCO BEJE' => ['Capas', false, [['Capa beje oculta', $h, $m('bros'), 'tema:bege']]],
+        'CAPA BANCO VERMELHA' => ['Capas', false, [['Capa vermelha oculta', $h, $m('pop'), 'tema:vermelho']]],
         'ADESIVOS DIVERSOS' => ['Adesivos', true, [['Adesivo diverso universal', $u], ['Adesivo diverso biz', $h, $m('biz')]]],
         'CARTEIRA P/ DOCUMENTOS' => ['Porta documentos', true, [['Carteira universal', $u], ['Carteira yamaha', $y], ['Carteira honda bros', $h, $m('bros'), 'cilindrada:160']]],
         'ADESIVOS DE RODA' => ['Rodas', true, [['Roda universal', $u], ['Roda twister', $h, $m('cb-twister'), 'cilindrada:300']]],
@@ -55,7 +55,7 @@ const TAXONOMIA_DEPARA = [
     'ano' => ['ate-2007' => ['Até 2007', null, ['ano_fim' => 2007]], '2008' => ['2008', null, ['ano_inicio' => 2008, 'ano_fim' => 2008]],
         '2009-2010' => ['2009 a 2010', null, ['ano_inicio' => 2009, 'ano_fim' => 2010]], 'ate-2017' => ['Até 2017', null, ['ano_fim' => 2017]],
         '2018-2024' => ['2018 a 2024', null, ['ano_inicio' => 2018, 'ano_fim' => 2024]]],
-    'cor' => ['bege' => ['Bege', null, ['hex' => '#d8c3a5']], 'vermelho' => ['Vermelho', null, ['hex' => '#d92828']]],
+    'tema' => ['bege' => ['Bege'], 'vermelho' => ['Vermelho']],
 ];
 
 /** Cria o de-para inteiro: taxonomia de detalhe (nós), 8 tipos + Guidão + Faixas, 23 subcategorias e produtos. */
@@ -425,13 +425,12 @@ it('CRUD de nós: validações (papel, pai, slug único, ano, hex)', function ()
         ->assertJsonPath('errors.title.0', 'Já existe um item com este nome/endereço neste grupo.');
     $novo(['grupo' => 'ano', 'title' => '2030'])->assertUnprocessable()->assertJsonValidationErrors(['ano_inicio', 'ano_fim']);
     $novo(['grupo' => 'ano', 'title' => '2030 a 2020', 'ano_inicio' => 2030, 'ano_fim' => 2020])->assertUnprocessable()->assertJsonValidationErrors(['ano_fim']);
-    $novo(['grupo' => 'cor', 'title' => 'Roxo', 'hex' => 'roxo'])->assertUnprocessable()->assertJsonValidationErrors(['hex']);
+    // Cor é variante do produto, não grupo da árvore (ADR 0022).
+    $novo(['grupo' => 'cor', 'title' => 'Roxo', 'hex' => '#800080'])->assertUnprocessable()->assertJsonValidationErrors(['grupo']);
 
     $this->postJson('/api/categorias/nos', ['grupo' => 'ano', 'title' => '2025 a 2026', 'ano_inicio' => 2025, 'ano_fim' => 2026, 'status_id' => 1])->assertOk();
-    $this->postJson('/api/categorias/nos', ['grupo' => 'cor', 'title' => 'Roxo', 'hex' => '#800080', 'status_id' => 1])->assertOk()->assertJsonPath('data.metadata.hex', '#800080');
     $ano = Categoria::withoutGlobalScope('grupo')->where('grupo', 'ano')->firstWhere('slug', '2025-2026');
-    expect($ano->metadata)->toBe(['ano_inicio' => 2025, 'ano_fim' => 2026])
-        ->and(Categoria::withoutGlobalScope('grupo')->where('grupo', 'cor')->firstWhere('slug', 'roxo')->metadata)->toBe(['hex' => '#800080']);
+    expect($ano->metadata)->toBe(['ano_inicio' => 2025, 'ano_fim' => 2026]);
 });
 
 it('CRUD de nós: editar, desativar e apagar (422 com filhos e com N produtos; slug apagado fica reservado)', function () {

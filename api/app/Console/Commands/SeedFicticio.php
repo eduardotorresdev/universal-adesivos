@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Variacoes;
 use Database\Seeders\CargoSeeder;
 use Database\Seeders\CidadeSeeder;
 use Database\Seeders\EstadoSeeder;
@@ -94,10 +95,10 @@ class SeedFicticio extends Command
         return date('Y-m-d H:i:s', strtotime(self::BASE) + $dias * 86400);
     }
 
-    /** Nós dos grupos de detalhe (ADR 0022): marca > modelo, cilindrada, ano (intervalo), cor (hex), acabamento, tema. */
+    /** Nós dos grupos de detalhe (ADR 0022): marca > modelo, cilindrada, ano (intervalo), acabamento, tema. Cor não: vive na variante. */
     private function taxonomia(): void
     {
-        $grupo = ['marca_moto' => 'moto', 'modelo_moto' => 'moto', 'cilindrada' => 'cilindrada', 'ano' => 'ano', 'cor' => 'cor', 'acabamento' => 'acabamento', 'tema' => 'tema'];
+        $grupo = ['marca_moto' => 'moto', 'modelo_moto' => 'moto', 'cilindrada' => 'cilindrada', 'ano' => 'ano', 'acabamento' => 'acabamento', 'tema' => 'tema'];
         $add = function (string $faceta, string $label, ?int $pai = null, ?array $metadata = null) use ($grupo) {
             $slug = Str::slug($label);
             $this->opcao["$faceta:$slug"] = DB::table('categorias')->insertGetId(['title' => $label, 'slug' => $slug, 'grupo' => $grupo[$faceta], 'parent_id' => $pai,
@@ -116,9 +117,6 @@ class SeedFicticio extends Command
         $add('ano', 'Até 2017', null, ['ano_fim' => 2017]);
         $add('ano', '2018 a 2021', null, ['ano_inicio' => 2018, 'ano_fim' => 2021]);
         $add('ano', '2022 em diante', null, ['ano_inicio' => 2022]);
-        foreach (self::CORES as $cor => $hex) {
-            $add('cor', $cor, null, ['hex' => $hex]);
-        }
         foreach (['Resinado', 'Fosco'] as $a) {
             $add('acabamento', $a);
         }
@@ -155,6 +153,8 @@ class SeedFicticio extends Command
             $criado = $this->ts($id % 40);
             DB::table('produtos')->insert(['id' => $id, 'title' => $title, 'description' => "$title: adesivo fictício de demonstração, recorte e aplicação a seco.", 'status_id' => 1,
                 'categoria_id' => $this->tipo[$tipo], 'codigo' => $cod, 'variantes' => $variantes ? json_encode($variantes, JSON_UNESCAPED_UNICODE) : null,
+                // Cópia derivada que o CMS grava (ProdutosController::variacoesEVariantes): o servidor valida o detalhamento por ela.
+                'variacoes' => ($grupos = Variacoes::gruposLegados($variantes)) ? json_encode($grupos, JSON_UNESCAPED_UNICODE) : null,
                 'created_at' => $criado, 'updated_at' => $criado]);
             $uuid = substr(md5("foto$id"), 0, 8).'-'.substr(md5("foto$id"), 8, 4).'-'.substr(md5("foto$id"), 12, 4).'-'.substr(md5("foto$id"), 16, 4).'-'.substr(md5("foto$id"), 20, 12);
             DB::table('fotos')->insert(['path' => "produtos/$uuid.jpg", 'thumb_path' => "produtos/thumbs/$uuid.jpg", 'foto_id' => $id, 'foto_type' => 'App\\Models\\Produto', 'created_at' => $criado, 'updated_at' => $criado]);
@@ -169,11 +169,6 @@ class SeedFicticio extends Command
                 $chaves[] = 'marca_moto:'.Str::slug($moto[0]);
                 $chaves[] = 'modelo_moto:'.Str::slug($moto[1]);
                 $chaves[] = 'cilindrada:'.$moto[2];
-            }
-            foreach ($variantes as $v) {
-                if ($v['cor']) {
-                    $chaves[] = 'cor:'.Str::slug($v['cor']['nome']);
-                }
             }
             foreach (array_unique($chaves) as $c) {
                 DB::table('categoria_produto')->insert(['produto_id' => $id, 'categoria_id' => $this->opcao[$c], 'origem' => 'manual', 'created_at' => $criado, 'updated_at' => $criado]);
@@ -199,8 +194,12 @@ class SeedFicticio extends Command
             $marca = collect(self::MOTOS)->search(fn ($m) => isset($m[$modelo]));
             $criar('emblema', "Emblema Adesivo $modelo", sprintf('EM-%03d', $i + 1), 14.9 + $i, [$marca, $modelo, self::MOTOS[$marca][$modelo]]);
         }
-        foreach (['Tribal', 'Listras', 'Chamas'] as $i => $t) {
-            $criar('retrovisor', "Protetor Adesivo de Retrovisor $t", sprintf('PR-%03d', $i + 1), 9.9 + $i, null, ['marca_moto:universal', 'tema:'.Str::slug($t)]);
+        // Cor única numa variante só (sem seletor; o pedido leva a variante) e um bicolor (aparece no filtro das duas cores).
+        $corUnica = fn (string $nome, string $hex) => [['versao' => null, 'cor' => ['nome' => $nome, 'hex' => $hex]]];
+        $retrovisores = ['Tribal' => $corUnica('Preto', self::CORES['Preto']), 'Listras' => $corUnica('Vermelho/Branco', self::CORES['Vermelho']),
+            'Chamas' => $corUnica('Dourado', self::CORES['Dourado'])];
+        foreach (array_keys($retrovisores) as $i => $t) {
+            $criar('retrovisor', "Protetor Adesivo de Retrovisor $t", sprintf('PR-%03d', $i + 1), 9.9 + $i, null, ['marca_moto:universal', 'tema:'.Str::slug($t)], $retrovisores[$t]);
         }
         $criar('emblema', 'Kit Emblema Adesivo Sirius', 'EM-765', 29.9, ['Aurora', 'Sirius', '160'], [], [], self::PRODUTO_E2E);
     }

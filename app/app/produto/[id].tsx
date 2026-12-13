@@ -15,6 +15,7 @@ import {
   ThumbCarousel,
   PkgRadioList,
   VariacaoGrid,
+  Swatch,
   Skeleton,
   ExclusivoBadge,
 } from '@/components/ui';
@@ -23,7 +24,7 @@ import { useCart } from '@/modules/cart';
 import { useFavorites } from '@/modules/favorites';
 import { goBack } from '@/lib/navigation';
 import { brl } from '@/mocks';
-import { chaveDe, detalhar, quantidadesDe, totalDe } from '@/lib/variacoes';
+import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
 import { AppHeader } from '@/components/AppHeader';
 
 export default function ProdutoScreen() {
@@ -113,6 +114,19 @@ export default function ProdutoScreen() {
           </View>
 
           <PkgRadioList pkgs={product.pkgs} selected={p.selectedPkg} onSelect={p.selectPkg} />
+
+          {/* Variante única: nada a escolher, a cor (e a versão) é informação; o pedido leva a variante. */}
+          {!comVariacoes && product.variantes.length === 1 ? (
+            <View testID="variante-unica" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Swatch cor={product.variantes[0].cor} decorative />
+              <Text size="md" color={colors.fgMuted}>
+                {product.variantes[0].cor ? 'Cor' : 'Versão'}:{' '}
+                <Text size="md" weight="semibold">
+                  {rotuloDe(product.variantes[0])}
+                </Text>
+              </Text>
+            </View>
+          ) : null}
 
           {comVariacoes ? (
             <VariacaoGrid
