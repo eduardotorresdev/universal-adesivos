@@ -39,3 +39,31 @@ export function filtrosDaListagem(params: Record<string, unknown>): Record<strin
 /** Corpo de POST produtos/ativacoes|desativacoes. */
 export const corpo = (s: Selecao, filtros: Record<string, unknown>) =>
     s.todosDoFiltro ? { ...filtros, todos: true } : { ids: s.ids };
+
+/**
+ * Opções da confirmação (SweetAlert). Foco inicial em Cancelar: um Enter sem querer não
+ * dispara a ação em massa (#99). Botões com as classes do painel, não o roxo do Swal.
+ */
+export function confirmacaoEmMassa(ativar: boolean, n: number, catalogoInteiro: boolean) {
+    const alvo = catalogoInteiro ? `todos os ${n} produtos da loja` : n === 1 ? "1 produto" : `${n} produtos`;
+
+    return {
+        title: `${ativar ? "Ativar" : "Desativar"} ${alvo}?`,
+        text: ativar
+            ? "Eles voltam a aparecer na loja (se a categoria deles estiver ativa)."
+            : "Eles saem da loja, mas continuam aqui no painel.",
+        icon: "warning" as const,
+        showCancelButton: true,
+        focusCancel: true,
+        reverseButtons: true,
+        buttonsStyling: false,
+        customClass: {
+            actions: "confirmacao-massa__acoes",
+            confirmButton: "button button--primary",
+            cancelButton: "button button--default",
+        },
+        confirmButtonText: `Sim, ${ativar ? "ativar" : "desativar"}`,
+        cancelButtonText: "Cancelar",
+        showLoaderOnConfirm: true,
+    };
+}

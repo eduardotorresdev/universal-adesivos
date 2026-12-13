@@ -94,8 +94,12 @@
     span
         padding: 0 15px
 
-.table__action
-    margin: 0 10px
+// Editar e Excluir lado a lado; se a coluna encolher, quebram linha sem se sobrepor (#99).
+.table__acoes
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
 
 .table__alert
     background: $info-color

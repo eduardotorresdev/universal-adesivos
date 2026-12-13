@@ -10,6 +10,10 @@ import "./Table.sass";
 import { useFlexLayout } from "react-table";
 import { Link, useLocation } from "react-router-dom";
 
+// O useFlexLayout fixa `flex-shrink: 0`: com a soma das larguras maior que a área, a página
+// ganhava rolagem horizontal (#99). Encolhendo, as colunas cabem e o texto quebra.
+const PODE_ENCOLHER = { style: { flexShrink: 1 } };
+
 function TableEngine({
     drawId,
     loading,
@@ -166,9 +170,10 @@ function TableEngine({
                         {headerGroup.headers.map((column) => (
                             <div
                                 className="table__item"
-                                {...column.getHeaderProps(
-                                    column.getSortByToggleProps()
-                                )}
+                                {...column.getHeaderProps([
+                                    column.getSortByToggleProps(),
+                                    PODE_ENCOLHER,
+                                ])}
                                 onClick={() => {
                                     if (!column.toggleSortBy || column.disableSortBy) return;
                                     column.toggleSortBy();
@@ -230,7 +235,7 @@ function TableEngine({
                                     {row.cells.map((cell) => (
                                         <div
                                             className="table__item"
-                                            {...cell.getCellProps()}
+                                            {...cell.getCellProps(PODE_ENCOLHER)}
                                         >
                                             {cell.render("Cell")}
                                         </div>
@@ -365,14 +370,14 @@ function Table(
             cols.push({
                 Header: "Ações",
                 accessor: "id",
-                width: actionLabels ? 230 : 100,
+                width: actionLabels ? 240 : 100,
                 Cell: function (cell) {
                     // `deleteDialog` pode ser função da linha (ex.: citar o nome do registro).
                     const dialog = typeof deleteDialog === "function"
                         ? deleteDialog(cell.row.original)
                         : deleteDialog;
                     return (
-                        <div className="d-flex">
+                        <div className="table__acoes">
                             {editUrl(0) !== "" && (
                                 <Link
                                     state={cell.state}
