@@ -13,7 +13,6 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ClienteSessionsController extends Controller
@@ -87,8 +86,7 @@ class ClienteSessionsController extends Controller
 
     private function sessao(Usuario $usuario): array
     {
-        // Cada login (aparelho) marca seu par access/refresh, para logout/refresh não tocarem nos outros (#10).
-        $sessao = 'sessao:'.Str::uuid();
+        $sessao = Usuario::novaSessao();
 
         return [
             'user' => $this->serializeUsuario($usuario),
@@ -101,17 +99,6 @@ class ClienteSessionsController extends Controller
         ];
     }
 
-    private function sessaoDoToken($token): ?string
-    {
-        return collect(is_array($token->abilities) ? $token->abilities : [])->first(fn ($ability) => str_starts_with($ability, 'sessao:'));
-    }
-
-    private function tokensDaSessao(Usuario $usuario, string $sessao)
-    {
-        // shortcut: filtra em PHP (abilities é texto JSON; poucos tokens por cliente), trocar por query se crescer.
-        return $usuario->tokens()->get()->filter(fn ($token) => in_array($sessao, $token->abilities ?? [], true));
-    }
-
     public function refresh(Request $request)
     {
         try {
@@ -122,24 +109,11 @@ class ClienteSessionsController extends Controller
                 throw new Exception('Atualização de sessão inválida');
             }
 
-            // Refresh de antes do #10 (sem marca): passa a ter sessão própria a partir daqui.
-            $sessao = $this->sessaoDoToken($refreshToken) ?? 'sessao:'.Str::uuid();
-
             // Janela deslizante: quem abre o app dentro de 1 ano não precisa logar de novo.
-            $refreshToken->forceFill([
-                'abilities' => ['*', $sessao],
-                'expires_at' => Carbon::now()->addHours(self::REFRESH_TOKEN_TTL),
-            ])->save();
-
-            // Só o access deste aparelho; os dos outros seguem valendo.
-            $this->tokensDaSessao($usuario, $sessao)
-                ->where('name', 'access')
-                ->each->delete();
+            $refreshToken->forceFill(['expires_at' => Carbon::now()->addHours(self::REFRESH_TOKEN_TTL)])->save();
 
             return response()->json([
-                'token' => $usuario
-                    ->createToken('access', ['*', $sessao], Carbon::now()->addHours(self::ACCESS_TOKEN_TTL))
-                    ->plainTextToken,
+                'token' => $usuario->renovarAcesso($refreshToken, self::ACCESS_TOKEN_TTL),
             ]);
         } catch (Exception $e) {
             return response()->json([
@@ -152,14 +126,7 @@ class ClienteSessionsController extends Controller
     {
         try {
             $usuario = $request->user();
-            $token = $usuario?->currentAccessToken();
-
-            // Encerra só a sessão deste aparelho (#10); token sem marca (pré-#10) cai sozinho.
-            if ($token && $sessao = $this->sessaoDoToken($token)) {
-                $this->tokensDaSessao($usuario, $sessao)->each->delete();
-            }
-
-            $token?->delete();
+            $usuario?->encerrarSessao($usuario->currentAccessToken());
 
             return response()->json([
                 'message' => 'Sessão encerrada com sucesso',

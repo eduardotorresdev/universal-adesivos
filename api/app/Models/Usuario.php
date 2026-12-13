@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\SessoesPorAparelho;
 use App\Support\Nome;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,7 +13,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class Usuario extends Authenticatable
 {
-    use HasApiTokens, HasRoles, Notifiable, SoftDeletes;
+    use HasApiTokens, HasRoles, Notifiable, SessoesPorAparelho, SoftDeletes;
 
     /** Admin do painel. */
     const TIPO_ADMIN = 1;

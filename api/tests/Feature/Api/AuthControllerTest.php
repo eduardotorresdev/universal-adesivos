@@ -171,16 +171,23 @@ it('requires auth on refresh endpoint', function () {
 // POST /api/logout  (auth:sanctum)
 // ---------------------------------------------------------------------------
 
-it('returns 400 on logout due to missing cookie jar in stateless API context', function () {
-    // Known controller bug: Auth::logout() on the session guard fails without the
-    // web cookie middleware (not present in API middleware group). Tokens are deleted
-    // before the exception is thrown, but the response is 400 instead of 200.
-    $admin = createAdminUser();
-    $plainToken = $admin->createToken('login')->plainTextToken;
+it('logout ends only the session of the current browser (#10)', function () {
+    $admin = createAdminUser(['senha' => 'secret123']);
+    $login = fn () => $this->postJson('/api/login', [
+        'email' => $admin->email,
+        'senha' => 'secret123',
+        'lembrar_senha' => true,
+    ])->assertOk()->json();
 
-    $this->withToken($plainToken)->postJson('/api/logout')->assertStatus(400);
+    $notebook = $login();
+    $desktop = $login();
 
-    $this->assertDatabaseCount('personal_access_tokens', 0);
+    $this->withToken($notebook['token'])->postJson('/api/logout')->assertOk();
+
+    expect($admin->tokens()->count())->toBe(2);
+
+    app('auth')->forgetGuards();
+    $this->withToken($desktop['refresh_token'])->postJson('/api/refresh')->assertOk();
 });
 
 it('requires auth on logout endpoint', function () {
