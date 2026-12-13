@@ -183,86 +183,10 @@
 
 .produtos__embalagem,
 .produtos__grupo,
-.produtos__montador
-    border: 1px solid $grey-400
-    border-radius: 12px
-    padding: 14px 16px 6px
-    margin: 0 0 16px
-    min-width: 0
-
-    legend
-        padding: 0 6px
-        font-weight: 700
-
-.produtos__montador
-    padding-bottom: 16px
-    background: $grey-250
-
-    .input__field
-        background: $white
-
-.produtos__cores
-    display: flex
-    flex-wrap: wrap
-    gap: 8px
-    margin: 6px 0 12px
-
-.produtos__chip
-    display: inline-flex
-    align-items: center
-    gap: 8px
-    min-height: 40px
-    padding: 0 14px 0 10px
-    background: $white
-    border: 2px solid $grey-400
-    border-radius: 20px
-    font-family: $font-primary
-    font-size: 0.9rem
-    cursor: pointer
-
-.produtos__chip--marcado
-    border-color: $black
-    font-weight: 700
-
-    &::after
-        content: '✓'
-
-.produtos__subtitulo
-    margin: 4px 0 10px
-    font-size: 1rem
-
-.produtos__variantes,
 .produtos__variacoes
     display: grid
     gap: 12px
     margin-bottom: 12px
-
-.produtos__variante
-    display: grid
-    grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) auto auto
-    gap: 12px
-    align-items: start
-
-    @include small
-        grid-template-columns: 1fr 1fr
-        padding-bottom: 12px
-        border-bottom: 1px solid $grey-400
-
-.produtos__variante-hex
-    display: grid
-    gap: 5px
-    font-size: 0.875rem
-
-    input
-        height: 40px
-        width: 56px
-        padding: 0
-        cursor: pointer
-
-// Sem tom escolhido: o cinza do seletor não é uma cor de verdade.
-.produtos__variante-hex--vazio input
-    outline: 2px dashed $danger-color
-    outline-offset: 2px
 
 .produtos__variantes-acoes
     display: flex
@@ -288,12 +212,6 @@
     &:disabled
         opacity: 0.4
         cursor: not-allowed
-
-.produtos__variante .produtos__link
-    margin-top: 24px
-
-    @include small
-        justify-self: start
 
 .produtos__link--perigo
     color: $danger-color
@@ -647,3 +565,134 @@
 
     &:before
         content: "↳ "
+
+// ---- Cores e versões: montador no estilo do "Onde aparece" + combinações em linhas compactas.
+.cv__montador
+    margin-bottom: 16px
+    padding: 4px 16px 14px
+    background: $grey-250
+    border-radius: 10px
+
+    .onde__linha:last-of-type
+        border-bottom: 0
+
+    .input__field
+        background: $white
+
+.cv__cor
+    padding-left: 10px
+
+.onde__chip--marcado.cv__cor .produtos__amostra
+    border-color: $white
+
+.cv__montar
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: flex-end
+    gap: 12px
+
+    .produtos__erro
+        margin: 0
+
+.cv__lista
+    margin-bottom: 8px
+    border: 1px solid $grey-300
+    border-radius: 10px
+    overflow: hidden
+
+.cv__linha
+    display: grid
+    grid-template-columns: 56px 1fr 1fr 44px
+    align-items: center
+    gap: 10px
+    padding: 8px 12px
+    border-top: 1px solid $grey-300
+
+    @include small
+        grid-template-columns: 40px 1.4fr 1fr 36px
+        gap: 6px
+        padding: 8px
+
+.cv__linha--cabeca
+    border-top: 0
+    background: $grey-250
+    font-size: 0.75rem
+    font-weight: 700
+    color: $grey-600
+    text-transform: uppercase
+    letter-spacing: .04em
+
+.cv__oculto
+    position: absolute
+    width: 1px
+    height: 1px
+    overflow: hidden
+    clip: rect(0 0 0 0)
+
+.cv__tom
+    display: grid
+    place-items: center
+    width: 36px
+    height: 36px
+    border-radius: 50%
+    overflow: hidden
+    box-shadow: 0 0 0 1px $grey-400
+    cursor: pointer
+
+    input
+        width: 56px
+        height: 56px
+        padding: 0
+        border: 0
+        cursor: pointer
+
+        &::-webkit-color-swatch-wrapper
+            padding: 0
+
+        &::-webkit-color-swatch
+            border: 0
+
+        &::-moz-color-swatch
+            border: 0
+
+// Sem tom escolhido: o cinza do seletor não é uma cor de verdade.
+.cv__tom--vazio
+    box-shadow: 0 0 0 2px $danger-color
+    outline: 2px dashed $danger-color
+    outline-offset: 2px
+
+.cv__campo
+    min-width: 0
+    min-height: 40px
+    padding: 0 12px
+    border: 1px solid transparent
+    border-radius: 6px
+    background: $grey-300
+    font-family: $font-primary
+    font-size: 0.9rem
+
+    &:focus
+        outline: none
+        border-color: $primary-color
+        background: $white
+
+.cv__tirar
+    width: 40px
+    height: 40px
+    border: 0
+    border-radius: 50%
+    background: none
+    color: $grey-600
+    font-size: 1.3rem
+    cursor: pointer
+
+    &:hover, &:focus-visible
+        background: lighten($danger-color, 55%)
+        color: $danger-color
+
+.cv__aviso
+    grid-column: 2 / -1
+    color: $danger-color
+    font-size: 0.8rem
+    font-weight: 700
