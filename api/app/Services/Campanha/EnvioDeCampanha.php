@@ -68,12 +68,26 @@ class EnvioDeCampanha
             try {
                 $tickets = $this->expo->enviar($lote->map(fn ($token) => $this->mensagem($campanha, $token->token))->all());
             } catch (ExpoIndisponivel $e) {
-                // Nada foi aceito: solta as reservas para a próxima execução tentar de novo.
-                CampanhaEnvio::where('campanha_id', $campanha->id)
+                $reservas = CampanhaEnvio::where('campanha_id', $campanha->id)
                     ->whereIn('device_token_id', $lote->pluck('id'))
-                    ->where('status', 'pendente')
-                    ->delete();
-                Log::warning('Campanha: Expo indisponível, tenta na próxima execução', ['campanha_id' => $campanha->id, 'erro' => $e->getMessage()]);
+                    ->where('status', 'pendente');
+                Log::warning('Campanha: a Expo não devolveu tickets', ['campanha_id' => $campanha->id, 'tipo' => $e->tipo, 'erro' => $e->getMessage()]);
+
+                if ($e->tipo === ExpoIndisponivel::TENTAR_DE_NOVO) {
+                    // A Expo recusou (429/500/502/503): nada foi aceito, a próxima execução tenta de novo.
+                    $reservas->delete();
+
+                    return false;
+                }
+
+                // Timeout/504 podem ter sido aceitos: o lote conta como erro, nunca é reenviado.
+                $reservas->update(['status' => 'erro', 'erro' => mb_substr($e->getMessage(), 0, 255)]);
+
+                if ($e->tipo === ExpoIndisponivel::DEFINITIVO) {
+                    $this->concluir($campanha, StatusCampanha::Falhou);
+
+                    return true;
+                }
 
                 return false;
             }

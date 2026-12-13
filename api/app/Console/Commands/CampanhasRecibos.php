@@ -7,6 +7,7 @@ use App\Models\DeviceToken;
 use App\Services\Campanha\ExpoIndisponivel;
 use App\Services\Campanha\ExpoPush;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Confere os recibos da Expo dos envios aceitos e apaga os tokens DeviceNotRegistered (#102, ADR 0023).
@@ -42,7 +43,14 @@ class CampanhasRecibos extends Command
                     if (ExpoPush::naoRegistrado($recibo)) {
                         DeviceToken::whereKey($envio->device_token_id)->delete();
                     }
-                    $envio->update(['recibo_em' => now()]);
+                    $erro = ($recibo['status'] ?? null) === 'error'
+                        ? mb_substr($recibo['details']['error'] ?? $recibo['message'] ?? 'erro', 0, 255)
+                        : null;
+                    // InvalidCredentials/MismatchSenderId = FCM/APNs mal configurado: nada chega, mesmo "aceito".
+                    if ($erro && $erro !== 'DeviceNotRegistered') {
+                        Log::warning('Campanha: recibo da Expo com erro', ['campanha_id' => $envio->campanha_id, 'erro' => $erro]);
+                    }
+                    $envio->update(['recibo_em' => now(), 'erro' => $erro]);
                 }
             });
 

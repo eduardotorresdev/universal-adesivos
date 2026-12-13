@@ -16,6 +16,7 @@ import "./Campanhas.sass";
 export const CampanhasInterna = () => {
     const { id } = useParams();
     const [campanha, setCampanha] = useState<CampanhaRow | null>(null);
+    const [editado, setEditado] = useState(false);
 
     const carregarCampanha = useCallback(() => {
         if (!id) return;
@@ -67,10 +68,13 @@ export const CampanhasInterna = () => {
                     id={id}
                     onSaved={carregarCampanha}
                     somenteLeitura={!!campanha && campanha.status !== "rascunho"}
+                    onEditadoChange={setEditado}
                 />
             )}
 
-            {campanha && <CampanhaEnvio campanha={campanha} onEnviada={carregarCampanha} />}
+            {campanha && (
+                <CampanhaEnvio campanha={campanha} editado={editado} onEnviada={carregarCampanha} />
+            )}
         </Content>
     );
 };

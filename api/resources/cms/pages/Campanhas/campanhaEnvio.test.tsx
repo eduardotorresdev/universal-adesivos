@@ -47,6 +47,8 @@ describe("helpers do envio (#102)", () => {
         expect(opcoes.title).toBe("Enviar para 250 aparelhos?");
         expect(opcoes.focusCancel).toBe(true);
         expect(confirmacaoDeEnvio("X", 1).title).toBe("Enviar para 1 aparelho?");
+        expect(opcoes.text).not.toContain("não salvas");
+        expect(confirmacaoDeEnvio("X", 3, true).text).toContain("Há alterações não salvas");
     });
 
     it("descreve status, resultado e o teste", () => {
@@ -70,8 +72,8 @@ describe("helpers do envio (#102)", () => {
 describe("<CampanhaEnvio />", () => {
     let host: HTMLDivElement;
     let root: Root;
-    const render = (c: CampanhaRow) => act(() =>
-        root.render(<MemoryRouter><CampanhaEnvio campanha={c} onEnviada={() => {}} /></MemoryRouter>));
+    const render = (c: CampanhaRow, editado = false) => act(() =>
+        root.render(<MemoryRouter><CampanhaEnvio campanha={c} editado={editado} onEnviada={() => {}} /></MemoryRouter>));
     const botoes = () => [...host.querySelectorAll("button")].map((b) => b.textContent);
 
     beforeEach(() => {
@@ -87,6 +89,13 @@ describe("<CampanhaEnvio />", () => {
     it("rascunho com notificação mostra Enviar teste e Enviar campanha", () => {
         render(campanha());
         expect(botoes()).toEqual(["Enviar teste", "Enviar campanha"]);
+    });
+
+    it("avisa quando há edição não salva no formulário", () => {
+        render(campanha());
+        expect(host.textContent).not.toContain("não salvas");
+        render(campanha(), true);
+        expect(host.textContent).toContain("Há alterações não salvas no formulário");
     });
 
     it("campanha só de WhatsApp mostra o aviso e nenhum botão", () => {

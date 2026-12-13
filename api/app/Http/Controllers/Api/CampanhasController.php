@@ -79,7 +79,12 @@ class CampanhasController extends ApiController
 
         abort_if(! $campanha, 404);
 
-        $this->exigirRascunho($campanha);
+        // Campanha que falhou pode sair da lista; enviada ou em envio, não.
+        abort_if(
+            ! in_array($campanha->status, [StatusCampanha::Rascunho->value, StatusCampanha::Falhou->value], true),
+            409,
+            'Campanha enviada ou em envio não pode ser removida.'
+        );
 
         return parent::destroy($id);
     }

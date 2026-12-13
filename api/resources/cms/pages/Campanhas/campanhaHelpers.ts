@@ -58,7 +58,7 @@ export const formatarInstante = (iso: string | null | undefined): string => {
     return d.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }).replace(",", "");
 };
 
-// "250 aparelhos · 248 aceitos · 2 com erro" (aceitos pela Expo, não "entregues").
+// "250 aparelhos · 248 aceitos · 2 com erro" (aceitos pelo serviço de notificações, não "entregues").
 export const descreverEnvio = (row: Pick<CampanhaRow, "envio_total" | "envio_aceitos" | "envio_erros">): string => {
     const total = row.envio_total ?? 0;
     const erros = row.envio_erros ?? 0;
@@ -66,10 +66,15 @@ export const descreverEnvio = (row: Pick<CampanhaRow, "envio_total" | "envio_ace
 };
 
 /** Opções da confirmação do envio (SweetAlert): foco em Cancelar, como a confirmação em massa (#99). */
-export function confirmacaoDeEnvio(titulo: string, total: number) {
+export const AVISO_NAO_SALVO =
+    "Há alterações não salvas no formulário: o envio usa a última versão salva. Salve antes de enviar.";
+
+export function confirmacaoDeEnvio(titulo: string, total: number, editado = false) {
     return {
         title: `Enviar para ${aparelhos(total)}?`,
-        text: `A campanha "${titulo}" vai como notificação no app em até 1 minuto. Depois de enviada, ela não pode ser editada nem enviada de novo.`,
+        text:
+            (editado ? `${AVISO_NAO_SALVO} ` : "") +
+            `A campanha "${titulo}" vai como notificação no app em até 1 minuto. Depois de enviada, ela não pode ser editada nem enviada de novo.`,
         icon: "warning" as const,
         showCancelButton: true,
         focusCancel: true,

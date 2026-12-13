@@ -37,7 +37,7 @@ export const CampanhasListagem = () => {
     const removerCampanha = async (row: CampanhaRow) => {
         Swal.fire({
             title: `Remover a campanha "${row.titulo}"?`,
-            html: "Esta campanha é um rascunho e será removida.",
+            html: row.status === "falhou" ? "O envio desta campanha falhou; ela sairá da lista." : "Esta campanha é um rascunho e será removida.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Sim, remover campanha",
@@ -163,7 +163,7 @@ export const CampanhasListagem = () => {
                         width: 120,
                         Cell: function (cell: any) {
                             const row: CampanhaRow = cell.row.original;
-                            // Enviada (ou em envio) não se edita nem remove (#102): só abre para ver.
+                            // Enviada (ou em envio) não se edita nem remove (#102): só abre para ver. Falhou pode ser removida.
                             const rascunho = row.status === "rascunho";
                             const acao = `${rascunho ? "Editar" : "Ver"} a campanha ${row.titulo}`;
                             return (
@@ -176,7 +176,7 @@ export const CampanhasListagem = () => {
                                     >
                                         <FontAwesomeIcon icon={rascunho ? faPencil : faEye} />
                                     </Link>
-                                    {rascunho && (
+                                    {(rascunho || row.status === "falhou") && (
                                         <Button
                                             style="secondary"
                                             onClick={() => removerCampanha(row)}

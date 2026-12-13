@@ -19,7 +19,7 @@ class ExpoPush
     /**
      * Envia até 100 mensagens (`to` = token Expo). Devolve os tickets na mesma ordem das mensagens.
      *
-     * @throws ExpoIndisponivel quando a Expo não aceitou o lote
+     * @throws ExpoIndisponivel quando a Expo não devolveu os tickets do lote
      */
     public function enviar(array $mensagens): array
     {
@@ -27,11 +27,19 @@ class ExpoPush
         $erro = $resposta->json('errors.0');
 
         // Tokens de projetos Expo diferentes no mesmo lote: reenvia cada grupo uma vez.
+        // Grupo que falhar vira erro (não lança): os grupos já aceitos não podem ser reenviados.
         if (($erro['code'] ?? null) === 'PUSH_TOO_MANY_EXPERIENCE_IDS' && is_array($erro['details'] ?? null)) {
             $porToken = [];
             foreach ($erro['details'] as $tokens) {
                 $grupo = array_values(array_filter($mensagens, fn ($m) => in_array($m['to'], (array) $tokens, true)));
-                $tickets = $this->tickets($this->post('/send', $grupo), count($grupo));
+                if (! $grupo) {
+                    continue;
+                }
+                try {
+                    $tickets = $this->tickets($this->post('/send', $grupo), count($grupo));
+                } catch (ExpoIndisponivel $e) {
+                    $tickets = array_fill(0, count($grupo), ['status' => 'error', 'message' => 'Serviço de notificações indisponível']);
+                }
                 foreach ($grupo as $i => $m) {
                     $porToken[$m['to']] = $tickets[$i];
                 }
@@ -52,7 +60,7 @@ class ExpoPush
     {
         $resposta = $this->post('/getReceipts', ['ids' => array_values($ticketIds)]);
         if ($resposta->failed() || ! is_array($resposta->json('data'))) {
-            throw new ExpoIndisponivel('Expo recusou getReceipts: HTTP '.$resposta->status());
+            throw ExpoIndisponivel::daResposta($resposta->status(), 'Expo recusou getReceipts: HTTP '.$resposta->status());
         }
 
         return $resposta->json('data');
@@ -67,7 +75,7 @@ class ExpoPush
     {
         $tickets = $resposta->json('data');
         if ($resposta->failed() || ! is_array($tickets)) {
-            throw new ExpoIndisponivel('Expo recusou o lote: HTTP '.$resposta->status().' '.($resposta->json('errors.0.code') ?? ''));
+            throw ExpoIndisponivel::daResposta($resposta->status(), 'Expo recusou o lote: HTTP '.$resposta->status().' '.($resposta->json('errors.0.code') ?? ''));
         }
 
         return array_map(fn ($i) => $tickets[$i] ?? self::semTicket(), range(0, $esperados - 1));
@@ -83,7 +91,7 @@ class ExpoPush
         try {
             return $this->http()->post(self::URL.$rota, $corpo);
         } catch (ConnectionException $e) {
-            throw new ExpoIndisponivel('Sem conexão com a Expo: '.$e->getMessage(), 0, $e);
+            throw new ExpoIndisponivel('Sem conexão com a Expo: '.$e->getMessage(), ExpoIndisponivel::INCERTO, $e);
         }
     }
 

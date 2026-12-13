@@ -30,11 +30,13 @@ interface CampanhasDadosTabProps {
     onSaved?: () => void;
     // Campanha enviada (ou em envio) não muda mais (#102): a API devolve 409.
     somenteLeitura?: boolean;
+    // Avisa quando há edição não salva: o envio manda a versão salva (#102).
+    onEditadoChange?: (editado: boolean) => void;
 }
 
 type CupomOption = { id: number; codigo: string };
 
-export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: CampanhasDadosTabProps) => {
+export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false, onEditadoChange }: CampanhasDadosTabProps) => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     // O input de ids de segmento é texto livre ("1, 2, 3"); o array parseado
@@ -53,7 +55,7 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
         setValue,
         reset,
         setError,
-        formState: { errors },
+        formState: { errors, isDirty },
     } = useForm<CampanhaFormData>({
         resolver: yupResolver(campanhaSchema) as any,
         defaultValues: {
@@ -91,7 +93,7 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
         const proximo = atual.includes(canal)
             ? atual.filter((c) => c !== canal)
             : [...atual, canal];
-        setValue("canais", proximo, { shouldValidate: !!errors.canais });
+        setValue("canais", proximo, { shouldValidate: !!errors.canais, shouldDirty: true });
     };
 
     // O input de ids é texto livre para o admin digitar confortavelmente
@@ -102,16 +104,17 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
         setSegmentosTexto(texto);
         setValue("alvo_segmentos", parseSegmentIds(texto), {
             shouldValidate: true,
+            shouldDirty: true,
         });
     };
 
     const selecionarAlvo = (modo: AlvoModo) => {
-        setValue("alvo_modo", modo, { shouldValidate: true });
+        setValue("alvo_modo", modo, { shouldValidate: true, shouldDirty: true });
         // Sair do modo segmento zera os ids (campo + texto): global/fora não
         // dependem de segmento e o payload não deve carregar ids obsoletos.
         if (modo !== "segmento") {
             setSegmentosTexto("");
-            setValue("alvo_segmentos", [], { shouldValidate: true });
+            setValue("alvo_segmentos", [], { shouldValidate: true, shouldDirty: true });
         }
     };
 
@@ -153,6 +156,10 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
         };
     }, [id]);
 
+    useEffect(() => {
+        onEditadoChange?.(isDirty);
+    }, [isDirty, onEditadoChange]);
+
     const onSubmit = async (data: CampanhaFormData) => {
         setLoading(true);
 
@@ -169,6 +176,7 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
             toast.success(response.data.message);
 
             if (id) {
+                reset(data); // o salvo vira a nova base: some o aviso de edição não salva
                 onSaved?.();
             } else {
                 navigate("/campanhas/listagem");
@@ -363,6 +371,7 @@ export const CampanhasDadosTab = ({ id, onSaved, somenteLeitura = false }: Campa
                                         onClick={() =>
                                             setValue("agendamento_tipo", ag.valor, {
                                                 shouldValidate: true,
+                                                shouldDirty: true,
                                             })
                                         }
                                     >

@@ -11,6 +11,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 const EXPO_SEND = 'https://exp.host/--/api/v2/push/send';
 const EXPO_RECIBOS = 'https://exp.host/--/api/v2/push/getReceipts';
@@ -236,6 +237,83 @@ it('splits the batch when Expo answers PUSH_TOO_MANY_EXPERIENCE_IDS', function (
     expect([$campanha->status, $campanha->envio_aceitos, $campanha->envio_erros])->toBe(['enviada', 2, 0]);
 });
 
+it('keeps the accepted group when the second group of a split batch fails, and never resends it', function () {
+    $a = token(null, 'ExponentPushToken[proj-a]');
+    $b = token(null, 'ExponentPushToken[proj-b]');
+    $chamada = 0;
+    Http::fake([EXPO_SEND => function (Request $req) use (&$chamada, $a, $b) {
+        $chamada++;
+        return match ($chamada) {
+            1 => Http::response(['errors' => [[
+                'code' => 'PUSH_TOO_MANY_EXPERIENCE_IDS',
+                'details' => ['@loja/app' => [$a->token], '@outro/app' => [$b->token]],
+            ]]], 400),
+            2 => Http::response(['data' => ticketsPara($req->data())]),
+            default => Http::response([], 500),
+        };
+    }]);
+    $campanha = campanhaPush(['status' => 'enviando']);
+
+    $this->artisan('campanhas:enviar');
+    $this->artisan('campanhas:enviar');
+
+    $paraA = collect(envios())->filter(fn ($e) => in_array($a->token, array_column($e[0]->data(), 'to'), true));
+    expect($paraA)->toHaveCount(2) // o lote original (recusado) + o grupo A, uma vez só
+        ->and(envios())->toHaveCount(3);
+    $campanha->refresh();
+    expect([$campanha->status, $campanha->envio_aceitos, $campanha->envio_erros])->toBe(['enviada', 1, 1]);
+});
+
+it('counts the batch as error on timeout or 504 and never resends it', function (string $falha) {
+    $chamada = 0;
+    Http::fake([EXPO_SEND => function (Request $req) use (&$chamada, $falha) {
+        if ($chamada++ > 0) {
+            return Http::response(['data' => ticketsPara($req->data())]);
+        }
+        if ($falha === 'timeout') {
+            throw new \GuzzleHttp\Exception\ConnectException('cURL error 28: timed out', new \GuzzleHttp\Psr7\Request('POST', EXPO_SEND));
+        }
+
+        return Http::response('Gateway Timeout', 504);
+    }]);
+    tokensSemUsuario(2);
+    $campanha = campanhaPush(['status' => 'enviando']);
+
+    $this->artisan('campanhas:enviar');
+
+    expect(CampanhaEnvio::where('status', 'erro')->count())->toBe(2)
+        ->and($campanha->fresh()->status)->toBe('enviando');
+
+    $this->artisan('campanhas:enviar');
+
+    expect($chamada)->toBe(1); // a Expo pode ter aceitado: nada é reenviado
+    $campanha->refresh();
+    expect([$campanha->status, $campanha->envio_total, $campanha->envio_aceitos, $campanha->envio_erros])
+        ->toBe(['enviada', 2, 0, 2]);
+})->with(['timeout', '504']);
+
+it('fails the campanha right away on a definitive 4xx from Expo', function () {
+    Http::fake([EXPO_SEND => Http::response(['errors' => [['code' => 'VALIDATION_ERROR', 'message' => 'too big']]], 400)]);
+    tokensSemUsuario(150);
+    $campanha = campanhaPush(['status' => 'enviando']);
+
+    $this->artisan('campanhas:enviar');
+
+    expect(envios())->toHaveCount(1);
+    $campanha->refresh();
+    expect([$campanha->status, $campanha->envio_total, $campanha->envio_aceitos, $campanha->envio_erros])
+        ->toBe(['falhou', 100, 0, 100]);
+});
+
+it('lets a failed campanha be deleted', function () {
+    actingAsAdmin();
+    $campanha = campanhaPush(['status' => 'falhou']);
+
+    $this->deleteJson("/api/campanhas/{$campanha->id}")->assertOk();
+
+    expect(Campanha::find($campanha->id))->toBeNull();
+});
+
 // ---------------------------------------------------------------------------
 // Recibos
 // ---------------------------------------------------------------------------
@@ -256,6 +334,7 @@ it('checks receipts and deletes tokens Expo reports as DeviceNotRegistered', fun
         'tk-vivo' => ['status' => 'ok'],
         'tk-morto' => ['status' => 'error', 'details' => ['error' => 'DeviceNotRegistered']],
     ]])]);
+    Log::spy();
 
     $this->artisan('campanhas:recibos')->assertSuccessful();
 
@@ -264,6 +343,23 @@ it('checks receipts and deletes tokens Expo reports as DeviceNotRegistered', fun
         ->and(DeviceToken::find($vivo->id))->not->toBeNull()
         ->and(CampanhaEnvio::whereNotNull('recibo_em')->count())->toBe(2);
     expect($campanha->fresh()->envio_aceitos)->toBe(0); // contadores não mudam com o recibo
+});
+
+it('records and logs receipt errors such as bad credentials', function () {
+    $t = token();
+    $campanha = campanhaPush(['status' => 'enviada']);
+    CampanhaEnvio::create(['campanha_id' => $campanha->id, 'device_token_id' => $t->id, 'status' => 'ok', 'ticket_id' => 'tk-1'])
+        ->forceFill(['created_at' => now()->subMinutes(20)])->save();
+    Http::fake([EXPO_RECIBOS => Http::response(['data' => [
+        'tk-1' => ['status' => 'error', 'message' => 'bad creds', 'details' => ['error' => 'InvalidCredentials']],
+    ]])]);
+    Log::spy();
+
+    $this->artisan('campanhas:recibos');
+
+    expect(CampanhaEnvio::first()->erro)->toBe('InvalidCredentials')
+        ->and(DeviceToken::find($t->id))->not->toBeNull();
+    Log::shouldHaveReceived('warning')->withArgs(fn ($msg, $ctx) => $ctx['erro'] === 'InvalidCredentials')->once();
 });
 
 // ---------------------------------------------------------------------------

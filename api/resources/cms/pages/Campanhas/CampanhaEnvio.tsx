@@ -3,6 +3,7 @@ import api from "@cms/api";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import {
+    AVISO_NAO_SALVO,
     CampanhaRow,
     aparelhos,
     avisoDeCanal,
@@ -17,7 +18,16 @@ import {
 const mensagemDaApi = (e: any, padrao: string): string => e?.response?.data?.message ?? padrao;
 
 /** Envio da campanha pelo canal "notificações no app" (#102): teste, envio e resultado. */
-export const CampanhaEnvio = ({ campanha, onEnviada }: { campanha: CampanhaRow; onEnviada: () => void }) => {
+export const CampanhaEnvio = ({
+    campanha,
+    editado = false,
+    onEnviada,
+}: {
+    campanha: CampanhaRow;
+    // Há edição não salva no form: o envio (e o teste) mandam a versão salva.
+    editado?: boolean;
+    onEnviada: () => void;
+}) => {
     const aviso = avisoDeCanal(campanha.canais);
 
     const enviarTeste = () =>
@@ -59,7 +69,7 @@ export const CampanhaEnvio = ({ campanha, onEnviada }: { campanha: CampanhaRow; 
         }
 
         const r = await Swal.fire({
-            ...confirmacaoDeEnvio(campanha.titulo, total),
+            ...confirmacaoDeEnvio(campanha.titulo, total, editado),
             preConfirm: async () => {
                 try {
                     return (await api.post(`campanhas/${campanha.id}/envios`)).data;
@@ -81,6 +91,11 @@ export const CampanhaEnvio = ({ campanha, onEnviada }: { campanha: CampanhaRow; 
             {campanha.status === "rascunho" ? (
                 <div className="campanhas__envio">
                     {aviso && <p className="campanhas__nota">{aviso}</p>}
+                    {editado && podeEnviar(campanha) && (
+                        <p className="campanhas__nota campanhas__nota--alerta" role="status">
+                            {AVISO_NAO_SALVO}
+                        </p>
+                    )}
                     {podeEnviar(campanha) && (
                         <div className="campanhas__envio-acoes">
                             <Button type="button" style="secondary" onClick={enviarTeste}>
@@ -104,7 +119,7 @@ export const CampanhaEnvio = ({ campanha, onEnviada }: { campanha: CampanhaRow; 
                     </div>
                     {campanha.status !== "enviando" && (
                         <div>
-                            <dt>Resultado (aceitos pela Expo)</dt>
+                            <dt>Resultado (aceitos pelo serviço de notificações)</dt>
                             <dd>{descreverEnvio(campanha)}</dd>
                         </div>
                     )}
