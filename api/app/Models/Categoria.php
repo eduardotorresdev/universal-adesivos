@@ -14,8 +14,8 @@ class Categoria extends Model
 
     public const GRUPO_TIPO = 'tipo';
 
-    /** Grupos de nós da árvore (ADR 0022); constante, sem tabela. Só `tipo` é categoria de navegação hoje. */
-    public const GRUPOS = [self::GRUPO_TIPO, 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
+    /** Grupos de nós da árvore (ADR 0022); constante, sem tabela. Só `tipo` é categoria de navegação hoje. Cor não é grupo: vive na variante do produto. */
+    public const GRUPOS = [self::GRUPO_TIPO, 'moto', 'cilindrada', 'ano', 'acabamento', 'tema'];
 
     /** Todo leitor enxerga só `tipo`; a árvore completa exige `withoutGlobalScope('grupo')`. */
     protected static function booted(): void

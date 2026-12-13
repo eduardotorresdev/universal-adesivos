@@ -7,7 +7,7 @@ use App\Models\RecomendacaoEvento;
 // ---------------------------------------------------------------------------
 
 it('post carrinhos recomendacoes devolve produtos ranqueados para logado', function () {
-    $filtro = createFiltro('cor', 'Cor');
+    $filtro = createFiltro('tema', 'Tema');
     $vermelho = createOpcao($filtro, 'vermelho', 'Vermelho');
 
     actingAsCliente();

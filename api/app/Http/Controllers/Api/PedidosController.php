@@ -190,7 +190,7 @@ class PedidosController extends ApiController
                     'quantidade' => $resolved['qtd'],
                     // Snapshot (ADR 0022): código e variante (versão, cor, hex) congelados no item.
                     'codigo' => $resolved['produto']->codigo,
-                    'variacoes' => Variacoes::comSnapshotDaVariante($resolved['produto'], $resolved['variacoes']),
+                    'variacoes' => Variacoes::comSnapshotDaVariante($resolved['produto'], $resolved['variacoes'], $resolved['qtd']),
                     'pedido_id' => $pedido->id,
                 ]);
 

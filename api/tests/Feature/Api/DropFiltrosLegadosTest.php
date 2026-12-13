@@ -11,13 +11,13 @@ function migrationDrop(): object
     return require database_path('migrations/2026_12_12_000001_drop_filtros_legados.php');
 }
 
-/** Recria as tabelas legadas (vazias, pelo down) e uma opção `cor:vermelho` espelhada num nó. */
+/** Recria as tabelas legadas (vazias, pelo down) e uma opção `cor:vermelho` espelhada num nó (de tema: cor não é mais grupo). */
 function legadoComEspelho(): array
 {
     migrationDrop()->down();
     $filtro = DB::table('filtros')->insertGetId(['slug' => 'cor', 'label' => 'Cor', 'tipo' => 'visual', 'created_at' => now(), 'updated_at' => now()]);
     $opcao = DB::table('filtro_opcoes')->insertGetId(['filtro_id' => $filtro, 'slug' => 'vermelho', 'label' => 'Vermelho', 'created_at' => now(), 'updated_at' => now()]);
-    $no = createOpcao('cor', 'vermelho', 'Vermelho');
+    $no = createOpcao('tema', 'vermelho', 'Vermelho');
     $no->forceFill(['legado_ref' => "filtro_opcao:$opcao"])->save();
 
     return [$opcao, $no];
@@ -57,5 +57,5 @@ it('aborta sem tocar em nada se existe opção legada sem nó espelhado', functi
 
     expect(fn () => migrationDrop()->up())->toThrow(RuntimeException::class, "filtro_opcoes.id: $orfa");
     expect(Schema::hasTable('produto_filtro_opcoes'))->toBeTrue()
-        ->and(Categoria::withoutGlobalScope('grupo')->where('grupo', 'cor')->count())->toBe(1);
+        ->and(Categoria::withoutGlobalScope('grupo')->where('grupo', 'tema')->count())->toBe(1);
 });

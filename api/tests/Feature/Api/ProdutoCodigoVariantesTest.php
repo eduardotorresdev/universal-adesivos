@@ -210,7 +210,9 @@ it('tabela do admin: a busca (título OU código) respeita o filtro por categori
 it('reenvio do form: variantes com rótulo de 53 caracteres não dão 422 por causa da cópia legada', function () {
     actingAsAdmin();
     $base = makeCatalogProduct();
-    $longa = [['versao' => str_repeat('V', 30), 'cor' => ['nome' => str_repeat('C', 20), 'hex' => '#aabbcc']]];
+    // Duas variantes: com uma só não há cópia legada (nada a escolher).
+    $longa = [['versao' => str_repeat('V', 30), 'cor' => ['nome' => str_repeat('C', 20), 'hex' => '#aabbcc']],
+        ['versao' => str_repeat('W', 30), 'cor' => ['nome' => str_repeat('C', 20), 'hex' => '#aabbcc']]];
 
     $this->postJson('/api/produtos', payloadProduto($base, ['variantes' => $longa]))->assertOk();
     $produto = Produto::firstWhere('title', 'KIT MD BROS 150 2008');

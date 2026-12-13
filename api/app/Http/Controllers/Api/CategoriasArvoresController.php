@@ -110,9 +110,9 @@ class CategoriasArvoresController extends Controller
 
     // ------------------------------------------------------------------ CRUD de nós (admin)
     // Único CRUD de categorias do CMS. Tipo: até 2 níveis, foto opcional, slug único entre os tipos. Moto: marca > modelo.
-    // Grupos planos (cilindrada, ano, cor, acabamento, tema): 1 nível, com hex (cor) e intervalo (ano) no metadata.
+    // Grupos planos (cilindrada, ano, acabamento, tema): 1 nível, com intervalo (ano) no metadata. Cor é da variante do produto.
 
-    private const GRUPOS_EDITAVEIS = ['tipo', 'moto', 'cilindrada', 'ano', 'cor', 'acabamento', 'tema'];
+    private const GRUPOS_EDITAVEIS = ['tipo', 'moto', 'cilindrada', 'ano', 'acabamento', 'tema'];
 
     public function storeNo(Request $request)
     {
@@ -317,13 +317,12 @@ class CategoriasArvoresController extends Controller
         }
     }
 
-    /** hex (cor) e ano_inicio/ano_fim (ano). `$grupo` null = lê do request (criação). */
+    /** ano_inicio/ano_fim (ano). `$grupo` null = lê do request (criação). */
     private function regrasDeDetalhe(Request $request, ?string $grupo = null): array
     {
         $grupo ??= $request->input('grupo');
 
         return match ($grupo) {
-            'cor' => ['hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/']],
             'ano' => [
                 'ano_inicio' => ['nullable', 'integer', 'between:1900,2100', 'required_without:ano_fim'],
                 'ano_fim' => ['nullable', 'integer', 'between:1900,2100', 'required_without:ano_inicio', function ($attr, $v, $fail) use ($request) {
