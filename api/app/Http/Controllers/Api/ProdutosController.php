@@ -160,6 +160,49 @@ class ProdutosController extends ApiController
         return $norm;
     }
 
+    public function ativacoes(Request $request)
+    {
+        return $this->mudarStatusEmMassa($request, 1);
+    }
+
+    public function desativacoes(Request $request)
+    {
+        return $this->mudarStatusEmMassa($request, 2);
+    }
+
+    /**
+     * Ativar/desativar em massa (#97): `ids[]` da seleção, ou `todos=1` com os mesmos filtros
+     * da listagem (`search`, `ativo`, `categoria_no`, `exclusivo`, `segmento`).
+     */
+    private function mudarStatusEmMassa(Request $request, int $status)
+    {
+        $request->validate([
+            'todos' => ['sometimes', 'boolean'],
+            'ids' => ['required_unless:todos,1,true', 'array', 'max:1000'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('produtos', 'id')->whereNull('deleted_at')],
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $query = Produto::query();
+        if ($request->boolean('todos')) {
+            if ($request->filled('search')) {
+                $this->buscar($query, $request->input('search'));
+            }
+            $this->filtroExtra($query, $request);
+        } else {
+            $query->whereIn('produtos.id', $request->input('ids'));
+        }
+
+        // Só os que mudam: a contagem do feedback é a real, igual em MySQL e SQLite.
+        $total = $query->where('produtos.status_id', '!=', $status)->update(['status_id' => $status]);
+        $verbo = $status === 1 ? 'ativado' : 'desativado';
+
+        return response()->json([
+            'message' => $total === 1 ? "1 produto $verbo" : "$total produtos {$verbo}s",
+            'total' => $total,
+        ]);
+    }
+
     /**
      * Produtos que já usam um código (aviso do CMS; o código NÃO é único). `exceto` = o produto em edição.
      */

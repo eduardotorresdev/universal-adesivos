@@ -27,7 +27,8 @@ export default defineConfig({
             'resources/sass/index.sass',
             'resources/ts/index.ts',
         ]),
-        react(),
+        // Sem fast refresh no Vitest: o preamble dele não existe fora do browser e quebra teste de componente.
+        react({ fastRefresh: !process.env.VITEST }),
         vue()
     ],
     resolve: {

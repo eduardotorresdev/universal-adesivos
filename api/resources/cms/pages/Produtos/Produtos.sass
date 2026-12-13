@@ -696,3 +696,39 @@
     color: $danger-color
     font-size: 0.8rem
     font-weight: 700
+
+// ---------- Seleção em massa (#97) ----------
+
+.produtos__check
+    width: 18px
+    height: 18px
+    cursor: pointer
+
+.produtos__massa
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 12px
+    margin: 0 0 12px
+    padding: 10px 14px
+    border-radius: 8px
+    background: lighten($primary-color, 42%)
+
+    .button
+        margin: 0
+
+.produtos__massa-contagem
+    font-weight: 700
+
+.produtos__massa-todos,
+.produtos__massa-limpar
+    border: 0
+    background: none
+    padding: 0
+    color: darken($primary-color, 18%)
+    text-decoration: underline
+    cursor: pointer
+
+.produtos__massa-limpar
+    margin-left: auto
+    color: $grey-600

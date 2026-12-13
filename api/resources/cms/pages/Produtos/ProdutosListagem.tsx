@@ -1,3 +1,4 @@
+import api from "@cms/api";
 import { Content } from "@cms/components";
 import {
     Breadcrumb,
@@ -6,10 +7,23 @@ import {
 import Table from "@cms/components/Table/Table";
 import { useHttp } from "@cms/hooks";
 import { Tag } from "@components";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
 import { caminho } from "../Categorias/arvore";
 import { Categoria, opcoesDeCategoria } from "./produtoCategorias";
+import { AcoesEmMassa } from "./AcoesEmMassa";
+import {
+    alternar,
+    alternarPagina,
+    corpo,
+    filtrosDaListagem,
+    marcado,
+    paginaInteira,
+    quantos,
+    Selecao,
+    vazia,
+} from "./selecaoEmMassa";
 import "./Produtos.sass";
 
 const NovoProduto = () => (
@@ -32,6 +46,61 @@ export const ProdutosListagem = () => {
         method: "get",
     });
 
+    // Seleção em massa (#97). As células leem pelo ref (a Table memoiza as colunas no 1º render).
+    const tabela = useRef<any>(null);
+    const [selecao, setSelecao] = useState<Selecao>(vazia);
+    const [pagina, setPagina] = useState({ ids: [] as number[], total: 0, filtros: {} as Record<string, unknown> });
+    const estado = useRef({ selecao, pagina });
+    estado.current = { selecao, pagina };
+    const chaveDosFiltros = useRef("");
+
+    const aoCarregar = ({ records, totalItems, params }: any) => {
+        const filtros = filtrosDaListagem(params);
+        const chave = JSON.stringify(filtros);
+        // Outra busca/filtro = outro conjunto: a seleção anterior não vale mais.
+        if (chave !== chaveDosFiltros.current) {
+            chaveDosFiltros.current = chave;
+            setSelecao(vazia);
+        }
+        setPagina({ ids: records.map((r: any) => r.id), total: totalItems, filtros });
+    };
+
+    const aplicar = (ativar: boolean) => {
+        const n = quantos(selecao, pagina.total);
+        const acao = ativar ? "ativar" : "desativar";
+        Swal.fire({
+            title: `${ativar ? "Ativar" : "Desativar"} ${n === 1 ? "1 produto" : `${n} produtos`}?`,
+            text: ativar
+                ? "Eles voltam a aparecer na loja."
+                : "Eles saem da loja, mas continuam aqui no painel.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Sim, ${acao}`,
+            cancelButtonText: "Cancelar",
+            cancelButtonColor: "#9da5b1",
+            showLoaderOnConfirm: true,
+            preConfirm: async () => {
+                try {
+                    const resposta = await api.post(
+                        `produtos/${ativar ? "ativacoes" : "desativacoes"}`,
+                        corpo(selecao, pagina.filtros)
+                    );
+                    return resposta.data;
+                } catch (error: any) {
+                    Swal.showValidationMessage(
+                        `Não foi possível ${acao}: ${error.response?.data?.message ?? "tente de novo"}`
+                    );
+                }
+            },
+            allowOutsideClick: () => !Swal.isLoading(),
+        }).then((resultado) => {
+            if (!resultado.isConfirmed || !resultado.value) return;
+            Swal.fire(resultado.value.message, "", "success");
+            setSelecao(vazia);
+            tabela.current?.update();
+        });
+    };
+
     return (
         <Content>
             <Breadcrumb>
@@ -44,8 +113,20 @@ export const ProdutosListagem = () => {
                 <NovoProduto />
             </div>
 
+            <AcoesEmMassa
+                selecionados={quantos(selecao, pagina.total)}
+                totalDoFiltro={pagina.total}
+                todosDoFiltro={selecao.todosDoFiltro}
+                onSelecionarTodos={() => setSelecao({ ids: [], todosDoFiltro: true })}
+                onAtivar={() => aplicar(true)}
+                onDesativar={() => aplicar(false)}
+                onLimpar={() => setSelecao(vazia)}
+            />
+
             <div className="produtos__lista">
                 <Table
+                    ref={tabela}
+                    onData={aoCarregar}
                     url="produtos/table"
                     id={false}
                     actionLabels
@@ -119,6 +200,39 @@ export const ProdutosListagem = () => {
                         </div>
                     )}
                     columns={[
+                        {
+                            id: "selecao",
+                            width: 44,
+                            disableSortBy: true,
+                            Header: function () {
+                                const { selecao, pagina } = estado.current;
+                                return (
+                                    <input
+                                        type="checkbox"
+                                        className="produtos__check"
+                                        aria-label="Selecionar os produtos desta página"
+                                        checked={paginaInteira(selecao, pagina.ids)}
+                                        onChange={() =>
+                                            setSelecao((s) => alternarPagina(s, estado.current.pagina.ids))
+                                        }
+                                    />
+                                );
+                            },
+                            Cell: function (cell: any) {
+                                const produto = cell.row.original;
+                                return (
+                                    <input
+                                        type="checkbox"
+                                        className="produtos__check"
+                                        aria-label={`Selecionar ${produto.title}`}
+                                        checked={marcado(estado.current.selecao, produto.id)}
+                                        onChange={() =>
+                                            setSelecao((s) => alternar(s, produto.id, estado.current.pagina.ids))
+                                        }
+                                    />
+                                );
+                            },
+                        },
                         {
                             Header: "Produto",
                             accessor: "title",

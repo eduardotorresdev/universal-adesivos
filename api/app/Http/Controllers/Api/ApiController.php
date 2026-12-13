@@ -22,6 +22,17 @@ class ApiController extends Controller
 
     protected $additionalOrders = [];
 
+    /** Busca da tabela. Agrupada: o OR das colunas não pode vazar para o filtro/where, que entram depois com AND. */
+    protected function buscar($query, string $search): void
+    {
+        $tabela = $this->model->getTable();
+        $query->where(function ($busca) use ($tabela, $search) {
+            foreach ($this->searchableColumns as $column) {
+                $busca->orWhere(str_contains($column, '.') ? $column : "$tabela.$column", 'like', "%$search%");
+            }
+        });
+    }
+
     public function table(Request $request)
     {
         $mainTableName = $this->model->getTable();
@@ -94,17 +105,9 @@ class ApiController extends Controller
         $totalItems = clone $query;
 
         if ($search) {
-            // Agrupado: o OR das colunas não pode vazar para o filtro/where, que entram depois com AND.
             // O total leva a mesma busca, senão page_count/total_items ignoram o termo.
-            $buscar = function ($busca) use ($mainTableName, $search) {
-                foreach ($this->searchableColumns as $column) {
-                    $fields = explode('.', $column);
-
-                    $busca->orWhere(count($fields) === 1 ? "$mainTableName.$column" : $column, 'like', "%$search%");
-                }
-            };
-            $query->where($buscar);
-            $totalItems->where($buscar);
+            $this->buscar($query, $search);
+            $this->buscar($totalItems, $search);
         }
 
         $this->filtroExtra($query, $request);

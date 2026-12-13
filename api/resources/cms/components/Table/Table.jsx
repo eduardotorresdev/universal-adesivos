@@ -170,7 +170,7 @@ function TableEngine({
                                     column.getSortByToggleProps()
                                 )}
                                 onClick={() => {
-                                    if (!column.toggleSortBy) return;
+                                    if (!column.toggleSortBy || column.disableSortBy) return;
                                     column.toggleSortBy();
 
                                     if (
@@ -353,6 +353,8 @@ function Table(
         searchPlaceholder = /** @type {any} */ (null),
         // Texto ao lado dos ícones de editar/remover, para quem não conhece os ícones.
         actionLabels = false,
+        // Recebe { records, totalItems, params } a cada carga (ex.: seleção em massa da página/filtro).
+        onData = /** @type {any} */ (null),
     },
     ref
 ) {
@@ -479,6 +481,8 @@ function Table(
     const [loading, setLoading] = React.useState(true);
     const [pageCount, setPageCount] = React.useState(0);
     const [totalItems, setTotalItems] = React.useState(0);
+    const onDataRef = React.useRef(onData);
+    onDataRef.current = onData;
 
     useImperativeHandle(ref, () => ({
         update: () => setDrawId((draw) => draw + 1),
@@ -496,20 +500,24 @@ function Table(
             try {
                 setLoading(true);
 
-                const response = await api.get(url, {
-                    params: {
-                        offset: pageIndex * pageSize,
-                        limit: pageSize,
-                        search: searchValue,
-                        orderColumn: orderBy?.column,
-                        orderDir: orderBy?.dir,
-                        ...extraParams,
-                    },
-                });
+                const params = {
+                    offset: pageIndex * pageSize,
+                    limit: pageSize,
+                    search: searchValue,
+                    orderColumn: orderBy?.column,
+                    orderDir: orderBy?.dir,
+                    ...extraParams,
+                };
+                const response = await api.get(url, { params });
 
                 setData(response.data.records);
                 setPageCount(response.data.page_count);
                 setTotalItems(response.data.total_items);
+                onDataRef.current?.({
+                    records: response.data.records,
+                    totalItems: response.data.total_items,
+                    params,
+                });
             } finally {
                 setLoading(false);
             }
