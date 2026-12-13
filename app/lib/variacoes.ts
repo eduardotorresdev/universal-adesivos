@@ -35,9 +35,12 @@ export function limparVariantes(variantes: unknown): Variante[] {
   return out;
 }
 
-/** Grupo único "Opção" (mesma forma que a API dá ao app antigo) quando a API só mandou variantes. */
+/**
+ * Grupo único "Opção" (mesma forma que a API dá ao app antigo) quando a API só mandou variantes. Com uma variante
+ * só não há o que escolher: sem grade (a tela mostra a cor como informação e o pedido leva a variante, no servidor).
+ */
 export function gruposDeVariantes(variantes: Variante[]): VariacaoGrupo[] {
-  return variantes.length ? [{ nome: 'Opção', valores: variantes.map(rotuloDe) }] : [];
+  return variantes.length > 1 ? [{ nome: 'Opção', valores: variantes.map(rotuloDe) }] : [];
 }
 
 /** Cor da linha (grade/carrinho/pedido): snapshot do pedido, senão a variante do produto pelo rótulo. */

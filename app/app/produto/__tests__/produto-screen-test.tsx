@@ -148,6 +148,32 @@ describe('ProdutoScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
   });
 
+  it('variante única: sem grade, a cor aparece como informação e o "Adicionar" é o comum', async () => {
+    mockGetProductDetail.mockResolvedValue(produto({ variantes: [{ versao: null, cor: { nome: 'Preto', hex: '#111111' } }], variacoes: null }));
+    const { findByTestId, queryByTestId, getByText } = renderScreen();
+
+    expect(await findByTestId('variante-unica')).toHaveTextContent('Cor: Preto');
+    expect(queryByTestId('variacao-grid')).toBeNull();
+    fireEvent.press(getByText('Adicionar'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+  });
+
+  it('duas variantes ou mais: segue a grade de quantidade por opção', async () => {
+    mockGetProductDetail.mockResolvedValue(
+      produto({
+        variantes: [
+          { versao: null, cor: { nome: 'Preto', hex: '#111111' } },
+          { versao: null, cor: { nome: 'Branco', hex: '#ffffff' } },
+        ],
+        variacoes: null,
+      }),
+    );
+    const { findByTestId, queryByTestId } = renderScreen();
+
+    expect(await findByTestId('variacao-grid')).toBeTruthy();
+    expect(queryByTestId('variante-unica')).toBeNull();
+  });
+
   it('produto exclusivo renderiza a tag "Exclusivo"', async () => {
     mockGetProductDetail.mockResolvedValue(produto({ exclusivo: true }));
     const { findByText } = renderScreen();
