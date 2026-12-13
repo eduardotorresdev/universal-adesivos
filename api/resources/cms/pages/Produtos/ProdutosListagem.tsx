@@ -68,10 +68,15 @@ export const ProdutosListagem = () => {
     const aplicar = (ativar: boolean) => {
         const n = quantos(selecao, pagina.total);
         const acao = ativar ? "ativar" : "desativar";
+        // "Todos" sem busca nem filtro = o catálogo inteiro: o título deixa isso explícito.
+        const catalogoInteiro = selecao.todosDoFiltro && Object.keys(pagina.filtros).length === 0;
+        const alvo = catalogoInteiro
+            ? `todos os ${n} produtos da loja`
+            : n === 1 ? "1 produto" : `${n} produtos`;
         Swal.fire({
-            title: `${ativar ? "Ativar" : "Desativar"} ${n === 1 ? "1 produto" : `${n} produtos`}?`,
+            title: `${ativar ? "Ativar" : "Desativar"} ${alvo}?`,
             text: ativar
-                ? "Eles voltam a aparecer na loja."
+                ? "Eles voltam a aparecer na loja (se a categoria deles estiver ativa)."
                 : "Eles saem da loja, mas continuam aqui no painel.",
             icon: "warning",
             showCancelButton: true,
