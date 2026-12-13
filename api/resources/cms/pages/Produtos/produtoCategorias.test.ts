@@ -29,7 +29,7 @@ const NOS = [
     no(2, "moto", "Universal"),
     no(70, "moto", "Antiga", 1, 2),
     no(8, "cilindrada", "160"),
-    no(90, "cor", "Vermelho"),
+    no(90, "tema", "Chamas"),
 ];
 
 describe("opcoesDeCategoria", () => {

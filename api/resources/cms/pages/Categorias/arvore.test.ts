@@ -91,9 +91,6 @@ describe("corpos", () => {
         expect(corpoDoPut(ano, { title: "2018 a 2024" })).toMatchObject({ ano_inicio: 2018, ano_fim: 2024 });
         expect(corpoDoPut(ano, { ano_fim: null })).not.toHaveProperty("ano_fim");
     });
-    it("PUT da cor mantém o hex", () => {
-        expect(corpoDoPut(no(1, { grupo: "cor", metadata: { hex: "#aabbcc" } }), { status_id: 2 })).toMatchObject({ hex: "#aabbcc", status_id: 2 });
-    });
     it("POST: marca, modelo, tipo, subtipo e ano", () => {
         const honda = no(9);
         expect(corpoDoPost("moto", { title: " Honda " })).toEqual({ grupo: "moto", papel: "marca", title: "Honda", status_id: 1 });

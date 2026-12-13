@@ -10,7 +10,7 @@ export type NoAdmin = {
     title: string;
     status_id: number;
     ordem: number;
-    metadata?: { hex?: string; ano_inicio?: number; ano_fim?: number } | null;
+    metadata?: { ano_inicio?: number; ano_fim?: number } | null;
     segmento_ids?: number[];
     foto?: { id: number; url: string } | null;
     visibilidade?: { produtos: number; exclusivos: number; motivo: string | null };
@@ -35,7 +35,6 @@ export const GRUPOS: Grupo[] = [
     { grupo: "ano", titulo: "Anos", item: "ano", niveis: 1 },
     { grupo: "acabamento", titulo: "Acabamentos", item: "acabamento", niveis: 1 },
     { grupo: "tema", titulo: "Temas", item: "tema", niveis: 1 },
-    { grupo: "cor", titulo: "Cores", item: "cor", niveis: 1 },
 ];
 
 export const grupoDe = (grupo: string) => GRUPOS.find((g) => g.grupo === grupo)!;
@@ -120,13 +119,12 @@ type Mudanca = Partial<{
     title: string;
     status_id: number;
     ordem: number;
-    hex: string;
     ano_inicio: number | null;
     ano_fim: number | null;
     foto_id: number | null;
 }>;
 
-/** Corpo do PUT: título/situação/ordem + extremos do ano e a cor, que o PUT reescreve (omitir limpa). */
+/** Corpo do PUT: título/situação/ordem + extremos do ano, que o PUT reescreve (omitir limpa). */
 export function corpoDoPut(no: NoAdmin, mudanca: Mudanca = {}) {
     const corpo: Record<string, unknown> = {
         title: no.title,
@@ -134,7 +132,6 @@ export function corpoDoPut(no: NoAdmin, mudanca: Mudanca = {}) {
         ordem: no.ordem,
         ...mudanca,
     };
-    if (no.grupo === "cor") corpo.hex = mudanca.hex ?? no.metadata?.hex;
     if (no.grupo === "ano") {
         corpo.ano_inicio = mudanca.ano_inicio !== undefined ? mudanca.ano_inicio : no.metadata?.ano_inicio;
         corpo.ano_fim = mudanca.ano_fim !== undefined ? mudanca.ano_fim : no.metadata?.ano_fim;
@@ -147,13 +144,12 @@ export function corpoDoPut(no: NoAdmin, mudanca: Mudanca = {}) {
 /** Corpo do POST. `pai`: subtipo (tipo) ou modelo (moto). */
 export function corpoDoPost(
     grupo: string,
-    form: { title: string; hex?: string; ano_inicio?: string | number; ano_fim?: string | number },
+    form: { title: string; ano_inicio?: string | number; ano_fim?: string | number },
     pai?: Pick<NoAdmin, "id"> | null
 ) {
     const corpo: Record<string, unknown> = { grupo, title: form.title.trim(), status_id: 1 };
     if (grupo === "moto") corpo.papel = pai ? "modelo" : "marca";
     if (pai) corpo.parent_id = pai.id;
-    if (grupo === "cor" && form.hex) corpo.hex = form.hex;
     if (grupo === "ano") {
         if (form.ano_inicio) corpo.ano_inicio = Number(form.ano_inicio);
         if (form.ano_fim) corpo.ano_fim = Number(form.ano_fim);
