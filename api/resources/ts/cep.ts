@@ -45,8 +45,9 @@ cep?.addEventListener('input', (e) => {
             if (cidade_id) 
                 cidade_id.setAttribute('data-id', String(endereco.cidade_id ?? ''))
 
-            if (estado_id) {
-                estado_id.value = String(endereco.estado_id ?? '')
+            // Estado fora do banco: não dispara o change (evita GET /api/estados//cidades).
+            if (estado_id && endereco.estado_id) {
+                estado_id.value = String(endereco.estado_id)
                 const event = new Event('change');
                 estado_id.dispatchEvent(event);
             }

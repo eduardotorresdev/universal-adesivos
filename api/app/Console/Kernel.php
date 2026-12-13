@@ -14,7 +14,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Logout por aparelho (#10) não apaga mais todos os tokens: limpa os expirados há mais de 1 dia.
+        $schedule->command('sanctum:prune-expired --hours=24')->daily();
     }
 
     /**
