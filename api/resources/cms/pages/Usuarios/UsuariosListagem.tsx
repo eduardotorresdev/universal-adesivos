@@ -28,7 +28,8 @@ export const UsuariosListagem = () => {
                         },
                         {
                             Header: 'E-mail',
-                            accessor: 'email'
+                            accessor: 'email',
+                            truncar: true,
                         },
                     ]
                 } />
