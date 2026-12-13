@@ -179,8 +179,8 @@
 
     { "from": "login", "to": "@back", "kind": "back", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "canGoBack" },
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "!canGoBack" },
-    { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "canGoBack" },
-    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google OK", "src": "modules/auth/logic/useGoogleLogin.ts:37", "when": "!canGoBack" },
+    { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:40", "when": "canGoBack" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:40", "when": "!canGoBack" },
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "continuar sem conta (goCatalog)", "src": "app/login.tsx:169" },
     { "from": "login", "to": "esqueci-senha", "kind": "push", "trigger": "Esqueci a senha", "params": { "email": "e-mail digitado" }, "src": "app/login.tsx:111" },
     { "from": "esqueci-senha", "to": "@back", "kind": "back", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "canGoBack" },

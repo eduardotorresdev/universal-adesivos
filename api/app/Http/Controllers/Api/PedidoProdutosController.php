@@ -9,6 +9,7 @@ use App\Models\Pedido;
 use App\Models\PedidoProduto;
 use App\Models\Produto;
 use App\Models\QuantidadeProduto;
+use App\Support\Variacoes;
 
 class PedidoProdutosController extends ApiController
 {
@@ -51,6 +52,8 @@ class PedidoProdutosController extends ApiController
             'title' => $produto->title,
             'categoria_id' => $produto->categoria_id,
             'quantidade' => $quantidade,
+            // Variante única (cor): o item leva o snapshot, como o pedido feito pelo app.
+            'variacoes' => Variacoes::comSnapshotDaVariante($produto, null, (int) $quantidade),
             'pedido_id' => $pedido->id,
         ]);
 

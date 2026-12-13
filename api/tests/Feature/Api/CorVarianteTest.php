@@ -127,6 +127,21 @@ it('variante única: o app já distribuído que manda a "Opção" de 1 valor nã
         ->toBe([['opcoes' => ['Preto'], 'quantidade' => 2, 'variante' => ['versao' => null, 'cor' => ['nome' => 'Preto', 'hex' => '#111111']]]]);
 });
 
+it('variante única: item incluído pelo admin no pedido também leva a variante', function () {
+    seedOrderStatuses();
+    actingAsAdmin();
+    $catalogo = makeCatalogProduct(['foto' => true]);
+    $catalogo['produto']->update(['variantes' => [['versao' => null, 'cor' => ['nome' => 'Preto', 'hex' => '#111111']]]]);
+    $pedido = \App\Models\Pedido::create(['nome' => 'Teste', 'status_id' => 3]);
+
+    $this->postJson("/api/pedidos/{$pedido->id}/produtos", [
+        'produto_id' => $catalogo['produto']->id, 'quantidade' => 2, 'quantidade_produto_id' => $catalogo['quantidades']->first()->id,
+    ])->assertOk();
+
+    expect(PedidoProduto::where('pedido_id', $pedido->id)->firstOrFail()->variacoes)
+        ->toBe([['opcoes' => ['Preto'], 'quantidade' => 2, 'variante' => ['versao' => null, 'cor' => ['nome' => 'Preto', 'hex' => '#111111']]]]);
+});
+
 // ------------------------------------------------------------------ migration: cor da árvore vira variante
 
 function migrationCorVariante(): object

@@ -98,11 +98,11 @@ class CategoriaArvoreService
         return $this->cores = array_map(fn ($c) => ['label' => $c['label'], 'hex' => $c['hex'], 'produtos' => array_keys($c['produtos'])], $cores);
     }
 
-    /** Opção da faceta `cor` no formato das opções de nó (contrato do app; id sintético estável: cor não é nó). */
+    /** Opção da faceta `cor` no formato das opções de nó (contrato do app; id sintético estável, negativo e em int32: cor não é nó). */
     private function opcaoDeCor(string $slug, array $cor): array
     {
         return [
-            'id' => -crc32('cor:'.$slug), 'slug' => (string) $slug, 'label' => $cor['label'], 'value' => (string) $slug,
+            'id' => -(crc32('cor:'.$slug) & 0x7FFFFFFF), 'slug' => (string) $slug, 'label' => $cor['label'], 'value' => (string) $slug,
             'parent_slug' => null, 'ano_inicio' => null, 'ano_fim' => null,
             'metadata' => $cor['hex'] ? ['hex' => $cor['hex']] : null, 'children' => [],
         ];

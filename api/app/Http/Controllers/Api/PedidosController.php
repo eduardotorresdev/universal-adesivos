@@ -254,6 +254,7 @@ class PedidosController extends ApiController
                     'title' => $produtoBrinde->title,
                     'categoria_id' => $produtoBrinde->categoria_id,
                     'quantidade' => $resolvedBrinde->quantidade,
+                    'variacoes' => Variacoes::comSnapshotDaVariante($produtoBrinde, null, (int) $resolvedBrinde->quantidade),
                     'pedido_id' => $pedido->id,
                     'brinde' => true,
                     'brinde_id' => $resolvedBrinde->brinde->id,
