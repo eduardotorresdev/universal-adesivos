@@ -61,10 +61,6 @@
     .table__header
         gap: 10px
 
-    .table__search
-        flex: 1
-        min-width: 220px
-
     .button
         white-space: nowrap
         text-decoration: none
@@ -187,86 +183,10 @@
 
 .produtos__embalagem,
 .produtos__grupo,
-.produtos__montador
-    border: 1px solid $grey-400
-    border-radius: 12px
-    padding: 14px 16px 6px
-    margin: 0 0 16px
-    min-width: 0
-
-    legend
-        padding: 0 6px
-        font-weight: 700
-
-.produtos__montador
-    padding-bottom: 16px
-    background: $grey-250
-
-    .input__field
-        background: $white
-
-.produtos__cores
-    display: flex
-    flex-wrap: wrap
-    gap: 8px
-    margin: 6px 0 12px
-
-.produtos__chip
-    display: inline-flex
-    align-items: center
-    gap: 8px
-    min-height: 40px
-    padding: 0 14px 0 10px
-    background: $white
-    border: 2px solid $grey-400
-    border-radius: 20px
-    font-family: $font-primary
-    font-size: 0.9rem
-    cursor: pointer
-
-.produtos__chip--marcado
-    border-color: $black
-    font-weight: 700
-
-    &::after
-        content: '✓'
-
-.produtos__subtitulo
-    margin: 4px 0 10px
-    font-size: 1rem
-
-.produtos__variantes,
 .produtos__variacoes
     display: grid
     gap: 12px
     margin-bottom: 12px
-
-.produtos__variante
-    display: grid
-    grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) auto auto
-    gap: 12px
-    align-items: start
-
-    @include small
-        grid-template-columns: 1fr 1fr
-        padding-bottom: 12px
-        border-bottom: 1px solid $grey-400
-
-.produtos__variante-hex
-    display: grid
-    gap: 5px
-    font-size: 0.875rem
-
-    input
-        height: 40px
-        width: 56px
-        padding: 0
-        cursor: pointer
-
-// Sem tom escolhido: o cinza do seletor não é uma cor de verdade.
-.produtos__variante-hex--vazio input
-    outline: 2px dashed $danger-color
-    outline-offset: 2px
 
 .produtos__variantes-acoes
     display: flex
@@ -292,12 +212,6 @@
     &:disabled
         opacity: 0.4
         cursor: not-allowed
-
-.produtos__variante .produtos__link
-    margin-top: 24px
-
-    @include small
-        justify-self: start
 
 .produtos__link--perigo
     color: $danger-color
@@ -423,49 +337,186 @@
     font-size: 0.85rem
     font-weight: 700
 
-// ---- Onde aparece em árvore: cada nível abre embaixo do item escolhido.
-.onde__grupo
-    border: 0
-    padding: 0
-    margin: 0 0 18px
+// ---- Onde aparece: resumo no topo + grupos em linha (rótulo à esquerda, opções à direita).
+.onde__resumo
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+    padding: 12px
+    margin-bottom: 8px
+    background: $grey-250
+    border-radius: 10px
+
+.onde__pilula
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    min-height: 32px
+    padding: 0 6px 0 12px
+    background: $white
+    border: 1px solid $grey-400
+    border-radius: 999px
+    font-size: 0.85rem
+
+    small
+        color: $grey-600
+
+    button
+        width: 26px
+        height: 26px
+        border: 0
+        border-radius: 50%
+        background: none
+        color: $grey-600
+        font-size: 1.1rem
+        line-height: 1
+        cursor: pointer
+
+        &:hover, &:focus-visible
+            background: $grey-300
+            color: $black
+
+.onde__pilula--tipo
+    padding-right: 12px
+    background: $black
+    border-color: $black
+    color: $white
+    font-weight: 700
+
+.onde__pilula--falta
+    padding-right: 12px
+    border-style: dashed
+    border-color: $danger-color
+    color: $danger-color
+    font-weight: 700
+
+.onde__linha
+    display: grid
+    grid-template-columns: 130px 1fr
+    gap: 16px
+    padding: 14px 0
+    border-bottom: 1px solid $grey-300
+
+    &[data-erro] .onde__lado
+        color: $danger-color
+
+    @include small
+        grid-template-columns: 1fr
+        gap: 6px
+
+.onde__lado
+    padding-top: 8px
+    font-weight: 700
+    font-size: 0.9rem
+
+    small
+        display: block
+        font-weight: 400
+        font-size: 0.75rem
+        color: $grey-600
+
+.onde__contagem
+    display: inline-grid
+    place-items: center
+    min-width: 20px
+    height: 20px
+    margin-left: 6px
+    padding: 0 6px
+    background: $primary-color
+    color: $white
+    border-radius: 10px
+    font-size: 0.75rem
+
+.onde__conteudo
     min-width: 0
 
-    legend
-        padding: 0
-        margin-bottom: 6px
-        font-weight: 700
+.onde__opcoes
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 6px
+
+// Não marcado é discreto (sem caixa branca); marcado ganha cor e check (M3, filter chips).
+.onde__chip
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    min-height: 36px
+    padding: 0 14px
+    background: $grey-300
+    border: 1px solid transparent
+    border-radius: 18px
+    color: $grey-700
+    font-family: $font-primary
+    font-size: 0.875rem
+    cursor: pointer
+    transition: background .15s, color .15s
+
+    &:hover
+        background: $grey-400
+
+    &:focus-visible
+        outline: 2px solid $primary-color
+        outline-offset: 2px
+
+.onde__chip--marcado
+    background: $primary-color
+    color: $white
+    font-weight: 700
+
+    &::before
+        content: '✓'
+
+    &:hover
+        background: darken($primary-color, 6%)
+
+.onde__chip--inativo
+    border-style: dashed
+    border-color: $grey-500
+
+.onde__ver
+    min-height: 36px
+    padding: 0 8px
+    border: 0
+    background: none
+    color: darken($primary-color, 18%)
+    font-family: $font-primary
+    font-size: 0.875rem
+    font-weight: 700
+    cursor: pointer
+
+    &:hover
+        text-decoration: underline
+
+.onde__sub
+    margin-top: 12px
+    padding: 10px 0 0 14px
+    border-left: 3px solid lighten($primary-color, 30%)
+
+.onde__subtitulo
+    display: block
+    margin-bottom: 6px
+    font-size: 0.8rem
+    font-weight: 700
+    color: $grey-650
 
     small
         font-weight: 400
         color: $grey-600
 
-.onde__nivel
-    margin-left: 14px
-    padding-left: 14px
-    border-left: 2px solid $grey-400
+.onde__mais
+    > summary
+        padding: 14px 0
+        font-weight: 700
+        cursor: pointer
 
-.onde__grupo > .onde__nivel:first-of-type
-    margin-left: 0
-    padding-left: 0
-    border-left: 0
+        small
+            margin-left: 6px
+            font-weight: 400
+            color: $grey-600
 
-.onde__nivel--linha
-    margin-left: 0
-    padding-left: 0
-    border-left: 0
-
-.onde__rotulo
-    display: block
-    font-size: 0.85rem
-    font-weight: 600
-
-.produtos__chip--novo
-    border-style: dashed
-    color: $grey-650
-    padding: 0 14px
-
-.produtos__chip--inativo
-    color: $grey-600
+    &[open] > summary
+        border-bottom: 1px solid $grey-300
 
 .onde__novo
     display: inline-flex
@@ -491,3 +542,157 @@
         border-radius: 20px
         font-family: $font-primary
         cursor: pointer
+
+// Caminho do tipo na árvore: raiz em pílula, subtipo logo abaixo, sem caixa alta herdada.
+.produtos__caminho
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 4px
+
+.produtos__caminho-raiz
+    background: $grey-300
+    color: $grey-700
+    border-radius: 999px
+    padding: 2px 10px
+    font-size: 0.8rem
+    font-weight: 700
+
+.produtos__caminho-filho
+    color: $grey-600
+    font-size: 0.8rem
+    padding-left: 10px
+
+    &:before
+        content: "↳ "
+
+// ---- Cores e versões: montador no estilo do "Onde aparece" + combinações em linhas compactas.
+.cv__montador
+    margin-bottom: 16px
+    padding: 4px 16px 14px
+    background: $grey-250
+    border-radius: 10px
+
+    .onde__linha:last-of-type
+        border-bottom: 0
+
+    .input__field
+        background: $white
+
+.cv__cor
+    padding-left: 10px
+
+.onde__chip--marcado.cv__cor .produtos__amostra
+    border-color: $white
+
+.cv__montar
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: flex-end
+    gap: 12px
+
+    .produtos__erro
+        margin: 0
+
+.cv__lista
+    margin-bottom: 8px
+    border: 1px solid $grey-300
+    border-radius: 10px
+    overflow: hidden
+
+.cv__linha
+    display: grid
+    grid-template-columns: 56px 1fr 1fr 44px
+    align-items: center
+    gap: 10px
+    padding: 8px 12px
+    border-top: 1px solid $grey-300
+
+    @include small
+        grid-template-columns: 40px 1.4fr 1fr 36px
+        gap: 6px
+        padding: 8px
+
+.cv__linha--cabeca
+    border-top: 0
+    background: $grey-250
+    font-size: 0.75rem
+    font-weight: 700
+    color: $grey-600
+    text-transform: uppercase
+    letter-spacing: .04em
+
+.cv__oculto
+    position: absolute
+    width: 1px
+    height: 1px
+    overflow: hidden
+    clip: rect(0 0 0 0)
+
+.cv__tom
+    display: grid
+    place-items: center
+    width: 36px
+    height: 36px
+    border-radius: 50%
+    overflow: hidden
+    box-shadow: 0 0 0 1px $grey-400
+    cursor: pointer
+
+    input
+        width: 56px
+        height: 56px
+        padding: 0
+        border: 0
+        cursor: pointer
+
+        &::-webkit-color-swatch-wrapper
+            padding: 0
+
+        &::-webkit-color-swatch
+            border: 0
+
+        &::-moz-color-swatch
+            border: 0
+
+// Sem tom escolhido: o cinza do seletor não é uma cor de verdade.
+.cv__tom--vazio
+    box-shadow: 0 0 0 2px $danger-color
+    outline: 2px dashed $danger-color
+    outline-offset: 2px
+
+.cv__campo
+    min-width: 0
+    min-height: 40px
+    padding: 0 12px
+    border: 1px solid transparent
+    border-radius: 6px
+    background: $grey-300
+    font-family: $font-primary
+    font-size: 0.9rem
+
+    &:focus
+        outline: none
+        border-color: $primary-color
+        background: $white
+
+.cv__tirar
+    width: 40px
+    height: 40px
+    border: 0
+    border-radius: 50%
+    background: none
+    color: $grey-600
+    font-size: 1.3rem
+    cursor: pointer
+
+    &:hover, &:focus-visible
+        background: lighten($danger-color, 55%)
+        color: $danger-color
+
+.cv__aviso
+    grid-column: 2 / -1
+    color: $danger-color
+    font-size: 0.8rem
+    font-weight: 700

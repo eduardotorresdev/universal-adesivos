@@ -117,17 +117,17 @@ for (const [tela, viewport] of [["desktop", { width: 1440, height: 900 }], ["mob
     const card = ".card:has(.onde)";
     await foto("produtos-2-novo-onde-aparece-vazio", { alvo: card });
 
-    const chip = (texto, dentro = ".onde") => page.locator(`${dentro} .produtos__chip`, { hasText: new RegExp(`^${texto}`) }).first();
+    const chip = (texto, dentro = ".onde") => page.locator(`${dentro} .onde__chip`, { hasText: new RegExp(`^✓?${texto}`) }).first();
     // Tipo com subtipo abre o 2º nível; marca abre os modelos.
     await chip(tipoPai.title).click();
     await chip(marca.title).click();
     await chip(modelos[0].title).click();
     await chip(modelos[1].title).click();
-    await page.locator(".onde__detalhes summary").click();
-    await page.locator(".onde__detalhes .produtos__chip:not(.produtos__chip--novo)").first().click();
+    await page.locator(".onde__mais summary").click();
+    await page.locator(".onde__mais .onde__chip").first().click();
     await foto("produtos-3-novo-tipo-marca-modelos", { alvo: card });
 
-    await page.locator(".onde .produtos__chip--novo", { hasText: `Novo modelo ${marca.title}` }).click();
+    await page.getByRole("button", { name: `Novo modelo ${marca.title}` }).click();
     await page.fill(".onde__novo input", "Modelo novo");
     await foto("produtos-4-novo-criando-modelo", { alvo: card });
     await page.keyboard.press("Escape");

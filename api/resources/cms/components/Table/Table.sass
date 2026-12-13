@@ -7,8 +7,49 @@
 
 .table__header
     display: flex
-    justify-content: space-between
+    flex-direction: column
+    gap: 12px
     margin-bottom: 20px
+
+.table__search
+    width: 100%
+    max-width: 560px
+
+.table__filtros
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+
+    .select
+        max-width: 220px
+
+// Filtro com valor escolhido ganha cor: dá para ver de relance o que está filtrando a lista.
+.table__filtro--ativo .select__field
+    background: lighten($primary-color, 38%)
+    color: darken($primary-color, 22%)
+    font-weight: 700
+    box-shadow: inset 0 0 0 1px lighten($primary-color, 15%)
+
+.table__limpar
+    border: 0
+    background: none
+    color: darken($primary-color, 18%)
+    font: inherit
+    font-weight: 700
+    text-decoration: underline
+    cursor: pointer
+    padding: 8px 4px
+
+.table__total
+    display: inline-flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 12px
+
+.table__por-pagina .select__field
+    padding-top: 6px
+    padding-bottom: 6px
 
 .table__head
     font-weight: bold
@@ -71,12 +112,8 @@
         background-position: left center
 
 @include medium
-    .table__header
-        flex-direction: column
-        align-items: center
-
     .table__search
-        margin-top: 10px
+        max-width: none
 
     .table__head
         border-top: 3px solid #eee
@@ -103,9 +140,9 @@
         border-bottom: 3px solid #eee
 
 @include small
-    .table__header
-        display: grid
-        row-gap: 10px
+    .table__filtros .select
+        flex: 1 1 100%
+        max-width: none
 
     .table__item
         width: 100% !important

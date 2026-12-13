@@ -68,172 +68,130 @@ export const CoresEVersoes = ({
     return (
         <>
             <p className="produtos__dica">
-                Mesmo preço para todas. Produto único? Pule esta parte.
+                O cliente escolhe uma destas na página do produto, pelo mesmo preço. Produto único? Pule esta parte.
             </p>
 
-            <fieldset className="produtos__montador">
-                <legend>Montar as combinações</legend>
-                <TextInput
-                    name="montador_versoes"
-                    label="Versões, separadas por vírgula"
-                    placeholder="ex.: KS, ES, KSR"
-                    helperText="Deixe vazio se só muda a cor."
-                    value={versoes}
-                    onChange={(e) => setVersoes(e.currentTarget.value)}
-                />
-                <span className="input__label" id="montador_cores">
-                    Cores (toque para marcar, até {MAX_CORES})
-                </span>
-                <div
-                    className="produtos__cores"
-                    role="group"
-                    aria-labelledby="montador_cores"
-                >
-                    {CORES_COMUNS.map((cor) => {
-                        const marcada = cores.some((c) => c.nome === cor.nome);
-                        return (
-                            <button
-                                type="button"
-                                key={cor.nome}
-                                className={`produtos__chip ${
-                                    marcada ? "produtos__chip--marcado" : ""
-                                }`}
-                                aria-pressed={marcada}
-                                onClick={() =>
-                                    setCores((atuais) =>
-                                        marcada
-                                            ? atuais.filter(
-                                                  (c) => c.nome !== cor.nome
-                                              )
-                                            : [...atuais, cor]
-                                    )
-                                }
-                            >
-                                <span
-                                    className="produtos__amostra"
-                                    style={{ background: cor.hex }}
-                                />
-                                {cor.nome}
-                            </button>
-                        );
-                    })}
-                </div>
-                <p className="produtos__dica">
-                    Outra cor? Use "Adicionar uma linha".
-                </p>
-                {(coresDemais || linhasDemais) && (
-                    <p className="produtos__erro" role="alert">
-                        {coresDemais
-                            ? `Um produto pode ter no máximo ${MAX_CORES} cores. Desmarque alguma.`
-                            : `Um produto pode ter no máximo ${MAX_VARIANTES} combinações.`}
-                    </p>
-                )}
-                <Button
-                    type="button"
-                    style="secondary"
-                    disabled={novas <= 0 || coresDemais || linhasDemais}
-                    onClick={() => {
-                        setVariantes(depois);
-                        setVersoes("");
-                        setCores([]);
-                    }}
-                >
-                    {novas > 1
-                        ? `Montar ${novas} combinações`
-                        : novas === 1
-                        ? "Montar 1 combinação"
-                        : "Montar combinações"}
-                </Button>
-            </fieldset>
-
-            {variantes.length > 0 && (
-                <>
-                    <h4 className="produtos__subtitulo">
-                        Combinações deste produto
-                    </h4>
-                    <div className="produtos__variantes">
-                        {variantes.map((linha, index) => {
-                            const nome =
-                                rotuloDaVariante(linha) || `linha ${index + 1}`;
-                            const outras = variantes.filter(
-                                (_, i) => i !== index
-                            );
+            <div className="cv__montador">
+                <div className="onde__linha" role="group" aria-labelledby="montador_cores">
+                    <div className="onde__lado" id="montador_cores">
+                        Cores
+                        <small>até {MAX_CORES}</small>
+                        {cores.length > 0 && <span className="onde__contagem">{cores.length}</span>}
+                    </div>
+                    <div className="onde__opcoes">
+                        {CORES_COMUNS.map((cor) => {
+                            const marcada = cores.some((c) => c.nome === cor.nome);
                             return (
-                                <div className="produtos__variante" key={index}>
-                                    <TextInput
-                                        name={`variante_versao_${index}`}
-                                        label="Versão"
-                                        maxLength={30}
-                                        placeholder="ex.: KS"
-                                        value={linha.versao}
-                                        onChange={(e) =>
-                                            editar(index, {
-                                                ...linha,
-                                                versao: e.currentTarget.value,
-                                            })
-                                        }
-                                    />
-                                    <TextInput
-                                        name={`variante_cor_${index}`}
-                                        label="Cor"
-                                        maxLength={20}
-                                        placeholder="ex.: Vermelha"
-                                        value={linha.cor}
-                                        errorMessage={
-                                            linha.cor.trim() && !linha.hex
-                                                ? "Escolha o tom ao lado."
-                                                : undefined
-                                        }
-                                        onChange={(e) =>
-                                            editar(
-                                                index,
-                                                trocarCor(
-                                                    linha,
-                                                    e.currentTarget.value,
-                                                    outras
-                                                )
-                                            )
-                                        }
-                                    />
-                                    <label
-                                        className={`produtos__variante-hex ${
-                                            linha.hex
-                                                ? ""
-                                                : "produtos__variante-hex--vazio"
-                                        }`}
-                                    >
-                                        <span>Tom</span>
-                                        <input
-                                            type="color"
-                                            aria-label={`Tom da cor de ${nome}`}
-                                            value={linha.hex || HEX_PADRAO}
-                                            onChange={(e) =>
-                                                editar(index, {
-                                                    ...linha,
-                                                    hex: e.currentTarget.value,
-                                                })
-                                            }
-                                        />
-                                    </label>
-                                    <button
-                                        type="button"
-                                        className="produtos__link produtos__link--perigo"
-                                        aria-label={`Remover ${nome}`}
-                                        onClick={() =>
-                                            setVariantes((atuais) =>
-                                                atuais.filter(
-                                                    (_, i) => i !== index
-                                                )
-                                            )
-                                        }
-                                    >
-                                        Remover
-                                    </button>
-                                </div>
+                                <button
+                                    type="button"
+                                    key={cor.nome}
+                                    className={`onde__chip cv__cor ${marcada ? "onde__chip--marcado" : ""}`}
+                                    aria-pressed={marcada}
+                                    onClick={() =>
+                                        setCores((atuais) =>
+                                            marcada ? atuais.filter((c) => c.nome !== cor.nome) : [...atuais, cor]
+                                        )
+                                    }
+                                >
+                                    <span className="produtos__amostra" style={{ background: cor.hex }} />
+                                    {cor.nome}
+                                </button>
                             );
                         })}
                     </div>
-                </>
+                </div>
+                <div className="onde__linha">
+                    <label className="onde__lado" htmlFor="montador_versoes">
+                        Versões
+                        <small>opcional</small>
+                    </label>
+                    <div>
+                        <TextInput
+                            name="montador_versoes"
+                            placeholder="Separadas por vírgula, ex.: KS, ES, KSR"
+                            value={versoes}
+                            onChange={(e) => setVersoes(e.currentTarget.value)}
+                        />
+                    </div>
+                </div>
+                <div className="cv__montar">
+                    {(coresDemais || linhasDemais) && (
+                        <p className="produtos__erro" role="alert">
+                            {coresDemais
+                                ? `No máximo ${MAX_CORES} cores por produto. Desmarque alguma.`
+                                : `No máximo ${MAX_VARIANTES} combinações por produto.`}
+                        </p>
+                    )}
+                    <Button
+                        type="button"
+                        style="secondary"
+                        disabled={novas <= 0 || coresDemais || linhasDemais}
+                        onClick={() => {
+                            setVariantes(depois);
+                            setVersoes("");
+                            setCores([]);
+                        }}
+                    >
+                        {novas > 1 ? `Montar ${novas} combinações` : novas === 1 ? "Montar 1 combinação" : "Montar combinações"}
+                    </Button>
+                </div>
+            </div>
+
+            {variantes.length > 0 && (
+                <div className="cv__lista" role="table" aria-label="Combinações deste produto">
+                    <div className="cv__linha cv__linha--cabeca" role="row">
+                        <span role="columnheader">Tom</span>
+                        <span role="columnheader">Cor</span>
+                        <span role="columnheader">Versão</span>
+                        <span role="columnheader" className="cv__oculto">Remover</span>
+                    </div>
+                    {variantes.map((linha, index) => {
+                        const nome = rotuloDaVariante(linha) || `linha ${index + 1}`;
+                        const outras = variantes.filter((_, i) => i !== index);
+                        const semTom = !!linha.cor.trim() && !linha.hex;
+                        return (
+                            <div className="cv__linha" role="row" key={index}>
+                                <label className={`cv__tom ${semTom ? "cv__tom--vazio" : ""}`} role="cell" title={semTom ? "Escolha o tom" : "Mudar o tom"}>
+                                    <input
+                                        type="color"
+                                        aria-label={`Tom da cor de ${nome}`}
+                                        value={linha.hex || HEX_PADRAO}
+                                        onChange={(e) => editar(index, { ...linha, hex: e.currentTarget.value })}
+                                    />
+                                </label>
+                                <input
+                                    role="cell"
+                                    className="cv__campo"
+                                    aria-label={`Cor de ${nome}`}
+                                    maxLength={20}
+                                    placeholder="ex.: Vermelha"
+                                    value={linha.cor}
+                                    onChange={(e) => editar(index, trocarCor(linha, e.currentTarget.value, outras))}
+                                />
+                                <input
+                                    role="cell"
+                                    className="cv__campo"
+                                    aria-label={`Versão de ${nome}`}
+                                    maxLength={30}
+                                    placeholder="—"
+                                    value={linha.versao}
+                                    onChange={(e) => editar(index, { ...linha, versao: e.currentTarget.value })}
+                                />
+                                <button
+                                    type="button"
+                                    role="cell"
+                                    className="cv__tirar"
+                                    aria-label={`Remover ${nome}`}
+                                    title={`Remover ${nome}`}
+                                    onClick={() => setVariantes((atuais) => atuais.filter((_, i) => i !== index))}
+                                >
+                                    ×
+                                </button>
+                                {semTom && <span className="cv__aviso">Escolha o tom da cor ao lado.</span>}
+                            </div>
+                        );
+                    })}
+                </div>
             )}
 
             {erro && (
@@ -251,7 +209,7 @@ export const CoresEVersoes = ({
                         setVariantes((atuais) => [...atuais, novaVariante()])
                     }
                 >
-                    + Adicionar uma linha
+                    + Adicionar linha (outra cor)
                 </button>
                 {variantes.length > 0 && (
                     <>
