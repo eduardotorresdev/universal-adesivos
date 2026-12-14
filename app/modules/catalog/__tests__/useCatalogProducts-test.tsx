@@ -8,11 +8,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useCatalogProducts } from '@/modules/catalog';
+import { useCatalogProdutosQuery } from '@/modules/catalog/queries/produtos';
 import type { Produto, ProdutosPage } from '@/types/catalog';
 
 const mockGetCatalogProdutos = jest.fn();
+const mockGetProdutosDoNo = jest.fn();
 jest.mock('@/modules/catalog/services/produtos', () => ({
   getCatalogProdutos: (params: unknown) => mockGetCatalogProdutos(params),
+  getProdutosDoNo: (id: number, params: unknown) => mockGetProdutosDoNo(id, params),
+  getArvores: async () => null, // servidor sem árvore: catálogo por filtros
 }));
 
 const produto = (id: number, overrides: Partial<Produto> = {}): Produto => ({
@@ -73,4 +77,32 @@ describe('useCatalogProducts', () => {
       ),
     );
   });
+
+  // #106: a ordenação por preço chega à API, e trocar a opção refaz a busca.
+  it('Menor preço manda sort=preco e refaz a busca', async () => {
+    const { result } = renderHook(() => useCatalogProducts(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false), { timeout: 5000 });
+    expect(mockGetCatalogProdutos).toHaveBeenLastCalledWith(expect.objectContaining({ sort: undefined }));
+
+    act(() => result.current.setSortLabel('Menor preço'));
+
+    await waitFor(() => expect(mockGetCatalogProdutos).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'preco' })));
+  });
+
+  it('a listagem do nó da árvore também manda a ordenação e separa o cache por ela', async () => {
+    mockGetProdutosDoNo.mockResolvedValue(page([produto(1)]));
+    const listagem = { kind: 'no' as const, id: 7, tipoId: 3 };
+    type Props = { sort?: 'preco' | '-preco' };
+    const { rerender } = renderHook(({ sort }: Props) => useCatalogProdutosQuery({ perPage: 20, sort }, listagem), {
+      wrapper,
+      initialProps: {} as Props,
+    });
+    await waitFor(() => expect(mockGetProdutosDoNo).toHaveBeenCalledTimes(1));
+
+    rerender({ sort: '-preco' });
+
+    await waitFor(() => expect(mockGetProdutosDoNo).toHaveBeenCalledTimes(2));
+    expect(mockGetProdutosDoNo).toHaveBeenLastCalledWith(7, expect.objectContaining({ tipoId: 3, sort: '-preco' }));
+  });
 });
+

@@ -115,7 +115,8 @@ export type ProdutosParams = {
   categoriaId?: number;
   categoriaSlug?: string;
   search?: string;
-  sort?: 'nome';
+  /** `preco`/`-preco` = menor preço entre as embalagens (#106); ausente = título. */
+  sort?: 'preco' | '-preco';
   scope?: 'promocoes' | 'lancamentos';
   filtros?: Record<string, string[]>;
   page?: number;
