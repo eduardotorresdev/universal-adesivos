@@ -98,7 +98,10 @@ test("admin cria recomendação pela busca inline, alterna ativo e vê métricas
         expect(criada).toBeTruthy();
         recomendacaoId = criada.id;
 
-        const row = page.locator(".table__row", { hasText: recomendadoTitle });
+        // O seed tem regras globais (#121): o gatilho distingue a linha recém-criada.
+        const row = page
+            .locator(".table__row", { hasText: recomendadoTitle })
+            .filter({ hasText: gatilhoTitle });
         await expect(row).toBeVisible();
         await expect(row.locator(".switch")).toContainText("Ativo");
 
