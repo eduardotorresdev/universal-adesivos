@@ -13,6 +13,7 @@ import {
     lerValor,
     perdemRiscado,
     precisaDigitar,
+    textoDaConfirmacao,
     Previa,
     tituloDaConfirmacao,
 } from "./precoEmMassa";
@@ -66,6 +67,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const [aviso, setAviso] = useState("");
     const [versao, setVersao] = useState(0); // refaz a prévia (ex.: depois de um 409)
     const pedido = useRef(0);
+    const parametrosPedidos = useRef<string>();
 
     const preco = lerValor(textoPreco);
     const antigo = promocional ? lerValor(textoAntigo) : null;
@@ -82,6 +84,9 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
         // Os grupos não dependem do preço: com o formulário incompleto, basta a 1ª prévia.
         if (!valido && previa) return;
         const corpo = valido ? { ...selecao, embalagem, preco, prev_price: antigo, pagina } : selecao;
+        // Só a mudança de parâmetro espera a digitação; trocar de página (ou refazer) é imediato.
+        const espera = valido && parametros !== parametrosPedidos.current ? 300 : 0;
+        parametrosPedidos.current = parametros;
         const t = setTimeout(async () => {
             try {
                 const { data } = await api.post<Previa>("produtos/precos/previas", corpo);
@@ -91,7 +96,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
             } catch {
                 if (atual === pedido.current) setAviso("Não foi possível calcular a prévia. Confira os valores.");
             }
-        }, valido ? 300 : 0);
+        }, espera);
         return () => clearTimeout(t);
     }, [parametros, pagina, versao]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -113,10 +118,12 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
 
     const alterar = () => {
         const titulo = tituloDaConfirmacao(preco!, antigo);
+        const lojaInteira = todosDoFiltro && filtros.length === 0 && n === previa!.selecionados;
+        const texto = textoDaConfirmacao(n, grupo?.label ?? "", lojaInteira);
         Swal.fire({
             ...(precisaDigitar(n, todosDoFiltro)
-                ? confirmacaoDigitada(n, titulo, todosDoFiltro ? filtros : null)
-                : confirmacaoSimples(n, titulo)),
+                ? confirmacaoDigitada(n, titulo, texto, todosDoFiltro ? filtros : [])
+                : confirmacaoSimples(titulo, texto)),
             preConfirm: async () => {
                 try {
                     const { data } = await api.post("produtos/precos/alteracoes", {
@@ -178,6 +185,12 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                     ))}
                 </Select>
 
+                <label className="preco-massa__promocional">
+                    <input type="checkbox" checked={promocional} onChange={(e) => setPromocional(e.target.checked)} />
+                    Preço promocional
+                    {!promocional && (grupo?.com_riscado ?? 0) > 0 && <small>{perdemRiscado(grupo!.com_riscado)}</small>}
+                </label>
+
                 <div className="preco-massa__campo">
                     <span className="preco-massa__precos">
                         {promocional ? (
@@ -205,11 +218,6 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                     {mostrarErro && <small className="preco-massa__erro">{erro}</small>}
                 </div>
 
-                <label className="preco-massa__promocional">
-                    <input type="checkbox" checked={promocional} onChange={(e) => setPromocional(e.target.checked)} />
-                    Preço promocional
-                    {!promocional && (grupo?.com_riscado ?? 0) > 0 && <small>{perdemRiscado(grupo!.com_riscado)}</small>}
-                </label>
 
                 {aviso && <p className="preco-massa__aviso">{aviso}</p>}
 

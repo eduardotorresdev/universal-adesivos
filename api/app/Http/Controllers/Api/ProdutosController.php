@@ -13,6 +13,7 @@ use App\Support\Variacoes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProdutosController extends ApiController
@@ -248,7 +249,8 @@ class ProdutosController extends ApiController
                 'riscado_antes' => $m['prev_price_antes'],
                 'riscado_depois' => $m['prev_price_depois'],
             ])
-            ->sortBy([fn ($a, $b) => strcoll(mb_strtolower($a['title']), mb_strtolower($b['title'])), ['produto_id', 'asc']])
+            // Sem acento e sem caixa: "Águia" antes de "Zebra", "Faixa de" antes de "Faixa Kit".
+            ->sortBy([fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
             ->values();
         $porPagina = 10;
         $ultima = max(1, (int) ceil($itens->count() / $porPagina));

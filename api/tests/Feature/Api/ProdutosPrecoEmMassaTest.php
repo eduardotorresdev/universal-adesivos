@@ -143,12 +143,13 @@ it('pagina a lista da prévia no servidor, 10 por página, por nome', function (
         ->assertJsonPath('paginacao.pagina', 3)
         ->assertJsonCount(3, 'itens')
         ->assertJsonPath('itens.0.title', 'Faixa 21');
-    // Ordem alfabética sem diferenciar maiúsculas ("Faixa de" antes de "Faixa Kit").
+    // Ordem alfabética sem diferenciar maiúsculas nem acento.
     $kit = produtoComPrecos('Faixa Kit', [['unidade', 1, 10, null]]);
     $de = produtoComPrecos('Faixa de tanque', [['unidade', 1, 10, null]]);
-    $this->postJson('/api/produtos/precos/previas', ['ids' => [$kit->id, $de->id]] + $corpo)
-        ->assertJsonPath('itens.0.title', 'Faixa de tanque')
-        ->assertJsonPath('itens.1.title', 'Faixa Kit');
+    $aguia = produtoComPrecos('Águia', [['unidade', 1, 10, null]]);
+    $zebra = produtoComPrecos('Zebra', [['unidade', 1, 10, null]]);
+    $this->postJson('/api/produtos/precos/previas', ['ids' => [$kit->id, $de->id, $aguia->id, $zebra->id]] + $corpo)
+        ->assertJsonPath('itens.*.title', ['Águia', 'Faixa de tanque', 'Faixa Kit', 'Zebra']);
     // Página além da última: devolve a última.
     $this->postJson('/api/produtos/precos/previas', $corpo + ['pagina' => 9])->assertJsonPath('paginacao.pagina', 3);
 });

@@ -58,12 +58,12 @@ export function erroDoPreco(preco: number | null, antigo: number | null, promoci
 export const contagem = (n: number) =>
     n === 0 ? "Nenhum produto será alterado" : n === 1 ? "1 produto será alterado" : `${n} produtos serão alterados`;
 
-/** "2 ficam de fora (sem a embalagem Unidade)"; vazio se ninguém fica de fora. */
+/** '2 ficam de fora (sem a opção "Unidade")'; vazio se ninguém fica de fora. */
 export function foraDaAlteracao(fora: NonNullable<Previa["fora"]>, embalagem: string): string {
     const total = fora.sem_embalagem + fora.sem_mudanca;
     if (total === 0) return "";
     const motivos = [
-        fora.sem_embalagem && { q: fora.sem_embalagem, texto: `sem a embalagem ${embalagem}` },
+        fora.sem_embalagem && { q: fora.sem_embalagem, texto: `sem a opção "${embalagem}"` },
         fora.sem_mudanca && {
             q: fora.sem_mudanca,
             texto: fora.sem_mudanca === 1 ? "já está nesse preço" : "já estão nesse preço",
@@ -99,16 +99,21 @@ export const tituloDaConfirmacao = (preco: number, antigo: number | null) => {
     return `O preço vai mudar para ${valor(preco)}${antigo !== null ? ` (de ${valor(antigo)})` : ""}`;
 };
 
-/** "Vai modificar o preço de 36 produtos." ou, sem filtro nenhum, "… de todos os produtos da loja." */
-export const textoDaConfirmacao = (n: number, catalogoInteiro: boolean) =>
-    `Vai modificar o preço de ${catalogoInteiro ? "todos os produtos da loja" : produtos(n)}.`;
+/**
+ * 'Vai modificar o preço de 12 produtos, na opção "Embalagem com 5 unidades".' "Todos os produtos da loja"
+ * só quando é verdade: sem filtro E todos os selecionados mudam (N exclui quem não tem a embalagem).
+ */
+export function textoDaConfirmacao(n: number, embalagem: string, lojaInteira: boolean): string {
+    const quem = lojaInteira ? "todos os produtos da loja" : produtos(n);
+    return `Vai modificar o preço de ${quem}, na opção "${embalagem}".`;
+}
 
 /** Até 20 produtos selecionados à mão: a confirmação simples do #97. */
-export function confirmacaoSimples(n: number, titulo: string): SweetAlertOptions {
+export function confirmacaoSimples(titulo: string, texto: string): SweetAlertOptions {
     return {
         ...BOTOES,
         title: titulo,
-        text: textoDaConfirmacao(n, false),
+        text: texto,
         icon: "warning",
         confirmButtonText: "Sim, alterar",
     };
@@ -117,16 +122,16 @@ export function confirmacaoSimples(n: number, titulo: string): SweetAlertOptions
 /**
  * Todos do filtro ou mais de 20: mostra os filtros ativos e só libera o botão com N digitado
  * (a instrução vai no placeholder). O foco começa em Cancelar (o campo vem depois, no Tab).
- * `filtros`: os do "todos do filtro" ([] = sem filtro, a loja toda); null = seleção à mão.
+ * `filtros`: os do "todos do filtro"; vazio na seleção à mão ou sem filtro.
  */
-export function confirmacaoDigitada(n: number, titulo: string, filtros: string[] | null): SweetAlertOptions {
+export function confirmacaoDigitada(n: number, titulo: string, texto: string, filtros: string[]): SweetAlertOptions {
     // Elemento, não string: a busca digitada entra como texto, nunca como HTML.
     const corpo = document.createElement("div");
-    const texto = document.createElement("p");
-    texto.className = "preco-massa__operacao";
-    texto.textContent = textoDaConfirmacao(n, filtros?.length === 0);
-    corpo.appendChild(texto);
-    if (filtros?.length) {
+    const frase = document.createElement("p");
+    frase.className = "preco-massa__operacao";
+    frase.textContent = texto;
+    corpo.appendChild(frase);
+    if (filtros.length) {
         const lista = document.createElement("ul");
         lista.className = "preco-massa__filtros";
         for (const f of filtros) {

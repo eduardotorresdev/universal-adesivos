@@ -8,7 +8,7 @@ const GRUPOS = [
     { chave: "2-5", label: "Embalagem com 5 unidades", produtos: 2, com_riscado: 0 },
 ];
 // Com preço, a prévia diz que altera 3, em 2 páginas; `falhar` faz a próxima prévia dar erro.
-const servidor = vi.hoisted(() => ({ falhar: false, corpos: [] as any[] }));
+const servidor = vi.hoisted(() => ({ falhar: false, alterar: 3, corpos: [] as any[] }));
 vi.mock("@cms/api", () => ({
     default: {
         post: vi.fn(async (_url: string, corpo: any) => {
@@ -20,7 +20,7 @@ vi.mock("@cms/api", () => ({
             return {
                 data: {
                     ...base,
-                    alterar: 3,
+                    alterar: servidor.alterar,
                     fora: { sem_embalagem: 0, sem_mudanca: 0 },
                     itens: [{ produto_id: pagina, title: `Produto da página ${pagina}`, embalagem: "Unidade", antes: 20, depois: corpo.preco, riscado_antes: 25, riscado_depois: corpo.prev_price }],
                     paginacao: { pagina, ultima_pagina: 2, por_pagina: 10, total: 11 },
@@ -30,6 +30,7 @@ vi.mock("@cms/api", () => ({
     },
 }));
 
+import Swal from "sweetalert2";
 import { AlterarPreco } from "./AlterarPreco";
 
 describe("<AlterarPreco /> (#166)", () => {
@@ -74,6 +75,16 @@ describe("<AlterarPreco /> (#166)", () => {
 
         act(() => promocional().click());
         expect(host.querySelector(".preco-massa__promocional small")).toBeNull();
+    });
+
+    it("o checkbox fica acima dos preços e abre o de/para na mesma linha", () => {
+        const promo = host.querySelector(".preco-massa__promocional")!;
+        const precos = host.querySelector(".preco-massa__precos")!;
+        expect(promo.compareDocumentPosition(precos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(precos.textContent).toBe("Novo preçoR$");
+        act(() => promocional().click());
+        expect(host.querySelector(".preco-massa__precos")!.textContent).toBe("De R$por R$");
+        expect(host.querySelectorAll(".preco-massa__precos input")).toHaveLength(2);
     });
 
     it("promocional abre o preço antigo no formato de/para e exige antigo > novo", async () => {
@@ -136,6 +147,27 @@ describe("<AlterarPreco /> (#166)", () => {
         await esperarPrevia();
         expect(botaoAlterar().disabled).toBe(true);
         expect(host.textContent).toContain("Não foi possível calcular a prévia");
+    });
+
+    it("todos do filtro, sem filtro, mas só parte muda: a confirmação diz N, não a loja inteira", async () => {
+        act(() => root.render(
+            <MemoryRouter>
+                <AlterarPreco selecao={{ todos: true }} todosDoFiltro filtros={[]} onFechar={vi.fn()} onAlterado={vi.fn()} />
+            </MemoryRouter>
+        ));
+        digitar("Novo preço (R$)", "12");
+        await esperarPrevia();
+        // A prévia do mock: 3 selecionados, 3 mudam → loja inteira. Com 2 mudando, não pode dizer "todos".
+        servidor.alterar = 2;
+        digitar("Novo preço (R$)", "13");
+        await esperarPrevia();
+        const fire = vi.spyOn(Swal, "fire").mockReturnValue(new Promise(() => {}) as any);
+        act(() => botaoAlterar().click());
+        const opcoes = fire.mock.calls[0][0] as any;
+        expect(opcoes.html.textContent).toBe('Vai modificar o preço de 2 produtos, na opção "Unidade".');
+        expect(opcoes.inputPlaceholder).toBe("digite 2");
+        fire.mockRestore();
+        servidor.alterar = 3;
     });
 
     it("botões à direita, com o Cancelar no estilo secondary", () => {
