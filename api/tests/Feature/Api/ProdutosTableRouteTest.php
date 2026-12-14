@@ -119,3 +119,27 @@ it('does not leak segmentos nor segmentos_count on public catalog, detail, and f
         ->assertJsonMissingPath('data.0.segmentos_count')
         ->assertJsonPath('data.0.exclusivo', true);
 });
+
+it('a busca acha o produto pelo id, o "Cód." que o site mostra, com ou sem prefixo', function (string $termo) {
+    actingAsAdmin();
+    $alvo = createCatalogProduto('Kit Emblema');
+    $alvo->update(['codigo' => null]);
+    createCatalogProduto('Faixa Lateral');
+    $termo = str_replace('N', (string) $alvo->id, $termo);
+
+    $this->getJson('/api/produtos/table?offset=0&limit=10&orderColumn=id&orderDir=asc&search='.urlencode($termo))
+        ->assertOk()
+        ->assertJsonPath('total_items', 1)
+        ->assertJsonPath('records.0.id', $alvo->id);
+})->with(['N', 'cód. N', 'Cód N', '#N', 'código N']);
+
+it('a busca por texto continua no título', function () {
+    actingAsAdmin();
+    $alvo = createCatalogProduto('Kit Emblema');
+    createCatalogProduto('Faixa Lateral');
+
+    $this->getJson('/api/produtos/table?offset=0&limit=10&orderColumn=id&orderDir=asc&search=emblema')
+        ->assertOk()
+        ->assertJsonPath('total_items', 1)
+        ->assertJsonPath('records.0.id', $alvo->id);
+});

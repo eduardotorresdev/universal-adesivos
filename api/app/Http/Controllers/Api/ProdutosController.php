@@ -193,6 +193,22 @@ class ProdutosController extends ApiController
         ]);
     }
 
+    /**
+     * Busca da tabela do CMS (e da seleção em massa, que a reusa): além de título e código, o **id**, que é o
+     * "Cód." que o site mostra ao cliente. Aceita "278", "cód. 278", "Cód 278" e "#278".
+     */
+    protected function buscar($query, string $search): void
+    {
+        $id = preg_match('/^\s*(?:c[óo]d(?:igo)?\.?|#)?\s*(\d+)\s*$/iu', $search, $m) ? (int) $m[1] : null;
+
+        $query->where(function ($busca) use ($search, $id) {
+            parent::buscar($busca, $search);
+            if ($id !== null) {
+                $busca->orWhere('produtos.id', $id);
+            }
+        });
+    }
+
     /** Produtos da seleção em massa (#97): `ids[]`, ou `todos=1` com os filtros da listagem. */
     private function selecaoEmMassa(Request $request)
     {
