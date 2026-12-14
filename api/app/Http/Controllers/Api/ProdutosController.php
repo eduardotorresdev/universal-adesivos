@@ -13,6 +13,7 @@ use App\Support\Variacoes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProdutosController extends ApiController
@@ -216,15 +217,17 @@ class ProdutosController extends ApiController
     }
 
     /**
-     * Prévia do preço em massa (#166): os grupos de embalagem da seleção e, com `embalagem`, `modo` e
-     * `valor`, quantos produtos mudam, quem fica de fora (e por quê) e 5 exemplos de antes → depois.
+     * Prévia do preço em massa (#166): os grupos de embalagem da seleção e, com `embalagem` e `preco`
+     * (e `prev_price`, se promocional), quantos produtos mudam, quem fica de fora (e por quê) e a lista
+     * do que muda, paginada (`pagina`, 10 por página).
      */
     public function previasPrecos(Request $request)
     {
         $selecao = $this->selecaoEmMassa($request);
-        $completa = $request->filled(['embalagem', 'modo', 'valor']);
+        $completa = $request->filled(['embalagem', 'preco']);
         if ($completa) {
             $this->validarAlteracaoDePreco($request);
+            $request->validate(['pagina' => ['sometimes', 'integer', 'min:1']]);
         }
 
         $selecionados = (clone $selecao)->count();
@@ -235,13 +238,9 @@ class ProdutosController extends ApiController
         }
 
         $plano = $this->planoDePreco($request, $selecionados, $linhas);
-        $exemplos = PrecoEmMassa::exemplos($plano['mudancas']);
-        $titulos = Produto::whereIn('id', array_column($exemplos, 'produto_id'))->pluck('title', 'id');
-
-        return response()->json($resposta + [
-            'alterar' => $plano['alterar'],
-            'fora' => $plano['fora'],
-            'exemplos' => array_map(fn ($m) => [
+        $titulos = Produto::whereIn('id', array_unique(array_column($plano['mudancas'], 'produto_id')))->pluck('title', 'id');
+        $itens = collect($plano['mudancas'])
+            ->map(fn ($m) => [
                 'produto_id' => $m['produto_id'],
                 'title' => $titulos[$m['produto_id']] ?? '',
                 'embalagem' => $m['embalagem'],
@@ -249,7 +248,19 @@ class ProdutosController extends ApiController
                 'depois' => $m['price_depois'],
                 'riscado_antes' => $m['prev_price_antes'],
                 'riscado_depois' => $m['prev_price_depois'],
-            ], $exemplos),
+            ])
+            // Sem acento e sem caixa: "Águia" antes de "Zebra", "Faixa de" antes de "Faixa Kit".
+            ->sortBy([fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
+            ->values();
+        $porPagina = 10;
+        $ultima = max(1, (int) ceil($itens->count() / $porPagina));
+        $pagina = min($request->integer('pagina', 1), $ultima);
+
+        return response()->json($resposta + [
+            'alterar' => $plano['alterar'],
+            'fora' => $plano['fora'],
+            'itens' => $itens->forPage($pagina, $porPagina)->values(),
+            'paginacao' => ['pagina' => $pagina, 'ultima_pagina' => $ultima, 'por_pagina' => $porPagina, 'total' => $itens->count()],
         ]);
     }
 
@@ -275,12 +286,13 @@ class ProdutosController extends ApiController
                 ], 409);
             }
 
+            // O log guarda o antigo e o novo de cada embalagem nos itens; no lote, `riscado` = promocional.
             $lote = DB::table('alteracoes_precos')->insertGetId([
                 'user_id' => $request->user()?->id,
-                'modo' => $request->input('modo'),
-                'valor' => (float) $request->input('valor'),
+                'modo' => 'definir',
+                'valor' => (float) $request->input('preco'),
                 'embalagem' => $request->input('embalagem'),
-                'riscado' => $request->boolean('riscado'),
+                'riscado' => $request->filled('prev_price'),
                 'selecao' => json_encode($request->only(['ids', 'todos', 'search', 'categoria_no', 'categoria_nos', 'ativo', 'exclusivo', 'segmento'])),
                 'produtos' => $plano['alterar'],
                 'created_at' => now(),
@@ -309,19 +321,14 @@ class ProdutosController extends ApiController
 
     private function validarAlteracaoDePreco(Request $request): void
     {
-        $modo = $request->input('modo');
         $request->validate([
-            'modo' => ['required', Rule::in(['definir', 'percentual', 'valor'])],
-            // "Todas as embalagens" só no ±%, que mantém a proporção entre elas.
-            'embalagem' => ['required', 'string', $modo === 'percentual' ? 'regex:/^(todas|\d+-\d+)$/' : 'regex:/^\d+-\d+$/'],
-            'valor' => ['required', 'numeric', 'not_in:0', ...match ($modo) {
-                'definir' => ['gt:0', 'max:'.PrecoEmMassa::MAXIMO],
-                'percentual' => ['min:-100', 'max:1000'],
-                default => ['min:-'.PrecoEmMassa::MAXIMO, 'max:'.PrecoEmMassa::MAXIMO],
-            }],
-            'riscado' => ['sometimes', 'boolean'],
+            'embalagem' => ['required', 'string', 'regex:/^\d+-\d+$/'],
+            'preco' => ['required', 'numeric', 'gt:0', 'max:'.PrecoEmMassa::MAXIMO],
+            // Promocional: o preço antigo aparece riscado, então tem de ser maior que o novo.
+            'prev_price' => ['nullable', 'numeric', 'gt:preco', 'max:'.PrecoEmMassa::MAXIMO],
         ], [
-            'embalagem.regex' => 'Escolha uma embalagem. "Todas as embalagens" só vale para aumentar/diminuir em %.',
+            'embalagem.regex' => 'Escolha uma embalagem.',
+            'prev_price.gt' => 'O preço antigo tem de ser maior que o novo.',
         ]);
     }
 
@@ -340,9 +347,8 @@ class ProdutosController extends ApiController
             $selecionados,
             $linhas,
             $request->input('embalagem'),
-            $request->input('modo'),
-            (float) $request->input('valor'),
-            $request->boolean('riscado'),
+            round((float) $request->input('preco'), 2),
+            $request->filled('prev_price') ? round((float) $request->input('prev_price'), 2) : null,
         );
     }
 

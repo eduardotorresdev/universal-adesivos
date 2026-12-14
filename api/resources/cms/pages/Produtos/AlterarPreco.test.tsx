@@ -4,21 +4,33 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const GRUPOS = [
-    { chave: "1-1", label: "Unidade", produtos: 3 },
-    { chave: "2-5", label: "Embalagem com 5 unidades", produtos: 2 },
+    { chave: "1-1", label: "Unidade", produtos: 3, com_riscado: 2 },
+    { chave: "2-5", label: "Embalagem com 5 unidades", produtos: 2, com_riscado: 0 },
 ];
-// Com valor, a prévia diz que altera 3; `falhar` faz a próxima prévia dar erro.
-const servidor = vi.hoisted(() => ({ falhar: false }));
+// Com preço, a prévia diz que altera 3, em 2 páginas; `falhar` faz a próxima prévia dar erro.
+const servidor = vi.hoisted(() => ({ falhar: false, alterar: 3, corpos: [] as any[] }));
 vi.mock("@cms/api", () => ({
     default: {
         post: vi.fn(async (_url: string, corpo: any) => {
+            servidor.corpos.push(corpo);
             if (servidor.falhar) throw new Error("rede");
             const base = { selecionados: 3, grupos: GRUPOS };
-            return { data: corpo.valor === undefined ? base : { ...base, alterar: 3, fora: { sem_embalagem: 0, nao_positivo: 0, acima_do_maximo: 0, sem_mudanca: 0 }, exemplos: [] } };
+            if (corpo.preco === undefined) return { data: base };
+            const pagina = corpo.pagina ?? 1;
+            return {
+                data: {
+                    ...base,
+                    alterar: servidor.alterar,
+                    fora: { sem_embalagem: 0, sem_mudanca: 0 },
+                    itens: [{ produto_id: pagina, title: `Produto da página ${pagina}`, embalagem: "Unidade", antes: 20, depois: corpo.preco, riscado_antes: 25, riscado_depois: corpo.prev_price }],
+                    paginacao: { pagina, ultima_pagina: 2, por_pagina: 10, total: 11 },
+                },
+            };
         }),
     },
 }));
 
+import Swal from "sweetalert2";
 import { AlterarPreco } from "./AlterarPreco";
 
 describe("<AlterarPreco /> (#166)", () => {
@@ -26,6 +38,8 @@ describe("<AlterarPreco /> (#166)", () => {
     let root: Root;
 
     beforeEach(async () => {
+        servidor.falhar = false;
+        servidor.corpos = [];
         host = document.createElement("div");
         document.body.appendChild(host);
         root = createRoot(host);
@@ -43,68 +57,122 @@ describe("<AlterarPreco /> (#166)", () => {
         host.remove();
     });
 
-    const radio = (valor: string) => host.querySelector<HTMLInputElement>(`input[name="modo"][value="${valor}"]`)!;
-    const select = () => host.querySelector<HTMLSelectElement>("select")!;
-    const escolher = (valor: string) =>
+    const campo = (rotulo: string) => host.querySelector<HTMLInputElement>(`input[aria-label="${rotulo}"]`);
+    const digitar = (rotulo: string, texto: string) =>
         act(() => {
-            const s = select();
-            Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(s, valor);
-            s.dispatchEvent(new Event("change", { bubbles: true }));
+            const c = campo(rotulo)!;
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(c, texto);
+            c.dispatchEvent(new Event("input", { bubbles: true }));
         });
-
-    const digitar = (texto: string) =>
-        act(() => {
-            const campo = host.querySelector<HTMLInputElement>(".preco-massa__valor input")!;
-            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(campo, texto);
-            campo.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+    const promocional = () => host.querySelector<HTMLInputElement>(".preco-massa__promocional input")!;
     const botaoAlterar = () => [...host.querySelectorAll<HTMLButtonElement>(".preco-massa__acoes button")].at(-1)!;
     const esperarPrevia = () => act(() => new Promise((r) => setTimeout(r, 350)));
 
+    it("sem preço, a prévia não aparece; com o embalagem sem promoção, avisa quem perde o riscado", () => {
+        expect(host.querySelector(".preco-massa__previa")).toBeNull();
+        expect(host.textContent).not.toContain("Preencha");
+        expect(host.querySelector(".preco-massa__promocional small")?.textContent).toBe("2 produtos perdem o preço riscado atual");
+
+        act(() => promocional().click());
+        expect(host.querySelector(".preco-massa__promocional small")).toBeNull();
+    });
+
+    it("o checkbox fica acima dos preços e abre o de/para na mesma linha", () => {
+        const promo = host.querySelector(".preco-massa__promocional")!;
+        const precos = host.querySelector(".preco-massa__precos")!;
+        expect(promo.compareDocumentPosition(precos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(precos.textContent).toBe("Novo preçoR$");
+        act(() => promocional().click());
+        expect(host.querySelector(".preco-massa__precos")!.textContent).toBe("De R$por R$");
+        expect(host.querySelectorAll(".preco-massa__precos input")).toHaveLength(2);
+    });
+
+    it("promocional abre o preço antigo no formato de/para e exige antigo > novo", async () => {
+        expect(campo("Preço antigo (R$)")).toBeNull();
+        act(() => promocional().click());
+        expect(host.querySelector(".preco-massa__precos")!.textContent).toContain("De R$");
+        expect(host.querySelector(".preco-massa__precos")!.textContent).toContain("por R$");
+
+        digitar("Novo preço (R$)", "15,90");
+        digitar("Preço antigo (R$)", "10");
+        expect(host.textContent).toContain("O preço antigo tem de ser maior que o novo.");
+        expect(host.querySelector(".preco-massa__previa")).toBeNull();
+
+        digitar("Preço antigo (R$)", "29,90");
+        await esperarPrevia();
+        expect(servidor.corpos.at(-1)).toMatchObject({ embalagem: "1-1", preco: 15.9, prev_price: 29.9, pagina: 1 });
+        expect(host.querySelector(".preco-massa__contagem")?.textContent).toBe("3 produtos serão alterados");
+        expect(host.querySelector("td.preco-massa__depois")?.textContent).toContain("R$ 29,90");
+    });
+
+    it("pagina a lista no servidor", async () => {
+        digitar("Novo preço (R$)", "12");
+        await esperarPrevia();
+        expect(host.querySelector(".preco-massa__paginacao")?.textContent).toContain("Página 1 de 2");
+        expect(host.querySelector(".preco-massa__lista")?.textContent).toContain("Produto da página 1");
+
+        const proxima = [...host.querySelectorAll<HTMLButtonElement>(".preco-massa__paginacao button")].at(-1)!;
+        act(() => proxima.click());
+        await esperarPrevia();
+        expect(servidor.corpos.at(-1)).toMatchObject({ pagina: 2 });
+        expect(host.querySelector(".preco-massa__lista")?.textContent).toContain("Produto da página 2");
+        expect(botaoAlterar().disabled).toBe(false); // trocar de página não invalida a prévia
+    });
+
+    it("sem promoção, a lista mostra o riscado sendo apagado", async () => {
+        digitar("Novo preço (R$)", "12");
+        await esperarPrevia();
+        const depois = host.querySelector("td.preco-massa__depois")!;
+        expect(depois.querySelector("s")).toBeNull();
+        expect(depois.textContent).toContain("sem o riscado");
+        expect(host.querySelector("td.preco-massa__antes s")?.textContent).toBe("R$ 25,00");
+    });
+
     it("o botão só libera com a prévia do formulário atual, não com uma velha", async () => {
-        servidor.falhar = false;
-        digitar("12");
+        digitar("Novo preço (R$)", "12");
         await esperarPrevia();
         expect(botaoAlterar().disabled).toBe(false);
         expect(botaoAlterar().textContent).toBe("Alterar 3 produtos");
 
-        // Mudou o valor: a prévia de 12 não vale para 120 até a nova chegar.
-        digitar("120");
+        // Mudou o preço: a prévia de 12 não vale para 120 até a nova chegar.
+        digitar("Novo preço (R$)", "120");
         expect(botaoAlterar().disabled).toBe(true);
         expect(botaoAlterar().textContent).toBe("Calculando…");
         await esperarPrevia();
         expect(botaoAlterar().disabled).toBe(false);
 
-        // Mudou o modo e a prévia nova falhou: continua desabilitado.
+        // Mudou de novo e a prévia nova falhou: continua desabilitado.
         servidor.falhar = true;
-        act(() => radio("valor").click());
-        expect(botaoAlterar().disabled).toBe(true);
+        digitar("Novo preço (R$)", "130");
         await esperarPrevia();
         expect(botaoAlterar().disabled).toBe(true);
         expect(host.textContent).toContain("Não foi possível calcular a prévia");
-        servidor.falhar = false;
     });
 
-    it("\"Todas as embalagens\" só aparece no ± %", () => {
-        const opcoes = () => [...select().options].map((o) => o.value);
-        expect(opcoes()).toEqual(["1-1", "2-5"]);
-
-        act(() => radio("percentual").click());
-        expect(opcoes()).toEqual(["1-1", "2-5", "todas"]);
+    it("todos do filtro, sem filtro, mas só parte muda: a confirmação diz N, não a loja inteira", async () => {
+        act(() => root.render(
+            <MemoryRouter>
+                <AlterarPreco selecao={{ todos: true }} todosDoFiltro filtros={[]} onFechar={vi.fn()} onAlterado={vi.fn()} />
+            </MemoryRouter>
+        ));
+        digitar("Novo preço (R$)", "12");
+        await esperarPrevia();
+        // A prévia do mock: 3 selecionados, 3 mudam → loja inteira. Com 2 mudando, não pode dizer "todos".
+        servidor.alterar = 2;
+        digitar("Novo preço (R$)", "13");
+        await esperarPrevia();
+        const fire = vi.spyOn(Swal, "fire").mockReturnValue(new Promise(() => {}) as any);
+        act(() => botaoAlterar().click());
+        const opcoes = fire.mock.calls[0][0] as any;
+        expect(opcoes.html.textContent).toBe('Vai modificar o preço de 2 produtos, na opção "Unidade".');
+        expect(opcoes.inputPlaceholder).toBe("digite 2");
+        fire.mockRestore();
+        servidor.alterar = 3;
     });
 
-    it("com \"Todas as embalagens\", Definir e ± R$ ficam desabilitados e o ± % fica marcado", () => {
-        act(() => radio("percentual").click());
-        escolher("todas");
-
-        expect(select().value).toBe("todas");
-        expect(radio("percentual").checked).toBe(true);
-        expect(radio("definir").disabled).toBe(true);
-        expect(radio("valor").disabled).toBe(true);
-
-        // Voltando para um grupo, os outros modos liberam.
-        escolher("2-5");
-        expect(radio("definir").disabled).toBe(false);
-        expect(radio("valor").disabled).toBe(false);
+    it("botões à direita, com o Cancelar no estilo secondary", () => {
+        const [cancelar] = host.querySelectorAll<HTMLButtonElement>(".preco-massa__acoes button");
+        expect(cancelar.textContent).toBe("Cancelar");
+        expect(cancelar.className).toContain("button--secondary");
     });
 });
