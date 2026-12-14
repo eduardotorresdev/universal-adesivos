@@ -789,12 +789,31 @@ export const ProdutosCadastro = () => {
                                         type="radio"
                                         name="quem_ve"
                                         checked={!soExclusivos}
+                                        // Herdado de categoria exclusiva: "todos" não abriria o produto (#115).
+                                        disabled={
+                                            Object.keys(segmentosHerdados)
+                                                .length > 0
+                                        }
                                         onChange={() =>
                                             alterando(setSoExclusivos)(false)
                                         }
                                     />
                                     <span>
                                         <strong>Todos os clientes</strong>
+                                        {Object.keys(segmentosHerdados).length >
+                                            0 && (
+                                            <small>
+                                                Continua exclusivo via categoria{" "}
+                                                {[
+                                                    ...new Set(
+                                                        Object.values(
+                                                            segmentosHerdados
+                                                        )
+                                                    ),
+                                                ].join(", ")}
+                                                .
+                                            </small>
+                                        )}
                                     </span>
                                 </label>
                                 <label className="produtos__escolha">
