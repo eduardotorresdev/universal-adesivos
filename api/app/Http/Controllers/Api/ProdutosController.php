@@ -219,7 +219,7 @@ class ProdutosController extends ApiController
     /**
      * Prévia do preço em massa (#166): os grupos de embalagem da seleção e, com `embalagem` e `preco`
      * (e `prev_price`, se promocional), quantos produtos mudam, quem fica de fora (e por quê) e a lista
-     * do que muda, paginada (`pagina`, 10 por página).
+     * do que muda, paginada (`pagina`, 5 por página).
      */
     public function previasPrecos(Request $request)
     {
@@ -252,7 +252,7 @@ class ProdutosController extends ApiController
             // Sem acento e sem caixa: "Águia" antes de "Zebra", "Faixa de" antes de "Faixa Kit".
             ->sortBy([fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
             ->values();
-        $porPagina = 10;
+        $porPagina = 5;
         $ultima = max(1, (int) ceil($itens->count() / $porPagina));
         $pagina = min($request->integer('pagina', 1), $ultima);
 

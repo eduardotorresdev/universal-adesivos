@@ -129,18 +129,18 @@ it('valida o preço e o preço antigo', function (array $campos, string $erro) {
     'antigo não numérico' => [['preco' => 15, 'prev_price' => 'x'], 'prev_price'],
 ]);
 
-it('pagina a lista da prévia no servidor, 10 por página, por nome', function () {
+it('pagina a lista da prévia no servidor, 5 por página, por nome', function () {
     actingAsAdmin();
     $produtos = collect(range(1, 23))->map(fn ($i) => produtoComPrecos(sprintf('Faixa %02d', $i), [['unidade', 1, 10, null]]));
     $corpo = ['ids' => $produtos->pluck('id')->all(), 'embalagem' => chaveDo('unidade', 1), 'preco' => 12];
 
     $this->postJson('/api/produtos/precos/previas', $corpo)
         ->assertJsonPath('alterar', 23)
-        ->assertJsonPath('paginacao', ['pagina' => 1, 'ultima_pagina' => 3, 'por_pagina' => 10, 'total' => 23])
-        ->assertJsonCount(10, 'itens')
+        ->assertJsonPath('paginacao', ['pagina' => 1, 'ultima_pagina' => 5, 'por_pagina' => 5, 'total' => 23])
+        ->assertJsonCount(5, 'itens')
         ->assertJsonPath('itens.0.title', 'Faixa 01');
-    $this->postJson('/api/produtos/precos/previas', $corpo + ['pagina' => 3])
-        ->assertJsonPath('paginacao.pagina', 3)
+    $this->postJson('/api/produtos/precos/previas', $corpo + ['pagina' => 5])
+        ->assertJsonPath('paginacao.pagina', 5)
         ->assertJsonCount(3, 'itens')
         ->assertJsonPath('itens.0.title', 'Faixa 21');
     // Ordem alfabética sem diferenciar maiúsculas nem acento.
@@ -151,7 +151,7 @@ it('pagina a lista da prévia no servidor, 10 por página, por nome', function (
     $this->postJson('/api/produtos/precos/previas', ['ids' => [$kit->id, $de->id, $aguia->id, $zebra->id]] + $corpo)
         ->assertJsonPath('itens.*.title', ['Águia', 'Faixa de tanque', 'Faixa Kit', 'Zebra']);
     // Página além da última: devolve a última.
-    $this->postJson('/api/produtos/precos/previas', $corpo + ['pagina' => 9])->assertJsonPath('paginacao.pagina', 3);
+    $this->postJson('/api/produtos/precos/previas', $corpo + ['pagina' => 9])->assertJsonPath('paginacao.pagina', 5);
 });
 
 it('responde 409 e não altera nada quando o esperado diverge da contagem do servidor', function () {

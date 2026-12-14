@@ -6,9 +6,7 @@ import {
     contagem,
     descreverFiltros,
     erroDoPreco,
-    foraDaAlteracao,
     lerValor,
-    perdemRiscado,
     precisaDigitar,
     textoDaConfirmacao,
     tituloDaConfirmacao,
@@ -52,9 +50,13 @@ describe("confirmação do preço em massa (#166)", () => {
         await new Promise((r) => setTimeout(r, 50));
 
         expect(document.activeElement).toBe(Swal.getCancelButton());
-        expect(Swal.getCancelButton()!.className).toContain("button--secondary");
+        expect(Swal.getCancelButton()!.className).toContain("button--default");
         expect(Swal.getActions()!.className).toContain("confirmacao-massa__acoes--direita");
-        expect(Swal.getTitle()?.textContent).toBe("O preço vai mudar para R$\u00a015,90 (de R$\u00a029,90)");
+        // Promocional: o antigo riscado vem antes do novo.
+        // O "de … por" só para o leitor de tela (o <s> não é anunciado).
+        expect(Swal.getTitle()?.textContent).toBe("O preço vai mudar para de R$\u00a029,90 por R$\u00a015,90");
+        expect([...Swal.getTitle()!.querySelectorAll(".sr-only")].map((s) => s.textContent)).toEqual(["de ", " por"]);
+        expect(Swal.getTitle()?.querySelector("s")?.textContent).toBe("R$\u00a029,90");
         expect(Swal.getHtmlContainer()!.querySelector(".preco-massa__operacao")?.textContent).toBe(
             'Vai modificar o preço de 25 produtos, na opção "Unidade".'
         );
@@ -81,8 +83,11 @@ describe("confirmação do preço em massa (#166)", () => {
         expect(precisaDigitar(20, false)).toBe(false);
         expect(precisaDigitar(21, false)).toBe(true);
         expect(precisaDigitar(3, true)).toBe(true);
-        expect(confirmacaoSimples(tituloDaConfirmacao(12.5, null), textoDaConfirmacao(1, "Unidade", false))).toMatchObject({
-            title: "O preço vai mudar para R$\u00a012,50",
+        const titulo = tituloDaConfirmacao(12.5, null);
+        expect(titulo.textContent).toBe("O preço vai mudar para R$\u00a012,50");
+        expect(titulo.querySelector("s")).toBeNull();
+        expect(confirmacaoSimples(titulo, textoDaConfirmacao(1, "Unidade", false))).toMatchObject({
+            title: titulo,
             text: 'Vai modificar o preço de 1 produto, na opção "Unidade".',
             focusCancel: true,
         });
@@ -112,17 +117,11 @@ describe("helpers do preço em massa", () => {
     });
 
     it("textos da prévia, com singular e plural", () => {
-        expect(contagem(36)).toBe("36 produtos serão alterados");
-        expect(contagem(1)).toBe("1 produto será alterado");
-        expect(contagem(0)).toBe("Nenhum produto será alterado");
-        expect(foraDaAlteracao({ sem_embalagem: 2, sem_mudanca: 0 }, "Unidade")).toBe('2 ficam de fora (sem a opção "Unidade")');
-        expect(foraDaAlteracao({ sem_embalagem: 0, sem_mudanca: 1 }, "Unidade")).toBe("1 fica de fora (já está nesse preço)");
-        expect(foraDaAlteracao({ sem_embalagem: 2, sem_mudanca: 3 }, "Unidade")).toBe(
-            '5 ficam de fora (2 sem a opção "Unidade", 3 já estão nesse preço)'
-        );
-        expect(foraDaAlteracao({ sem_embalagem: 0, sem_mudanca: 0 }, "Unidade")).toBe("");
-        expect(perdemRiscado(8)).toBe("8 produtos perdem o preço riscado atual");
-        expect(perdemRiscado(1)).toBe("1 produto perde o preço riscado atual");
+        expect(contagem(12, 36)).toBe("12 de 36 produtos serão alterados");
+        expect(contagem(1, 36)).toBe("1 de 36 produtos será alterado");
+        expect(contagem(36, 36)).toBe("36 produtos serão alterados");
+        expect(contagem(1, 1)).toBe("1 produto será alterado");
+        expect(contagem(0, 36)).toBe("Nenhum produto será alterado");
     });
 
     it("descreve os filtros ativos; sem filtro, nenhum", () => {
