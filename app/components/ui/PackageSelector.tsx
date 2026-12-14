@@ -13,6 +13,22 @@ const CHAR_W = 7.2;
 const CHIP_EXTRA = 18;
 const CHIPS_GAP = 6;
 
+/**
+ * Versões cada vez mais curtas dos rótulos, para quando não cabem (TestFlight build 7: "Embala..." nos 2 chips):
+ * 1. completos; 2. sem as palavras iniciais comuns a todos ("Embalagem com"); 3. "unidade(s)" vira "un".
+ * Só entra um nível que mantém as opções distintas. O rótulo completo fica no drawer e no leitor de tela.
+ */
+export function rotulosCurtos(labels: string[]): string[][] {
+  const niveis = [labels];
+  const palavras = labels.map((l) => l.split(' '));
+  let comum = 0;
+  while (palavras.every((p) => p.length > comum + 1 && p[comum].toLowerCase() === palavras[0][comum].toLowerCase())) comum++;
+  if (labels.length > 1 && comum > 0) niveis.push(palavras.map((p) => pkgShort(p.slice(comum).join(' '))));
+  niveis.push(niveis[niveis.length - 1].map((l) => l.replace(/\bunidades?\b/gi, 'un')));
+  const distintos = (n: string[]) => new Set(n.map((l) => l.toLowerCase())).size === n.length;
+  return niveis.filter((n, i) => i === 0 || (distintos(n) && n.join() !== niveis[i - 1].join()));
+}
+
 /** Os 2 chips cabem em `largura` sem cortar o texto? */
 export function chipsCabem(labels: string[], largura: number) {
   // Fonte de acessibilidade (Dynamic Type / "Tamanho da fonte") aumenta o texto real.
@@ -40,6 +56,9 @@ export function PackageSelector({
   adaptavel?: boolean;
 }) {
   const [largura, setLargura] = useState(0);
+  const completos = pkgs.map((p) => pkgShort(p.label));
+  const niveis = rotulosCurtos(completos);
+  const maisCurtos = niveis[niveis.length - 1];
   if (pkgs.length === 1) {
     return (
       <Text size="xs" weight="medium" numberOfLines={2} color={dark ? '#B7B7B7' : colors.fgMuted}>
@@ -48,17 +67,43 @@ export function PackageSelector({
     );
   }
   if (pkgs.length === 2) {
-    const labels = pkgs.map((p) => pkgShort(p.label));
-    const chips = <SegChips options={labels} active={selected} onSelect={onSelect} dark={dark} />;
-    if (!adaptavel || !onOpenDrawer) return chips;
-    const cabe = largura === 0 || chipsCabem(labels, largura);
+    // Antes de medir, os mais curtos (não pisca o rótulo cortado); depois, o mais completo que cabe.
+    const labels = largura === 0 ? maisCurtos : niveis.find((n) => chipsCabem(n, largura));
+    const chips = (
+      <SegChips
+        options={labels ?? maisCurtos}
+        accessibilityLabels={completos}
+        active={selected}
+        onSelect={onSelect}
+        dark={dark}
+      />
+    );
     return (
       <View testID="package-selector" style={{ width: '100%' }} onLayout={(e) => setLargura(e.nativeEvent.layout.width)}>
-        {cabe ? chips : <Select label={labels[selected]} onPress={onOpenDrawer} dark={dark} fullWidth />}
+        {labels || !adaptavel || !onOpenDrawer ? (
+          chips
+        ) : (
+          <Select
+            label={maisCurtos[selected]}
+            accessibilityLabel={completos[selected]}
+            onPress={onOpenDrawer}
+            dark={dark}
+            fullWidth
+          />
+        )}
       </View>
     );
   }
-  return <Select label={pkgShort(pkgs[selected].label)} onPress={onOpenDrawer} dark={dark} fullWidth={fullWidth} />;
+  // 3+: o dropdown mostra a versão sem o prefixo comum; a lista aberta (drawer) tem os rótulos completos.
+  return (
+    <Select
+      label={(niveis[1] ?? completos)[selected]}
+      accessibilityLabel={completos[selected]}
+      onPress={onOpenDrawer}
+      dark={dark}
+      fullWidth={fullWidth}
+    />
+  );
 }
 
 export default PackageSelector;
