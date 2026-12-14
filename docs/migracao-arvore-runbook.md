@@ -27,4 +27,4 @@ Não há rollback por código: o `down()` só recria as tabelas **vazias**. Volt
 
 ## Apps
 
-`GET /api/categorias`, `/api/filtros` e `/api/filtros/previews` continuam no ar como **aliases** (mesmo JSON, servidos pela árvore) para o app vc ≤ 15; nenhuma janela sem filtros. Saem quando o app novo estiver no alpha e no iOS (issue #54).
+Os aliases `GET /api/categorias`, `/api/filtros` e `/api/filtros/previews` (app vc ≤ 15) saíram na #54, depois que o app novo chegou à produção das lojas e o access log de prod zerou para esses caminhos. Hoje eles dão 404; o app lê `categorias/arvores`, `categorias/facetas` e `categorias/contagens`.

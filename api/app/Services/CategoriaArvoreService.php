@@ -410,13 +410,6 @@ class CategoriaArvoreService
         return Str::lower(Str::ascii($titulo));
     }
 
-    // shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
-    /** Vitrine de `GET /api/categorias` (app vc ≤ 15): tipos ativos sem filha ativa, visíveis ao cliente, por título. */
-    public function vitrineDoApp(?Usuario $cliente): Collection
-    {
-        return Categoria::with('Foto')->ativo()->vitrine()->visivelPara($cliente)->orderBy('title')->get();
-    }
-
     // ------------------------------------------------------------------ facetas, filtros e contagens (app, /api/produtos)
 
     /** Produtos da categoria por id ou slug: ela + filhas ativas (ADR 0021) + os movidos dela pelo --finalizar (`legado`). */

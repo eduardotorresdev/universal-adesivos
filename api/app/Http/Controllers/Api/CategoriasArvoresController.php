@@ -61,13 +61,6 @@ class CategoriasArvoresController extends Controller
         ]);
     }
 
-    // shortcut: alias p/ app vc≤15, remover quando o vc novo estiver no alpha e no iOS
-    /** Vitrine de tipos do app antigo (`GET /api/categorias`, mesmo JSON de antes). */
-    public function vitrine(Request $request)
-    {
-        return response()->json(['data' => $this->arvore->vitrineDoApp($request->user('sanctum'))]);
-    }
-
     /** Facetas do drawer do app (tipo, marca, modelo, cilindrada, ano, cor, acabamento, tema); `include_disabled` só para admin. */
     public function facetas(Request $request)
     {

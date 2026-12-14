@@ -192,16 +192,9 @@ it('opção desativada existe (200, lista vazia) e slug inexistente é 422', fun
     $this->getJson('/api/produtos?filtros[cor][]=roxo')->assertUnprocessable()->assertJsonValidationErrors(['filtros.cor']);
 });
 
-it('aliases do app vc≤15: /api/filtros e /api/filtros/previews devolvem o mesmo JSON das rotas novas', function () {
-    $marca = createFiltro('marca_moto', 'Marca da moto');
-    $honda = createOpcao($marca, 'honda', 'Honda');
-    createCatalogProduto('Protetor Honda', [$honda->id]);
-    createCatalogProduto('Outro');
-
-    expect($this->getJson('/api/filtros')->assertOk()->json())->toBe($this->getJson('/api/categorias/facetas')->json());
-    $q = '?filtros[marca_moto][]=honda&preview_limit=2';
-    expect($this->getJson('/api/filtros/previews'.$q)->assertOk()->json())->toBe($this->getJson('/api/categorias/contagens'.$q)->json())
-        ->and($this->getJson('/api/filtros/previews'.$q)->json('data.total'))->toBe(1);
+it('aliases do app vc≤15 saíram (#54): /api/filtros e /api/filtros/previews dão 404', function () {
+    $this->getJson('/api/filtros')->assertNotFound();
+    $this->getJson('/api/filtros/previews')->assertNotFound();
 });
 
 it('ordena por título como a collation do legado: sem caixa ("Cb Twister" antes de "CBR 250")', function () {

@@ -7,11 +7,11 @@ Convenções:
 - Erro de validação: HTTP 422, `{"message": "<1º erro> (and N more errors)", "errors": {"campo": ["msg", ...]}}`, mensagens em pt-BR.
 - 404 devolve `{"message": ""}`.
 - **Nó** = linha de `categorias`. Cada nó tem `grupo`: `tipo` (categorias de navegação, 2 níveis), `moto` (marca na raiz, modelo filho), `cilindrada`, `ano`, `cor`, `acabamento`, `tema` (planos). Todos os grupos são criados/editados pelo CMS em `categorias/nos`. **A árvore é a fonte única**: as tabelas legadas `filtros`, `filtro_opcoes` e `produto_filtro_opcoes` foram apagadas (migration `2026_12_12_000001_drop_filtros_legados`); `legado_ref = "filtro_opcao:<id>"` fica só como histórico nos nós que vieram delas.
-- O app novo lê `GET /api/categorias/facetas` e `GET /api/categorias/contagens` (abaixo). **Aliases para o app vc ≤ 15** (saem quando o app novo estiver no alpha e no iOS): `GET /api/filtros` = facetas, `GET /api/filtros/previews` = contagens, `GET /api/categorias` = vitrine de tipos (ativos, sem filha ativa, visíveis ao cliente, por título, com `Foto`), todos servidos pelo `CategoriaArvoreService`.
+- O app novo lê `GET /api/categorias/facetas` e `GET /api/categorias/contagens` (abaixo). Os aliases do app vc ≤ 15 (`GET /api/filtros`, `/api/filtros/previews` e `GET /api/categorias`) saíram na #54 e dão 404.
 
 **Migração:** o `--finalizar` já rodou em prod (pré-requisito do deploy que apaga os filtros legados; ordem em `docs/migracao-arvore-runbook.md`). As 23 subcategorias antigas ficam desativadas, com o vínculo `legado` dos produtos que moravam nelas; `GET produtos/{id}/categorias` devolve `categoria_antiga` (informativo).
 
-**JSON público de categoria:** `metadata` e `legado_ref` **não** saem em `/api/categorias`, em `produto.categoria` (o modelo os esconde); o admin os lê em `GET /api/categorias/nos`. Os exemplos abaixo que mostram esses campos num `categoria` embutido são anteriores a isso.
+**JSON público de categoria:** `metadata` e `legado_ref` **não** saem em `produto.categoria` (o modelo os esconde); o admin os lê em `GET /api/categorias/nos`. Os exemplos abaixo que mostram esses campos num `categoria` embutido são anteriores a isso.
 
 ## Regras de negócio
 
@@ -149,7 +149,7 @@ Rotas existentes (`segmentos/{id}/categorias`) agora aceitam **qualquer nó**; o
 
 ## Facetas e contagens do app (público)
 
-Mesmo formato de `/api/filtros` e `/api/filtros/previews` (que viraram aliases delas; o app novo só trocou a URL). Visitante vê só o que pode ver (produtos exclusivos de segmento contam só para o membro).
+Mesmo formato dos antigos `/api/filtros` e `/api/filtros/previews` (removidos na #54; o app novo só trocou a URL). Visitante vê só o que pode ver (produtos exclusivos de segmento contam só para o membro).
 
 - `GET /api/categorias/facetas` → `{"data": [{slug, label, type, render_type, depends_on, options: [...], groups?}]}`. Facetas (chave → grupo): `tipo_produto` → `tipo` (1º nível), `marca_moto`/`modelo_moto` → `moto` (raiz/filho), `cilindrada`, `ano`, `cor`, `acabamento`, `tema`. Só opção ativa e com produto vivo e visível. Opção: `{id, slug, label, value, parent_slug, ano_inicio, ano_fim, metadata: {hex}|null, children}`. `include_disabled=1` só vale para admin.
 - `GET /api/categorias/contagens?filtros[faceta][]=slug&categoria_id=&categoria_slug=&search=&scope=promocoes&preview_limit=` → `{"data": {total, produtos: [...], filtros: [{slug, label, options: [{slug, label, total, selected, disabled}]}]}}`.
