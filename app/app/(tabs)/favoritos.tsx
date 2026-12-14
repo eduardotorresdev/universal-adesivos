@@ -1,8 +1,8 @@
 /** Favoritos — lista vertical de produtos salvos (+ skeleton + empty). */
-import { embalagemPadrao } from '@/lib/precoUnitario';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import { colors, radius, shadows } from '@/theme';
 import { Text, FavRow, Skeleton, Icon, confirmRemoveFromFavorites } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';

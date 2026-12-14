@@ -5,10 +5,10 @@
  * carrinho é injetada pelo chamador (`addToCart`) para não acoplar este módulo
  * a `modules/cart`.
  */
-import { embalagemPadrao } from '@/lib/precoUnitario';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getDeviceId } from '@/lib/deviceId';
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import type { Product } from '@/mocks/products';
 import type { AddToCartInput } from '@/modules/cart';
 import { useRecommendationsQuery } from '../queries/recommendations';
