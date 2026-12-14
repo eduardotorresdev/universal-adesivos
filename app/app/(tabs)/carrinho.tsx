@@ -1,7 +1,6 @@
 /** Carrinho — itens reais (buffer-convidado ↔ servidor via `useCart`), stepper,
  *  drawer de embalagem e "Limpar". Recomendação real do servidor logo abaixo dos
- *  itens (#94) e cupom real (#84) no rodapé. Brinde fica escondido até o trilho de
- *  promos. "Finalizar compra" só navega p/ revisão. */
+ *  itens (#94) e cupom real (#84) no rodapé. "Finalizar compra" só navega p/ revisão. */
 import { hexesDe, resumoDe } from '@/lib/variacoes';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -106,7 +105,8 @@ export default function CarrinhoScreen() {
         {brinde.progresso ? (
           <GiftProgressBar
             testID="gift-progress-bar"
-            nome={brinde.progresso.nome}
+            // O cliente vê o produto que vai ganhar, não o nome interno da regra (#119 B4).
+            nome={brinde.progresso.product.title}
             falta={brinde.progresso.falta}
             ratio={brinde.progresso.ratio}
           />

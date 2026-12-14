@@ -109,8 +109,17 @@ export function CartRow({
         ) : null}
         {changedPkg ? <BadgeCorner label="Qtd. mudou" bg={colors.warning} /> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <PackageSelector pkgs={product.pkgs} selected={pkgIndex} onSelect={onSelectPkg} onOpenDrawer={onOpenDrawer} />
-          <View style={{ alignItems: 'flex-end' }}>
+          {/* Embalagem encolhe (e vira dropdown se os chips não cabem); o preço nunca sai da tela (#107). */}
+          <View testID={`cart-embalagem-${product.id}`} style={{ flexShrink: 1, flexGrow: 1, minWidth: 0 }}>
+            <PackageSelector
+              pkgs={product.pkgs}
+              selected={pkgIndex}
+              onSelect={onSelectPkg}
+              onOpenDrawer={onOpenDrawer}
+              adaptavel
+            />
+          </View>
+          <View testID={`cart-preco-${product.id}`} style={{ alignItems: 'flex-end', flexShrink: 0, marginLeft: 8 }}>
             {pk.prev ? (
               <Text size="xs" color={colors.fgSubtle} style={{ textDecorationLine: 'line-through' }}>
                 R$ {brl(pk.prev * qty)}
@@ -245,6 +254,8 @@ export function CrossSellItem({
   testID?: string;
 }) {
   const pk = product.pkgs[0];
+  // Recomendação sem embalagem não tem preço nem como ser adicionada (#114).
+  if (!pk) return null;
   const off = pk.prev && pk.prev > pk.price ? Math.round((1 - pk.price / pk.prev) * 100) : 0;
   return (
     <View testID={testID} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
