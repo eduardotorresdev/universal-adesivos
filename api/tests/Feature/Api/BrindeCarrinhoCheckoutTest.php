@@ -457,14 +457,10 @@ it('preview do convidado sem identidade ainda mostra o brinde limitado por clien
     ])->assertOk()->assertJsonPath('brinde.brinde_id', $brinde->id);
 });
 
-it('limite_total consumido por checkout simultâneo entre a avaliação e a gravação: pedido sai sem brinde (#117)', function () {
-    Mail::fake();
-    createAdminRecipient();
-    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
-    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'convidado', 'limite_total' => 1]);
-
-    // Simula o outro checkout gravando o último resgate logo depois de o resolver ter lido o teto.
-    app()->instance(\App\Services\Brinde\BrindeResolver::class, new class(app(\App\Services\Catalogo\LiveProdutoLookup::class), app(\App\Services\CategoriaArvoreService::class), $brinde->id) extends \App\Services\Brinde\BrindeResolver
+// Simula o outro checkout gravando o último resgate logo depois de o resolver ter lido o teto.
+function resgateConcorrente(int $brindeId): void
+{
+    app()->instance(\App\Services\Brinde\BrindeResolver::class, new class(app(\App\Services\Catalogo\LiveProdutoLookup::class), app(\App\Services\CategoriaArvoreService::class), $brindeId) extends \App\Services\Brinde\BrindeResolver
     {
         public function __construct($lookup, $arvore, private int $brindeId)
         {
@@ -474,15 +470,69 @@ it('limite_total consumido por checkout simultâneo entre a avaliação e a grav
         public function avaliar(\Illuminate\Support\Collection $linhas, float $subtotalBruto, ?\App\Models\Usuario $user, ?int $clienteId = null): array
         {
             $resultado = parent::avaliar($linhas, $subtotalBruto, $user, $clienteId);
-            BrindeResgate::create(['brinde_id' => $this->brindeId, 'usuario_id' => null, 'pedido_id' => Pedido::create([])->id]);
+            BrindeResgate::create(['brinde_id' => $this->brindeId, 'usuario_id' => $clienteId, 'pedido_id' => Pedido::create([])->id]);
 
             return $resultado;
         }
     });
+}
+
+it('limite_total consumido por checkout simultâneo entre a avaliação e a gravação: pedido sai sem brinde (#117)', function () {
+    Mail::fake();
+    createAdminRecipient();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'convidado', 'limite_total' => 1]);
+
+    resgateConcorrente($brinde->id);
 
     $response = pedidoConvidado($catalog);
 
     expect($response->json('brinde'))->toBeNull()
         ->and(BrindeResgate::where('brinde_id', $brinde->id)->count())->toBe(1)
         ->and(\App\Models\PedidoProduto::where('pedido_id', $response->json('id'))->where('brinde', true)->exists())->toBeFalse();
+});
+
+// ---------------------------------------------------------------------------
+// Pedido cancelado devolve o limite (#120)
+// ---------------------------------------------------------------------------
+
+it('resgate de pedido cancelado não conta no teto por cliente', function () {
+    $cliente = actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 3); // subtotal 300
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'logado', 'limite_por_cliente' => 1]);
+
+    $pedido = Pedido::create(['status' => \App\Enums\PedidoStatus::Confirmado]);
+    BrindeResgate::create(['brinde_id' => $brinde->id, 'usuario_id' => $cliente->id, 'pedido_id' => $pedido->id]);
+    expect($this->getJson('/api/carrinhos')->json('brinde'))->toBeNull();
+
+    $pedido->transicionarPara(\App\Enums\PedidoStatus::Cancelado);
+
+    expect($this->getJson('/api/carrinhos')->json('brinde.brinde_id'))->toBe($brinde->id);
+});
+
+it('pedido cancelado libera vaga do limite_total no checkout', function () {
+    Mail::fake();
+    createAdminRecipient();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'convidado', 'limite_total' => 1]);
+    $cancelado = Pedido::create(['status' => \App\Enums\PedidoStatus::Cancelado]);
+    BrindeResgate::create(['brinde_id' => $brinde->id, 'usuario_id' => null, 'pedido_id' => $cancelado->id]);
+
+    expect(pedidoConvidado($catalog)->json('brinde.brinde_id'))->toBe($brinde->id)
+        ->and(pedidoConvidado($catalog, '11900000000')->json('brinde'))->toBeNull();
+});
+
+it('duplo envio do mesmo cliente: o segundo checkout recontado no lock sai sem brinde (#120)', function () {
+    Mail::fake();
+    createAdminRecipient();
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'logado', 'limite_por_cliente' => 1]);
+    resgateConcorrente($brinde->id);
+
+    $response = $this->postJson('/api/pedidos', ['produtos' => [cartPayload($catalog['produto'], $catalog['quantidades']->first(), ['quantidade' => 3])]])->assertOk();
+
+    expect($response->json('brinde'))->toBeNull()
+        ->and(BrindeResgate::where('brinde_id', $brinde->id)->count())->toBe(1);
 });

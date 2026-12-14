@@ -88,11 +88,17 @@ class BrindeResolver
             ->values();
     }
 
-    /** Limites independentes de público (ADR 0011 §6): total global e por cliente. */
-    private function dentroDoTeto(Brinde $brinde, ?int $clienteId): bool
+    /**
+     * Limites independentes de público (ADR 0011 §6): total global e por cliente.
+     * Resgate de pedido cancelado não conta. `$travar` = recontagem do checkout, com a
+     * linha do brinde já travada: FOR UPDATE lê o valor atual, não o snapshot.
+     */
+    public function dentroDoTeto(Brinde $brinde, ?int $clienteId, bool $travar = false): bool
     {
-        if ($brinde->limite_total !== null
-            && BrindeResgate::where('brinde_id', $brinde->id)->count() >= $brinde->limite_total) {
+        $resgates = fn () => BrindeResgate::where('brinde_id', $brinde->id)->naoCancelado()
+            ->when($travar, fn ($q) => $q->lockForUpdate());
+
+        if ($brinde->limite_total !== null && $resgates()->count() >= $brinde->limite_total) {
             return false;
         }
 
@@ -100,9 +106,7 @@ class BrindeResolver
             return true;
         }
 
-        return BrindeResgate::where('brinde_id', $brinde->id)
-            ->where('usuario_id', $clienteId)
-            ->count() < $brinde->limite_por_cliente;
+        return $resgates()->where('usuario_id', $clienteId)->count() < $brinde->limite_por_cliente;
     }
 
     private function gatilhoBatido(Brinde $brinde, Collection $linhas, float $subtotalBruto): bool
