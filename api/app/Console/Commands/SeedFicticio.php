@@ -224,6 +224,12 @@ class SeedFicticio extends Command
             ['gatilho_tipo' => 'global', 'produto_recomendado_id' => $outro, 'prioridade' => 0, 'ativo' => 1, 'publico' => 'ambos', 'validade' => '2026-01-31', 'segmento_id' => null,
                 'created_at' => $this->ts(), 'updated_at' => $this->ts()],
         ]);
+        // Brinde (#122): só os Lojistas de Faixas ganham, a partir de R$ 300.
+        DB::table('brindes')->insert([
+            'nome' => 'Faixa grátis para lojistas', 'condicao_tipo' => 'valor_total', 'condicao_valor' => 300, 'brinde_produto_id' => $faixa,
+            'brinde_quantidade' => 1, 'publico' => 'logado', 'segmento_id' => $seg, 'prioridade' => 10, 'ativo' => 1,
+            'created_at' => $this->ts(), 'updated_at' => $this->ts(),
+        ]);
     }
 
     private function clientesEPedidos(): void

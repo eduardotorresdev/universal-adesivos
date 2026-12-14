@@ -3,7 +3,6 @@
 namespace App\Services\Brinde;
 
 use App\Enums\CondicaoBrinde;
-use App\Enums\PublicoBrinde;
 use App\Models\Brinde;
 use App\Models\BrindeResgate;
 use App\Models\Produto;
@@ -65,7 +64,7 @@ class BrindeResolver
      */
     private function candidatas(?Usuario $user, ?int $clienteId): Collection
     {
-        $brindes = Brinde::disponiveis()->whereIn('publico', PublicoBrinde::para($user))->get();
+        $brindes = Brinde::disponiveis()->paraUsuario($user)->get();
 
         if ($brindes->isEmpty()) {
             return $brindes;

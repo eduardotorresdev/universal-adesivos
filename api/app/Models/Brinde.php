@@ -4,12 +4,13 @@ namespace App\Models;
 
 use App\Enums\CondicaoBrinde;
 use App\Enums\PublicoBrinde;
+use App\Models\Concerns\RestritoPorSegmento;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Brinde extends Model
 {
-    use SoftDeletes;
+    use RestritoPorSegmento, SoftDeletes;
 
     protected $table = 'brindes';
 
@@ -28,6 +29,7 @@ class Brinde extends Model
         'prioridade',
         'ativo',
         'validade',
+        'segmento_id',
     ];
 
     protected $casts = [

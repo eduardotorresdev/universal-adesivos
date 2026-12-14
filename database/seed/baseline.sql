@@ -134,6 +134,7 @@ CREATE TABLE `brindes` (
   `brinde_produto_id` bigint unsigned NOT NULL,
   `brinde_quantidade` int unsigned NOT NULL DEFAULT '1',
   `publico` enum('convidado','logado','ambos') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `segmento_id` bigint unsigned DEFAULT NULL,
   `limite_total` int unsigned DEFAULT NULL,
   `limite_por_cliente` int unsigned DEFAULT NULL,
   `prioridade` int NOT NULL DEFAULT '0',
@@ -146,10 +147,12 @@ CREATE TABLE `brindes` (
   KEY `brindes_condicao_categoria_id_foreign` (`condicao_categoria_id`),
   KEY `brindes_condicao_produto_id_foreign` (`condicao_produto_id`),
   KEY `brindes_brinde_produto_id_foreign` (`brinde_produto_id`),
+  KEY `brindes_segmento_id_foreign` (`segmento_id`),
   CONSTRAINT `brindes_brinde_produto_id_foreign` FOREIGN KEY (`brinde_produto_id`) REFERENCES `produtos` (`id`),
   CONSTRAINT `brindes_condicao_categoria_id_foreign` FOREIGN KEY (`condicao_categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `brindes_condicao_produto_id_foreign` FOREIGN KEY (`condicao_produto_id`) REFERENCES `produtos` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `brindes_condicao_produto_id_foreign` FOREIGN KEY (`condicao_produto_id`) REFERENCES `produtos` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `brindes_segmento_id_foreign` FOREIGN KEY (`segmento_id`) REFERENCES `segmentos` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -158,6 +161,7 @@ CREATE TABLE `brindes` (
 
 LOCK TABLES `brindes` WRITE;
 /*!40000 ALTER TABLE `brindes` DISABLE KEYS */;
+INSERT INTO `brindes` (`id`, `nome`, `condicao_tipo`, `condicao_valor`, `condicao_categoria_id`, `condicao_produto_id`, `condicao_quantidade`, `brinde_produto_id`, `brinde_quantidade`, `publico`, `segmento_id`, `limite_total`, `limite_por_cliente`, `prioridade`, `ativo`, `validade`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Faixa grátis para lojistas','valor_total',300.00,NULL,NULL,NULL,3,1,'logado',1,NULL,NULL,10,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
 /*!40000 ALTER TABLE `brindes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6707,7 +6711,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6788,6 +6792,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (70,'2026_12_13_000002_cor_da_arvore_vira_variante',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (71,'2026_12_13_000003_envio_de_campanhas',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (72,'2026_12_14_000001_add_publico_validade_segmento_to_recomendacoes',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (73,'2026_12_14_000002_add_segmento_to_brindes',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8084,4 +8089,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14  3:13:57
+-- Dump completed on 2026-12-14  3:43:50

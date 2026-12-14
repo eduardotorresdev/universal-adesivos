@@ -89,12 +89,21 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
             prioridade: 0,
             ativo: true,
             validade: null,
+            segmento_id: null,
         },
     });
 
     const condicaoTipo = watch("condicao_tipo");
     const condicaoCategoriaId = watch("condicao_categoria_id");
     const publico = watch("publico");
+    const segmentoId = watch("segmento_id");
+    const [segmentos, setSegmentos] = useState<{ id: number; nome: string }[]>([]);
+
+    useEffect(() => {
+        api.get("segmentos")
+            .then((r) => setSegmentos(r.data?.data ?? r.data ?? []))
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         let mounted = true;
@@ -130,6 +139,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                     validade: brinde.validade
                         ? String(brinde.validade).slice(0, 10)
                         : null,
+                    segmento_id: brinde.segmento_id ?? null,
                 });
                 setProdutoGatilho(brinde.produto_gatilho ?? null);
                 setProdutoBrinde(brinde.produto_brinde ?? null);
@@ -171,12 +181,17 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
     };
 
     const onSubmit = async (data: BrindeFormData) => {
+        // Segmento só vale para logado: fora disso, a API recusa (422).
+        const payload = {
+            ...data,
+            segmento_id: data.publico === "logado" ? data.segmento_id : null,
+        };
         setLoading(true);
 
         try {
             const response = id
-                ? await api.put(`brindes/${id}`, data)
-                : await api.post("brindes", data);
+                ? await api.put(`brindes/${id}`, payload)
+                : await api.post("brindes", payload);
 
             toast.success(response.data.message);
             navigate("/brindes/listagem", { state: location.state });
@@ -389,6 +404,31 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                             <option value="convidado">Só convidado</option>
                             <option value="logado">Só logado</option>
                         </Select>
+
+                        {publico === "logado" && (
+                            <Select
+                                name="segmento_id"
+                                label="Segmento"
+                                register={register}
+                                value={segmentoId ?? ""}
+                                onChange={(e) =>
+                                    setValue(
+                                        "segmento_id",
+                                        e.currentTarget.value
+                                            ? Number(e.currentTarget.value)
+                                            : null
+                                    )
+                                }
+                                errorMessage={errors.segmento_id?.message}
+                            >
+                                <option value="">Todos os logados</option>
+                                {segmentos.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                        {s.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                        )}
 
                         {/* Limites independentes do público (ADR 0011 §6). */}
                         <TextInput
