@@ -2,6 +2,8 @@ import React from 'react';
 import { Image } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+const mockSetStatusBarStyle = jest.fn();
+jest.mock('expo-status-bar', () => ({ setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st) }));
 import { Lightbox } from '@/components/overlays/Lightbox';
 import { productById } from '@/mocks/products';
 
@@ -103,5 +105,13 @@ describe('Lightbox', () => {
     expect(prefetch.mock.calls.map((c) => c[0])).toEqual(['https://example.com/b.jpg', 'https://example.com/c.jpg']);
     jest.restoreAllMocks();
   });
-});
 
+  // #108: fundo escuro com a status bar escura do catálogo.
+  it('deixa a status bar clara enquanto montada e volta para a escura ao desmontar', () => {
+    mockSetStatusBarStyle.mockClear();
+    const { unmount } = renderLB();
+    expect(mockSetStatusBarStyle).toHaveBeenLastCalledWith('light');
+    unmount();
+    expect(mockSetStatusBarStyle).toHaveBeenLastCalledWith('dark');
+  });
+});

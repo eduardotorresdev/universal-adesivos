@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlurView } from 'expo-blur';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius } from '@/theme';
@@ -201,6 +202,13 @@ export function Lightbox({
 
   // Shared values do card de origem (estáveis). Toda escrita acontece nas
   // timelines abaixo, que rodam na UI thread (runOnUI) — nunca durante o render.
+  // Fundo escuro (blur dark) sobre o catálogo claro: status bar clara enquanto montada (#108).
+  useEffect(() => {
+    if (!mounted) return;
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('dark');
+  }, [mounted]);
+
   const cardId = hero?.cardId;
   const cardImg = hero?.cardImg;
   const cardPills = hero?.cardPills;

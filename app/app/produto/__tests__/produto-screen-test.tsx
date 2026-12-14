@@ -24,6 +24,9 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
 }));
 
+const mockSetStatusBarStyle = jest.fn();
+jest.mock('expo-status-bar', () => ({ setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st) }));
+
 const mockGetProductDetail = jest.fn();
 jest.mock('@/modules/product/services/produto', () => ({
   getProductDetail: (id: number) => mockGetProductDetail(id),
@@ -122,10 +125,12 @@ describe('ProdutoScreen', () => {
     fireEvent.press(foto);
 
     expect(getByTestId('foto-viewer').props.initialScrollIndex).toBe(1);
+    expect(mockSetStatusBarStyle).toHaveBeenLastCalledWith('light'); // fundo preto (#108)
     expect(getByText('2 / 2')).toBeTruthy();
 
     fireEvent.press(getByLabelText('Fechar fotos'));
     expect(queryByTestId('foto-viewer')).toBeNull();
+    expect(mockSetStatusBarStyle).toHaveBeenLastCalledWith('dark');
   });
 
   it('produto sem descrição omite a seção Descrição', async () => {
