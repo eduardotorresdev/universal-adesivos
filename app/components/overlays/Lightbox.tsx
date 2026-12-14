@@ -174,6 +174,9 @@ export function Lightbox({
   // Índice ativo na UI thread. O fim do swipe troca este valor e zera o `pan` no mesmo frame;
   // o `active` do React vem depois só para renderizar a janela de slides (keys estáveis).
   const activeSV = useSharedValue(0);
+  // false entre o fim de um swipe e o React montar a janela nova: um 2º swipe nesse intervalo
+  // levaria `activeSV` a um slide ainda não montado (fundo aparecendo). Bloqueia até alcançar.
+  const janelaPronta = useSharedValue(true);
   const activeRef = useRef(0);
   activeRef.current = active;
 
@@ -402,7 +405,8 @@ export function Lightbox({
   // Toque na thumb e reabertura mudam o `active` pelo React: alinha a UI thread.
   useLayoutEffect(() => {
     activeSV.value = active;
-  }, [active, activeSV]);
+    janelaPronta.value = true;
+  }, [active, activeSV, janelaPronta]);
 
   // Handlers do swipe (worklets) — compartilhados pelo gesto da IMAGEM e pelo do
   // FUNDO, p/ que arrastar a partir de qualquer um role o carrossel. Trava nas
@@ -411,6 +415,7 @@ export function Lightbox({
   const onPanUpdate = useCallback(
     (e: { translationX: number }) => {
       'worklet';
+      if (!janelaPronta.value) return;
       const t = e.translationX;
       // Arrastar "para trás" no início (t>0) ou "para frente" no fim (t<0) não tem
       // destino — aplica resistência elástica em vez de seguir 1:1.
@@ -418,7 +423,7 @@ export function Lightbox({
       const overEdge = (a === 0 && t > 0) || (a === COUNT - 1 && t < 0);
       pan.value = overEdge ? t * EDGE_RESIST : t;
     },
-    [activeSV, pan, COUNT],
+    [activeSV, janelaPronta, pan, COUNT],
   );
   const onPanEnd = useCallback(
     (e: { translationX: number; velocityX: number }) => {
@@ -428,7 +433,7 @@ export function Lightbox({
       // Sentido a partir do deslocamento (ou da velocidade em flicks curtos).
       const dir = (e.translationX || e.velocityX) < 0 ? 1 : -1;
       const a = activeSV.value;
-      const canMove = dir === 1 ? a < COUNT - 1 : a > 0;
+      const canMove = janelaPronta.value && (dir === 1 ? a < COUNT - 1 : a > 0);
       if (passed && canMove) {
         const cfg = { duration: SWIPE_DUR, easing: Easing.out(Easing.cubic) } as const;
         pan.value = withTiming(dir === 1 ? -screenW : screenW, cfg, (fin) => {
@@ -436,6 +441,7 @@ export function Lightbox({
           if (!fin) return;
           // Mesmo frame: o slide vizinho (já montado) vira o central e o arrasto zera.
           activeSV.value = a + dir;
+          janelaPronta.value = false;
           pan.value = 0;
           runOnJS(setActive)(a + dir);
         });
@@ -444,7 +450,7 @@ export function Lightbox({
         pan.value = withSpring(0, SPRING);
       }
     },
-    [activeSV, screenW, pan, COUNT],
+    [activeSV, janelaPronta, screenW, pan, COUNT],
   );
 
   // Pan horizontal (1 dedo) com a navegação do carrossel. Builder porque uma
