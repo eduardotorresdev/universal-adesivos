@@ -9,8 +9,9 @@ const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
 });
 
+// Só com token: sem login, nada de "Bearer null" (o backend trata qualquer Bearer como autenticação por token).
 const token = localStorage.getItem("@universal:token");
-api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+if (token) api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
 interface AxiosInterceptorProps {
     children: ReactElement;
@@ -51,6 +52,7 @@ export const AxiosInterceptor = ({ children }: AxiosInterceptorProps) => {
             }
 
             navigate("/login");
+            delete api.defaults.headers.common["Authorization"];
             localStorage.removeItem("@universal:token");
             localStorage.removeItem("@universal:user");
             setUser({
