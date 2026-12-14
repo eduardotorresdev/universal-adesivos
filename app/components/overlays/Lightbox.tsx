@@ -16,7 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlurView } from 'expo-blur';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { setStatusBarStyle, StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius } from '@/theme';
@@ -496,6 +496,8 @@ export function Lightbox({
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      {/* Android: o Modal é outra janela e não herda o setStatusBarStyle da Activity. */}
+      <StatusBar style="light" />
       {/* GestureHandlerRootView próprio: o conteúdo de um Modal RN roda numa
           hierarquia nativa separada e os gestos não funcionam sem este wrapper. */}
       <GestureHandlerRootView style={absFill}>

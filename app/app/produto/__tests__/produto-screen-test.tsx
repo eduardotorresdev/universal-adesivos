@@ -25,7 +25,10 @@ jest.mock('expo-router', () => ({
 }));
 
 const mockSetStatusBarStyle = jest.fn();
-jest.mock('expo-status-bar', () => ({ setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st) }));
+jest.mock('expo-status-bar', () => ({
+  setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st),
+  StatusBar: () => null,
+}));
 
 const mockGetProductDetail = jest.fn();
 jest.mock('@/modules/product/services/produto', () => ({

@@ -4,6 +4,7 @@
  * login/logout e após criar um pedido (espelha `modules/cart`).
  */
 export { useOrdersList } from './logic/useOrdersList';
+export { useOrdersEmAndamento } from './logic/useOrdersEmAndamento';
 export { useOrderDetail } from './logic/useOrderDetail';
 export { useRepeatOrder } from './logic/useRepeatOrder';
 export { ordersKeys } from './queries/ordersKeys';

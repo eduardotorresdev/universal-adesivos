@@ -3,7 +3,10 @@ import { Image } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 const mockSetStatusBarStyle = jest.fn();
-jest.mock('expo-status-bar', () => ({ setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st) }));
+jest.mock('expo-status-bar', () => ({
+  setStatusBarStyle: (st: string) => mockSetStatusBarStyle(st),
+  StatusBar: () => null,
+}));
 import { Lightbox } from '@/components/overlays/Lightbox';
 import { productById } from '@/mocks/products';
 

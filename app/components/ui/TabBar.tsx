@@ -19,16 +19,19 @@ export function TabBar({
   active,
   cartCount = 0,
   favCount = 0,
+  ordersCount = 0,
   bottomInset = 0,
   onTab,
 }: {
   active: TabId;
   cartCount?: number;
   favCount?: number;
+  /** Pedidos em andamento do Cliente (#110). */
+  ordersCount?: number;
   bottomInset?: number;
   onTab?: (id: TabId) => void;
 }) {
-  const badgeFor: Partial<Record<TabId, number>> = { cart: cartCount, fav: favCount };
+  const badgeFor: Partial<Record<TabId, number>> = { cart: cartCount, fav: favCount, orders: ordersCount };
   return (
     <View
       style={{
@@ -49,6 +52,10 @@ export function TabBar({
           <Pressable
             key={t.id}
             onPress={() => onTab?.(t.id)}
+            testID={`tab-${t.id}`}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={t.id === 'orders' && badge > 0 ? `${t.label}, ${badge} em andamento` : t.label}
             style={{ flex: 1, alignItems: 'center', gap: 4 }}
           >
             <View>
