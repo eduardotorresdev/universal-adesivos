@@ -8,7 +8,8 @@ import type { ArvoreTipo } from '@/types/catalog';
 
 function Linha({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+    // Folga de 3 px p/ a moldura de toque do FilterChip (#93) não ser cortada pelo scroll; a margem negativa mantém o layout.
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: -3 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 3 }}>
       {children}
     </ScrollView>
   );
