@@ -143,6 +143,7 @@ export function useSession() {
                 user: null,
                 permissions: [],
             });
+            delete api.defaults.headers.common["Authorization"];
             localStorage.removeItem("@universal:token");
             localStorage.removeItem("@universal:expiration");
             localStorage.removeItem("@universal:user");
