@@ -65,11 +65,7 @@ class BrindeResolver
      */
     private function candidatas(?Usuario $user, ?int $clienteId): Collection
     {
-        $publicos = $user
-            ? [PublicoBrinde::Logado->value, PublicoBrinde::Ambos->value]
-            : [PublicoBrinde::Convidado->value, PublicoBrinde::Ambos->value];
-
-        $brindes = Brinde::disponiveis()->whereIn('publico', $publicos)->get();
+        $brindes = Brinde::disponiveis()->whereIn('publico', PublicoBrinde::para($user))->get();
 
         if ($brindes->isEmpty()) {
             return $brindes;

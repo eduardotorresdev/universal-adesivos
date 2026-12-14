@@ -38,7 +38,7 @@ class RecomendacaoService
         // exclusivo não-elegível no payload do carrinho não influencia o scoring
         // (categoria/opções compartilhadas) nem os gatilhos por similaridade.
         $produtosCarrinho = $this->liveProdutoLookup->porIds($produtoIds, $usuario)->values();
-        $regrasAtivas = Recomendacao::ativas()->get();
+        $regrasAtivas = Recomendacao::ativas()->paraUsuario($usuario)->get();
 
         $config = config('recomendacao');
 

@@ -215,6 +215,15 @@ class SeedFicticio extends Command
                 DB::table('produto_segmento')->insert(['produto_id' => $id, 'segmento_id' => $seg, 'origem' => 'categoria', 'created_at' => $this->ts(), 'updated_at' => $this->ts()]);
             }
         }
+        // Recomendação (#121): uma só para os Lojistas de Faixas e uma vencida (não dispara).
+        $faixa = collect($this->produtos)->search(fn ($p) => $p['tipo'] === 'faixa');
+        $outro = collect($this->produtos)->search(fn ($p) => $p['tipo'] !== 'faixa');
+        DB::table('recomendacoes')->insert([
+            ['gatilho_tipo' => 'global', 'produto_recomendado_id' => $faixa, 'prioridade' => 10, 'ativo' => 1, 'publico' => 'logado', 'validade' => null, 'segmento_id' => $seg,
+                'created_at' => $this->ts(), 'updated_at' => $this->ts()],
+            ['gatilho_tipo' => 'global', 'produto_recomendado_id' => $outro, 'prioridade' => 0, 'ativo' => 1, 'publico' => 'ambos', 'validade' => '2026-01-31', 'segmento_id' => null,
+                'created_at' => $this->ts(), 'updated_at' => $this->ts()],
+        ]);
     }
 
     private function clientesEPedidos(): void

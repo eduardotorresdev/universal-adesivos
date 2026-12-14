@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PublicoBrinde;
 use App\Http\Requests\Api\RecomendacaoRequest;
 use App\Models\Produto;
 use App\Models\Recomendacao;
@@ -28,7 +29,7 @@ class RecomendacoesController extends ApiController
     {
         $this->model = new Recomendacao();
         $this->searchableColumns = ['gatilho_tipo'];
-        $this->relations = ['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado'];
+        $this->relations = ['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado', 'segmento'];
     }
 
     public function index()
@@ -63,7 +64,12 @@ class RecomendacoesController extends ApiController
 
         abort_if(! $recomendacao, 404);
 
-        $recomendacao->update($request->validated());
+        $dados = $request->validated();
+        // Público final não-logado não carrega segmento, mesmo num PUT que não mande segmento_id (#121).
+        if (($dados['publico'] ?? $recomendacao->publico->value) !== PublicoBrinde::Logado->value) {
+            $dados['segmento_id'] = null;
+        }
+        $recomendacao->update($dados);
 
         return response()->json(['message' => 'Recomendação atualizada com sucesso']);
     }
@@ -162,7 +168,7 @@ class RecomendacoesController extends ApiController
     private function enriquecerPorRegra(array $porRegra): array
     {
         $regras = Recomendacao::withTrashed()
-            ->with(['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado'])
+            ->with(['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado', 'segmento'])
             ->whereIn('id', array_column($porRegra, 'id'))
             ->get()
             ->keyBy('id');
