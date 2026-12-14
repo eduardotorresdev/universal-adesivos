@@ -30,33 +30,38 @@ export function FilterChip({
       disabled={disabled && !on}
       accessibilityRole="button"
       accessibilityState={{ selected: on, disabled: disabled && !on }}
-      hitSlop={{ top: 3, bottom: 3 }}
-      style={{
-        height: 38,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        paddingHorizontal: 15,
-        borderRadius: 999,
-        borderWidth: 1.5,
-        borderColor: on ? colors.primary : colors.border,
-        backgroundColor: on ? colors.primarySubtle : colors.surface,
-        opacity: disabled && !on ? 0.4 : 1,
-      }}
+      // Alvo de 44 px também no web (#93), onde hitSlop não vale: a moldura transparente
+      // soma 3 px em cima e embaixo, e a margem negativa devolve o layout de 38 px.
+      style={{ paddingVertical: 3, marginVertical: -3 }}
     >
-      {on ? (
-        <Icon name="check" size={15} color={colors.primaryStrong} />
-      ) : icon ? (
-        <Icon name={icon} size={15} color={colors.fg} />
-      ) : null}
-      <Text size="md" weight="semibold" color={on ? colors.primaryStrong : colors.fg}>
-        {label}
-      </Text>
-      {count != null ? (
-        <Text size="xs" color={on ? colors.primaryStrong : colors.fgSubtle}>
-          {count}
+      <View
+        style={{
+          height: 38,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 7,
+          paddingHorizontal: 15,
+          borderRadius: 999,
+          borderWidth: 1.5,
+          borderColor: on ? colors.primary : colors.border,
+          backgroundColor: on ? colors.primarySubtle : colors.surface,
+          opacity: disabled && !on ? 0.4 : 1,
+        }}
+      >
+        {on ? (
+          <Icon name="check" size={15} color={colors.primaryStrong} />
+        ) : icon ? (
+          <Icon name={icon} size={15} color={colors.fg} />
+        ) : null}
+        <Text size="md" weight="semibold" color={on ? colors.primaryStrong : colors.fg}>
+          {label}
         </Text>
-      ) : null}
+        {count != null ? (
+          <Text size="xs" color={on ? colors.primaryStrong : colors.fgSubtle}>
+            {count}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
