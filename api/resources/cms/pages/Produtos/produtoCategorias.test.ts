@@ -11,6 +11,7 @@ import {
     No,
     opcoesDeCategoria,
     resumoDasMotos,
+    vaiParaUniversal,
 } from "./produtoCategorias";
 
 const no = (id: number, grupo: string, title: string, parent_id: number | null = null, status_id = 1): No => ({
@@ -84,5 +85,20 @@ describe("árvore Tipo › Marca › Modelo", () => {
         expect(api.get).toHaveBeenCalledWith("produtos/6/categorias");
         await gravarExtras(6, [51, 1, 8]);
         expect(api.put).toHaveBeenCalledWith("produtos/6/categorias", { categoria_ids: [51, 1, 8] });
+    });
+});
+
+describe("vaiParaUniversal", () => {
+    const universal = { ...no(2, "moto", "Universal"), slug: "universal" };
+    const base = [no(67, "tipo", "Protetores"), no(1, "moto", "Honda"), no(8, "cilindrada", "160")];
+
+    it("sem nada do grupo moto marcado e com a raiz Universal ativa: sim", () => {
+        expect(vaiParaUniversal([8], [...base, universal])).toBe(true);
+    });
+
+    it("com marca marcada, ou sem a raiz Universal ativa: não", () => {
+        expect(vaiParaUniversal([1], [...base, universal])).toBe(false);
+        expect(vaiParaUniversal([], base)).toBe(false);
+        expect(vaiParaUniversal([], [...base, { ...universal, status_id: 2 }])).toBe(false);
     });
 });

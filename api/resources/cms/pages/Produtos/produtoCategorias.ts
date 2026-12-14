@@ -43,6 +43,7 @@ export type No = {
     grupo: string;
     title: string;
     status_id: number;
+    slug?: string;
     ordem?: number;
     visibilidade?: { motivo: string | null };
 };
@@ -104,4 +105,12 @@ export function resumoDasMotos(extras: number[], nos: No[]): string {
         })
         .filter(Boolean)
         .join(" · ");
+}
+
+/** Mesma regra de `CategoriaArvoreService::caminhos`: sem nada do grupo moto marcado, sai em Universal se a raiz existir ativa. */
+export function vaiParaUniversal(extras: number[], nos: No[]): boolean {
+    return (
+        !nos.some((n) => n.grupo === "moto" && extras.includes(n.id)) &&
+        nos.some((n) => n.grupo === "moto" && !n.parent_id && n.slug === "universal" && n.status_id === 1)
+    );
 }
