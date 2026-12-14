@@ -63,6 +63,7 @@ const CHAVES_DO_CLIENTE = [
   ['catalog', 'arvore'],
   ['catalog', 'produtos', { page: 1 }],
   ['product', 'detail', 765],
+  ['produtos', 765],
   ['search', 'produtos', { q: 'faixa' }],
   ['recommendations', '1,2'],
 ];
