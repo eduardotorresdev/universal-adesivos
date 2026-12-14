@@ -31,7 +31,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAuthStatus = 'authenticated';
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
 });
 
 const resumo = (overrides: Partial<ApiPedidoResumo> = {}): ApiPedidoResumo => ({

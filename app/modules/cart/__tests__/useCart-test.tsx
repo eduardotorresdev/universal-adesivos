@@ -76,7 +76,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(async () => {
   mockAuthed = false;
   jest.clearAllMocks();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
   await writeCartBuffer([]);
   await clearGuestCupom();
 });

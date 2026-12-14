@@ -45,7 +45,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetDeviceId.mockResolvedValue('dev-1');
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
 });
 
 describe('buildConsultaPayload (puro)', () => {

@@ -2,6 +2,7 @@
 // instala os mocks dos módulos nativos (GestureHandlerRootView, GestureDetector
 // etc.), evitando o throw de `install()` quando não há código nativo.
 import 'react-native-gesture-handler/jestSetup';
+import { QueryClient, QueryClientConfig } from '@tanstack/react-query';
 
 // AsyncStorage não tem módulo nativo sob jest. Qualquer teste que importe o
 // client axios (`services/api` → `lib/session`) o puxa transitivamente; o mock
@@ -63,3 +64,21 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('react-native-keyboard-controller', () =>
   require('react-native-keyboard-controller/jest'),
 );
+
+// QueryClient das suítes (#91): sem retry e com gcTime Infinity em queries e mutations.
+// O gcTime padrão (5 min) agenda timers que seguravam o worker vivo ("Jest did not exit").
+declare global {
+  function criarQueryClientDeTeste(config?: QueryClientConfig): QueryClient;
+}
+
+globalThis.criarQueryClientDeTeste = (config: QueryClientConfig = {}) => {
+  const { queries, mutations } = config.defaultOptions ?? {};
+  return new QueryClient({
+    ...config,
+    defaultOptions: {
+      ...config.defaultOptions,
+      queries: { retry: false, gcTime: Infinity, ...queries },
+      mutations: { retry: false, gcTime: Infinity, ...mutations },
+    },
+  });
+};

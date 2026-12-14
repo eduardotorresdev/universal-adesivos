@@ -28,7 +28,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 beforeEach(async () => {
   await AsyncStorage.clear();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
   mockSyncFavoritos.mockReset().mockResolvedValue(undefined);
 });
 
