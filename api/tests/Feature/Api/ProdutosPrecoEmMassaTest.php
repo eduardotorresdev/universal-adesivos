@@ -13,6 +13,9 @@ function tiposDeEmbalagem(): array
         'embalagem' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'embalagem-com-unidades'], [
             'title' => 'Embalagem com unidades', 'template' => 'embalagem com 1 unidade', 'template_plural' => 'embalagem com {n} unidades',
         ]),
+        'pares' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'embalagem-com-pares'], [
+            'title' => 'Embalagem com pares', 'template' => 'embalagem com 1 par', 'template_plural' => 'embalagem com {n} pares',
+        ]),
     ];
 }
 
@@ -37,24 +40,45 @@ function precoDe(Produto $produto, int $quantidade): array
     return [(float) $q->price, $q->prev_price === null ? null : (float) $q->prev_price];
 }
 
-function chaveDo(string $tipo, int $quantidade): string
+function chaveDo(int $quantidade, string $unidade = 'un'): string
 {
-    return tiposDeEmbalagem()[$tipo]->id."-$quantidade";
+    return "$quantidade-$unidade";
 }
+
+it('agrupa pela quantidade efetiva e o que ela conta, não pelo tipo: "Unidade" e "Embalagem com 1 unidade" são "1 un."; o par fica à parte', function () {
+    actingAsAdmin();
+    $a = produtoComPrecos('A', [['unidade', 1, 10, null]]);
+    $b = produtoComPrecos('B', [['embalagem', 1, 12, null]]);
+    $c = produtoComPrecos('C', [['pares', 1, 18, null]]);
+    $ids = [$a->id, $b->id, $c->id];
+
+    $this->postJson('/api/produtos/precos/previas', ['ids' => $ids])
+        ->assertOk()
+        ->assertJsonPath('grupos', [
+            ['chave' => chaveDo(1), 'label' => '1 un.', 'produtos' => 2, 'com_riscado' => 0],
+            ['chave' => chaveDo(1, 'par'), 'label' => '1 par', 'produtos' => 1, 'com_riscado' => 0],
+        ]);
+
+    $this->postJson('/api/produtos/precos/alteracoes', ['ids' => $ids, 'embalagem' => chaveDo(1), 'preco' => 15, 'esperado' => 2])
+        ->assertOk();
+    expect(precoDe($a, 1))->toBe([15.0, null])
+        ->and(precoDe($b, 1))->toBe([15.0, null])
+        ->and(precoDe($c, 1))->toBe([18.0, null]);
+});
 
 it('define o preço de um grupo de embalagem: só ele muda, e quem não tem a embalagem fica de fora', function () {
     actingAsAdmin();
     $a = produtoComPrecos('A', [['unidade', 1, 10, null], ['embalagem', 5, 40, null]]);
     $b = produtoComPrecos('B', [['unidade', 1, 20, 25]]);
     $c = produtoComPrecos('C', [['embalagem', 5, 45, null]]);
-    $corpo = ['ids' => [$a->id, $b->id, $c->id], 'embalagem' => chaveDo('unidade', 1), 'preco' => 15];
+    $corpo = ['ids' => [$a->id, $b->id, $c->id], 'embalagem' => chaveDo(1), 'preco' => 15];
 
     $this->postJson('/api/produtos/precos/previas', ['ids' => [$a->id, $b->id, $c->id]])
         ->assertOk()
         ->assertJsonPath('selecionados', 3)
         ->assertJsonPath('grupos', [
-            ['chave' => chaveDo('unidade', 1), 'label' => 'Unidade', 'produtos' => 2, 'com_riscado' => 1],
-            ['chave' => chaveDo('embalagem', 5), 'label' => 'Embalagem com 5 unidades', 'produtos' => 2, 'com_riscado' => 0],
+            ['chave' => chaveDo(1), 'label' => '1 un.', 'produtos' => 2, 'com_riscado' => 1],
+            ['chave' => chaveDo(5), 'label' => 'Pacote 5 un.', 'produtos' => 2, 'com_riscado' => 0],
         ]);
 
     $this->postJson('/api/produtos/precos/previas', $corpo)
@@ -87,7 +111,7 @@ it('promocional: grava o preço antigo digitado como riscado em todos', function
     $comRiscado = produtoComPrecos('Com riscado', [['unidade', 1, 18, 40]]);
 
     $this->postJson('/api/produtos/precos/alteracoes', [
-        'ids' => [$semRiscado->id, $comRiscado->id], 'embalagem' => chaveDo('unidade', 1), 'preco' => 15.9, 'prev_price' => 29.9, 'esperado' => 2,
+        'ids' => [$semRiscado->id, $comRiscado->id], 'embalagem' => chaveDo(1), 'preco' => 15.9, 'prev_price' => 29.9, 'esperado' => 2,
     ])->assertOk();
 
     expect(precoDe($semRiscado, 1))->toBe([15.9, 29.9])
@@ -99,7 +123,7 @@ it('não promocional: apaga o riscado de quem tinha, e quem já está igual fica
     actingAsAdmin();
     $comRiscado = produtoComPrecos('Com riscado', [['unidade', 1, 15, 20]]);
     $igual = produtoComPrecos('Igual', [['unidade', 1, 15, null]]);
-    $corpo = ['ids' => [$comRiscado->id, $igual->id], 'embalagem' => chaveDo('unidade', 1), 'preco' => 15];
+    $corpo = ['ids' => [$comRiscado->id, $igual->id], 'embalagem' => chaveDo(1), 'preco' => 15];
 
     $this->postJson('/api/produtos/precos/previas', $corpo)
         ->assertJsonPath('alterar', 1)
@@ -116,7 +140,7 @@ it('valida o preço e o preço antigo', function (array $campos, string $erro) {
     actingAsAdmin();
     $a = produtoComPrecos('A', [['unidade', 1, 10, null]]);
 
-    $this->postJson('/api/produtos/precos/alteracoes', ['ids' => [$a->id], 'embalagem' => chaveDo('unidade', 1), 'esperado' => 1] + $campos)
+    $this->postJson('/api/produtos/precos/alteracoes', ['ids' => [$a->id], 'embalagem' => chaveDo(1), 'esperado' => 1] + $campos)
         ->assertStatus(422)
         ->assertJsonValidationErrors([$erro]);
     expect(precoDe($a, 1))->toBe([10.0, null]);
@@ -132,7 +156,7 @@ it('valida o preço e o preço antigo', function (array $campos, string $erro) {
 it('pagina a lista da prévia no servidor, 5 por página, por nome', function () {
     actingAsAdmin();
     $produtos = collect(range(1, 23))->map(fn ($i) => produtoComPrecos(sprintf('Faixa %02d', $i), [['unidade', 1, 10, null]]));
-    $corpo = ['ids' => $produtos->pluck('id')->all(), 'embalagem' => chaveDo('unidade', 1), 'preco' => 12];
+    $corpo = ['ids' => $produtos->pluck('id')->all(), 'embalagem' => chaveDo(1), 'preco' => 12];
 
     $this->postJson('/api/produtos/precos/previas', $corpo)
         ->assertJsonPath('alterar', 23)
@@ -160,7 +184,7 @@ it('responde 409 e não altera nada quando o esperado diverge da contagem do ser
     $b = produtoComPrecos('B', [['unidade', 1, 20, null]]);
 
     $this->postJson('/api/produtos/precos/alteracoes', [
-        'ids' => [$a->id, $b->id], 'embalagem' => chaveDo('unidade', 1), 'preco' => 30, 'esperado' => 3,
+        'ids' => [$a->id, $b->id], 'embalagem' => chaveDo(1), 'preco' => 30, 'esperado' => 3,
     ])->assertStatus(409)->assertJsonPath('alterar', 2);
 
     expect(precoDe($a, 1))->toBe([10.0, null])
@@ -172,7 +196,7 @@ it('com todos=1 pega todos os produtos do filtro, além da página da listagem',
     actingAsAdmin();
     $faixas = collect(range(1, 15))->map(fn ($i) => produtoComPrecos("Faixa $i", [['unidade', 1, 10, null]]));
     $outro = produtoComPrecos('Emblema', [['unidade', 1, 10, null]]);
-    $corpo = ['todos' => true, 'search' => 'Faixa', 'embalagem' => chaveDo('unidade', 1), 'preco' => 12];
+    $corpo = ['todos' => true, 'search' => 'Faixa', 'embalagem' => chaveDo(1), 'preco' => 12];
 
     $this->postJson('/api/produtos/precos/previas', $corpo)->assertJsonPath('alterar', 15);
     $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 15])->assertOk()->assertJsonPath('alterados', 15);
@@ -183,7 +207,7 @@ it('com todos=1 pega todos os produtos do filtro, além da página da listagem',
 
 it('é só para admin', function () {
     $a = produtoComPrecos('A', [['unidade', 1, 10, null]]);
-    $corpo = ['ids' => [$a->id], 'embalagem' => chaveDo('unidade', 1), 'preco' => 5, 'esperado' => 1];
+    $corpo = ['ids' => [$a->id], 'embalagem' => chaveDo(1), 'preco' => 5, 'esperado' => 1];
 
     $this->postJson('/api/produtos/precos/alteracoes', $corpo)->assertUnauthorized();
 

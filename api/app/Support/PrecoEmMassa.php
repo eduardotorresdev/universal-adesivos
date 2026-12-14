@@ -15,10 +15,22 @@ final class PrecoEmMassa
 {
     public const MAXIMO = 999999.99; // double(8,2) de quantidade_produtos
 
-    /** Embalagem equivalente: tipo de quantidade + quantidade. */
+    /**
+     * Embalagem equivalente: quantidade efetiva + o que ela conta (`un`/`par`, o `unidade` do #157), não o
+     * tipo: "Unidade" e "Embalagem com 1 unidade" são o mesmo "1 un." (achado em prod, #166).
+     */
     public static function chave(object $linha): string
     {
-        return $linha->quantidade_tipo_id.'-'.$linha->quantidade;
+        return (int) $linha->quantidade.'-'.$linha->unidade;
+    }
+
+    /** Rótulo curto do grupo, o mesmo do seletor do app (#157): "1 un.", "1 par", "Pacote 10 un.", "Pacote 5 pares". */
+    public static function rotulo(object $linha): string
+    {
+        $q = (int) $linha->quantidade;
+        $conta = $linha->unidade === 'par' ? ($q > 1 ? 'pares' : 'par') : 'un.';
+
+        return ($q > 1 ? 'Pacote ' : '')."$q $conta";
     }
 
     /**
@@ -30,7 +42,7 @@ final class PrecoEmMassa
         return $linhas->groupBy(fn ($l) => self::chave($l))
             ->map(fn (Collection $g, string $chave) => [
                 'chave' => $chave,
-                'label' => Str::ucfirst($g->first()->label),
+                'label' => self::rotulo($g->first()),
                 'produtos' => $g->pluck('produto_id')->unique()->count(),
                 'com_riscado' => $g->whereNotNull('prev_price')->pluck('produto_id')->unique()->count(),
             ])
