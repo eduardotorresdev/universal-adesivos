@@ -84,4 +84,9 @@ describe('preço por unidade (#156)', () => {
     const m = render(<ProductCard product={misturado} pkgIndex={1} />);
     expect(m.queryByText(/por unidade|por par/)).toBeNull();
   });
+
+  it('o Adicionar fica preso ao rodapé do card (grid alinhado com ou sem pacote)', () => {
+    const { getByTestId } = render(<ProductCard product={capa} pkgIndex={1} />);
+    expect(getByTestId('product-card-acao').props.style).toMatchObject({ marginTop: 'auto' });
+  });
 });

@@ -114,5 +114,11 @@ describe('PackageSelector com rótulos longos do CMS', () => {
     rerender(<PackageSelector pkgs={pares} selected={1} onSelect={() => {}} onOpenDrawer={() => {}} />);
     fireEvent(getByTestId('package-selector'), 'layout', layout(140));
     expect(getByText('1 par')).toBeTruthy();
+
+    // Cartela: "Cartela 10 un." em vez de "Pacote".
+    const cartela: Pkg[] = [...semPrefixo.slice(0, 2), { id: 3, label: 'Cartela com 10 unidades', price: 200, quantidade: 10 }];
+    rerender(<PackageSelector pkgs={cartela} selected={2} onSelect={() => {}} onOpenDrawer={() => {}} />);
+    fireEvent(getByTestId('package-selector'), 'layout', layout(160));
+    expect(getByText('Cartela 10 un.')).toBeTruthy();
   });
 });

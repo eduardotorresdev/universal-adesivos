@@ -132,7 +132,10 @@ export function ProductCard({
           />
         </View>
 
-        <AddToCart value={qty} onChange={(v) => onQtyChange?.(v)} dark={dark} />
+        {/* Preso ao rodapé: no grid, o card com pacote (2 linhas a mais de preço) e o de unidade alinham o botão. */}
+        <View testID="product-card-acao" style={{ marginTop: 'auto' }}>
+          <AddToCart value={qty} onChange={(v) => onQtyChange?.(v)} dark={dark} />
+        </View>
       </View>
     </View>
   );

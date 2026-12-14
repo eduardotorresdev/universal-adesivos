@@ -77,7 +77,7 @@
             @if($principal)
             @if ($principal->prev_price)
             <span class="produto__preco--prev produto__preco">
-                R$ {{ number_format($unidade ? $principal->prev_price / $unidade['quantidade'] : $principal->prev_price, 2, ',', '.') }}
+                R$ {{ number_format($unidade && auth()->check() ? $principal->prev_price / $unidade['quantidade'] : $principal->prev_price, 2, ',', '.') }}
             </span>
             @endif
             @auth

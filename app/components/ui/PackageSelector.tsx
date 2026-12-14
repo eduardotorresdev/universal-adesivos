@@ -38,7 +38,8 @@ export function rotulosCurtos(labels: string[], porQuantidade?: string[][]): str
 export function rotulosPorQuantidade(pkgs: Pkg[]): string[][] | undefined {
   if (!pkgs.every((p) => p.quantidade && p.quantidade >= 1)) return undefined;
   const qtd = (p: Pkg) => `${p.quantidade} ${p.unidade === 'par' ? (p.quantidade! > 1 ? 'pares' : 'par') : 'un.'}`;
-  return [pkgs.map((p) => (p.quantidade! > 1 ? `Pacote ${qtd(p)}` : qtd(p))), pkgs.map(qtd)];
+  const nome = (p: Pkg) => (/^cartela/i.test(p.label) ? 'Cartela' : 'Pacote');
+  return [pkgs.map((p) => (p.quantidade! > 1 ? `${nome(p)} ${qtd(p)}` : qtd(p))), pkgs.map(qtd)];
 }
 
 /** O rótulo do dropdown cabe em `largura` sem cortar? */

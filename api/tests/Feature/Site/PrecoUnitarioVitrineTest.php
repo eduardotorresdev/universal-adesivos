@@ -27,3 +27,15 @@ it('pacote mais caro por unidade: continua a primeira embalagem, sem selo', func
         ->assertDontSee('o pacote')
         ->assertDontSee('por unidade');
 });
+
+it('convidado: o preço antigo riscado é o do pacote, não o dividido por unidade', function () {
+    $this->withoutVite();
+    makeCatalogProduct(['title' => 'Capa Promo', 'quantidades' => [
+        ['prev_price' => null, 'price' => 16, 'quantidade' => 1],
+        ['prev_price' => 800, 'price' => 700, 'quantidade' => 50],
+    ]]);
+
+    $this->get('/')->assertOk()
+        ->assertSee('R$ 800,00')
+        ->assertDontSee('R$ 16,00');
+});
