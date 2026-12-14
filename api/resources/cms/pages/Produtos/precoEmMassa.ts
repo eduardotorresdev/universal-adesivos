@@ -89,9 +89,16 @@ export function tituloDaConfirmacao(preco: number, antigo: number | null): HTMLE
     const titulo = document.createElement("span");
     titulo.append("O preço vai mudar para ");
     if (antigo !== null) {
+        // O <s> não é anunciado: o leitor de tela ouve "de R$ 29,90 por R$ 15,90"; na tela, só o riscado.
+        const oculto = (texto: string) => {
+            const span = document.createElement("span");
+            span.className = "sr-only";
+            span.textContent = texto;
+            return span;
+        };
         const riscado = document.createElement("s");
         riscado.textContent = valor(antigo);
-        titulo.append(riscado, " ");
+        titulo.append(oculto("de "), riscado, oculto(" por"), " ");
     }
     titulo.append(valor(preco));
     return titulo;

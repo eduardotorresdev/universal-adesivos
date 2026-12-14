@@ -53,7 +53,9 @@ describe("confirmação do preço em massa (#166)", () => {
         expect(Swal.getCancelButton()!.className).toContain("button--default");
         expect(Swal.getActions()!.className).toContain("confirmacao-massa__acoes--direita");
         // Promocional: o antigo riscado vem antes do novo.
-        expect(Swal.getTitle()?.textContent).toBe("O preço vai mudar para R$\u00a029,90 R$\u00a015,90");
+        // O "de … por" só para o leitor de tela (o <s> não é anunciado).
+        expect(Swal.getTitle()?.textContent).toBe("O preço vai mudar para de R$\u00a029,90 por R$\u00a015,90");
+        expect([...Swal.getTitle()!.querySelectorAll(".sr-only")].map((s) => s.textContent)).toEqual(["de ", " por"]);
         expect(Swal.getTitle()?.querySelector("s")?.textContent).toBe("R$\u00a029,90");
         expect(Swal.getHtmlContainer()!.querySelector(".preco-massa__operacao")?.textContent).toBe(
             'Vai modificar o preço de 25 produtos, na opção "Unidade".'
