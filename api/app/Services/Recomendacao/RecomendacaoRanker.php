@@ -26,6 +26,7 @@ class RecomendacaoRanker
      * @param  array<int>  $cartProdutoIds  ids brutos do carrinho (do payload, para exclusão)
      * @param  Collection<int,Produto>  $produtosCarrinho  produtos vivos do carrinho (categoria + nós de detalhe) para o score de similaridade
      * @param  Collection<int,Recomendacao>  $regrasAtivas  pool de regras ativas candidatas
+     * @param  array<int>  $excluirAlem  ids fora do carrinho que também não se recomenda (o brinde ganho, #149)
      */
     public function avaliar(
         array $cartProdutoIds,
@@ -36,6 +37,7 @@ class RecomendacaoRanker
         int $supressaoK,
         int $pesoCategoria,
         ?Usuario $cliente = null,
+        array $excluirAlem = [],
     ): RecomendacaoAvaliacaoResultado {
         $cartCategoriaIds = $produtosCarrinho->pluck('categoria_id')->filter()->unique()->values()->all();
         $cartOpcaoIds = $produtosCarrinho
@@ -73,7 +75,7 @@ class RecomendacaoRanker
         );
 
         $semExclusao = $disparo
-            ->filter(fn (Recomendacao $regra) => ! in_array($regra->produto_recomendado_id, $cartProdutoIds, true))
+            ->filter(fn (Recomendacao $regra) => ! in_array($regra->produto_recomendado_id, [...$cartProdutoIds, ...$excluirAlem], true))
             ->filter(fn (Recomendacao $regra) => $produtosRecomendados->has($regra->produto_recomendado_id))
             // Sem embalagem não há preço nem o que adicionar ao carrinho (#114), igual ao BrindeResolver.
             ->filter(fn (Recomendacao $regra) => $produtosRecomendados->get($regra->produto_recomendado_id)->Quantidades->isNotEmpty())

@@ -45,7 +45,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetDeviceId.mockResolvedValue('dev-1');
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
 });
 
 describe('buildConsultaPayload (puro)', () => {
@@ -85,6 +85,26 @@ describe('useRecommendations', () => {
     await waitFor(() => expect(mockPostRecomendacoes).toHaveBeenCalled());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.items).toEqual([]);
+  });
+
+  it('tira da lista o produto do brinde já ganho no carrinho (#149)', async () => {
+    const outro = { ...produtoRaw, id: 8, title: 'Chaveiro' };
+    mockPostRecomendacoes.mockResolvedValue({
+      recomendacoes: [
+        { recomendacao_id: 5, produto: produtoRaw },
+        { recomendacao_id: 6, produto: outro },
+      ],
+    });
+    const { result, rerender } = renderHook(
+      ({ brindeId }: { brindeId?: number }) => useRecommendations([1], jest.fn(), brindeId),
+      { wrapper, initialProps: { brindeId: 8 } },
+    );
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0].product.id).toBe(7);
+
+    // Sem brinde ganho, o produto volta a ser recomendável.
+    rerender({ brindeId: undefined });
+    expect(result.current.items.map((i) => i.product.id)).toEqual([7, 8]);
   });
 
   it('não busca quando o carrinho está vazio (U6)', async () => {
@@ -128,7 +148,7 @@ describe('useRecommendations', () => {
     });
   });
 
-  it('adicionar recomendado usa a 1ª embalagem (U8)', async () => {
+  it('adicionar recomendado sem economia usa a 1ª embalagem (U8)', async () => {
     mockPostRecomendacoes.mockResolvedValue({
       recomendacoes: [{ recomendacao_id: 5, produto: produtoRaw }],
     });
@@ -142,5 +162,29 @@ describe('useRecommendations', () => {
       product: result.current.items[0].product,
       quantidade_produto_id: 20,
     });
+  });
+
+  it('adicionar recomendado usa a embalagem mais econômica, como o catálogo (#156)', async () => {
+    mockPostRecomendacoes.mockResolvedValue({
+      recomendacoes: [
+        {
+          recomendacao_id: 5,
+          produto: {
+            ...produtoRaw,
+            quantidades: [
+              { id: 30, price: 16, quantidade: 1, label: 'Unidade' },
+              { id: 31, price: 700, quantidade: 50, label: 'Pacote com 50' },
+            ],
+          },
+        },
+      ],
+    });
+    const addToCart = jest.fn();
+    const { result } = renderHook(() => useRecommendations([1], addToCart), { wrapper });
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+
+    result.current.addRecommended(result.current.items[0].product);
+
+    expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ quantidade_produto_id: 31 }));
   });
 });

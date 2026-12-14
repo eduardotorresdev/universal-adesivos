@@ -31,8 +31,8 @@ describe('mapProdutoToProductDetail', () => {
     expect(detail.title).toBe('Adesivo Aranha G Preta');
     expect(detail.tag).toBe('Adesivos diversos');
     expect(detail.pkgs).toEqual([
-      { id: 10, label: 'Embalagem c/ 10', price: 24.9, prev: 29.0 },
-      { id: 11, label: 'Unidade', price: 2.9, prev: undefined },
+      { id: 10, label: 'Embalagem c/ 10', price: 24.9, prev: 29.0, quantidade: 10 },
+      { id: 11, label: 'Unidade', price: 2.9, prev: undefined, quantidade: 1 },
     ]);
     expect(detail.images).toEqual([{ uri: 'https://img/1.png' }, { uri: 'https://img/2.png' }]);
     expect(detail.description).toBe('Adesivo refletivo de alta durabilidade.');

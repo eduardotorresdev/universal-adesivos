@@ -70,9 +70,12 @@ export async function getArvores(): Promise<ArvoreTipo[] | null> {
 }
 
 /** Produtos de um nó da árvore (`tipo_id` restringe marca/modelo ao caminho Tipo › …). */
-export async function getProdutosDoNo(id: number, params: { tipoId?: number; page?: number; perPage?: number }): Promise<ProdutosPage> {
+export async function getProdutosDoNo(
+  id: number,
+  params: { tipoId?: number; page?: number; perPage?: number; sort?: ProdutosParams['sort'] },
+): Promise<ProdutosPage> {
   const response = await api.get<ApiPaginatedResponse<Produto>>(`/api/categorias/${id}/produtos`, {
-    params: { tipo_id: params.tipoId, page: params.page, per_page: params.perPage },
+    params: { tipo_id: params.tipoId, page: params.page, per_page: params.perPage, sort: params.sort },
   });
   return response.data;
 }

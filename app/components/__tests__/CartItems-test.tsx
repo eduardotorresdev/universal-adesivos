@@ -36,11 +36,13 @@ describe('CartRow — embalagem e preço (#107)', () => {
   });
 
   it('com nomes longos numa tela estreita, os chips viram o dropdown com a embalagem escolhida', () => {
-    const { getByTestId, queryByText, getByText } = renderRow(base);
+    const { getByTestId, queryByText, getByText, getByLabelText } = renderRow(base);
     fireEvent(getByTestId('package-selector'), 'layout', layout(130)); // iPhone SE: ~130 pt para a embalagem
 
-    expect(getByText('Cartela com 40 unidades sortidas')).toBeTruthy();
-    expect(queryByText('Embalagem econômica com 100 unidades')).toBeNull();
+    // Rótulo encurtado no dropdown; o completo fica no leitor de tela e no drawer.
+    expect(getByText('Cartela com 40 un sortidas')).toBeTruthy();
+    expect(getByLabelText('Cartela com 40 unidades sortidas')).toBeTruthy();
+    expect(queryByText(/Embalagem econômica/)).toBeNull();
   });
 
   it('com nomes curtos que cabem, mantém os 2 chips', () => {

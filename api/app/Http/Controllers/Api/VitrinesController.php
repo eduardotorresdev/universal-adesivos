@@ -76,9 +76,7 @@ class VitrinesController extends Controller
         if ($request->string('scope')->value() === 'lancamentos') {
             $query->orderBy('created_at', 'desc');
         } else {
-            $sort = $request->string('sort')->value();
-            $column = $sort === 'codigo' ? 'id' : 'title';
-            $query->orderBy($column, 'asc');
+            $query->ordenado($request->string('sort')->value());
         }
 
         $perPage = min(max((int) $request->get('per_page', 20), 1), 100);

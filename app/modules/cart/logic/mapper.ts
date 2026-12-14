@@ -13,7 +13,7 @@ import type { Pkg, Product } from '@/mocks/products';
 import type { ApiCartResponse, CartBrindeView, CartLineView, CartView, ValidacaoResponse } from '../types';
 
 /** Brinde vazio — guest sem carrinho servidor e fixtures antigas. */
-export const EMPTY_BRINDE: CartBrindeView = { ganho: null, progresso: null };
+export const EMPTY_BRINDE: CartBrindeView = { ganho: null, progresso: null, jaGanhoNoMes: null };
 
 export const EMPTY_CART: CartView = {
   id: null,
@@ -36,10 +36,11 @@ function clamp01(v: number): number {
  */
 export function mapBrinde(res: {
   brinde?: ApiCartResponse['brinde'];
-  totais?: Partial<Pick<ApiCartResponse['totais'], 'proximo_brinde' | 'subtotal'>>;
+  totais?: Partial<Pick<ApiCartResponse['totais'], 'proximo_brinde' | 'subtotal' | 'brinde_ja_ganho_no_mes'>>;
 }): CartBrindeView {
   const ganhoApi = res.brinde;
   const proximoApi = res.totais?.proximo_brinde;
+  const jaGanhoApi = res.totais?.brinde_ja_ganho_no_mes;
   const subtotal = res.totais?.subtotal ?? 0;
 
   return {
@@ -62,6 +63,7 @@ export function mapBrinde(res: {
           ratio: clamp01(proximoApi.meta > 0 ? subtotal / proximoApi.meta : 0),
         }
       : null,
+    jaGanhoNoMes: jaGanhoApi ? { brindeId: jaGanhoApi.brinde_id, product: mapProdutoToProduct(jaGanhoApi.produto) } : null,
   };
 }
 
@@ -69,7 +71,11 @@ export function mapBrinde(res: {
 export function mapValidacaoBrinde(preview: ValidacaoResponse): CartBrindeView {
   return mapBrinde({
     brinde: preview.brinde,
-    totais: { proximo_brinde: preview.proximo_brinde, subtotal: preview.subtotal },
+    totais: {
+      proximo_brinde: preview.proximo_brinde,
+      subtotal: preview.subtotal,
+      brinde_ja_ganho_no_mes: preview.brinde_ja_ganho_no_mes,
+    },
   });
 }
 
@@ -129,7 +135,14 @@ export function mapBufferToView(
       const source = l.embalagens?.length
         ? l.embalagens
         : [{ id: l.quantidade_produto_id, label: l.label, price: l.price, prev: l.prev }];
-      const pkgs: Pkg[] = source.map((e) => ({ id: e.id, label: e.label, price: e.price, prev: e.prev }));
+      const pkgs: Pkg[] = source.map((e) => ({
+        id: e.id,
+        label: e.label,
+        price: e.price,
+        prev: e.prev,
+        ...('quantidade' in e && e.quantidade ? { quantidade: e.quantidade } : {}),
+        ...('unidade' in e && e.unidade ? { unidade: e.unidade } : {}),
+      }));
       const product: Product = {
         id: l.produto_id,
         title: l.title,
@@ -189,7 +202,7 @@ export function viewToBuffer(view: CartView): GuestCartLine[] {
       ...(l.variacoes?.length ? { variacoes: l.variacoes } : {}),
       embalagens: l.product.pkgs
         .filter((p): p is Pkg & { id: number } => typeof p.id === 'number')
-        .map((p) => ({ id: p.id, label: p.label, price: p.price, prev: p.prev })),
+        .map((p) => ({ id: p.id, label: p.label, price: p.price, prev: p.prev, ...(p.quantidade ? { quantidade: p.quantidade } : {}), ...(p.unidade ? { unidade: p.unidade } : {}) })),
     };
   });
 }

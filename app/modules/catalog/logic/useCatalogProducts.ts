@@ -4,6 +4,7 @@ import type { Product } from '@/mocks';
 import {
   buildProdutosParams,
   mapProdutoToProduct,
+  SORT_PADRAO,
 } from '@/modules/catalog/logic/params';
 import { useArvoreQuery } from '@/modules/catalog/queries/arvore';
 import { listagemDe } from '@/modules/catalog/logic/arvore';
@@ -37,7 +38,7 @@ export type CatalogProducts = {
 };
 
 export function useCatalogProducts(): CatalogProducts {
-  const [sortLabel, setSortLabel] = useState('Relevantes');
+  const [sortLabel, setSortLabel] = useState(SORT_PADRAO);
   const [filtros, setFiltros] = useState<Record<string, string[]>>({});
 
   const params = useMemo(

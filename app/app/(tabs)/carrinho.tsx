@@ -37,7 +37,11 @@ export default function CarrinhoScreen() {
   } = useCart();
   const [pkgDrawer, setPkgDrawer] = useState<CartLineView | undefined>();
   const produtoIds = useMemo(() => itens.map((l) => l.produto_id), [itens]);
-  const { items: recommendations, reportView, addRecommended } = useRecommendations(produtoIds, add);
+  const { items: recommendations, reportView, addRecommended } = useRecommendations(
+    produtoIds,
+    add,
+    brinde.ganho?.product.id,
+  );
 
   // A recomendação mora no rodapé, logo acima do subtotal (proposta visual): a
   // lista é curta e fica sempre visível, então cada item conta como impressão
@@ -110,6 +114,11 @@ export default function CarrinhoScreen() {
             falta={brinde.progresso.falta}
             ratio={brinde.progresso.ratio}
           />
+        ) : null}
+        {brinde.jaGanhoNoMes ? (
+          <Text testID="brinde-ja-ganho-no-mes" size={13} weight="semibold" color={colors.fgMuted}>
+            Você já ganhou este brinde este mês: {brinde.jaGanhoNoMes.product.title}.
+          </Text>
         ) : null}
 
         <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden', ...shadows.card }}>

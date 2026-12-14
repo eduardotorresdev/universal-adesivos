@@ -16,6 +16,67 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `alteracoes_precos`
+--
+
+DROP TABLE IF EXISTS `alteracoes_precos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `alteracoes_precos` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned DEFAULT NULL,
+  `modo` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `valor` double(10,2) NOT NULL,
+  `embalagem` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `riscado` tinyint(1) NOT NULL,
+  `selecao` json NOT NULL,
+  `produtos` int unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `alteracoes_precos`
+--
+
+LOCK TABLES `alteracoes_precos` WRITE;
+/*!40000 ALTER TABLE `alteracoes_precos` DISABLE KEYS */;
+/*!40000 ALTER TABLE `alteracoes_precos` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `alteracoes_precos_itens`
+--
+
+DROP TABLE IF EXISTS `alteracoes_precos_itens`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `alteracoes_precos_itens` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `alteracao_preco_id` bigint unsigned NOT NULL,
+  `quantidade_produto_id` bigint unsigned NOT NULL,
+  `produto_id` bigint unsigned NOT NULL,
+  `price_antes` double(8,2) NOT NULL,
+  `prev_price_antes` double(8,2) DEFAULT NULL,
+  `price_depois` double(8,2) NOT NULL,
+  `prev_price_depois` double(8,2) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `alteracoes_precos_itens_alteracao_preco_id_index` (`alteracao_preco_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `alteracoes_precos_itens`
+--
+
+LOCK TABLES `alteracoes_precos_itens` WRITE;
+/*!40000 ALTER TABLE `alteracoes_precos_itens` DISABLE KEYS */;
+/*!40000 ALTER TABLE `alteracoes_precos_itens` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `banners`
 --
 
@@ -134,8 +195,10 @@ CREATE TABLE `brindes` (
   `brinde_produto_id` bigint unsigned NOT NULL,
   `brinde_quantidade` int unsigned NOT NULL DEFAULT '1',
   `publico` enum('convidado','logado','ambos') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `segmento_id` bigint unsigned DEFAULT NULL,
   `limite_total` int unsigned DEFAULT NULL,
   `limite_por_cliente` int unsigned DEFAULT NULL,
+  `limite_por_cliente_periodo` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sempre',
   `prioridade` int NOT NULL DEFAULT '0',
   `ativo` tinyint(1) NOT NULL DEFAULT '1',
   `validade` date DEFAULT NULL,
@@ -146,10 +209,12 @@ CREATE TABLE `brindes` (
   KEY `brindes_condicao_categoria_id_foreign` (`condicao_categoria_id`),
   KEY `brindes_condicao_produto_id_foreign` (`condicao_produto_id`),
   KEY `brindes_brinde_produto_id_foreign` (`brinde_produto_id`),
+  KEY `brindes_segmento_id_foreign` (`segmento_id`),
   CONSTRAINT `brindes_brinde_produto_id_foreign` FOREIGN KEY (`brinde_produto_id`) REFERENCES `produtos` (`id`),
   CONSTRAINT `brindes_condicao_categoria_id_foreign` FOREIGN KEY (`condicao_categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `brindes_condicao_produto_id_foreign` FOREIGN KEY (`condicao_produto_id`) REFERENCES `produtos` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `brindes_condicao_produto_id_foreign` FOREIGN KEY (`condicao_produto_id`) REFERENCES `produtos` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `brindes_segmento_id_foreign` FOREIGN KEY (`segmento_id`) REFERENCES `segmentos` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -158,6 +223,7 @@ CREATE TABLE `brindes` (
 
 LOCK TABLES `brindes` WRITE;
 /*!40000 ALTER TABLE `brindes` DISABLE KEYS */;
+INSERT INTO `brindes` (`id`, `nome`, `condicao_tipo`, `condicao_valor`, `condicao_categoria_id`, `condicao_produto_id`, `condicao_quantidade`, `brinde_produto_id`, `brinde_quantidade`, `publico`, `segmento_id`, `limite_total`, `limite_por_cliente`, `limite_por_cliente_periodo`, `prioridade`, `ativo`, `validade`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Faixa grátis para lojistas','valor_total',300.00,NULL,NULL,NULL,3,1,'logado',1,NULL,NULL,'sempre',10,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
 /*!40000 ALTER TABLE `brindes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6707,7 +6773,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6788,6 +6854,9 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (70,'2026_12_13_000002_cor_da_arvore_vira_variante',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (71,'2026_12_13_000003_envio_de_campanhas',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (72,'2026_12_14_000001_add_publico_validade_segmento_to_recomendacoes',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (73,'2026_12_14_000002_add_segmento_to_brindes',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (74,'2026_12_14_000003_add_limite_por_cliente_periodo_to_brindes',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (75,'2026_12_14_000004_create_alteracoes_precos',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8084,4 +8153,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14  3:13:57
+-- Dump completed on 2026-12-14 17:28:23

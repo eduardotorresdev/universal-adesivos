@@ -38,7 +38,7 @@ class CategoriasArvoresController extends Controller
      */
     public function produtos(Request $request, int $id)
     {
-        $request->validate(['tipo_id' => ['sometimes', 'integer'], 'per_page' => ['sometimes', 'integer']]);
+        $request->validate(['tipo_id' => ['sometimes', 'integer'], 'per_page' => ['sometimes', 'integer'], 'sort' => ['sometimes', 'string']]);
         $no = Categoria::withoutGlobalScope('grupo')->where('status_id', 1)->find($id);
         abort_if(! $no, 404);
 
@@ -51,7 +51,7 @@ class CategoriasArvoresController extends Controller
             ->vivo()
             ->visivelPara($cliente)
             ->whereIn('produtos.id', $ids)
-            ->orderBy('title')
+            ->ordenado($request->input('sort'))
             ->paginate(min(max($request->integer('per_page', 20), 1), 100));
         $produtos->getCollection()->each->append('exclusivo');
 

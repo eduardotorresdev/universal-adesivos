@@ -1,6 +1,7 @@
 import store from "./store";
 import carrinho from "./slices/carrinhoSlice";
 import { delay } from "lodash";
+import { embalagemPadrao, rotuloAdicionar, rotulosCurtosEmbalagem } from "./precoUnitario";
 import { createApp } from "vue";
 import { Variante, varianteDaOpcao } from "./variantes";
 
@@ -19,6 +20,7 @@ export interface Quantidade {
     quantidade: number;
     quantidade_tipo: number;
     label: string;
+    unidade?: "un" | "par";
 }
 
 interface Produto {
@@ -72,10 +74,23 @@ const modalApp = createApp({
             combinacoes: [] as Combinacao[],
             variacoesTitulo: "",
             variacoesErro: false,
+            estreita: false,
             callback: () => { },
         };
     },
     computed: {
+        // Tela estreita (celular): o select nativo cortava "embalagem com 5 un…"; usa o rótulo curto do app.
+        rotulosEmbalagem(): string[] {
+            const completos = (this.quantidade_produtos as Quantidade[]).map((q) => q.label);
+            return (this.estreita && rotulosCurtosEmbalagem(this.quantidade_produtos as Quantidade[])) || completos;
+        },
+        // Pacote: "Adicionar · R$ 229,00" (preço × quantidade ou × total das variações); senão o rótulo de sempre.
+        rotuloAdicionar(): string {
+            const pkg = (this.quantidade_produtos as Quantidade[])[this.quantidade_produto_id as number];
+            const qtd = (this.combinacoes as Combinacao[]).length ? (this as any).variacoesTotal : Math.floor(Number(this.quantidade)) || 1;
+            const rotulo = qtd > 0 ? rotuloAdicionar(pkg as any, qtd) : "Adicionar";
+            return rotulo === "Adicionar" ? "Adicionar produto" : rotulo;
+        },
         variacoesTotal(): number {
             return (this.combinacoes as Combinacao[]).reduce(
                 (soma, c) => soma + Math.max(0, Math.floor(Number(c.quantidade)) || 0),
@@ -111,7 +126,10 @@ produtos?.addEventListener("click", async (e: Event) => {
     await new Promise((resolve, reject) => {
         modal?.classList.toggle("modal--open");
         (modalApp.$data as any).quantidade = 1;
+        (modalApp.$data as any).estreita = window.matchMedia("(max-width: 479px)").matches;
         (modalApp.$data as any).quantidade_produtos = produto.quantidades;
+        // #156: vem escolhida a embalagem mais econômica (a 1ª se nenhuma economiza).
+        (modalApp.$data as any).quantidade_produto_id = embalagemPadrao(produto.quantidades);
         const grupos = (produto.variacoes ?? []).filter((g) => g?.valores?.length);
         (modalApp.$data as any).combinacoes = combinacoesDe(grupos, produto.variantes);
         (modalApp.$data as any).variacoesTitulo = grupos.map((g) => g.nome.toLowerCase()).join(" e ");

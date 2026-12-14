@@ -226,3 +226,33 @@ it('evento vista sem conversao alimenta supressao ponta a ponta', function () {
     expect($idsDepois)->not->toContain($y->id)
         ->and($idsDepois)->toContain($proximo->id);
 });
+
+// ---------------------------------------------------------------------------
+// Brinde ganho não é recomendado (#149)
+// ---------------------------------------------------------------------------
+
+function carrinhoComBrinde(float $condicao): array
+{
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 3); // subtotal 300
+    $chaveiro = makeCatalogProduct(['title' => 'Chaveiro'])['produto'];
+    createBrinde(['condicao_valor' => $condicao, 'brinde_produto_id' => $chaveiro->id]);
+    createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $chaveiro->id]);
+
+    return [$catalog['produto'], $chaveiro];
+}
+
+it('logado: o produto do brinde ganho no carrinho não é recomendado (#149)', function () {
+    [$item] = carrinhoComBrinde(250);
+
+    $this->postJson('/api/carrinhos/recomendacoes', ['produtos' => [['id' => $item->id]]])
+        ->assertOk()->assertJsonCount(0, 'recomendacoes');
+});
+
+it('logado: sem brinde ganho (a regra só no hint), o produto continua recomendável (#149)', function () {
+    [$item, $chaveiro] = carrinhoComBrinde(500);
+
+    $this->postJson('/api/carrinhos/recomendacoes', ['produtos' => [['id' => $item->id]]])
+        ->assertOk()->assertJsonPath('recomendacoes.0.produto.id', $chaveiro->id);
+});

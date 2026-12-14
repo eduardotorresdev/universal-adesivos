@@ -101,6 +101,15 @@ Gestão (CMS): página **Segmentos** (CRUD + roster de clientes); no form do Pro
   (rota no site ou deep link exibido em banner), o `BannersController` passa a avisar
   ao salvar quando o destino for exclusivo.
 
+## Emenda (#121, #122) — Segmento também recorta regras
+
+O Segmento deixa de ser só gate de produto: recomendação (#121) e brinde (#122) podem ser
+restritos a um Segmento (`segmento_id`, só com público logado). A elegibilidade é a mesma
+deste ADR (membro do roster de Segmento **ativo**; visitante nunca), num scope único
+(`RestritoPorSegmento::scopeParaUsuario`). A recusa também é silenciosa: o não-membro só não vê a
+regra. Excluir Segmento dá 409 também enquanto houver recomendação ou brinde vinculado, como já
+era com produto.
+
 ## Alternativas rejeitadas
 
 - **Allowlist direta Cliente↔Produto** (sem Segmento): mais simples, mas vira trabalho manual

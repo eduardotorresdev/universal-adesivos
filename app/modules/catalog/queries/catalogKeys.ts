@@ -12,7 +12,7 @@ export const catalogKeys = {
   produtos: (params: ProdutosParams) => ['catalog', 'produtos', params] as const,
   filtros: ['catalog', 'filtros'] as const,
   arvore: ['catalog', 'arvore'] as const,
-  produtosDoNo: (id: number, tipoId?: number) => ['catalog', 'no', id, tipoId] as const,
+  produtosDoNo: (id: number, tipoId?: number, sort?: string) => ['catalog', 'no', id, tipoId, sort] as const,
   filtrosPreview: (params: FiltrosPreviewParams) =>
     ['catalog', 'filtros', 'preview', params] as const,
   categorias: ['catalog', 'categorias'] as const,

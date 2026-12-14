@@ -185,3 +185,34 @@ por cliente, convidado/ambos → só total) não dava como limitar o convidado i
    o `limite_total`.
 3. A telemetria (conversão = `brinde_resgates`) continua contando o resgate do pedido cancelado; não
    muda nesta leva.
+
+## Emenda — brinde restrito a um segmento (#122)
+
+Mesmo recorte da recomendação (ADR 0012, emenda #121):
+
+- **`brindes.segmento_id`** (nulo, FK sem cascade): só com `publico=logado` (fora disso, 422;
+  um PUT que troca o público para não-logado limpa o segmento). O CMS mostra o select de segmento
+  só para "Só logado".
+- O brinde com segmento só é candidato para membro do roster de segmento **ativo**. O
+  `BrindeResolver` usa o mesmo scope da recomendação (`paraUsuario`, trait
+  `Models\Concerns\RestritoPorSegmento`, que também aplica `PublicoBrinde::para`).
+- O segmento restringe **quem qualifica**; os limites (total e por cliente) seguem independentes.
+- `SegmentosController::destroy` dá 409 enquanto houver brinde vinculado ao segmento.
+
+## Emenda — limite por cliente por mês (#154)
+
+Caso do dono: a "caixa de grampo" sai **1 por pedido** acima do mínimo, **no máximo 1 por cliente por
+mês**, e o `limite_total` é o estoque reservado para a promoção.
+
+- **`brindes.limite_por_cliente_periodo`** (`sempre` | `mes`, enum `PeriodoLimiteBrinde`, default
+  `sempre`): a janela do `limite_por_cliente`. Com `sempre` nada muda em relação às regras existentes.
+- Com `mes`, a contagem por cliente considera só os resgates **criados no mês corrente do calendário de
+  Brasília** (`today('America/Sao_Paulo')->startOfMonth()` até o mês seguinte, convertido para o fuso
+  do app), ainda sem os de pedido cancelado (`DePedidoNaoCancelado`) e com a mesma recontagem
+  `lockForUpdate` do checkout (#120/#133). No mês seguinte, o cliente ganha de novo.
+- O `limite_total` segue global e de vida toda (é o estoque da promoção).
+- **Dica** (#117): sem brinde no carrinho, se uma regra mensal ficou de fora **só** pelo limite do
+  cliente no mês (e valeria aqui: gatilho batido ou regra por valor total), a resposta traz
+  `brinde_ja_ganho_no_mes` (`{brinde_id, nome, produto}`; em `totais` no `GET /carrinhos`, no topo em
+  `carrinhos/validacoes`). App e site mostram "Você já ganhou este brinde este mês".
+- CMS: seletor "no total / por mês" ao lado de "Limite por cliente"; a lista mostra "1 por cliente por mês".

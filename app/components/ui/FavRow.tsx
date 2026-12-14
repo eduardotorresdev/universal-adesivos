@@ -1,6 +1,7 @@
 /** Linha de favorito — mesmo layout do `CartRow` (thumb + título + preço)
  *  p/ consistência visual, trocando stepper/embalagem pelas ações remover/adicionar.
  *  O título NÃO é truncado (o nome completo importa na lista de salvos). */
+import { embalagemPadrao, precoUnitario, textosDaUnidade } from '@/lib/precoUnitario';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { colors } from '@/theme';
@@ -24,7 +25,9 @@ export function FavRow({
   onQtyChange?: (v: number) => void;
   last?: boolean;
 }) {
-  const pk = product.pkgs[0];
+  const i = embalagemPadrao(product.pkgs); // a mesma que o Adicionar põe no carrinho (#156)
+  const pk = product.pkgs[i];
+  const unidade = precoUnitario(product.pkgs, i);
   return (
     <Pressable
       onPress={onPress}
@@ -45,6 +48,12 @@ export function FavRow({
           <Text size="lg" weight="extrabold">
             R$ {brl(pk.price)}
           </Text>
+          {unidade ? (
+            <Text size="xs" color={colors.fgMuted}>
+              R$ {brl(unidade.unitario)} {textosDaUnidade(unidade.unidade).cada}
+              {unidade.economia ? ` · -${unidade.economia.pct}% ${textosDaUnidade(unidade.unidade).por}` : ''}
+            </Text>
+          ) : null}
         </View>
       </View>
       {/* Rodapé em largura total: Remover na borda esquerda do card, Adicionar na
@@ -56,7 +65,12 @@ export function FavRow({
           </Text>
         </Pressable>
         <View style={{ width: 150 }}>
-          <AddToCart value={qty ?? 0} onChange={onQtyChange ?? (() => {})} height={40} />
+          <AddToCart
+            value={qty ?? 0}
+            onChange={onQtyChange ?? (() => {})}
+            height={40}
+            total={(pk.quantidade ?? 1) > 1 ? `R$ ${brl(pk.price)}` : undefined}
+          />
         </View>
       </View>
     </Pressable>

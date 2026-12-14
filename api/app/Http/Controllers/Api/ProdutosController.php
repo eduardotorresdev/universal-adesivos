@@ -6,11 +6,14 @@ use App\Http\Requests\Api\ProdutoRequest;
 use App\Models\Categoria;
 use App\Models\Foto;
 use App\Models\Produto;
+use App\Models\QuantidadeProduto;
 use App\Services\CategoriaArvoreService;
+use App\Support\PrecoEmMassa;
 use App\Support\Variacoes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProdutosController extends ApiController
@@ -178,6 +181,21 @@ class ProdutosController extends ApiController
      */
     private function mudarStatusEmMassa(Request $request, int $status)
     {
+        $query = $this->selecaoEmMassa($request);
+
+        // Só os que mudam: a contagem do feedback é a real, igual em MySQL e SQLite.
+        $total = $query->where('produtos.status_id', '!=', $status)->update(['status_id' => $status]);
+        $verbo = $status === 1 ? 'ativado' : 'desativado';
+
+        return response()->json([
+            'message' => $total === 1 ? "1 produto $verbo" : "$total produtos {$verbo}s",
+            'total' => $total,
+        ]);
+    }
+
+    /** Produtos da seleção em massa (#97): `ids[]`, ou `todos=1` com os filtros da listagem. */
+    private function selecaoEmMassa(Request $request)
+    {
         $request->validate([
             'todos' => ['sometimes', 'boolean'],
             'ids' => ['required_unless:todos,1,true', 'array', 'max:1000'],
@@ -195,14 +213,143 @@ class ProdutosController extends ApiController
             $query->whereIn('produtos.id', $request->input('ids'));
         }
 
-        // Só os que mudam: a contagem do feedback é a real, igual em MySQL e SQLite.
-        $total = $query->where('produtos.status_id', '!=', $status)->update(['status_id' => $status]);
-        $verbo = $status === 1 ? 'ativado' : 'desativado';
+        return $query;
+    }
 
-        return response()->json([
-            'message' => $total === 1 ? "1 produto $verbo" : "$total produtos {$verbo}s",
-            'total' => $total,
+    /**
+     * Prévia do preço em massa (#166): os grupos de embalagem da seleção e, com `embalagem` e `preco`
+     * (e `prev_price`, se promocional), quantos produtos mudam, quem fica de fora (e por quê) e a lista
+     * do que muda, paginada (`pagina`, 5 por página).
+     */
+    public function previasPrecos(Request $request)
+    {
+        $selecao = $this->selecaoEmMassa($request);
+        $completa = $request->filled(['embalagem', 'preco']);
+        if ($completa) {
+            $this->validarAlteracaoDePreco($request);
+            $request->validate(['pagina' => ['sometimes', 'integer', 'min:1']]);
+        }
+
+        $selecionados = (clone $selecao)->count();
+        $linhas = $this->embalagensDaSelecao($selecao)->get();
+        $resposta = ['selecionados' => $selecionados, 'grupos' => PrecoEmMassa::grupos($linhas)];
+        if (! $completa) {
+            return response()->json($resposta);
+        }
+
+        $plano = $this->planoDePreco($request, $selecionados, $linhas);
+        $titulos = Produto::whereIn('id', array_unique(array_column($plano['mudancas'], 'produto_id')))->pluck('title', 'id');
+        $itens = collect($plano['mudancas'])
+            ->map(fn ($m) => [
+                'produto_id' => $m['produto_id'],
+                'title' => $titulos[$m['produto_id']] ?? '',
+                'embalagem' => $m['embalagem'],
+                'antes' => $m['price_antes'],
+                'depois' => $m['price_depois'],
+                'riscado_antes' => $m['prev_price_antes'],
+                'riscado_depois' => $m['prev_price_depois'],
+            ])
+            // Sem acento e sem caixa: "Águia" antes de "Zebra", "Faixa de" antes de "Faixa Kit".
+            ->sortBy([fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
+            ->values();
+        $porPagina = 5;
+        $ultima = max(1, (int) ceil($itens->count() / $porPagina));
+        $pagina = min($request->integer('pagina', 1), $ultima);
+
+        return response()->json($resposta + [
+            'alterar' => $plano['alterar'],
+            'fora' => $plano['fora'],
+            'itens' => $itens->forPage($pagina, $porPagina)->values(),
+            'paginacao' => ['pagina' => $pagina, 'ultima_pagina' => $ultima, 'por_pagina' => $porPagina, 'total' => $itens->count()],
         ]);
+    }
+
+    /**
+     * Aplica o preço em massa (#166) numa transação e grava o lote no log (alteracoes_precos). `esperado`
+     * é o N da prévia: se a seleção mudou desde então, 409 e o CMS refaz a prévia.
+     */
+    public function alteracoesPrecos(Request $request)
+    {
+        $selecao = $this->selecaoEmMassa($request);
+        $this->validarAlteracaoDePreco($request);
+        $request->validate(['esperado' => ['required', 'integer', 'min:1']]);
+
+        return DB::transaction(function () use ($request, $selecao) {
+            $selecionados = (clone $selecao)->count();
+            $linhas = $this->embalagensDaSelecao($selecao)->lockForUpdate()->get();
+            $plano = $this->planoDePreco($request, $selecionados, $linhas);
+
+            if ($plano['alterar'] !== $request->integer('esperado')) {
+                return response()->json([
+                    'message' => 'A seleção mudou desde a prévia. Confira de novo antes de alterar.',
+                    'alterar' => $plano['alterar'],
+                ], 409);
+            }
+
+            // O log guarda o antigo e o novo de cada embalagem nos itens; no lote, `riscado` = promocional.
+            $lote = DB::table('alteracoes_precos')->insertGetId([
+                'user_id' => $request->user()?->id,
+                'modo' => 'definir',
+                'valor' => (float) $request->input('preco'),
+                'embalagem' => $request->input('embalagem'),
+                'riscado' => $request->filled('prev_price'),
+                'selecao' => json_encode($request->only(['ids', 'todos', 'search', 'categoria_no', 'categoria_nos', 'ativo', 'exclusivo', 'segmento'])),
+                'produtos' => $plano['alterar'],
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            foreach ($plano['mudancas'] as $m) {
+                QuantidadeProduto::whereKey($m['quantidade_produto_id'])
+                    ->update(['price' => $m['price_depois'], 'prev_price' => $m['prev_price_depois']]);
+            }
+            foreach (array_chunk($plano['mudancas'], 500) as $bloco) {
+                DB::table('alteracoes_precos_itens')->insert(array_map(
+                    fn ($m) => ['alteracao_preco_id' => $lote] + collect($m)->except('embalagem')->all(),
+                    $bloco
+                ));
+            }
+
+            $n = $plano['alterar'];
+
+            return response()->json([
+                'message' => $n === 1 ? '1 produto com o preço alterado' : "$n produtos com o preço alterado",
+                'alterados' => $n,
+                'lote' => $lote,
+            ]);
+        });
+    }
+
+    private function validarAlteracaoDePreco(Request $request): void
+    {
+        $request->validate([
+            'embalagem' => ['required', 'string', 'regex:/^\d+-(un|par)(-(cartela|pacote))?$/'],
+            'preco' => ['required', 'numeric', 'gt:0', 'max:'.PrecoEmMassa::MAXIMO],
+            // Promocional: o preço antigo aparece riscado, então tem de ser maior que o novo.
+            'prev_price' => ['nullable', 'numeric', 'gt:preco', 'max:'.PrecoEmMassa::MAXIMO],
+        ], [
+            'embalagem.regex' => 'Escolha uma embalagem.',
+            'prev_price.gt' => 'O preço antigo tem de ser maior que o novo.',
+        ]);
+    }
+
+    private function embalagensDaSelecao($selecao)
+    {
+        return QuantidadeProduto::query()
+            ->with('QuantidadeTipo')
+            ->where('produto_type', (new Produto())->getMorphClass())
+            ->whereIn('produto_id', (clone $selecao)->select('produtos.id'))
+            ->orderBy('id');
+    }
+
+    private function planoDePreco(Request $request, int $selecionados, $linhas): array
+    {
+        return PrecoEmMassa::plano(
+            $selecionados,
+            $linhas,
+            $request->input('embalagem'),
+            round((float) $request->input('preco'), 2),
+            $request->filled('prev_price') ? round((float) $request->input('prev_price'), 2) : null,
+        );
     }
 
     /**

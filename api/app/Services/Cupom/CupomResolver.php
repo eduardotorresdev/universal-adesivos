@@ -16,12 +16,16 @@ class CupomResolver
     /**
      * Normaliza, busca e valida o cupom contra o subtotal e a identidade dados.
      * Lança CupomInvalidoException (422, code distinto) em qualquer falha.
+     * Usos de pedido cancelado não contam nos limites (#148). `$travar` (checkout): trava a
+     * linha do cupom, que serializa os checkouts dele até o commit, e conta os usos com
+     * FOR UPDATE, que lê o valor atual e não o snapshot (mesmo padrão do brinde, #117/#120).
      */
-    public function resolve(string $codigo, float $subtotal, ?Usuario $user): ResolvedCupom
+    public function resolve(string $codigo, float $subtotal, ?Usuario $user, bool $travar = false): ResolvedCupom
     {
         $normalizado = self::normalizarCodigo($codigo);
 
-        $cupom = Cupom::where('codigo', $normalizado)->first();
+        $cupom = Cupom::where('codigo', $normalizado)->when($travar, fn ($q) => $q->lockForUpdate())->first();
+        $usos = fn () => CupomUso::where('cupom_id', $cupom->id)->naoCancelado()->when($travar, fn ($q) => $q->lockForUpdate());
 
         if (! $cupom) {
             throw new CupomInvalidoException('CUPOM_NAO_ENCONTRADO', 'Cupom não encontrado.');
@@ -43,7 +47,7 @@ class CupomResolver
         }
 
         if ($cupom->usos_totais !== null) {
-            $usosGlobais = CupomUso::where('cupom_id', $cupom->id)->count();
+            $usosGlobais = $usos()->count();
             if ($usosGlobais >= $cupom->usos_totais) {
                 throw new CupomInvalidoException('CUPOM_LIMITE_GLOBAL', 'Cupom atingiu o limite de usos.');
             }
@@ -54,7 +58,7 @@ class CupomResolver
                 throw new CupomInvalidoException('CUPOM_EXIGE_LOGIN', 'Faça login para usar este cupom.');
             }
 
-            $usosCliente = CupomUso::where('cupom_id', $cupom->id)->where('usuario_id', $user->id)->count();
+            $usosCliente = $usos()->where('usuario_id', $user->id)->count();
             if ($usosCliente >= $cupom->usos_por_cliente) {
                 throw new CupomInvalidoException(
                     'CUPOM_LIMITE_CLIENTE',

@@ -116,6 +116,12 @@ describe("form_limites", () => {
         ).rejects.toThrow("O limite por cliente deve ser de pelo menos 1.");
     });
 
+    it("período do limite por cliente: sempre por padrão, mes aceito, outro valor falha (#154)", async () => {
+        expect((await brindeSchema.validate({ ...base })).limite_por_cliente_periodo).toBe("sempre");
+        expect((await brindeSchema.validate({ ...base, limite_por_cliente: 1, limite_por_cliente_periodo: "mes" })).limite_por_cliente_periodo).toBe("mes");
+        await expect(brindeSchema.validate({ ...base, limite_por_cliente_periodo: "ano" })).rejects.toThrow();
+    });
+
     it("limite_total 0 falha", async () => {
         await expect(
             brindeSchema.validate({ ...base, limite_total: 0 })

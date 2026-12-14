@@ -27,6 +27,8 @@ export type ProdutoQuantidade = {
   quantidade_tipo?: number;
   quantidade: number;
   label: string;
+  /** O que a `quantidade` conta: `par` nos tipos "com pares", `un` nos demais (#156). */
+  unidade?: 'un' | 'par';
 };
 
 export type Produto = {
@@ -115,7 +117,8 @@ export type ProdutosParams = {
   categoriaId?: number;
   categoriaSlug?: string;
   search?: string;
-  sort?: 'nome';
+  /** `preco`/`-preco` = menor preço entre as embalagens (#106); ausente = título. */
+  sort?: 'preco' | '-preco';
   scope?: 'promocoes' | 'lancamentos';
   filtros?: Record<string, string[]>;
   page?: number;

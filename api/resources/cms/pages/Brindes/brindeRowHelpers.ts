@@ -21,6 +21,7 @@ export type BrindeRow = {
     publico: PublicoTipo;
     limite_total: number | null;
     limite_por_cliente: number | null;
+    limite_por_cliente_periodo?: "sempre" | "mes";
     prioridade: number;
     ativo: boolean;
     validade: string | null;
@@ -69,7 +70,8 @@ export const descreverPublico = (row: BrindeRow): string =>
 
 // Limites independentes do público (ADR 0011 §6): por cliente e/ou geral.
 export const descreverLimite = (row: BrindeRow): string => {
-    const porCliente = row.limite_por_cliente ? `${row.limite_por_cliente} por cliente` : null;
+    const porMes = row.limite_por_cliente_periodo === "mes" ? " por mês" : "";
+    const porCliente = row.limite_por_cliente ? `${row.limite_por_cliente} por cliente${porMes}` : null;
     const total = row.limite_total ? `${row.limite_total} no total` : null;
 
     if (porCliente && total) return `${porCliente} · ${total}`;
@@ -91,6 +93,7 @@ const montarPayloadBase = (row: BrindeRow) => ({
     publico: row.publico,
     limite_total: row.limite_total ?? null,
     limite_por_cliente: row.limite_por_cliente ?? null,
+    limite_por_cliente_periodo: row.limite_por_cliente_periodo ?? "sempre",
     prioridade: row.prioridade,
     ativo: row.ativo,
     validade: row.validade ?? null,

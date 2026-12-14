@@ -156,7 +156,7 @@ class PedidosController extends ApiController
             $cupomCodigo = $usuarioId ? $carrinho?->cupom_codigo : ($dados['cupom_codigo'] ?? null);
             $resolvedCupom = null;
             if ($cupomCodigo) {
-                $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user);
+                $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user, travar: true);
             }
 
             // Guest checkout materializa o comprador como Contato (tipo 3), deduped
@@ -312,7 +312,10 @@ class PedidosController extends ApiController
                 'brinde' => $resolvedBrinde?->toArray(),
                 'items' => [],
             ];
-        });
+            // 3 tentativas: com as travas de cupom/brinde, o MySQL 5.7 pode dar deadlock (1213, gap lock)
+            // entre checkouts simultâneos; o Laravel só repete em erro de concorrência. O closure só mexe
+            // no banco (e-mail e sessão vêm depois do commit), então repetir é seguro.
+        }, 3);
 
         if (count($transactionResult['items']) > 0) {
             return response()->json([
@@ -463,6 +466,7 @@ class PedidosController extends ApiController
             'cupom_erro' => $cupomErro,
             'brinde' => $brindeResultado['ganho']?->toArray(),
             'proximo_brinde' => $brindeResultado['proximo'],
+            'brinde_ja_ganho_no_mes' => $brindeResultado['ja_ganho_no_mes'],
         ]);
     }
 

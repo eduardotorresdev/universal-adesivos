@@ -5,7 +5,7 @@
  * de "não encontrado".
  */
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useProductDetail } from '@/modules/product';
@@ -33,7 +33,7 @@ const produto = (overrides: Partial<Produto> = {}): Produto => ({
 });
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -58,11 +58,42 @@ describe('useProductDetail', () => {
     expect(result.current.images).toEqual([{ uri: 'https://img/1.png' }]);
   });
 
+  // #156: sem escolha, vem a mais econômica por unidade; sem economia, a primeira.
+  it('pré-seleciona a embalagem mais econômica; sem economia, a primeira', async () => {
+    mockGetProductDetail.mockResolvedValue(
+      produto({
+        quantidades: [
+          { id: 1, price: 16, quantidade: 1, label: 'Unidade' },
+          { id: 2, price: 700, quantidade: 50, label: 'Pacote com 50' },
+        ],
+      }),
+    );
+    const { result } = renderHook(() => useProductDetail('764'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false), { timeout: 5000 });
+    expect(result.current.selectedPkg).toBe(1);
+    act(() => result.current.selectPkg(0));
+    expect(result.current.selectedPkg).toBe(0);
+  });
+
+  it('pacote com unitário mais caro (caso de prod) não é pré-selecionado', async () => {
+    mockGetProductDetail.mockResolvedValue(
+      produto({
+        quantidades: [
+          { id: 1, price: 16, quantidade: 1, label: 'Unidade' },
+          { id: 2, price: 900, quantidade: 50, label: 'Pacote com 50' },
+        ],
+      }),
+    );
+    const { result } = renderHook(() => useProductDetail('764'), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false), { timeout: 5000 });
+    expect(result.current.selectedPkg).toBe(0);
+  });
+
   it('subtotal recalcula a partir da embalagem selecionada (default = primeira) e da quantidade', async () => {
     const { result } = renderHook(() => useProductDetail('764'), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false), { timeout: 5000 });
 
-    // default: primeira embalagem (24,90) × 1
+    // default: a embalagem de 10 já é a mais econômica (2,49/un contra 2,90) e a primeira (24,90) × 1
     expect(result.current.selectedPkg).toBe(0);
     expect(result.current.subtotalLabel).toBe('24,90');
 
@@ -107,7 +138,7 @@ describe('useProductDetail', () => {
 
   it('cache quente (produto já na listagem) → renderiza na hora, sem skeleton, revalidando em background', async () => {
     // Client com a infinite cache do catálogo já seedada com o mesmo Produto cru.
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = criarQueryClientDeTeste();
     const meta: PaginationMeta = { current_page: 1, last_page: 1, per_page: 24, total: 1 };
     const page: ProdutosPage = { data: [produto()], meta };
     client.setQueryData(catalogKeys.produtos({ categoriaId: 1 }), { pages: [page], pageParams: [1] });

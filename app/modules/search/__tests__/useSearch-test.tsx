@@ -4,7 +4,7 @@
  * Produto→Product, a contagem real (`meta.total`) e os estados de mode.
  */
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useSearch } from '@/modules/search';
@@ -40,7 +40,7 @@ const pageAt = (
 });
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -99,7 +99,7 @@ describe('useSearch', () => {
     expect(result.current.results).toHaveLength(2);
     const [first] = result.current.results;
     expect(first.tag).toBe('Adesivos');
-    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12 }]);
+    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12, quantidade: 1 }]);
     expect(first.img).toEqual({ uri: 'https://img/1.png' });
     expect(result.current.count).toBe(118); // total do meta, não results.length
   });

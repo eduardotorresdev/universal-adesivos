@@ -8,6 +8,7 @@ use App\Models\Produto;
 use App\Models\Recomendacao;
 use App\Models\RecomendacaoEvento;
 use App\Models\Usuario;
+use App\Services\CartReconciler;
 use App\Services\Catalogo\LiveProdutoLookup;
 
 /**
@@ -20,6 +21,7 @@ class RecomendacaoService
     public function __construct(
         private RecomendacaoRanker $ranker,
         private LiveProdutoLookup $liveProdutoLookup,
+        private CartReconciler $cartReconciler,
     ) {
     }
 
@@ -51,6 +53,7 @@ class RecomendacaoService
             (int) $config['supressao_k'],
             (int) $config['peso_categoria'],
             $usuario,
+            $this->brindeGanhoNoCarrinho($usuario),
         );
 
         $this->gravarDisparoEServida($resultado, $usuario, $deviceId, $carrinhoId);
@@ -62,6 +65,22 @@ class RecomendacaoService
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * Produto do brinde que o carrinho do logado já ganhou (#149): não se sugere comprar o que vem de graça.
+     * Mesmo cálculo do GET /carrinhos, sem telemetria. O convidado não tem carrinho no servidor: o app filtra.
+     *
+     * @return array<int>
+     */
+    private function brindeGanhoNoCarrinho(?Usuario $usuario): array
+    {
+        if (! $usuario) {
+            return [];
+        }
+        $brinde = $this->cartReconciler->view(Carrinho::resolverAbertoPara($usuario->id))['brinde'] ?? null;
+
+        return $brinde ? [$brinde['produto']->id] : [];
     }
 
     public function registrarImpressao(int $recomendacaoId, int $produtoRecomendadoId, ?Usuario $usuario, ?string $deviceId): void

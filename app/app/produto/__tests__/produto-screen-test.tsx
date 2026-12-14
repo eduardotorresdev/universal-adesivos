@@ -76,8 +76,11 @@ const safeAreaMetrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+let client: QueryClient;
+
 function renderScreen() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // O clear no afterEach descarta o cache de cada teste.
+  client = criarQueryClientDeTeste();
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
       <QueryClientProvider client={client}>
@@ -96,6 +99,8 @@ beforeEach(async () => {
   mockGetProductDetail.mockReset();
   mockGetProductDetail.mockResolvedValue(produto());
 });
+
+afterEach(() => client?.clear());
 
 describe('ProdutoScreen', () => {
   it('produto com dados renderiza título, descrição e a galeria (2 fotos)', async () => {
@@ -167,19 +172,36 @@ describe('ProdutoScreen', () => {
   });
 
   it('tocar em Adicionar adiciona ao carrinho e navega para o carrinho', async () => {
-    const { findByText, getByText } = renderScreen();
+    const { findByTestId } = renderScreen();
 
-    fireEvent.press(await findByText('Adicionar'));
+    fireEvent.press(await findByTestId('produto-adicionar'));
     expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+  });
+
+  it('pacote selecionado: o botão mostra o total, preço × quantidade; unidade fica só "Adicionar"', async () => {
+    const { findByTestId, getByTestId, getByText } = renderScreen();
+
+    // Pré-seleção: o pacote de 10 (R$ 2,49 cada contra R$ 2,90).
+    expect(await findByTestId('produto-adicionar')).toHaveTextContent('Adicionar\u00a0· R$\u00a024,90');
+    fireEvent.press(getByTestId('qty-plus'));
+    expect(getByTestId('produto-adicionar')).toHaveTextContent('Adicionar\u00a0· R$\u00a049,80');
+
+    // Botão estreito (celular pequeno): 2 linhas, sem o "·" pendurado no fim da 1ª.
+    fireEvent(getByTestId('produto-adicionar').parent!, 'layout', { nativeEvent: { layout: { width: 150, height: 48, x: 0, y: 0 } } });
+    expect(getByTestId('produto-adicionar')).toHaveTextContent('Adicionar\nR$\u00a049,80');
+
+    fireEvent.press(getByText('Unidade'));
+    expect(getByTestId('produto-adicionar')).toHaveTextContent(/^Adicionar$/);
+    expect(getByText('Adicionar')).toBeTruthy();
   });
 
   it('variante única: sem grade, a cor aparece como informação e o "Adicionar" é o comum', async () => {
     mockGetProductDetail.mockResolvedValue(produto({ variantes: [{ versao: null, cor: { nome: 'Preto', hex: '#111111' } }], variacoes: null }));
-    const { findByTestId, queryByTestId, getByText } = renderScreen();
+    const { findByTestId, queryByTestId, getByTestId } = renderScreen();
 
     expect(await findByTestId('variante-unica')).toHaveTextContent('Cor: Preto');
     expect(queryByTestId('variacao-grid')).toBeNull();
-    fireEvent.press(getByText('Adicionar'));
+    fireEvent.press(getByTestId('produto-adicionar'));
     expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
   });
 

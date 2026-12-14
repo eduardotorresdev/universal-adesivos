@@ -52,6 +52,7 @@
                 Preço por pacote
             </h5>
             <span class="produto__preco" v-html="formatPrice(item.quantidade_produto?.price || 0)"></span>
+            <span class="produto__unitario" v-if="unitarioDe(item.quantidade_produto)">@{{ unitarioDe(item.quantidade_produto) }}</span>
             @endauth
             <h5 class="compra__label compra__label--quantidade">
                 Quantidade
@@ -86,6 +87,9 @@
     </ul>
     <p class="compra__brinde-hint" v-if="carrinho.itens.length && carrinho.proximo_brinde">
         Faltam @{{ formatPrice(carrinho.proximo_brinde.falta) }} para ganhar @{{ carrinho.proximo_brinde.produto?.title || carrinho.proximo_brinde.nome }}
+    </p>
+    <p class="compra__brinde-hint" v-if="carrinho.itens.length && carrinho.brinde_ja_ganho_no_mes">
+        Você já ganhou este brinde este mês: @{{ carrinho.brinde_ja_ganho_no_mes.produto?.title || carrinho.brinde_ja_ganho_no_mes.nome }}.
     </p>
 </div>
 <aside class="compra__identificacao">

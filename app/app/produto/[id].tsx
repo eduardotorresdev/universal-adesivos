@@ -23,6 +23,7 @@ import { useProductDetail } from '@/modules/product';
 import { useCart } from '@/modules/cart';
 import { useFavorites } from '@/modules/favorites';
 import { goBack } from '@/lib/navigation';
+import { larguraTextoDoBotao, rotuloAdicionar } from '@/lib/precoUnitario';
 import { brl } from '@/mocks';
 import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
 import { AppHeader } from '@/components/AppHeader';
@@ -43,6 +44,8 @@ export default function ProdutoScreen() {
   const linha = p.product ? lineFor(p.product.id) : undefined;
   const [editadas, setEditadas] = React.useState<Record<string, number> | null>(null);
   const [fotosAbertas, setFotosAbertas] = React.useState(false);
+  // Largura dos botões de adicionar: sem espaço, o total vai para a 2ª linha (sem o "·" pendurado).
+  const [larguraAdicionar, setLarguraAdicionar] = React.useState<number>();
   const quantidades = editadas ?? quantidadesDe(linha?.variacoes);
   const detalhamento = detalhar(grupos, quantidades);
   const totalVariacoes = totalDe(detalhamento);
@@ -183,34 +186,50 @@ export default function ProdutoScreen() {
               Use os botões + ao lado de cada opção para informar a quantidade.
             </Text>
           ) : null}
-          <Button
-            testID="variacoes-confirmar"
-            label={totalVariacoes === 0 && linha ? 'Remover do carrinho' : linha ? 'Atualizar carrinho' : 'Adicionar'}
-            icon="cart"
-            block
-            height={48}
-            disabled={totalVariacoes === 0 && !linha}
-            onPress={() => {
-              if (totalVariacoes === 0) {
-                remove(product.id);
-              } else {
-                add({
-                  product: {
-                    id: product.id,
-                    title: product.title,
-                    tag: product.tag,
-                    pkgs: product.pkgs,
-                    img: p.images[0],
-                    variacoes: grupos,
-                    ...(product.variantes.length ? { variantes: product.variantes } : {}),
-                  },
-                  quantidade_produto_id: product.pkgs[p.selectedPkg]?.id ?? 0,
-                  variacoes: detalhamento,
-                });
+          <View onLayout={(e) => setLarguraAdicionar(e.nativeEvent.layout.width)}>
+            <Button
+              testID="variacoes-confirmar"
+              label={
+                totalVariacoes === 0 && linha
+                  ? 'Remover do carrinho'
+                  : linha
+                    ? 'Atualizar carrinho'
+                    : totalVariacoes === 0
+                      ? 'Adicionar'
+                      : rotuloAdicionar(
+                          product.pkgs[p.selectedPkg],
+                          totalVariacoes,
+                          'Adicionar',
+                          larguraAdicionar && larguraTextoDoBotao(larguraAdicionar),
+                        )
               }
-              router.push('/(tabs)/carrinho');
-            }}
-          />
+              numberOfLines={2}
+              icon="cart"
+              block
+              height={48}
+              disabled={totalVariacoes === 0 && !linha}
+              onPress={() => {
+                if (totalVariacoes === 0) {
+                  remove(product.id);
+                } else {
+                  add({
+                    product: {
+                      id: product.id,
+                      title: product.title,
+                      tag: product.tag,
+                      pkgs: product.pkgs,
+                      img: p.images[0],
+                      variacoes: grupos,
+                      ...(product.variantes.length ? { variantes: product.variantes } : {}),
+                    },
+                    quantidade_produto_id: product.pkgs[p.selectedPkg]?.id ?? 0,
+                    variacoes: detalhamento,
+                  });
+                }
+                router.push('/(tabs)/carrinho');
+              }}
+            />
+          </View>
         </View>
       ) : null}
       {!p.isLoading && product && !comVariacoes ? (
@@ -231,9 +250,16 @@ export default function ProdutoScreen() {
               </Text>
               <StepBtn icon="plus" onPress={p.incQty} />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1 }} onLayout={(e) => setLarguraAdicionar(e.nativeEvent.layout.width)}>
               <Button
-                label="Adicionar"
+                testID="produto-adicionar"
+                label={rotuloAdicionar(
+                  product.pkgs[p.selectedPkg],
+                  p.qty,
+                  'Adicionar',
+                  larguraAdicionar && larguraTextoDoBotao(larguraAdicionar),
+                )}
+                numberOfLines={2}
                 icon="cart"
                 block
                 height={48}

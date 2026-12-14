@@ -82,6 +82,16 @@ describe("reconciliarCarrinho", () => {
         expect(store.getState().proximo_brinde).toEqual(proximo);
     });
 
+    it("stores brinde_ja_ganho_no_mes (limite mensal, #154)", async () => {
+        const jaGanho = { brinde_id: 3, nome: "Caixa de grampo", produto: { id: 98, title: "Grampo" } };
+        postMock.mockResolvedValue({ data: { code: "CART_VALIDATION_OK", items: [], brinde: null, brinde_ja_ganho_no_mes: jaGanho } });
+        const { store, reconciliarCarrinho } = await loadCartSync([makeProduto()]);
+
+        await reconciliarCarrinho();
+
+        expect(store.getState().brinde_ja_ganho_no_mes).toEqual(jaGanho);
+    });
+
     it("stores brinde also when items are stale, and clears it for an empty cart", async () => {
         const brinde = { brinde_id: 1, nome: "Compre e ganhe", produto: null, quantidade: 1 };
         postMock.mockResolvedValue({

@@ -1,7 +1,7 @@
 import { KeyboardEvent, ReactNode, useState } from "react";
 import { toast } from "react-toastify";
 import { anoDoTexto, caminho, corpoDoPost, criarNo, filhosDe, mensagemDeErro } from "../Categorias/arvore";
-import { alternarNo, DETALHES, No } from "./produtoCategorias";
+import { alternarNo, DETALHES, No, vaiParaUniversal } from "./produtoCategorias";
 
 type Props = {
     erro?: string;
@@ -99,6 +99,10 @@ export const OndeAparece = ({ erro, principalId, setPrincipal, nos, extrasOk, ex
                                 </Pilula>
                             );
                         })}
+                        {/* Sem marca/modelo o produto sai em Universal por derivação, nada é gravado (ADR 0022, decisão 8). */}
+                        {vaiParaUniversal(extras, nos) && (
+                            <span className="onde__pilula">Universal (automático, sem marca/modelo)</span>
+                        )}
                         {detalhesMarcados.map((n) => (
                             <Pilula key={n.id} onTirar={() => marcar(n)} rotulo={`Tirar ${n.title}`}>
                                 <small>{DETALHES.find(([g]) => g === n.grupo)?.[1]}:</small> {n.title}

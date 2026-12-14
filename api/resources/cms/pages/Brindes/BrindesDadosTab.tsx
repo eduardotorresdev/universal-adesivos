@@ -86,15 +86,26 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
             publico: "ambos",
             limite_total: null,
             limite_por_cliente: null,
+            limite_por_cliente_periodo: "sempre",
             prioridade: 0,
             ativo: true,
             validade: null,
+            segmento_id: null,
         },
     });
 
     const condicaoTipo = watch("condicao_tipo");
     const condicaoCategoriaId = watch("condicao_categoria_id");
     const publico = watch("publico");
+    const periodoLimite = watch("limite_por_cliente_periodo");
+    const segmentoId = watch("segmento_id");
+    const [segmentos, setSegmentos] = useState<{ id: number; nome: string }[]>([]);
+
+    useEffect(() => {
+        api.get("segmentos")
+            .then((r) => setSegmentos(r.data?.data ?? r.data ?? []))
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         let mounted = true;
@@ -123,6 +134,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                     publico: brinde.publico,
                     limite_total: brinde.limite_total,
                     limite_por_cliente: brinde.limite_por_cliente,
+                    limite_por_cliente_periodo: brinde.limite_por_cliente_periodo ?? "sempre",
                     prioridade: brinde.prioridade,
                     ativo: brinde.ativo,
                     // O cast `date` do model serializa como ISO datetime; o input
@@ -130,6 +142,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                     validade: brinde.validade
                         ? String(brinde.validade).slice(0, 10)
                         : null,
+                    segmento_id: brinde.segmento_id ?? null,
                 });
                 setProdutoGatilho(brinde.produto_gatilho ?? null);
                 setProdutoBrinde(brinde.produto_brinde ?? null);
@@ -171,12 +184,17 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
     };
 
     const onSubmit = async (data: BrindeFormData) => {
+        // Segmento só vale para logado: fora disso, a API recusa (422).
+        const payload = {
+            ...data,
+            segmento_id: data.publico === "logado" ? data.segmento_id : null,
+        };
         setLoading(true);
 
         try {
             const response = id
-                ? await api.put(`brindes/${id}`, data)
-                : await api.post("brindes", data);
+                ? await api.put(`brindes/${id}`, payload)
+                : await api.post("brindes", payload);
 
             toast.success(response.data.message);
             navigate("/brindes/listagem", { state: location.state });
@@ -390,6 +408,31 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                             <option value="logado">Só logado</option>
                         </Select>
 
+                        {publico === "logado" && (
+                            <Select
+                                name="segmento_id"
+                                label="Segmento"
+                                register={register}
+                                value={segmentoId ?? ""}
+                                onChange={(e) =>
+                                    setValue(
+                                        "segmento_id",
+                                        e.currentTarget.value
+                                            ? Number(e.currentTarget.value)
+                                            : null
+                                    )
+                                }
+                                errorMessage={errors.segmento_id?.message}
+                            >
+                                <option value="">Todos os logados</option>
+                                {segmentos.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                        {s.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                        )}
+
                         {/* Limites independentes do público (ADR 0011 §6). */}
                         <TextInput
                             name="limite_por_cliente"
@@ -399,6 +442,24 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                             helperText="Quantas vezes cada cliente (conta ou telefone do convidado) pode ganhar. Vazio = sem limite."
                             errorMessage={errors.limite_por_cliente?.message}
                         />
+                        {/* Janela do limite por cliente (#154): a vida toda ou o mês corrente (Brasília). */}
+                        <Select
+                            name="limite_por_cliente_periodo"
+                            label="Limite por cliente vale"
+                            register={register}
+                            value={periodoLimite}
+                            onChange={(e) =>
+                                setValue(
+                                    "limite_por_cliente_periodo",
+                                    e.currentTarget
+                                        .value as BrindeFormData["limite_por_cliente_periodo"]
+                                )
+                            }
+                            errorMessage={errors.limite_por_cliente_periodo?.message}
+                        >
+                            <option value="sempre">no total</option>
+                            <option value="mes">por mês</option>
+                        </Select>
                         <TextInput
                             name="limite_total"
                             type="number"

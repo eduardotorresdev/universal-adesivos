@@ -1,7 +1,7 @@
 /** Botão — portado de `.ua-btn` (ui.jsx). */
 import React from 'react';
 import { Pressable, View, ViewStyle, StyleProp } from 'react-native';
-import { colors, radius } from '@/theme';
+import { buttonMetrics, colors, radius } from '@/theme';
 import { neutral } from '@/theme/colors';
 import { Text } from './Text';
 import { Icon } from './Icon';
@@ -24,6 +24,8 @@ export type ButtonProps = {
   style?: StyleProp<ViewStyle>;
   height?: number;
   testID?: string;
+  /** Linhas do rótulo antes de cortar (padrão 1). */
+  numberOfLines?: number;
 };
 
 const HEIGHTS: Record<ButtonSize, number> = { default: 44, cta: 40, sm: 34 };
@@ -41,6 +43,7 @@ export function Button({
   style,
   height,
   testID,
+  numberOfLines = 1,
 }: ButtonProps) {
   // Desabilitado em variante sólida: cinza neutro com texto legível. Meia
   // opacidade deixava o rótulo branco ilegível sobre o laranja claro (#177).
@@ -67,8 +70,8 @@ export function Button({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 8,
-          paddingHorizontal: 16,
+          gap: buttonMetrics.gap,
+          paddingHorizontal: buttonMetrics.paddingX,
           borderRadius: radius.btn,
           backgroundColor: solidDisabled
             ? colors.border
@@ -88,8 +91,12 @@ export function Button({
         style,
       ]}
     >
-      {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 18} color={fg} /> : null}
-      <Text size="base" weight="semibold" color={fg} numberOfLines={1} style={{ flexShrink: 1 }}>
+      {icon ? (
+        <View style={{ flexShrink: 0 }}>
+          <Icon name={icon} size={size === 'sm' ? 16 : buttonMetrics.icon} color={fg} />
+        </View>
+      ) : null}
+      <Text size="base" weight="semibold" color={fg} numberOfLines={numberOfLines} style={{ flexShrink: 1, textAlign: 'center' }}>
         {label}
       </Text>
       {iconRight ? <Icon name={iconRight} size={size === 'sm' ? 16 : 18} color={fg} /> : null}

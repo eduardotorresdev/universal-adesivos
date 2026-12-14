@@ -155,3 +155,19 @@ sem reabrir nenhuma decisão acima:
   client-side que o servidor não cobre.
 
 Só front: nenhuma migration nova, o `baseline.sql` não muda.
+
+## Emenda — pedido cancelado devolve o uso do cupom (#148)
+
+Decisão do dono em 14/12, no mesmo modelo do brinde (ADR 0011, #120):
+
+1. Os limites `usos_totais` e `usos_por_cliente` **ignoram usos de pedido cancelado** (scope
+   `CupomUso::naoCancelado`, trait `Models\Concerns\DePedidoNaoCancelado`, o mesmo do
+   `BrindeResgate`). O valor é **derivado**: o `cupom_usos` não é apagado e não há listener. Se o
+   pedido deixar de estar cancelado, o uso volta a contar. O que decide é o status: pedido excluído
+   (soft delete) e não cancelado continua contando.
+2. **Trava no checkout:** o `POST /pedidos` chama `CupomResolver::resolve(..., travar: true)`, que trava
+   a linha do cupom (`FOR UPDATE`, serializa os checkouts do mesmo cupom até o commit) e conta os
+   usos com `FOR UPDATE`, que lê o valor atual e não o snapshot. Antes não havia trava: dois checkouts
+   simultâneos podiam passar do limite. Aplicar no carrinho, a view e `validacoes` seguem sem trava
+   (só leem).
+3. As métricas do cupom no CMS (`GET /api/cupons/{id}/metricas`) não mudam nesta leva.

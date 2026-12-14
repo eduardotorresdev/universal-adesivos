@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import "./Switch.sass";
 
 interface SwitchProps {
@@ -8,6 +9,8 @@ interface SwitchProps {
     disabled?: boolean;
     showStatus?: boolean;
     className?: string;
+    /** Texto visível ao lado, que também nomeia o switch (clicar nele alterna). */
+    children?: ReactNode;
 }
 
 export const Switch = ({
@@ -18,6 +21,7 @@ export const Switch = ({
     disabled = false,
     showStatus = true,
     className = "",
+    children,
 }: SwitchProps) => {
     return (
         <label
@@ -36,6 +40,7 @@ export const Switch = ({
             <span className="switch__track">
                 <span className="switch__thumb" />
             </span>
+            {children && <span className="switch__texto">{children}</span>}
             {showStatus && (
                 <span className="switch__status">
                     {checked ? "Ativo" : "Inativo"}

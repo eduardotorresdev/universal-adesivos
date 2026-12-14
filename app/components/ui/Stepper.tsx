@@ -159,11 +159,14 @@ export function AddToCart({
   onChange,
   height = 44,
   dark,
+  total,
 }: {
   value: number;
   onChange: (v: number) => void;
   height?: number;
   dark?: boolean;
+  /** Pacote: o total da embalagem numa 2ª linha ("Adicionar" / "R$ 229,00"), que cabe no card estreito sem cortar. */
+  total?: string;
 }) {
   const [phase, setPhase] = useState<Phase>(value > 0 ? 'counter' : 'idle');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -273,6 +276,7 @@ export function AddToCart({
       <Pressable
         onPress={handleAdd}
         disabled={phase !== 'idle'}
+        accessibilityLabel={total && phase === 'idle' ? `Adicionar, ${total}` : undefined}
         style={{ height: '100%', width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
       >
         {/* Ícone: cart → check */}
@@ -290,19 +294,29 @@ export function AddToCart({
             "Adicionado" alargando) e o conjunto ícone+label continua centrado — usa a
             entrelinha natural, então centraliza igual em qualquer altura de botão. */}
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-          {/* `aria-hidden`: o sizer é puramente geométrico. Sem isso o leitor de
-              tela anuncia o rótulo duas vezes. */}
-          <Text aria-hidden size="base" weight="semibold" numberOfLines={1} style={{ opacity: 0 }}>
-            {phase === 'idle' ? 'Adicionar' : 'Adicionado'}
-          </Text>
+          <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            {/* `aria-hidden`: o sizer é puramente geométrico. Sem isso o leitor de
+                tela anuncia o rótulo duas vezes. */}
+            <Text aria-hidden size="base" weight="semibold" numberOfLines={1} style={{ opacity: 0 }}>
+              {phase === 'idle' ? 'Adicionar' : 'Adicionado'}
+            </Text>
+            <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, addLabelStyle]}>
+              <Text size="base" weight="semibold" color={colors.onPrimary} numberOfLines={1}>
+                Adicionar
+              </Text>
+            </Animated.View>
+          </View>
+          {total ? (
+            <Animated.View style={addLabelStyle}>
+              <Text testID="add-to-cart-total" size="xs" weight="bold" color={colors.onPrimary} numberOfLines={1}>
+                {total}
+              </Text>
+            </Animated.View>
+          ) : null}
+          {/* "Adicionado" centrado nas 2 linhas quando há o total. */}
           <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, doneLabelStyle]}>
             <Text size="base" weight="semibold" color={confirmFg} numberOfLines={1}>
               Adicionado
-            </Text>
-          </Animated.View>
-          <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, addLabelStyle]}>
-            <Text size="base" weight="semibold" color={colors.onPrimary} numberOfLines={1}>
-              Adicionar
             </Text>
           </Animated.View>
         </View>
