@@ -43,7 +43,7 @@ class QuantidadeProduto extends Model
      *
      * @var array
      */
-    protected $appends = ['label'];
+    protected $appends = ['label', 'unidade'];
 
     public function QuantidadeTipo()
     {
@@ -58,6 +58,22 @@ class QuantidadeProduto extends Model
         return Attribute::make(
             get: fn () => $this->getHumanLabel(),
         );
+    }
+
+    /**
+     * O que a `quantidade` conta (#156): `par` nos tipos "… com {n} pares", `un` nos demais.
+     * Preço por unidade e economia só comparam embalagens da mesma unidade.
+     */
+    protected function unidade(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => self::unidadeDoTemplate($this->QuantidadeTipo?->template),
+        );
+    }
+
+    public static function unidadeDoTemplate(?string $template): string
+    {
+        return preg_match('/\bpar(es)?\b/i', (string) $template) ? 'par' : 'un';
     }
 
     private function getHumanLabel()

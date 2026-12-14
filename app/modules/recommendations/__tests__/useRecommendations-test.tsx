@@ -148,7 +148,7 @@ describe('useRecommendations', () => {
     });
   });
 
-  it('adicionar recomendado usa a 1ª embalagem (U8)', async () => {
+  it('adicionar recomendado sem economia usa a 1ª embalagem (U8)', async () => {
     mockPostRecomendacoes.mockResolvedValue({
       recomendacoes: [{ recomendacao_id: 5, produto: produtoRaw }],
     });
@@ -162,5 +162,29 @@ describe('useRecommendations', () => {
       product: result.current.items[0].product,
       quantidade_produto_id: 20,
     });
+  });
+
+  it('adicionar recomendado usa a embalagem mais econômica, como o catálogo (#156)', async () => {
+    mockPostRecomendacoes.mockResolvedValue({
+      recomendacoes: [
+        {
+          recomendacao_id: 5,
+          produto: {
+            ...produtoRaw,
+            quantidades: [
+              { id: 30, price: 16, quantidade: 1, label: 'Unidade' },
+              { id: 31, price: 700, quantidade: 50, label: 'Pacote com 50' },
+            ],
+          },
+        },
+      ],
+    });
+    const addToCart = jest.fn();
+    const { result } = renderHook(() => useRecommendations([1], addToCart), { wrapper });
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+
+    result.current.addRecommended(result.current.items[0].product);
+
+    expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ quantidade_produto_id: 31 }));
   });
 });

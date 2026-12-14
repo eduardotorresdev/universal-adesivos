@@ -27,6 +27,8 @@ export type ProdutoQuantidade = {
   quantidade_tipo?: number;
   quantidade: number;
   label: string;
+  /** O que a `quantidade` conta: `par` nos tipos "com pares", `un` nos demais (#156). */
+  unidade?: 'un' | 'par';
 };
 
 export type Produto = {

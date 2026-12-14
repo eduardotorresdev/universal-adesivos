@@ -82,12 +82,12 @@
             @endif
             @auth
             <span class="produto__preco">
-                R$ {{ number_format($unidade ? $unidade['unitario'] : $principal->price, 2, ',', '.') }}@if ($unidade)<small class="produto__cada"> cada</small>@endif
+                R$ {{ number_format($unidade ? $unidade['unitario'] : $principal->price, 2, ',', '.') }}@if ($unidade)<small class="produto__cada"> {{ $unidade['unidade'] === 'par' ? 'cada par' : 'cada' }}</small>@endif
             </span>
             @if ($unidade)
             <span class="produto__pacote-total">R$ {{ number_format($principal->price, 2, ',', '.') }} o pacote</span>
             @if ($unidade['economia'])
-            <span class="produto__economia">-{{ $unidade['economia']['pct'] }}% por unidade</span>
+            <span class="produto__economia">-{{ $unidade['economia']['pct'] }}% {{ $unidade['unidade'] === 'par' ? 'por par' : 'por unidade' }}</span>
             @endif
             @endif
             @endauth

@@ -46,7 +46,7 @@ import { OndeAparece } from "./OndeAparece";
 import { caminho } from "../Categorias/arvore";
 import { CoresEVersoes } from "./CoresEVersoes";
 import { ProdutoPrevia } from "./ProdutoPrevia";
-import { precoUnitario } from "../../../ts/precoUnitario";
+import { precoUnitario, textosDaUnidade } from "../../../ts/precoUnitario";
 
 type QuantidadeTipo = {
     id: number;
@@ -521,10 +521,15 @@ export const ProdutosCadastro = () => {
         (tipo) => String(tipo.id) === String(embalagem?.quantidade_tipo_id)
     );
     const unidades = Number(embalagem?.quantidade) || 0;
-    const embalagensPreco = (valores.quantidades ?? []).map((q) => ({
-        price: precoDoCampo(q.price),
-        quantidade: Number(q.quantidade) || 0,
-    }));
+    const embalagensPreco = (valores.quantidades ?? []).map((q) => {
+        const tipo = quantidadeTipos.find((t) => String(t.id) === String(q.quantidade_tipo_id));
+        return {
+            price: precoDoCampo(q.price),
+            quantidade: Number(q.quantidade) || 0,
+            // Mesma regra do QuantidadeProduto::unidadeDoTemplate: tipos "com pares" contam pares.
+            unidade: /\bpar(es)?\b/i.test(tipo?.template ?? "") ? "par" : "un",
+        };
+    });
     const temErro =
         Object.keys(errors).length > 0 || !!erroOpcoes || !!erroQuemVe;
 
@@ -789,9 +794,10 @@ export const ProdutosCadastro = () => {
                                         const unidade = precoUnitario(embalagensPreco, index);
                                         return unidade ? (
                                             <p className="produtos__dica" data-testid={`embalagem-unitario-${index}`}>
-                                                {formatarBRL(unidade.unitario)}/un
+                                                {formatarBRL(unidade.unitario)}
+                                                {textosDaUnidade(unidade.unidade).barra}
                                                 {unidade.economia
-                                                    ? ` · economiza ${unidade.economia.pct}% (${formatarBRL(unidade.economia.porUnidade)}/un) contra a menor embalagem`
+                                                    ? ` · economiza ${unidade.economia.pct}% (${formatarBRL(unidade.economia.porUnidade)}${textosDaUnidade(unidade.unidade).barra}) contra a menor embalagem do mesmo tipo de contagem`
                                                     : ""}
                                             </p>
                                         ) : null;

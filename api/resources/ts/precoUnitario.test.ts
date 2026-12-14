@@ -6,7 +6,7 @@ const pacote50 = { price: 700, quantidade: 50 };
 
 describe('precoUnitario (#156)', () => {
   it('pacote de 50 a R$ 700 contra a unidade a R$ 16: R$ 14 cada, economiza R$ 2/un (-12%)', () => {
-    expect(precoUnitario([un, pacote50], 1)).toEqual({ unitario: 14, quantidade: 50, economia: { pct: 12, porUnidade: 2 } });
+    expect(precoUnitario([un, pacote50], 1)).toEqual({ unitario: 14, quantidade: 50, unidade: 'un', economia: { pct: 12, porUnidade: 2 } });
   });
 
   it('a própria unidade, quantidade 1 ou sem quantidade: nada muda', () => {
@@ -16,13 +16,13 @@ describe('precoUnitario (#156)', () => {
   });
 
   it('pacote mais caro por unidade que a unidade: mostra o unitário, sem selo de economia', () => {
-    expect(precoUnitario([un, { price: 900, quantidade: 50 }], 1)).toEqual({ unitario: 18, quantidade: 50, economia: null });
+    expect(precoUnitario([un, { price: 900, quantidade: 50 }], 1)).toEqual({ unitario: 18, quantidade: 50, unidade: 'un', economia: null });
   });
 
   it('só pacotes (sem unidade avulsa): o menor pacote é a referência; arredonda em centavos', () => {
     const pkgs = [{ price: 100, quantidade: 10 }, { price: 270, quantidade: 30 }];
-    expect(precoUnitario(pkgs, 0)).toEqual({ unitario: 10, quantidade: 10, economia: null });
-    expect(precoUnitario(pkgs, 1)).toEqual({ unitario: 9, quantidade: 30, economia: { pct: 10, porUnidade: 1 } });
+    expect(precoUnitario(pkgs, 0)).toEqual({ unitario: 10, quantidade: 10, unidade: 'un', economia: null });
+    expect(precoUnitario(pkgs, 1)).toEqual({ unitario: 9, quantidade: 30, unidade: 'un', economia: { pct: 10, porUnidade: 1 } });
     expect(precoUnitario([{ price: 10, quantidade: 1 }, { price: 29.99, quantidade: 3 }], 1)?.unitario).toBe(10);
   });
 
@@ -52,7 +52,22 @@ describe("site/CMS: decimal e quantidade como string do Eloquent", () => {
         expect(precoUnitario([{ price: "16.00", quantidade: 1 }, { price: "700.00", quantidade: "50" }], 1)).toEqual({
             unitario: 14,
             quantidade: 50,
+            unidade: "un",
             economia: { pct: 12, porUnidade: 2 },
         });
     });
+});
+
+describe('par e unidade não se comparam (#156, review)', () => {
+  it('"1 par" a R$ 20 e "10 unidades" a R$ 100: sem selo nem pré-seleção do pacote', () => {
+    const pkgs = [{ price: 20, quantidade: 1, unidade: 'par' }, { price: 100, quantidade: 10, unidade: 'un' }];
+    expect(precoUnitario(pkgs, 1)).toEqual({ unitario: 10, quantidade: 10, unidade: 'un', economia: null });
+    expect(embalagemPadrao(pkgs)).toBe(0);
+  });
+
+  it('pacote de 10 pares a R$ 50 contra 1 par a R$ 7: R$ 5,00 o par, -28%', () => {
+    const pkgs = [{ price: 7, quantidade: 1, unidade: 'par' }, { price: 50, quantidade: 10, unidade: 'par' }];
+    expect(precoUnitario(pkgs, 1)).toEqual({ unitario: 5, quantidade: 10, unidade: 'par', economia: { pct: 28, porUnidade: 2 } });
+    expect(embalagemPadrao(pkgs)).toBe(1);
+  });
 });

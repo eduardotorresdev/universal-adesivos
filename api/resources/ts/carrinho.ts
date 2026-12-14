@@ -4,7 +4,7 @@ import store from "./store";
 import { debounce } from 'lodash'
 import { reconciliarCarrinho } from "./carrinhoSync";
 import { varianteDaOpcao } from "./variantes";
-import { precoUnitario } from "./precoUnitario";
+import { precoUnitario, textosDaUnidade } from "./precoUnitario";
 
 const app = createApp({
     data() {
@@ -44,9 +44,9 @@ const app = createApp({
             return price.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' })
         },
         // #156: "R$ 14,00/un" da embalagem com mais de 1 unidade; null = não mostra.
-        unitarioDe(quantidadeProduto: { price: number | string; quantidade?: number | string | null } | null | undefined) {
+        unitarioDe(quantidadeProduto: { price: number | string; quantidade?: number | string | null; unidade?: string | null } | null | undefined) {
             const unidade = quantidadeProduto ? precoUnitario([quantidadeProduto], 0) : null;
-            return unidade ? `${this.formatPrice(unidade.unitario)}/un` : null;
+            return unidade ? `${this.formatPrice(unidade.unitario)}${textosDaUnidade(unidade.unidade).barra}` : null;
         },
         changeQuantidade(index: number, quantidade: number) {
             const { changeQuantidade } = carrinhoSlice.actions;

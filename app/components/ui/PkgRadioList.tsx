@@ -6,7 +6,7 @@ import { colors } from '@/theme';
 import { Text } from './Text';
 import { Pkg, brl } from '@/mocks/products';
 import { pkgLabel } from '@/lib/pkgLabel';
-import { precoUnitario } from '@/lib/precoUnitario';
+import { precoUnitario, textosDaUnidade } from '@/lib/precoUnitario';
 import { EconomiaSelo } from './Price';
 
 export function PkgRadioList({
@@ -63,12 +63,12 @@ export function PkgRadioList({
               {/* #156: o unitário e a economia (o antigo "Melhor preço" marcava o menor total, não o melhor unitário). */}
               {unidade ? (
                 <Text size="xs" weight="semibold" color={colors.fgMuted} style={{ marginTop: 1 }}>
-                  R$ {brl(unidade.unitario)} cada
+                  R$ {brl(unidade.unitario)} {textosDaUnidade(unidade.unidade).cada}
                 </Text>
               ) : null}
               {unidade?.economia ? (
                 <View style={{ marginTop: 3 }}>
-                  <EconomiaSelo pct={unidade.economia.pct} />
+                  <EconomiaSelo pct={unidade.economia.pct} unidade={unidade.unidade} />
                 </View>
               ) : null}
             </View>

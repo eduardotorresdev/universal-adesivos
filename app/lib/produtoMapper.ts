@@ -17,6 +17,7 @@ export function mapProdutoToProduct(produto: Produto): Product {
     price: q.price,
     prev: q.prev_price ?? undefined,
     quantidade: q.quantidade,
+    ...(q.unidade ? { unidade: q.unidade } : {}),
   }));
 
   const images = (produto.fotos ?? [])

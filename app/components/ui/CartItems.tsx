@@ -13,7 +13,7 @@ import { Progress } from './Progress';
 import { SwatchRow } from './Swatch';
 import { confirmRemoveFromCart } from './feedback';
 import { Product, brl } from '@/mocks/products';
-import { precoUnitario } from '@/lib/precoUnitario';
+import { embalagemPadrao, precoUnitario, textosDaUnidade } from '@/lib/precoUnitario';
 
 export function Thumb({ product, size = 64 }: { product: Product; size?: number }) {
   return (
@@ -132,7 +132,8 @@ export function CartRow({
             </Text>
             {unidade ? (
               <Text testID={`cart-unitario-${product.id}`} size="xs" color={colors.fgMuted}>
-                R$ {brl(unidade.unitario)}/un
+                R$ {brl(unidade.unitario)}
+                {textosDaUnidade(unidade.unidade).barra}
               </Text>
             ) : null}
           </View>
@@ -260,7 +261,9 @@ export function CrossSellItem({
   onAdd?: () => void;
   testID?: string;
 }) {
-  const pk = product.pkgs[0];
+  const pkgIndex = embalagemPadrao(product.pkgs); // a mesma que o Adicionar usa (#156)
+  const pk = product.pkgs[pkgIndex];
+  const unidade = precoUnitario(product.pkgs, pkgIndex);
   // Recomendação sem embalagem não tem preço nem como ser adicionada (#114).
   if (!pk) return null;
   const off = pk.prev && pk.prev > pk.price ? Math.round((1 - pk.price / pk.prev) * 100) : 0;
@@ -280,6 +283,12 @@ export function CrossSellItem({
           <Text size={14} weight="extrabold" color={off > 0 ? colors.primary : colors.fg}>
             R$ {brl(pk.price)}
           </Text>
+          {unidade ? (
+            <Text size={11.5} color={colors.fgMuted}>
+              R$ {brl(unidade.unitario)}
+              {textosDaUnidade(unidade.unidade).barra}
+            </Text>
+          ) : null}
           {off > 0 ? (
             <View
               style={{

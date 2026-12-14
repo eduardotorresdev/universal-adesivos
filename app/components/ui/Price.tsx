@@ -5,14 +5,14 @@ import Animated, { withTiming, Easing } from 'react-native-reanimated';
 import { colors } from '@/theme';
 import { Text } from './Text';
 import { brl } from '@/mocks/products';
-import type { PrecoUnitario } from '@/lib/precoUnitario';
+import { textosDaUnidade, type PrecoUnitario } from '@/lib/precoUnitario';
 
 /** Selo de "leve mais, pague menos" (#156): só quando o pacote sai mais barato por unidade. */
-export function EconomiaSelo({ pct }: { pct: number }) {
+export function EconomiaSelo({ pct, unidade = 'un' }: { pct: number; unidade?: 'un' | 'par' }) {
   return (
     <View style={{ alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 6, backgroundColor: colors.successSubtle }}>
       <Text size={11} weight="extrabold" color={colors.successStrong}>
-        -{pct}% por unidade
+        -{pct}% {textosDaUnidade(unidade).por}
       </Text>
     </View>
   );
@@ -69,7 +69,7 @@ export function Price({
         R$ {brl(value)}
         {unidade ? (
           <Text size={12} weight="semibold" color={colors.fgMuted}>
-            {' '}cada
+            {' '}{textosDaUnidade(unidade.unidade).cada}
           </Text>
         ) : null}
       </Text>
@@ -88,7 +88,7 @@ export function Price({
       <Text size={12} weight="medium" color={colors.fgMuted}>
         R$ {brl(total)} o pacote
       </Text>
-      {unidade.economia ? <EconomiaSelo pct={unidade.economia.pct} /> : null}
+      {unidade.economia ? <EconomiaSelo pct={unidade.economia.pct} unidade={unidade.unidade} /> : null}
     </>
   ) : null;
 

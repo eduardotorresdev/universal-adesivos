@@ -3,7 +3,8 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { PkgRadioList } from '@/components/ui/PkgRadioList';
-import { CartRow } from '@/components/ui/CartItems';
+import { CartRow, CrossSellItem } from '@/components/ui/CartItems';
+import { FavRow } from '@/components/ui/FavRow';
 import type { Product } from '@/mocks/products';
 
 const capa: Product = {
@@ -49,5 +50,38 @@ describe('preço por unidade (#156)', () => {
     expect(getByText('R$ 1.400,00')).toBeTruthy();
     expect(getByTestId('cart-unitario-9')).toBeTruthy();
     expect(getByText('R$ 14,00/un')).toBeTruthy();
+  });
+
+  it('favoritos e cross-sell mostram a embalagem mais econômica, a mesma que o Adicionar usa', () => {
+    const fav = render(<FavRow product={capa} />);
+    expect(fav.getByText('R$ 700,00')).toBeTruthy();
+    expect(fav.getByText('R$ 14,00 cada · -12% por unidade')).toBeTruthy();
+
+    const cross = render(<CrossSellItem product={capa} />);
+    expect(cross.getByText('R$ 700,00')).toBeTruthy();
+    expect(cross.getByText('R$ 14,00/un')).toBeTruthy();
+  });
+
+  it('embalagem com pares: "cada par" e "por par"; par não se compara com unidade', () => {
+    const pares: Product = {
+      ...capa,
+      pkgs: [
+        { id: 1, label: 'embalagem com 1 par', price: 7, quantidade: 1, unidade: 'par' },
+        { id: 2, label: 'embalagem com 10 pares', price: 50, quantidade: 10, unidade: 'par' },
+      ],
+    };
+    const { getAllByText } = render(<ProductCard product={pares} pkgIndex={1} />);
+    expect(getAllByText(/cada par/).length).toBeGreaterThan(0);
+    expect(getAllByText('-28% por par').length).toBeGreaterThan(0);
+
+    const misturado: Product = {
+      ...capa,
+      pkgs: [
+        { id: 1, label: 'embalagem com 1 par', price: 20, quantidade: 1, unidade: 'par' },
+        { id: 2, label: 'embalagem com 10 unidades', price: 100, quantidade: 10, unidade: 'un' },
+      ],
+    };
+    const m = render(<ProductCard product={misturado} pkgIndex={1} />);
+    expect(m.queryByText(/por unidade|por par/)).toBeNull();
   });
 });

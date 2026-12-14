@@ -4,17 +4,24 @@
  * (`App\Support\PrecoUnitario`); mudou uma, mude as três.
  */
 // O Eloquent pode mandar o decimal como string ("16.00") e a quantidade também.
-export type EmbalagemPreco = { price: number | string; quantidade?: number | string | null };
+export type EmbalagemPreco = { price: number | string; quantidade?: number | string | null; unidade?: 'un' | 'par' | string | null };
 
 export type PrecoUnitario = {
   /** Preço de 1 unidade, em centavos arredondados (BRL). */
   unitario: number;
   quantidade: number;
+  /** O que a quantidade conta: `un` ou `par` (tipos "com pares"). Sufixo de "R$ X/par". */
+  unidade: 'un' | 'par';
   /** Desconto por unidade contra a embalagem de menor quantidade; `null` se não economiza. */
   economia: { pct: number; porUnidade: number } | null;
 };
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
+
+/** Textos da tela: "cada" / "cada par", "por unidade" / "por par", "/un" / "/par". */
+export const textosDaUnidade = (u: 'un' | 'par') =>
+  u === 'par' ? { cada: 'cada par', por: 'por par', barra: '/par' } : { cada: 'cada', por: 'por unidade', barra: '/un' };
+const unidadeDe = (p: EmbalagemPreco): 'un' | 'par' => (p.unidade === 'par' ? 'par' : 'un');
 
 /** `null` quando a embalagem tem 1 unidade (ou não diz quantas): nada muda na tela. */
 export function precoUnitario(pkgs: EmbalagemPreco[], i: number): PrecoUnitario | null {
@@ -22,10 +29,11 @@ export function precoUnitario(pkgs: EmbalagemPreco[], i: number): PrecoUnitario 
   const qtd = Number(pk?.quantidade) || 0;
   if (!pk || qtd <= 1) return null;
   const unitario = centavos(Number(pk.price) / qtd);
+  const unidade = unidadeDe(pk);
 
-  // Referência: a embalagem de menor quantidade (normalmente a "1 unidade").
+  // Referência: a de menor quantidade **da mesma unidade** (par não se compara com unidade).
   const ref = pkgs.reduce<EmbalagemPreco | null>(
-    (min, p) => (Number(p.quantidade) >= 1 && (!min || Number(p.quantidade) < Number(min.quantidade)) ? p : min),
+    (min, p) => (unidadeDe(p) === unidade && Number(p.quantidade) >= 1 && (!min || Number(p.quantidade) < Number(min.quantidade)) ? p : min),
     null,
   );
   let economia: PrecoUnitario['economia'] = null;
@@ -36,7 +44,7 @@ export function precoUnitario(pkgs: EmbalagemPreco[], i: number): PrecoUnitario 
     const pct = Math.floor((porUnidade / refUnitario) * 100);
     if (porUnidade > 0 && pct >= 1) economia = { pct, porUnidade };
   }
-  return { unitario, quantidade: qtd, economia };
+  return { unitario, quantidade: qtd, unidade, economia };
 }
 
 /**
@@ -44,11 +52,13 @@ export function precoUnitario(pkgs: EmbalagemPreco[], i: number): PrecoUnitario 
  * menor quantidade (empate: a de menor quantidade). Nenhuma economiza → a primeira, como antes.
  */
 export function embalagemPadrao(pkgs: EmbalagemPreco[]): number {
+  // Só compara com a unidade da 1ª embalagem: preço de 1 par e de 1 unidade não se comparam.
+  const unidadeBase = pkgs[0] ? unidadeDe(pkgs[0]) : 'un';
   let melhor = 0;
   let melhorUn: PrecoUnitario | null = null;
   pkgs.forEach((_, i) => {
     const un = precoUnitario(pkgs, i);
-    if (!un?.economia) return;
+    if (!un?.economia || un.unidade !== unidadeBase) return;
     if (!melhorUn || un.unitario < melhorUn.unitario || (un.unitario === melhorUn.unitario && un.quantidade < melhorUn.quantidade)) {
       melhor = i;
       melhorUn = un;

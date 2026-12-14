@@ -24,6 +24,7 @@ export type GuestCartEmbalagem = {
   price: number;
   prev?: number;
   quantidade?: number;
+  unidade?: 'un' | 'par';
 };
 
 /** Linha do buffer do convidado: chaves do servidor + snapshot leve de render. */

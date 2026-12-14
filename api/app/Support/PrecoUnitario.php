@@ -10,7 +10,7 @@ class PrecoUnitario
 {
     /**
      * @param  iterable  $embalagens  cada uma com `price` (total do pacote) e `quantidade`
-     * @return array{unitario: float, quantidade: int, economia: ?array{pct: int, por_unidade: float}}|null
+     * @return array{unitario: float, quantidade: int, unidade: string, economia: ?array{pct: int, por_unidade: float}}|null
      */
     public static function de(iterable $embalagens, int $i): ?array
     {
@@ -21,9 +21,10 @@ class PrecoUnitario
             return null;
         }
         $unitario = round((float) $pk->price / $qtd, 2);
+        $unidade = self::unidadeDe($pk);
 
-        // Referência: a de menor quantidade (normalmente a "1 unidade").
-        $ref = $lista->filter(fn ($p) => (int) $p->quantidade >= 1)->sortBy(fn ($p) => (int) $p->quantidade)->first();
+        // Referência: a de menor quantidade **da mesma unidade** (par não se compara com unidade).
+        $ref = $lista->filter(fn ($p) => self::unidadeDe($p) === $unidade && (int) $p->quantidade >= 1)->sortBy(fn ($p) => (int) $p->quantidade)->first();
         $economia = null;
         if ($ref && $ref !== $pk && (int) $ref->quantidade < $qtd) {
             $refUnitario = round((float) $ref->price / (int) $ref->quantidade, 2);
@@ -34,18 +35,26 @@ class PrecoUnitario
             }
         }
 
-        return ['unitario' => $unitario, 'quantidade' => $qtd, 'economia' => $economia];
+        return ['unitario' => $unitario, 'quantidade' => $qtd, 'unidade' => $unidade, 'economia' => $economia];
+    }
+
+    /** `par` nos tipos "… com {n} pares" (atributo `unidade` do QuantidadeProduto); senão `un`. */
+    private static function unidadeDe($p): string
+    {
+        return ($p->unidade ?? 'un') === 'par' ? 'par' : 'un';
     }
 
     /** Índice pré-selecionado: menor unitário entre as que economizam (empate: menor quantidade); senão 0. */
     public static function padrao(iterable $embalagens): int
     {
         $lista = collect($embalagens)->values();
+        // Só compara com a unidade da 1ª embalagem: preço de 1 par e de 1 unidade não se comparam.
+        $unidadeBase = $lista->isNotEmpty() ? self::unidadeDe($lista->first()) : 'un';
         $melhor = 0;
         $melhorUn = null;
         foreach ($lista->keys() as $i) {
             $un = self::de($lista, $i);
-            if (! $un || ! $un['economia']) {
+            if (! $un || ! $un['economia'] || $un['unidade'] !== $unidadeBase) {
                 continue;
             }
             if (! $melhorUn || $un['unitario'] < $melhorUn['unitario']
