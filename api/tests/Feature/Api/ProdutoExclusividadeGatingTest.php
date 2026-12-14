@@ -263,6 +263,35 @@ it('bloqueia adicionar item exclusivo não-elegível diretamente via POST /carri
     ])->assertStatus(422);
 });
 
+// #89: o app pode mostrar o catálogo antigo por até 5 min depois que o Cliente
+// sai do Segmento; o servidor é quem impede a compra do exclusivo nesse intervalo.
+it('recusa carrinho e pedido com exclusivo depois que o cliente sai do segmento', function () {
+    \Illuminate\Support\Facades\Mail::fake();
+    createAdminRecipient();
+    $segmento = createSegmento();
+    $catalog = makeCatalogProduct(['title' => 'Exclusivo Saida']);
+    $produto = $catalog['produto'];
+    $embalagem = $catalog['quantidades']->first();
+    $segmento->produtos()->attach($produto->id);
+
+    $cliente = actingAsCliente();
+    $segmento->clientes()->attach($cliente->id);
+    addItemExclusivo($this, $produto, $embalagem);
+
+    $segmento->clientes()->detach($cliente->id);
+
+    $this->postJson('/api/carrinhos/itens', [
+        'produto_id' => $produto->id,
+        'quantidade_produto_id' => $embalagem->id,
+        'quantidade' => 1,
+    ])->assertStatus(422);
+
+    $this->postJson('/api/pedidos', ['produtos' => [cartPayload($produto, $embalagem)]])
+        ->assertJsonPath('items.0.produto_id', $produto->id);
+
+    $this->assertDatabaseCount('pedidos', 0);
+});
+
 // ---------------------------------------------------------------------------
 // Validação stateless do carrinho (site) — POST /carrinhos/validacoes
 // ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { ClienteProfile } from '@/types/customer';
@@ -50,9 +51,35 @@ const session: ClienteSession = {
   refreshToken: 'refresh-token-1',
 };
 
-const wrapper = ({ children }: { children: React.ReactNode }) => <AuthProvider>{children}</AuthProvider>;
+let queryClient: QueryClient;
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>{children}</AuthProvider>
+  </QueryClientProvider>
+);
+
+// #89: o que o servidor filtra por Cliente (exclusivos do Segmento) não pode sobreviver à troca de sessão.
+const CHAVES_DO_CLIENTE = [
+  ['catalog', 'arvore'],
+  ['catalog', 'produtos', { page: 1 }],
+  ['product', 'detail', 765],
+  ['search', 'produtos', { q: 'faixa' }],
+  ['recommendations', '1,2'],
+];
+
+function popularCache() {
+  CHAVES_DO_CLIENTE.forEach((key) => queryClient.setQueryData(key, { visao: 'cliente anterior' }));
+  queryClient.setQueryData(['atendimento', 'canais'], ['whatsapp']);
+}
+
+function expectCacheDoClienteDescartado() {
+  CHAVES_DO_CLIENTE.forEach((key) => expect(queryClient.getQueryData(key)).toBeUndefined());
+  // O que não depende do Cliente fica.
+  expect(queryClient.getQueryData(['atendimento', 'canais'])).toEqual(['whatsapp']);
+}
 
 beforeEach(() => {
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   mockGetSession.mockReset();
   mockLoginMutate.mockReset();
   mockLogoutMutate.mockReset();
@@ -61,6 +88,9 @@ beforeEach(() => {
   mockMergeFavorites.mockClear();
   mockResetFavorites.mockClear();
 });
+
+// Sem isso os timers de gc do QueryClient seguram o processo do jest aberto.
+afterEach(() => queryClient.clear());
 
 describe('AuthProvider', () => {
   it('hidrata como autenticado quando há sessão persistida no boot', async () => {
@@ -212,5 +242,60 @@ describe('AuthProvider', () => {
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.status).toBe('guest');
     expect(mockResetFavorites).toHaveBeenCalledTimes(1);
+  });
+
+  describe('descarta o cache do catálogo ao trocar de sessão (#89)', () => {
+    it('quando a sessão é encerrada à força pelo cliente HTTP', async () => {
+      mockGetSession.mockResolvedValue(session);
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+      popularCache();
+
+      act(() => mockClearedListener?.());
+
+      expectCacheDoClienteDescartado();
+    });
+
+    it('no logout', async () => {
+      mockGetSession.mockResolvedValue(session);
+      mockLogoutMutate.mockResolvedValue(undefined);
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+      popularCache();
+
+      await act(async () => {
+        await result.current.logout();
+      });
+
+      expectCacheDoClienteDescartado();
+    });
+
+    it('na exclusão da conta', async () => {
+      mockGetSession.mockResolvedValue(session);
+      mockExcluirContaMutate.mockResolvedValue({ message: 'Conta excluída.' });
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+      popularCache();
+
+      await act(async () => {
+        await result.current.excluirConta();
+      });
+
+      expectCacheDoClienteDescartado();
+    });
+
+    it('no login (a visão de visitante não serve ao Cliente)', async () => {
+      mockGetSession.mockResolvedValue(null);
+      mockLoginMutate.mockResolvedValue(session);
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.status).toBe('guest'));
+      popularCache();
+
+      await act(async () => {
+        await result.current.login({ email: cliente.email, senha: 'password' });
+      });
+
+      expectCacheDoClienteDescartado();
+    });
   });
 });
