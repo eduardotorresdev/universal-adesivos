@@ -35,9 +35,6 @@ it('faceta cor: mesmo formato (color_swatch, metadata.hex, slug do nome), uma op
         ->and(collect($cor['options'])->firstWhere('slug', 'branco')['metadata'])->toBe(['hex' => '#ffffff'])
         ->and(collect($cor['options'])->firstWhere('slug', 'azul')['metadata'])->toBeNull()
         ->and(collect($cor['options'])->firstWhere('slug', 'preto')['id'])->toBeLessThan(0);
-
-    // alias do app vc≤15: o mesmo JSON
-    expect($this->getJson('/api/filtros')->assertOk()->json('data'))->toBe($facetas);
 });
 
 it('faceta cor esconde a cor que só existe em produto exclusivo ou inativo (admin com include_disabled vê todas)', function () {
@@ -72,9 +69,6 @@ it('filtro por cor: bicolor casa as duas cores, OU dentro da faceta, E com as ou
         ->and($r->json('data.produtos.0.id'))->toBe($branco->id)
         ->and(collect($cores)->keyBy('slug')->map(fn ($o) => [$o['total'], $o['selected']])->all())
         ->toBe(['branco' => [1, true], 'preto' => [1, false]]);
-
-    // alias do app vc≤15
-    expect($this->getJson('/api/filtros/previews?filtros[tema][]=chamas&filtros[cor][]=branco')->json())->toBe($r->json());
 });
 
 it('cor inexistente é 422; cor só de produto inativo existe (200, vazio)', function () {

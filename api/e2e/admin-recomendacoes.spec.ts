@@ -163,7 +163,7 @@ test("edição de regra por categoria pré-seleciona a categoria salva", async (
     const auth = { Authorization: `Bearer ${token}` };
 
     const categorias = await (
-        await request.get("/api/categorias", { headers: auth })
+        await request.get("/api/categorias/nos?grupo=tipo", { headers: auth })
     ).json();
     const categoria = categorias.data[0];
 

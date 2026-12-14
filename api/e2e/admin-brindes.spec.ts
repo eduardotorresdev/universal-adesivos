@@ -124,7 +124,7 @@ test("edição de brinde por categoria pré-seleciona a categoria salva", async 
     const auth = { Authorization: `Bearer ${await token(request)}` };
 
     const categorias = await (
-        await request.get("/api/categorias", { headers: auth })
+        await request.get("/api/categorias/nos?grupo=tipo", { headers: auth })
     ).json();
     const categoria = categorias.data[0];
 
