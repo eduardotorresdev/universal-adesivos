@@ -94,7 +94,7 @@ export function PackageSelector({
       </View>
     );
   }
-  // 3+: o dropdown mostra a versão sem o prefixo comum; a lista aberta (drawer) tem os rótulos completos.
+  // 3+: o dropdown mostra o 1º nível encurtado (sem o prefixo comum ou, sem prefixo, com "un"); o drawer tem os completos.
   return (
     <Select
       label={(niveis[1] ?? completos)[selected]}

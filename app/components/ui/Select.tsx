@@ -117,9 +117,9 @@ function SegChip({
     <Pressable
       style={{ flex: 1, minWidth: 0 }}
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole="radio"
       accessibilityLabel={a11yLabel}
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
     >
       <Animated.View
         style={[
