@@ -23,7 +23,16 @@ for (const largura of [320, 375]) {
             await page.locator(".produto__action").first().click();
             const modal = page.locator(".modal--open .modal__wrap");
             await expect(modal).toBeVisible();
-            await page.waitForTimeout(400); // fim da transição de escala
+            // Espera a transição de escala (0.8 → 1) terminar: a largura para de mudar.
+            let anterior = -1;
+            await expect
+                .poll(async () => {
+                    const largura = (await modal.boundingBox())!.width;
+                    const estavel = largura === anterior;
+                    anterior = largura;
+                    return estavel;
+                })
+                .toBe(true);
 
             const caixa = (await modal.boundingBox())!;
             expect(caixa.x).toBeGreaterThanOrEqual(0);
