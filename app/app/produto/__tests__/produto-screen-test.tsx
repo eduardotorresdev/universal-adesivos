@@ -186,6 +186,10 @@ describe('ProdutoScreen', () => {
     fireEvent.press(getByTestId('qty-plus'));
     expect(getByTestId('produto-adicionar')).toHaveTextContent('Adicionar\u00a0· R$\u00a049,80');
 
+    // Botão estreito (celular pequeno): 2 linhas, sem o "·" pendurado no fim da 1ª.
+    fireEvent(getByTestId('produto-adicionar').parent!, 'layout', { nativeEvent: { layout: { width: 150, height: 48, x: 0, y: 0 } } });
+    expect(getByTestId('produto-adicionar')).toHaveTextContent('Adicionar\nR$\u00a049,80');
+
     fireEvent.press(getByText('Unidade'));
     expect(getByTestId('produto-adicionar')).toHaveTextContent(/^Adicionar$/);
     expect(getByText('Adicionar')).toBeTruthy();
