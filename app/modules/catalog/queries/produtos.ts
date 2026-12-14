@@ -12,10 +12,10 @@ import type { ProdutosParams } from '@/types/catalog';
  */
 export function useCatalogProdutosQuery(params: ProdutosParams, listagem: Listagem = { kind: 'filtros' }) {
   return useInfiniteQuery({
-    queryKey: listagem.kind === 'no' ? catalogKeys.produtosDoNo(listagem.id, listagem.tipoId) : catalogKeys.produtos(params),
+    queryKey: listagem.kind === 'no' ? catalogKeys.produtosDoNo(listagem.id, listagem.tipoId, params.sort) : catalogKeys.produtos(params),
     queryFn: ({ pageParam }) =>
       listagem.kind === 'no'
-        ? getProdutosDoNo(listagem.id, { tipoId: listagem.tipoId, page: pageParam, perPage: params.perPage })
+        ? getProdutosDoNo(listagem.id, { tipoId: listagem.tipoId, page: pageParam, perPage: params.perPage, sort: params.sort })
         : getCatalogProdutos({ ...params, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last) =>

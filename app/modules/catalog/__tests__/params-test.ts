@@ -1,31 +1,34 @@
 import {
   buildProdutosParams,
   mapProdutoToProduct,
+  SORT_PADRAO,
   type CatalogSelection,
 } from '@/modules/catalog/logic/params';
+import { sortOptions } from '@/mocks/filters';
 import type { Produto } from '@/types/catalog';
 
 describe('buildProdutosParams', () => {
-  const base: CatalogSelection = { categoriaId: undefined, sortLabel: 'Relevantes', filtros: {} };
+  const base: CatalogSelection = { categoriaId: undefined, sortLabel: 'Nome · A–Z', filtros: {} };
 
-  it('Relevantes → sem sort nem scope (default title asc)', () => {
+  it('Nome · A–Z (padrão) → sem sort nem scope (default title asc)', () => {
     const params = buildProdutosParams(base);
     expect(params.sort).toBeUndefined();
     expect(params.scope).toBeUndefined();
-  });
-
-  it('Nome · A–Z → default (sem sort)', () => {
-    expect(buildProdutosParams({ ...base, sortLabel: 'Nome · A–Z' }).sort).toBeUndefined();
   });
 
   it('Lançamentos → scope=lancamentos', () => {
     expect(buildProdutosParams({ ...base, sortLabel: 'Lançamentos' }).scope).toBe('lancamentos');
   });
 
-  it('Menor/Maior preço são no-op', () => {
-    expect(buildProdutosParams({ ...base, sortLabel: 'Menor preço' }).scope).toBeUndefined();
-    expect(buildProdutosParams({ ...base, sortLabel: 'Menor preço' }).sort).toBeUndefined();
-    expect(buildProdutosParams({ ...base, sortLabel: 'Maior preço' }).sort).toBeUndefined();
+  // #106: antes eram no-op e a lista não mudava.
+  it('Menor preço → sort=preco; Maior preço → sort=-preco', () => {
+    expect(buildProdutosParams({ ...base, sortLabel: 'Menor preço' })).toMatchObject({ sort: 'preco', scope: undefined });
+    expect(buildProdutosParams({ ...base, sortLabel: 'Maior preço' }).sort).toBe('-preco');
+  });
+
+  it('"Relevantes" não é mais opção do menu (era igual ao A–Z)', () => {
+    expect(sortOptions).not.toContain('Relevantes');
+    expect(sortOptions).toEqual(expect.arrayContaining([SORT_PADRAO, 'Menor preço', 'Maior preço', 'Lançamentos']));
   });
 
   it('filtros vazio é omitido; com seleção é enviado', () => {

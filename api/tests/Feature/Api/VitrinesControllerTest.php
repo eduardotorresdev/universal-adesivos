@@ -180,6 +180,56 @@ it('sort=codigo orders products by id asc', function () {
     expect($ids[0])->toBeLessThan($ids[1]);
 });
 
+// #106: o app mandava "Menor/Maior preço" e a API ignorava.
+function produtosComPrecos(): array
+{
+    seedOrderStatuses();
+    $cat = Categoria::create(['title' => 'Cat', 'slug' => 'cat-preco', 'status_id' => 1]);
+    $tipo = \App\Models\QuantidadeTipo::create(['title' => 'Unidade', 'template' => '1 unidade', 'template_plural' => '{n} unidades', 'slug' => 'un-preco']);
+    $criar = function (string $title, array $precos) use ($cat, $tipo) {
+        $p = Produto::create(['title' => $title, 'status_id' => 1, 'categoria_id' => $cat->id]);
+        foreach ($precos as $preco) {
+            $p->quantidades()->create(['price' => $preco, 'quantidade' => 1, 'quantidade_tipo_id' => $tipo->id]);
+        }
+
+        return $p;
+    };
+
+    return [
+        'cat' => $cat,
+        // O menor preço entre as embalagens decide: Médio vale 20 (não 90).
+        'medio' => $criar('Médio', [90, 20]),
+        'barato' => $criar('Barato', [5.5]),
+        'caro' => $criar('Caro', [150, 80]),
+        'sem' => $criar('Sem embalagem', []),
+    ];
+}
+
+it('sort=preco ordena pelo menor preço entre as embalagens, sem embalagem por último', function () {
+    $p = produtosComPrecos();
+
+    $titulos = collect($this->getJson('/api/produtos?sort=preco')->assertOk()->json('data'))->pluck('title')->all();
+
+    expect($titulos)->toBe(['Barato', 'Médio', 'Caro', 'Sem embalagem']);
+});
+
+it('sort=-preco ordena do maior para o menor, sem embalagem por último', function () {
+    produtosComPrecos();
+
+    $resp = $this->getJson('/api/produtos?sort=-preco')->assertOk();
+
+    expect(collect($resp->json('data'))->pluck('title')->all())->toBe(['Caro', 'Médio', 'Barato', 'Sem embalagem'])
+        ->and($resp->json('meta.total'))->toBe(4);
+});
+
+it('a listagem do nó da árvore também ordena por preço', function () {
+    $p = produtosComPrecos();
+
+    $titulos = collect($this->getJson("/api/categorias/{$p['cat']->id}/produtos?sort=-preco")->assertOk()->json('data'))->pluck('title')->all();
+
+    expect($titulos)->toBe(['Caro', 'Médio', 'Barato', 'Sem embalagem']);
+});
+
 it('excludes products from inactive categorias', function () {
     seedOrderStatuses();
     $activeCat = Categoria::create(['title' => 'Ativa', 'slug' => 'ativa', 'status_id' => 1]);

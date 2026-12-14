@@ -7,7 +7,7 @@ import { ActionPill } from './Filters';
 
 export function SortRow({
   count,
-  sortLabel = 'Relevantes',
+  sortLabel = 'Nome · A–Z',
   sortActive,
   filterCount = 0,
   onSort,

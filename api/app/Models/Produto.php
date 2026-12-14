@@ -52,6 +52,34 @@ class Produto extends Model
     }
 
     /** Ativo e com categoria ativa (não apagada): o mesmo critério da vitrine. */
+    /**
+     * Ordenação pública do catálogo (#106): `preco`/`-preco` pelo menor preço entre as embalagens
+     * (as variantes não têm preço próprio), sem embalagem por último; `codigo` = id; senão título.
+     * Um derived table agrupado (uma leitura de quantidade_produtos), não subquery correlacionada.
+     */
+    public function scopeOrdenado(Builder $query, ?string $sort): Builder
+    {
+        if ($sort === 'codigo') {
+            return $query->orderBy('produtos.id');
+        }
+        if ($sort !== 'preco' && $sort !== '-preco') {
+            return $query->orderBy('produtos.title');
+        }
+        if ($query->getQuery()->columns === null) {
+            $query->select('produtos.*');
+        }
+        $precos = QuantidadeProduto::query()
+            ->selectRaw('produto_id, MIN(price) AS preco_min')
+            ->where('produto_type', $this->getMorphClass())
+            ->groupBy('produto_id');
+
+        return $query->leftJoinSub($precos, 'precos', 'precos.produto_id', '=', 'produtos.id')
+            ->orderByRaw('precos.preco_min IS NULL')
+            ->orderBy('precos.preco_min', $sort === 'preco' ? 'asc' : 'desc')
+            ->orderBy('produtos.title')
+            ->orderBy('produtos.id');
+    }
+
     public function scopeVivo($query)
     {
         return $query->where('produtos.status_id', 1)

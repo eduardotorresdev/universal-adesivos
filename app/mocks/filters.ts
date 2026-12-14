@@ -37,8 +37,8 @@ motos.forEach(([n, q]) => (prodCount[n] = q));
 export const embalagens = ['Unidade', 'Embalagem', 'Cartela', 'Pares'];
 
 // Opções de ordenação exibidas no menu do catálogo (rótulos do design).
+// "Relevantes" saiu (#106): era a mesma ordem que "Nome · A–Z".
 export const sortOptions = [
-  'Relevantes',
   'Menor preço',
   'Maior preço',
   'Lançamentos',

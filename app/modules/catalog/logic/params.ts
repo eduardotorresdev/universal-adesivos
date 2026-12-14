@@ -21,11 +21,17 @@ const PER_PAGE = 20;
 
 /**
  * Mapeamento de ordenação (rótulos do SortMenu):
- * - "Relevantes" e "Nome · A–Z" → default do backend (title asc) → sem param.
+ * - "Nome · A–Z" → default do backend (title asc) → sem param.
  * - "Lançamentos" → `scope=lancamentos`.
- * - "Menor preço" / "Maior preço" → NO-OP (backend não ordena por preço).
+ * - "Menor preço" / "Maior preço" → `sort=preco` / `sort=-preco` (#106).
  * Busca fica fora deste escopo: `search` nunca é enviado.
  */
+export const SORT_PARAM: Record<string, ProdutosParams['sort']> = {
+  'Menor preço': 'preco',
+  'Maior preço': '-preco',
+};
+export const SORT_PADRAO = 'Nome · A–Z';
+
 export function buildProdutosParams(selection: CatalogSelection): ProdutosParams {
   const { categoriaId, sortLabel, filtros } = selection;
   const hasFiltros = Object.values(filtros).some((opcoes) => opcoes.length > 0);
@@ -33,6 +39,7 @@ export function buildProdutosParams(selection: CatalogSelection): ProdutosParams
   return {
     categoriaId,
     scope: sortLabel === 'Lançamentos' ? 'lancamentos' : undefined,
+    sort: SORT_PARAM[sortLabel],
     filtros: hasFiltros ? filtros : undefined,
     perPage: PER_PAGE,
   };
