@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabBar, TabId } from '@/components/ui';
 import { useCart } from '@/modules/cart';
 import { useFavorites } from '@/modules/favorites';
+import { useOrdersEmAndamento } from '@/modules/orders';
 import { useNeedsOnboarding } from '@/modules/onboarding';
 
 const routeForTab: Record<TabId, string> = {
@@ -18,6 +19,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { count: cartCount } = useCart();
   const { ids: favIds } = useFavorites();
+  const ordersCount = useOrdersEmAndamento();
   const needsOnboarding = useNeedsOnboarding();
 
   // Primeiro acesso ao app (convidado) ou da conta no app (logado) → onboarding.
@@ -36,6 +38,7 @@ export default function TabsLayout() {
             active={active}
             cartCount={cartCount}
             favCount={favIds.length}
+            ordersCount={ordersCount}
             bottomInset={insets.bottom}
             onTab={(id) => navigation.navigate(routeForTab[id] as never)}
           />

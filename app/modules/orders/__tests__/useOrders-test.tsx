@@ -21,6 +21,7 @@ jest.mock('@/providers/AuthProvider', () => ({
 
 import { useOrderDetail } from '../logic/useOrderDetail';
 import { useOrdersList } from '../logic/useOrdersList';
+import { useOrdersEmAndamento } from '../logic/useOrdersEmAndamento';
 
 let client: QueryClient;
 function wrapper({ children }: { children: React.ReactNode }) {
@@ -122,3 +123,26 @@ describe('useOrderDetail', () => {
     expect(result.current.pipeline?.cancelled).toBe(true);
   });
 });
+
+// #110: badge da aba Pedidos.
+describe('useOrdersEmAndamento', () => {
+  it('conta só os pedidos que não foram entregues nem cancelados', async () => {
+    mockGetPedidos.mockResolvedValue([
+      resumo({ id: 1, status: 'confirmado' }),
+      resumo({ id: 2, status: 'em_separacao' }),
+      resumo({ id: 3, status: 'separado' }),
+      resumo({ id: 4, status: 'entregue' }),
+      resumo({ id: 5, status: 'cancelado' }),
+    ]);
+    const { result } = renderHook(() => useOrdersEmAndamento(), { wrapper });
+    await waitFor(() => expect(result.current).toBe(3));
+  });
+
+  it('visitante: 0 e nenhuma busca', () => {
+    mockAuthStatus = 'guest';
+    const { result } = renderHook(() => useOrdersEmAndamento(), { wrapper });
+    expect(result.current).toBe(0);
+    expect(mockGetPedidos).not.toHaveBeenCalled();
+  });
+});
+

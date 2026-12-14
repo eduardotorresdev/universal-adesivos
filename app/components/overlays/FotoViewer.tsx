@@ -5,7 +5,7 @@
  * paginada + gesture-handler/reanimated (os mesmos da Lightbox).
  */
 import React, { useEffect, useState } from 'react';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { setStatusBarStyle, StatusBar } from 'expo-status-bar';
 import { FlatList, ImageSourcePropType, Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -137,6 +137,8 @@ export function FotoViewer({
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      {/* Android: o Modal é outra janela e não herda o setStatusBarStyle da Activity. */}
+      <StatusBar style="light" />
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#000' }}>
         {visible ? (
           <FlatList
