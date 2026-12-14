@@ -12,7 +12,7 @@ import { HighlightBadge } from './Badge';
 import { AddToCart } from './Stepper';
 import { ProductImage } from './ProductImage';
 import { PackageSelector } from './PackageSelector';
-import { Product } from '@/mocks/products';
+import { Product, brl } from '@/mocks/products';
 import { HeroController, useHeroCardStyle, ImageRect } from '@/components/heroTransition';
 
 export type { ImageRect };
@@ -134,7 +134,12 @@ export function ProductCard({
 
         {/* Preso ao rodapé: no grid, o card com pacote (2 linhas a mais de preço) e o de unidade alinham o botão. */}
         <View testID="product-card-acao" style={{ marginTop: 'auto' }}>
-          <AddToCart value={qty} onChange={(v) => onQtyChange?.(v)} dark={dark} />
+          <AddToCart
+            value={qty}
+            onChange={(v) => onQtyChange?.(v)}
+            dark={dark}
+            total={(pk?.quantidade ?? 1) > 1 ? `R$ ${brl(pk!.price)}` : undefined}
+          />
         </View>
       </View>
     </View>

@@ -23,6 +23,7 @@ import { useProductDetail } from '@/modules/product';
 import { useCart } from '@/modules/cart';
 import { useFavorites } from '@/modules/favorites';
 import { goBack } from '@/lib/navigation';
+import { rotuloAdicionar } from '@/lib/precoUnitario';
 import { brl } from '@/mocks';
 import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
 import { AppHeader } from '@/components/AppHeader';
@@ -185,7 +186,16 @@ export default function ProdutoScreen() {
           ) : null}
           <Button
             testID="variacoes-confirmar"
-            label={totalVariacoes === 0 && linha ? 'Remover do carrinho' : linha ? 'Atualizar carrinho' : 'Adicionar'}
+            label={
+              totalVariacoes === 0 && linha
+                ? 'Remover do carrinho'
+                : linha
+                  ? 'Atualizar carrinho'
+                  : totalVariacoes === 0
+                    ? 'Adicionar'
+                    : rotuloAdicionar(product.pkgs[p.selectedPkg], totalVariacoes)
+            }
+            numberOfLines={2}
             icon="cart"
             block
             height={48}
@@ -233,7 +243,9 @@ export default function ProdutoScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Button
-                label="Adicionar"
+                testID="produto-adicionar"
+                label={rotuloAdicionar(product.pkgs[p.selectedPkg], p.qty)}
+                numberOfLines={2}
                 icon="cart"
                 block
                 height={48}

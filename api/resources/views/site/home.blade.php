@@ -112,7 +112,13 @@
             @endif
             <x-button className="produto__action" :disabled="$produto->status === 2">
                 <span class="produto__action-label">
-                    Adicionar <i class="fa-solid fa-cart-plus"></i>
+                    <span>Adicionar <i class="fa-solid fa-cart-plus"></i></span>
+                    {{-- Pacote: o total numa 2ª linha, sem cortar no card estreito. --}}
+                    @auth
+                    @if ($unidade)
+                    <small class="produto__action-total">R$ {{ number_format($principal->price, 2, ',', '.') }}</small>
+                    @endif
+                    @endauth
                 </span>
                 <span class="produto__action-feedback">
                     Adicionado <i class="fa-solid fa-check"></i>
@@ -156,7 +162,7 @@
                 @{{ variacoesErro ? 'Informe a quantidade de pelo menos uma opção.' : 'Total: ' + variacoesTotal + (variacoesTotal === 1 ? ' unidade' : ' unidades') }}
             </p>
         </div>
-        <x-button onClick="callback">Adicionar produto</x-button>
+        <x-button onClick="callback">@auth @{{ rotuloAdicionar }} @else Adicionar produto @endauth</x-button>
     </x-modal>
 </div>
 @endsection

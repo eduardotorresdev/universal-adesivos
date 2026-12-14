@@ -65,7 +65,12 @@ export function FavRow({
           </Text>
         </Pressable>
         <View style={{ width: 150 }}>
-          <AddToCart value={qty ?? 0} onChange={onQtyChange ?? (() => {})} height={40} />
+          <AddToCart
+            value={qty ?? 0}
+            onChange={onQtyChange ?? (() => {})}
+            height={40}
+            total={(pk.quantidade ?? 1) > 1 ? `R$ ${brl(pk.price)}` : undefined}
+          />
         </View>
       </View>
     </Pressable>

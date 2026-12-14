@@ -6,6 +6,7 @@ import { PkgRadioList } from '@/components/ui/PkgRadioList';
 import { CartRow, CrossSellItem } from '@/components/ui/CartItems';
 import { FavRow } from '@/components/ui/FavRow';
 import type { Product } from '@/mocks/products';
+import { rotuloAdicionar } from '@/lib/precoUnitario';
 
 const capa: Product = {
   id: 9,
@@ -54,7 +55,7 @@ describe('preço por unidade (#156)', () => {
 
   it('favoritos e cross-sell mostram a embalagem mais econômica, a mesma que o Adicionar usa', () => {
     const fav = render(<FavRow product={capa} />);
-    expect(fav.getByText('R$ 700,00')).toBeTruthy();
+    expect(fav.getAllByText('R$ 700,00')).toHaveLength(2); // preço e o total no botão
     expect(fav.getByText('R$ 14,00 cada · -12% por unidade')).toBeTruthy();
 
     const cross = render(<CrossSellItem product={capa} />);
@@ -88,5 +89,21 @@ describe('preço por unidade (#156)', () => {
   it('o Adicionar fica preso ao rodapé do card (grid alinhado com ou sem pacote)', () => {
     const { getByTestId } = render(<ProductCard product={capa} pkgIndex={1} />);
     expect(getByTestId('product-card-acao').props.style).toMatchObject({ marginTop: 'auto' });
+  });
+
+  it('card com pacote: "Adicionar" e o total do pacote numa 2ª linha; com unidade, só "Adicionar"', () => {
+    const { getByTestId, getByLabelText, rerender, queryByTestId } = render(<ProductCard product={capa} pkgIndex={1} />);
+    expect(getByTestId('add-to-cart-total')).toHaveTextContent('R$ 700,00');
+    expect(getByLabelText('Adicionar, R$ 700,00')).toBeTruthy();
+
+    rerender(<ProductCard product={capa} pkgIndex={0} />);
+    expect(queryByTestId('add-to-cart-total')).toBeNull();
+  });
+
+  it('rotuloAdicionar: total = preço do pacote × quantidade, sem quebra no valor', () => {
+    expect(rotuloAdicionar({ price: 229, quantidade: 10 })).toBe('Adicionar\u00a0· R$\u00a0229,00');
+    expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 3)).toBe('Adicionar\u00a0· R$\u00a0687,00');
+    expect(rotuloAdicionar({ price: 29.9, quantidade: 1 }, 3)).toBe('Adicionar');
+    expect(rotuloAdicionar(undefined)).toBe('Adicionar');
   });
 });

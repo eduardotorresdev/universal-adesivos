@@ -172,19 +172,32 @@ describe('ProdutoScreen', () => {
   });
 
   it('tocar em Adicionar adiciona ao carrinho e navega para o carrinho', async () => {
-    const { findByText, getByText } = renderScreen();
+    const { findByTestId } = renderScreen();
 
-    fireEvent.press(await findByText('Adicionar'));
+    fireEvent.press(await findByTestId('produto-adicionar'));
     expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+  });
+
+  it('pacote selecionado: o botão mostra o total, preço × quantidade; unidade fica só "Adicionar"', async () => {
+    const { findByTestId, getByTestId, getByText } = renderScreen();
+
+    // Pré-seleção: o pacote de 10 (R$ 2,49 cada contra R$ 2,90).
+    expect(await findByTestId('produto-adicionar')).toHaveTextContent('Adicionar\u00a0· R$\u00a024,90');
+    fireEvent.press(getByTestId('qty-plus'));
+    expect(getByTestId('produto-adicionar')).toHaveTextContent('Adicionar\u00a0· R$\u00a049,80');
+
+    fireEvent.press(getByText('Unidade'));
+    expect(getByTestId('produto-adicionar')).toHaveTextContent(/^Adicionar$/);
+    expect(getByText('Adicionar')).toBeTruthy();
   });
 
   it('variante única: sem grade, a cor aparece como informação e o "Adicionar" é o comum', async () => {
     mockGetProductDetail.mockResolvedValue(produto({ variantes: [{ versao: null, cor: { nome: 'Preto', hex: '#111111' } }], variacoes: null }));
-    const { findByTestId, queryByTestId, getByText } = renderScreen();
+    const { findByTestId, queryByTestId, getByTestId } = renderScreen();
 
     expect(await findByTestId('variante-unica')).toHaveTextContent('Cor: Preto');
     expect(queryByTestId('variacao-grid')).toBeNull();
-    fireEvent.press(getByText('Adicionar'));
+    fireEvent.press(getByTestId('produto-adicionar'));
     expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
   });
 
