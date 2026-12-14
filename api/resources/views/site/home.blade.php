@@ -42,7 +42,7 @@
                             <div class="produto__media">
                                 <img src="data:image/png;base64,{{ $foto->hash_image }}" alt=" " class="produto__placeholder">
                                 
-                                <a href="{{ $foto->url }}" data-fancybox="gallery">
+                                <a href="{{ $foto->url }}" data-fancybox="produto-{{ $produto->id }}">
                                     <img src="{{ $foto->thumbUrl }}" alt="{{ $produto->title }}" class="produto__img">
                                 </a>
                             </div>

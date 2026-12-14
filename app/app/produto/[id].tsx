@@ -26,6 +26,7 @@ import { goBack } from '@/lib/navigation';
 import { brl } from '@/mocks';
 import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
 import { AppHeader } from '@/components/AppHeader';
+import { FotoViewer } from '@/components/overlays/FotoViewer';
 
 export default function ProdutoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,6 +42,7 @@ export default function ProdutoScreen() {
   const comVariacoes = grupos.length > 0;
   const linha = p.product ? lineFor(p.product.id) : undefined;
   const [editadas, setEditadas] = React.useState<Record<string, number> | null>(null);
+  const [fotosAbertas, setFotosAbertas] = React.useState(false);
   const quantidades = editadas ?? quantidadesDe(linha?.variacoes);
   const detalhamento = detalhar(grupos, quantidades);
   const totalVariacoes = totalDe(detalhamento);
@@ -83,12 +85,22 @@ export default function ProdutoScreen() {
               product.exclusivo ? { borderWidth: 2, borderColor: colors.premium } : null,
             ]}
           >
-            <ProductImage
-              source={p.images[p.activeImage]}
-              radius={radius.card}
-              fit="contain"
+            <Pressable
+              testID="produto-foto"
+              onPress={() => setFotosAbertas(true)}
+              disabled={!p.images.length}
+              accessibilityRole="button"
+              accessibilityLabel={`Ampliar foto de ${product.title}`}
+              accessibilityHint="Abre as fotos em tela cheia"
               style={{ width: '100%', height: '100%' }}
-            />
+            >
+              <ProductImage
+                source={p.images[p.activeImage]}
+                radius={radius.card}
+                fit="contain"
+                style={{ width: '100%', height: '100%' }}
+              />
+            </Pressable>
             {product.exclusivo ? (
               <ExclusivoBadge style={{ position: 'absolute', top: 8, left: 8 }} />
             ) : null}
@@ -243,6 +255,16 @@ export default function ProdutoScreen() {
             </View>
           </View>
         </View>
+      ) : null}
+      {/* Montado só aberto: cada abertura começa na foto ativa, sem estado da anterior. */}
+      {product && fotosAbertas ? (
+        <FotoViewer
+          visible
+          images={p.images}
+          initialIndex={p.activeImage}
+          title={product.title}
+          onClose={() => setFotosAbertas(false)}
+        />
       ) : null}
     </View>
   );
