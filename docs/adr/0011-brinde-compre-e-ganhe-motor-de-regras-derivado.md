@@ -185,3 +185,16 @@ por cliente, convidado/ambos → só total) não dava como limitar o convidado i
    o `limite_total`.
 3. A telemetria (conversão = `brinde_resgates`) continua contando o resgate do pedido cancelado; não
    muda nesta leva.
+
+## Emenda — brinde restrito a um segmento (#122)
+
+Mesmo recorte da recomendação (ADR 0012, emenda #121):
+
+- **`brindes.segmento_id`** (nulo, FK sem cascade): só com `publico=logado` (fora disso, 422;
+  um PUT que troca o público para não-logado limpa o segmento). O CMS mostra o select de segmento
+  só para "Só logado".
+- O brinde com segmento só é candidato para membro do roster de segmento **ativo**. O
+  `BrindeResolver` usa o mesmo scope da recomendação (`paraUsuario`, trait
+  `Models\Concerns\RestritoPorSegmento`, que também aplica `PublicoBrinde::para`).
+- O segmento restringe **quem qualifica**; os limites (total e por cliente) seguem independentes.
+- `SegmentosController::destroy` dá 409 enquanto houver brinde vinculado ao segmento.

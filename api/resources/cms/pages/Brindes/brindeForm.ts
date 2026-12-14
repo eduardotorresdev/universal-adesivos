@@ -18,6 +18,7 @@ export type BrindeFormData = {
     prioridade: number;
     ativo: boolean;
     validade: string | null;
+    segmento_id: number | null;
 };
 
 // Campos numéricos vazios ("" do <input>, null do reset) viram null em vez de
@@ -142,4 +143,6 @@ export const brindeSchema = yup.object({
     prioridade: yup.number().integer().min(0).default(0),
     ativo: yup.boolean().default(true),
     validade: yup.string().nullable().transform(vazioParaNull),
+    // Só para logado (#122), como na recomendação.
+    segmento_id: yup.number().nullable().transform(vazioParaNull),
 });

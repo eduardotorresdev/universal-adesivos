@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\SegmentoRequest;
+use App\Models\Brinde;
 use App\Models\Produto;
 use App\Models\Recomendacao;
 use App\Models\Segmento;
@@ -127,6 +128,11 @@ class SegmentosController extends ApiController
             Recomendacao::where('segmento_id', $segmento->id)->exists(),
             409,
             'Segmento com recomendações vinculadas não pode ser excluído. Tire o segmento das recomendações primeiro.'
+        );
+        abort_if(
+            Brinde::where('segmento_id', $segmento->id)->exists(),
+            409,
+            'Segmento com brindes vinculados não pode ser excluído. Tire o segmento dos brindes primeiro.'
         );
 
         $segmento->delete();

@@ -47,6 +47,8 @@ class BrindeRequest extends FormRequest
             'prioridade' => ['sometimes', 'integer', 'min:0'],
             'ativo' => ['sometimes', 'boolean'],
             'validade' => ['nullable', 'date', ...$this->regraValidadeFutura()],
+            // Segmento só faz sentido para logado: convidado não está em roster nenhum (#122, como na recomendação).
+            'segmento_id' => ['sometimes', 'nullable', 'integer', Rule::exists('segmentos', 'id')->whereNull('deleted_at'), 'prohibited_unless:publico,logado'],
         ];
     }
 
@@ -74,6 +76,7 @@ class BrindeRequest extends FormRequest
             'condicao_produto_id.exists' => 'O produto gatilho informado não existe.',
             'brinde_produto_id.exists' => 'O produto do brinde informado não existe.',
             'validade.after_or_equal' => 'A validade não pode ser anterior a hoje.',
+            'segmento_id.prohibited_unless' => 'Segmento só vale para o público logado.',
         ];
     }
 }

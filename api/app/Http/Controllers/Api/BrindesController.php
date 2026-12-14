@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PublicoBrinde;
 use App\Http\Requests\Api\BrindeRequest;
 use App\Models\Brinde;
 use App\Models\BrindeEvento;
@@ -29,7 +30,7 @@ class BrindesController extends ApiController
     {
         $this->model = new Brinde();
         $this->searchableColumns = ['nome'];
-        $this->relations = ['categoriaGatilho', 'produtoGatilho', 'produtoBrinde'];
+        $this->relations = ['categoriaGatilho', 'produtoGatilho', 'produtoBrinde', 'segmento'];
     }
 
     public function index()
@@ -64,7 +65,12 @@ class BrindesController extends ApiController
 
         abort_if(! $brinde, 404);
 
-        $brinde->update($request->validated());
+        $dados = $request->validated();
+        // Público não-logado não carrega segmento, mesmo num PUT que não mande segmento_id (#122).
+        if ($dados['publico'] !== PublicoBrinde::Logado->value) {
+            $dados['segmento_id'] = null;
+        }
+        $brinde->update($dados);
 
         return response()->json(['message' => 'Brinde atualizado com sucesso']);
     }
