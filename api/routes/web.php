@@ -58,6 +58,9 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/meus-dados', [MeusDadosController::class, 'destroy'])->name('meus-dados.destroy');
 });
 
+// Rota antiga do PDF (#90): hoje o PDF é só GET /api/pedidos/{id}/pdf, com token; não deixar cair no shell do CMS.
+Route::get('/admin/pedidos/pdf/{id}', fn () => abort(404));
+
 Route::get('/admin/{route?}', function () {
     return view('cms');
 })->where('route', '.*');
