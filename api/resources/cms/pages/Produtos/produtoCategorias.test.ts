@@ -101,4 +101,12 @@ describe("vaiParaUniversal", () => {
         expect(vaiParaUniversal([], base)).toBe(false);
         expect(vaiParaUniversal([], [...base, { ...universal, status_id: 2 }])).toBe(false);
     });
+
+    it("nó inativo marcado não conta: marca inativa e modelo de marca-pai inativa vão para Universal", () => {
+        const yamahaInativa = no(3, "moto", "Yamaha", null, 2);
+        const fazer = no(31, "moto", "Fazer", 3);
+        expect(vaiParaUniversal([3], [...base, universal, yamahaInativa])).toBe(true);
+        expect(vaiParaUniversal([31], [...base, universal, yamahaInativa, fazer])).toBe(true);
+        expect(vaiParaUniversal([31], [...base, universal, { ...yamahaInativa, status_id: 1 }, fazer])).toBe(false);
+    });
 });
