@@ -1,7 +1,7 @@
 /** Botão — portado de `.ua-btn` (ui.jsx). */
 import React from 'react';
 import { Pressable, View, ViewStyle, StyleProp } from 'react-native';
-import { colors, radius } from '@/theme';
+import { buttonMetrics, colors, radius } from '@/theme';
 import { neutral } from '@/theme/colors';
 import { Text } from './Text';
 import { Icon } from './Icon';
@@ -29,10 +29,6 @@ export type ButtonProps = {
 };
 
 const HEIGHTS: Record<ButtonSize, number> = { default: 44, cta: 40, sm: 34 };
-/** Medidas usadas por `larguraTextoDoBotao` (lib/precoUnitario): mudou aqui, a conta acompanha. */
-export const BUTTON_PADDING_X = 16;
-export const BUTTON_ICON = 18;
-export const BUTTON_GAP = 8;
 
 export function Button({
   label,
@@ -74,8 +70,8 @@ export function Button({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: BUTTON_GAP,
-          paddingHorizontal: BUTTON_PADDING_X,
+          gap: buttonMetrics.gap,
+          paddingHorizontal: buttonMetrics.paddingX,
           borderRadius: radius.btn,
           backgroundColor: solidDisabled
             ? colors.border
@@ -97,7 +93,7 @@ export function Button({
     >
       {icon ? (
         <View style={{ flexShrink: 0 }}>
-          <Icon name={icon} size={size === 'sm' ? 16 : BUTTON_ICON} color={fg} />
+          <Icon name={icon} size={size === 'sm' ? 16 : buttonMetrics.icon} color={fg} />
         </View>
       ) : null}
       <Text size="base" weight="semibold" color={fg} numberOfLines={numberOfLines} style={{ flexShrink: 1, textAlign: 'center' }}>
