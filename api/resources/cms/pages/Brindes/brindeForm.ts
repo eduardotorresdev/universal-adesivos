@@ -15,6 +15,7 @@ export type BrindeFormData = {
     publico: PublicoTipo;
     limite_total: number | null;
     limite_por_cliente: number | null;
+    limite_por_cliente_periodo: "sempre" | "mes";
     prioridade: number;
     ativo: boolean;
     validade: string | null;
@@ -140,6 +141,10 @@ export const brindeSchema = yup.object({
         .transform(vazioParaNull)
         .integer("O limite por cliente deve ser um número inteiro.")
         .min(1, "O limite por cliente deve ser de pelo menos 1."),
+    limite_por_cliente_periodo: yup
+        .mixed<"sempre" | "mes">()
+        .oneOf(["sempre", "mes"])
+        .default("sempre"),
     prioridade: yup.number().integer().min(0).default(0),
     ativo: yup.boolean().default(true),
     validade: yup.string().nullable().transform(vazioParaNull),

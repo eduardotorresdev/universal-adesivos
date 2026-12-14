@@ -98,6 +98,16 @@ describe('mapBrinde (puro)', () => {
 });
 
 describe('mapApiCartToView — regressão (g)', () => {
+  // #154: limite mensal — o servidor diz qual brinde o cliente já ganhou este mês.
+  it('h. brinde_ja_ganho_no_mes vira jaGanhoNoMes com o produto; ausente → null', () => {
+    const view = mapBrinde({
+      totais: { subtotal: 300, brinde_ja_ganho_no_mes: { brinde_id: 7, nome: 'Caixa de grampo', produto: produtoBrinde } },
+    });
+    expect(view.jaGanhoNoMes).toEqual(expect.objectContaining({ brindeId: 7 }));
+    expect(view.jaGanhoNoMes?.product.title).toBe('Chaveiro Brinde');
+    expect(mapBrinde({ totais: { subtotal: 300 } }).jaGanhoNoMes).toBeNull();
+  });
+
   it('g. adicionar o bloco brinde não altera cupom/desconto/itens', () => {
     const semBrinde = mapApiCartToView(
       baseCart({ cupom: { codigo: 'DESC10', tipo: 'percent' }, totais: { itens_count: 1, quantidade_total: 3, subtotal: 190, desconto: 19, total: 171 } }),
@@ -116,7 +126,7 @@ describe('mapApiCartToView — regressão (g)', () => {
     expect(comBrinde.itens).toEqual(semBrinde.itens);
 
     // O bloco brinde é aditivo (só ele muda).
-    expect(semBrinde.brinde).toEqual({ ganho: null, progresso: null });
+    expect(semBrinde.brinde).toEqual({ ganho: null, progresso: null, jaGanhoNoMes: null });
     expect(comBrinde.brinde.ganho!.brindeId).toBe(7);
     expect(comBrinde.brinde.progresso!.brindeId).toBe(9);
   });

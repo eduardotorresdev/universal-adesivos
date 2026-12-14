@@ -115,6 +115,11 @@ export default function CarrinhoScreen() {
             ratio={brinde.progresso.ratio}
           />
         ) : null}
+        {brinde.jaGanhoNoMes ? (
+          <Text testID="brinde-ja-ganho-no-mes" size={13} weight="semibold" color={colors.fgMuted}>
+            Você já ganhou este brinde este mês: {brinde.jaGanhoNoMes.product.title}.
+          </Text>
+        ) : null}
 
         <View style={{ backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden', ...shadows.card }}>
           {itens.map((l, i) => (

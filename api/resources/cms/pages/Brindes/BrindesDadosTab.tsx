@@ -86,6 +86,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
             publico: "ambos",
             limite_total: null,
             limite_por_cliente: null,
+            limite_por_cliente_periodo: "sempre",
             prioridade: 0,
             ativo: true,
             validade: null,
@@ -96,6 +97,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
     const condicaoTipo = watch("condicao_tipo");
     const condicaoCategoriaId = watch("condicao_categoria_id");
     const publico = watch("publico");
+    const periodoLimite = watch("limite_por_cliente_periodo");
     const segmentoId = watch("segmento_id");
     const [segmentos, setSegmentos] = useState<{ id: number; nome: string }[]>([]);
 
@@ -132,6 +134,7 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                     publico: brinde.publico,
                     limite_total: brinde.limite_total,
                     limite_por_cliente: brinde.limite_por_cliente,
+                    limite_por_cliente_periodo: brinde.limite_por_cliente_periodo ?? "sempre",
                     prioridade: brinde.prioridade,
                     ativo: brinde.ativo,
                     // O cast `date` do model serializa como ISO datetime; o input
@@ -439,6 +442,24 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                             helperText="Quantas vezes cada cliente (conta ou telefone do convidado) pode ganhar. Vazio = sem limite."
                             errorMessage={errors.limite_por_cliente?.message}
                         />
+                        {/* Janela do limite por cliente (#154): a vida toda ou o mês corrente (Brasília). */}
+                        <Select
+                            name="limite_por_cliente_periodo"
+                            label="Limite por cliente vale"
+                            register={register}
+                            value={periodoLimite}
+                            onChange={(e) =>
+                                setValue(
+                                    "limite_por_cliente_periodo",
+                                    e.currentTarget
+                                        .value as BrindeFormData["limite_por_cliente_periodo"]
+                                )
+                            }
+                            errorMessage={errors.limite_por_cliente_periodo?.message}
+                        >
+                            <option value="sempre">no total</option>
+                            <option value="mes">por mês</option>
+                        </Select>
                         <TextInput
                             name="limite_total"
                             type="number"

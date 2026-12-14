@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CondicaoBrinde;
+use App\Enums\PeriodoLimiteBrinde;
 use App\Enums\PublicoBrinde;
 use App\Models\Concerns\RestritoPorSegmento;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ class Brinde extends Model
         'publico',
         'limite_total',
         'limite_por_cliente',
+        'limite_por_cliente_periodo',
         'prioridade',
         'ativo',
         'validade',
@@ -40,6 +42,7 @@ class Brinde extends Model
         'brinde_quantidade' => 'integer',
         'limite_total' => 'integer',
         'limite_por_cliente' => 'integer',
+        'limite_por_cliente_periodo' => PeriodoLimiteBrinde::class,
         'prioridade' => 'integer',
         'ativo' => 'boolean',
         'validade' => 'date',

@@ -1,6 +1,6 @@
 import axios from "axios";
 import store from "./store";
-import carrinhoSlice, { Brinde, Produto, ProximoBrinde } from "./slices/carrinhoSlice";
+import carrinhoSlice, { Brinde, BrindeJaGanho, Produto, ProximoBrinde } from "./slices/carrinhoSlice";
 import { Quantidade } from "./produto";
 import vanillaToast from "vanilla-toast/vanilla-toast";
 
@@ -16,6 +16,7 @@ interface CartValidationResponse {
     items: StaleItem[];
     brinde?: Brinde | null;
     proximo_brinde?: ProximoBrinde | null;
+    brinde_ja_ganho_no_mes?: BrindeJaGanho | null;
 }
 
 let syncInFlight: Promise<number> | null = null;
@@ -91,6 +92,7 @@ export const reconciliarCarrinho = async (): Promise<number> => {
         store.dispatch(setBrinde({
             brinde: response.data.brinde ?? null,
             proximo_brinde: response.data.proximo_brinde ?? null,
+            brinde_ja_ganho_no_mes: response.data.brinde_ja_ganho_no_mes ?? null,
         }));
 
         const staleItems = response.data.items || [];

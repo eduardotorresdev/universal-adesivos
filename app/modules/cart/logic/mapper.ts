@@ -13,7 +13,7 @@ import type { Pkg, Product } from '@/mocks/products';
 import type { ApiCartResponse, CartBrindeView, CartLineView, CartView, ValidacaoResponse } from '../types';
 
 /** Brinde vazio — guest sem carrinho servidor e fixtures antigas. */
-export const EMPTY_BRINDE: CartBrindeView = { ganho: null, progresso: null };
+export const EMPTY_BRINDE: CartBrindeView = { ganho: null, progresso: null, jaGanhoNoMes: null };
 
 export const EMPTY_CART: CartView = {
   id: null,
@@ -36,10 +36,11 @@ function clamp01(v: number): number {
  */
 export function mapBrinde(res: {
   brinde?: ApiCartResponse['brinde'];
-  totais?: Partial<Pick<ApiCartResponse['totais'], 'proximo_brinde' | 'subtotal'>>;
+  totais?: Partial<Pick<ApiCartResponse['totais'], 'proximo_brinde' | 'subtotal' | 'brinde_ja_ganho_no_mes'>>;
 }): CartBrindeView {
   const ganhoApi = res.brinde;
   const proximoApi = res.totais?.proximo_brinde;
+  const jaGanhoApi = res.totais?.brinde_ja_ganho_no_mes;
   const subtotal = res.totais?.subtotal ?? 0;
 
   return {
@@ -62,6 +63,7 @@ export function mapBrinde(res: {
           ratio: clamp01(proximoApi.meta > 0 ? subtotal / proximoApi.meta : 0),
         }
       : null,
+    jaGanhoNoMes: jaGanhoApi ? { brindeId: jaGanhoApi.brinde_id, product: mapProdutoToProduct(jaGanhoApi.produto) } : null,
   };
 }
 
@@ -69,7 +71,11 @@ export function mapBrinde(res: {
 export function mapValidacaoBrinde(preview: ValidacaoResponse): CartBrindeView {
   return mapBrinde({
     brinde: preview.brinde,
-    totais: { proximo_brinde: preview.proximo_brinde, subtotal: preview.subtotal },
+    totais: {
+      proximo_brinde: preview.proximo_brinde,
+      subtotal: preview.subtotal,
+      brinde_ja_ganho_no_mes: preview.brinde_ja_ganho_no_mes,
+    },
   });
 }
 

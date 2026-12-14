@@ -137,6 +137,7 @@ CREATE TABLE `brindes` (
   `segmento_id` bigint unsigned DEFAULT NULL,
   `limite_total` int unsigned DEFAULT NULL,
   `limite_por_cliente` int unsigned DEFAULT NULL,
+  `limite_por_cliente_periodo` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sempre',
   `prioridade` int NOT NULL DEFAULT '0',
   `ativo` tinyint(1) NOT NULL DEFAULT '1',
   `validade` date DEFAULT NULL,
@@ -161,7 +162,7 @@ CREATE TABLE `brindes` (
 
 LOCK TABLES `brindes` WRITE;
 /*!40000 ALTER TABLE `brindes` DISABLE KEYS */;
-INSERT INTO `brindes` (`id`, `nome`, `condicao_tipo`, `condicao_valor`, `condicao_categoria_id`, `condicao_produto_id`, `condicao_quantidade`, `brinde_produto_id`, `brinde_quantidade`, `publico`, `segmento_id`, `limite_total`, `limite_por_cliente`, `prioridade`, `ativo`, `validade`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Faixa grátis para lojistas','valor_total',300.00,NULL,NULL,NULL,3,1,'logado',1,NULL,NULL,10,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
+INSERT INTO `brindes` (`id`, `nome`, `condicao_tipo`, `condicao_valor`, `condicao_categoria_id`, `condicao_produto_id`, `condicao_quantidade`, `brinde_produto_id`, `brinde_quantidade`, `publico`, `segmento_id`, `limite_total`, `limite_por_cliente`, `limite_por_cliente_periodo`, `prioridade`, `ativo`, `validade`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Faixa grátis para lojistas','valor_total',300.00,NULL,NULL,NULL,3,1,'logado',1,NULL,NULL,'sempre',10,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
 /*!40000 ALTER TABLE `brindes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6711,7 +6712,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6793,6 +6794,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (70,'2026_12_13_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (71,'2026_12_13_000003_envio_de_campanhas',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (72,'2026_12_14_000001_add_publico_validade_segmento_to_recomendacoes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (73,'2026_12_14_000002_add_segmento_to_brindes',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (74,'2026_12_14_000003_add_limite_por_cliente_periodo_to_brindes',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8089,4 +8091,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14  3:43:50
+-- Dump completed on 2026-12-14 13:09:31

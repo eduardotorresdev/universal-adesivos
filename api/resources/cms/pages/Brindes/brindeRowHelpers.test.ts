@@ -97,6 +97,12 @@ describe("descreverLimite", () => {
         expect(descreverLimite(baseRow({ publico: "logado", limite_total: 10 }))).toBe("10 no total (todos os clientes)");
     });
 
+    it("limite por cliente por mês (#154)", () => {
+        expect(descreverLimite(baseRow({ limite_por_cliente: 1, limite_por_cliente_periodo: "mes", limite_total: 50 }))).toBe(
+            "1 por cliente por mês · 50 no total"
+        );
+    });
+
     it("os dois juntos", () => {
         expect(descreverLimite(baseRow({ limite_por_cliente: 1, limite_total: 10 }))).toBe("1 por cliente · 10 no total");
     });

@@ -139,6 +139,7 @@ class CartReconciler
                 'desconto' => $cupomResumo['desconto'],
                 'total' => max(0.0, round($totais['subtotal'] - $cupomResumo['desconto'], 2)),
                 'proximo_brinde' => $brindeResultado['proximo'],
+                'brinde_ja_ganho_no_mes' => $brindeResultado['ja_ganho_no_mes'],
             ]),
             'cupom' => $cupomResumo['cupom'],
             'brinde' => $brindeResultado['ganho']?->toArray(),

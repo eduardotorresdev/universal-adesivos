@@ -40,6 +40,9 @@ export type ProximoBrindeApi = {
   quantidade: number;
 };
 
+/** Regra mensal que o cliente já ganhou este mês e que valeria neste carrinho (#154). */
+export type BrindeJaGanhoApi = { brinde_id: number; nome: string; produto: Produto };
+
 /** Totais curados do carrinho (mesma forma no servidor e no derive do guest). */
 export type CartTotais = {
   itens_count: number;
@@ -50,6 +53,7 @@ export type CartTotais = {
   desconto: number;
   total: number;
   proximo_brinde?: ProximoBrindeApi | null;
+  brinde_ja_ganho_no_mes?: BrindeJaGanhoApi | null;
 };
 
 /** Cupom aplicado ao carrinho (atributo cart-level — ver ADR 0010). */
@@ -84,6 +88,7 @@ export type ValidacaoResponse = {
   cupom_erro: string | null;
   brinde?: BrindeGanhoApi | null;
   proximo_brinde?: ProximoBrindeApi | null;
+  brinde_ja_ganho_no_mes?: BrindeJaGanhoApi | null;
 };
 
 /**
@@ -119,6 +124,8 @@ export type CartBrindeView = {
     /** `clamp(subtotalBruto / meta, 0..1)` — fração da barra (server manda meta/falta). */
     ratio: number;
   } | null;
+  /** Já ganhou este brinde este mês (limite mensal, #154): a dica explica por que não vem. */
+  jaGanhoNoMes?: { brindeId: number; product: Product } | null;
 };
 
 export type CartView = {
