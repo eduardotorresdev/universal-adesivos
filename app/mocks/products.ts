@@ -19,6 +19,8 @@ export type Product = {
   tag: string; // categoria
   pkgs: Pkg[];
   img?: ImageSourcePropType;
+  /** Galeria (todas as fotos com url, na ordem); ausente nos mocks = só `img`. */
+  images?: ImageSourcePropType[];
   /** Miniatura (`fotos[0].thumb_url`) p/ linhas pequenas; cai em `img` se ausente. */
   thumb?: ImageSourcePropType;
   promo?: boolean;

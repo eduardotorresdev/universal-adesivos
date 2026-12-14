@@ -34,6 +34,11 @@ describe('mapProdutoToProduct', () => {
     expect(mapProdutoToProduct(produto({ fotos: [] })).thumb).toBeUndefined();
   });
 
+  it('images traz todas as fotos com url, na ordem (#105)', () => {
+    const p = produto({ fotos: [{ id: 1, url: 'https://img/1.png' }, { id: 2, url: null }, { id: 3, url: 'https://img/3.png' }] });
+    expect(mapProdutoToProduct(p).images).toEqual([{ uri: 'https://img/1.png' }, { uri: 'https://img/3.png' }]);
+  });
+
   it('promo é derivado de haver prev_price em alguma embalagem', () => {
     expect(mapProdutoToProduct(produto()).promo).toBe(false);
     expect(

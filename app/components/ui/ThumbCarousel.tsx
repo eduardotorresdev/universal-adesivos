@@ -5,9 +5,7 @@ import { colors } from '@/theme';
 import { ProductImage } from './ProductImage';
 
 export function ThumbCarousel({
-  source,
   sources,
-  count = 6,
   active = 0,
   size = 68,
   gap = 10,
@@ -16,11 +14,8 @@ export function ThumbCarousel({
   padRight = 0,
   onSelect,
 }: {
-  /** Imagem única, repetida em `count` thumbs (modo legado/placeholder). */
-  source?: ImageSourcePropType;
-  /** Galeria real: uma thumb por entrada. Quando presente, ignora `source`/`count`. */
-  sources?: ImageSourcePropType[];
-  count?: number;
+  /** Galeria: uma thumb por entrada (entrada vazia = placeholder do ProductImage). */
+  sources: (ImageSourcePropType | undefined)[];
   active?: number;
   size?: number;
   gap?: number;
@@ -30,8 +25,6 @@ export function ThumbCarousel({
   padRight?: number;
   onSelect?: (i: number) => void;
 }) {
-  // Galeria real tem precedência sobre o modo de imagem única repetida.
-  const items: (ImageSourcePropType | undefined)[] = sources ?? Array.from({ length: count }, () => source);
   const scrollRef = useRef<ScrollView>(null);
   const viewportW = useRef(0); // largura visível (preenchida no onLayout)
   const scrollX = useRef(0); // offset horizontal atual (atualizado no onScroll)
@@ -72,7 +65,7 @@ export function ThumbCarousel({
       style={{ width: '100%' }}
       contentContainerStyle={{ gap, paddingLeft: padLeft, paddingRight: padRight }}
     >
-      {items.map((item, i) => {
+      {sources.map((item, i) => {
         const on = i === active;
         const inactiveBorder = variant === 'dark' ? 'rgba(255,255,255,0.18)' : colors.border;
         return (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Lightbox } from '@/components/overlays/Lightbox';
@@ -59,4 +60,48 @@ describe('Lightbox', () => {
     });
     expect(getByText('Adicionar')).toBeTruthy();
   });
+
+  // #105: a galeria repetia a foto principal 6 vezes.
+  it('mostra uma thumb por foto real do produto e o contador com o total', () => {
+    const fotos = [{ uri: 'https://example.com/a.jpg' }, { uri: 'https://example.com/b.jpg' }];
+    const { getByTestId, queryByTestId, getByText } = renderLB({
+      product: { ...product, img: fotos[0], images: fotos },
+    });
+    expect(getByTestId('thumb-0')).toBeTruthy();
+    expect(getByTestId('thumb-1')).toBeTruthy();
+    expect(queryByTestId('thumb-2')).toBeNull();
+    expect(getByText('1 / 2')).toBeTruthy();
+  });
+
+  it('com uma foto só, esconde a faixa de thumbs e o contador', () => {
+    const { queryByTestId, queryByText } = renderLB({
+      product: { ...product, images: [{ uri: 'https://example.com/a.jpg' }] },
+    });
+    expect(queryByTestId('thumb-carousel')).toBeNull();
+    expect(queryByText(/\d+ \/ \d+/)).toBeNull();
+  });
+
+  // #105 (revisão do UX): no fim do swipe o vizinho já montado vira o central, sem remontar.
+  it('trocar de foto reaproveita o slide já montado (key estável por foto)', () => {
+    const fotos = ['a', 'b', 'c'].map((n) => ({ uri: `https://example.com/${n}.jpg` }));
+    const { getByTestId, queryByTestId } = renderLB({ product: { ...product, img: fotos[0], images: fotos } });
+    expect(queryByTestId('lightbox-slide-2')).toBeNull(); // janela [0, 1]
+    const vizinho = getByTestId('lightbox-slide-1');
+
+    fireEvent.press(getByTestId('thumb-1'));
+
+    expect(getByTestId('lightbox-slide-1')).toBe(vizinho);
+    expect(getByTestId('lightbox-slide-0')).toBeTruthy();
+    expect(getByTestId('lightbox-slide-2')).toBeTruthy();
+  });
+
+  it('pré-carrega as outras fotos ao abrir', () => {
+    const prefetch = jest.spyOn(Image, 'prefetch').mockResolvedValue(true);
+    jest.spyOn(global, 'requestAnimationFrame').mockImplementation(() => 0);
+    const fotos = ['a', 'b', 'c'].map((n) => ({ uri: `https://example.com/${n}.jpg` }));
+    renderLB({ product: { ...product, img: fotos[0], images: fotos } });
+    expect(prefetch.mock.calls.map((c) => c[0])).toEqual(['https://example.com/b.jpg', 'https://example.com/c.jpg']);
+    jest.restoreAllMocks();
+  });
 });
+

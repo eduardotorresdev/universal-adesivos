@@ -1,6 +1,6 @@
 /** Lightbox de visualização rápida do produto (overlay sobre o catálogo). */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Image, ImageSourcePropType, Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -12,6 +12,7 @@ import Animated, {
   interpolate,
   Extrapolation,
   Easing,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BlurView } from 'expo-blur';
@@ -35,13 +36,54 @@ const COUNTER_GAP = 8; // respiro entre contador e imagem
 const THUMBS_H = 68; // altura do ThumbCarousel (size 68)
 const THUMBS_GAP = 16; // respiro entre imagem e thumbs
 const PINCA_H = 26; // altura ~ da pill "Pinça para ampliar"
-/** Quantidade de imagens da galeria (mock — ver nota no componente). */
-const COUNT = 6;
 /** Parâmetros do swipe horizontal (navegação entre imagens). */
 const SWIPE_RATIO = 0.22; // fração da largura que aciona o snap
 const SWIPE_VEL = 650; // px/s de velocidade que também aciona
 const SWIPE_DUR = 260; // duração do snap (coerente com 240/360 do arquivo)
 const EDGE_RESIST = 0.3; // resistência elástica ao arrastar além das bordas
+
+type SlideAnim = Record<
+  'activeSV' | 'pan' | 'dx' | 'dy' | 'heroT' | 'scale0' | 'imgOpacity' | 'zoomVisible',
+  SharedValue<number>
+>;
+
+/** Uma foto da galeria. Só a central leva o morph (dx/dy/escala) e some quando a pinça assume. */
+function Slide({
+  index,
+  source,
+  rect,
+  screenW,
+  anim,
+}: {
+  index: number;
+  source?: ImageSourcePropType;
+  rect: { left: number; top: number; size: number };
+  screenW: number;
+  anim: SlideAnim;
+}) {
+  const { activeSV, pan, dx, dy, heroT, scale0, imgOpacity, zoomVisible } = anim;
+  const style = useAnimatedStyle(() => {
+    const centro = index === activeSV.value;
+    const morph = centro ? 1 - heroT.value : 0;
+    return {
+      opacity: centro ? imgOpacity.value * (1 - zoomVisible.value) : 1,
+      transform: [
+        { translateX: (index - activeSV.value) * screenW + pan.value + dx.value * morph },
+        { translateY: dy.value * morph },
+        { scale: centro ? scale0.value + (1 - scale0.value) * heroT.value : 1 },
+      ],
+    };
+  });
+  return (
+    <Animated.View
+      testID={`lightbox-slide-${index}`}
+      pointerEvents="none"
+      style={[{ position: 'absolute', left: rect.left, top: rect.top, width: rect.size, height: rect.size }, style]}
+    >
+      <ProductImage source={source} radius={radius.card} style={{ width: '100%', height: '100%' }} />
+    </Animated.View>
+  );
+}
 
 export function Lightbox({
   visible,
@@ -81,13 +123,22 @@ export function Lightbox({
   // congelado durante toda a animação — o transform não corre contra reflow e
   // não há flick. O bloco [contador + imagem + thumbs] é centralizado na faixa
   // de conteúdo [topInset → topo dos CTAs], mantendo a imagem ~na posição antiga.
+  // Segura o último produto enquanto fecha — o pai zera `product` ao fechar,
+  // e sem isso o overlay desmontaria antes da animação de saída rodar.
+  const [shown, setShown] = useState(product);
+  // Galeria real do produto (#105); sem `images` (mocks) fica só a foto do card.
+  const galeria = shown?.images?.length ? shown.images : [shown?.img];
+  const COUNT = galeria.length;
   const geo = useMemo(() => {
     const imageSize = screenW - GUTTER * 2; // 1:1 (mesmo enquadramento do card)
     const bandTop = topInset;
     const bandBottom = screenH - bottomBarSpace;
-    const blockH = COUNTER_H + COUNTER_GAP + imageSize + THUMBS_GAP + THUMBS_H;
+    // Com uma foto só não há contador nem thumbs: o bloco é só a imagem, centralizada.
+    const counterH = COUNT > 1 ? COUNTER_H + COUNTER_GAP : 0;
+    const thumbsH = COUNT > 1 ? THUMBS_GAP + THUMBS_H : 0;
+    const blockH = counterH + imageSize + thumbsH;
     const blockTop = bandTop + Math.max(0, (bandBottom - bandTop - blockH) / 2);
-    const imageY = blockTop + COUNTER_H + COUNTER_GAP;
+    const imageY = blockTop + counterH;
     return {
       imageSize,
       bandTop,
@@ -95,13 +146,10 @@ export function Lightbox({
       imageY,
       thumbsY: imageY + imageSize + THUMBS_GAP,
     };
-  }, [screenW, screenH, topInset, bottomBarSpace]);
+  }, [screenW, screenH, topInset, bottomBarSpace, COUNT]);
   const [active, setActive] = useState(0);
   // Mantém a árvore montada durante a animação de fechamento.
   const [mounted, setMounted] = useState(visible);
-  // Segura o último produto enquanto fecha — o pai zera `product` ao fechar,
-  // e sem isso o overlay desmontaria antes da animação de saída rodar.
-  const [shown, setShown] = useState(product);
   // Snapshot da origem junto do produto (também precisa sobreviver ao fechamento).
   const originRef = useRef(origin);
   useEffect(() => {
@@ -123,6 +171,11 @@ export function Lightbox({
   const cta = useSharedValue(0); // opacity dos CTAs
   const pinca = useSharedValue(0); // opacity da pill "Pinça para ampliar"
   const pan = useSharedValue(0); // translateX do arrasto horizontal (carrossel)
+  // Índice ativo na UI thread. O fim do swipe troca este valor e zera o `pan` no mesmo frame;
+  // o `active` do React vem depois só para renderizar a janela de slides (keys estáveis).
+  const activeSV = useSharedValue(0);
+  const activeRef = useRef(0);
+  activeRef.current = active;
 
   // Zoom da pinça estilo Instagram: SÓ pinça, a imagem acompanha os dedos (foco)
   // e VOLTA ao tamanho normal ao soltar (mola). Enquanto pinça, a imagem flutua
@@ -212,6 +265,10 @@ export function Lightbox({
       thumbs.value = withTiming(0, { duration: 200 });
       cta.value = withTiming(0, { duration: 140 });
       if (!withCard) {
+        // Sem destino no card: encolhe no próprio lugar enquanto some.
+        dx.value = 0;
+        dy.value = 0;
+        scale0.value = 0.9;
         imgOpacity.value = withDelay(140, withTiming(0, { duration: 220 }));
       }
       // withTiming (não mola): o término coincide com o fim visual do movimento
@@ -232,7 +289,7 @@ export function Lightbox({
         runOnJS(setMounted)(false);
       });
     },
-    [resetZoom, overlay, heroT, imgOpacity, thumbs, cta, pinca, pan, cardId, cardImg, cardPills],
+    [resetZoom, overlay, heroT, imgOpacity, thumbs, cta, pinca, pan, dx, dy, scale0, cardId, cardImg, cardPills],
   );
 
   useEffect(() => {
@@ -242,6 +299,11 @@ export function Lightbox({
     if (mounted && visible && !opened.current) {
       opened.current = true;
       setActive(0);
+      // Baixa as outras fotos já na abertura: o swipe rápido não cai no placeholder.
+      galeria.slice(1).forEach((src) => {
+        const uri = (src as { uri?: string } | undefined)?.uri;
+        if (uri) Image.prefetch(uri)?.catch(() => {}); // `?.`: o mock de Image do jest devolve undefined
+      });
       const raf = requestAnimationFrame(() => {
         const o = originRef.current;
         const withCard = !!(o && cardId && cardImg && cardPills);
@@ -263,32 +325,13 @@ export function Lightbox({
     if (mounted && !visible && opened.current) {
       opened.current = false;
       setInteractive(false);
-      const withCard = !!(originRef.current && cardId && cardImg && cardPills);
+      // Fora da 1ª foto o card mostra outra imagem: fecha sem morph (encolhe no lugar + fade).
+      const withCard = !!(originRef.current && cardId && cardImg && cardPills) && activeRef.current === 0;
       runOnUI(playClose)(withCard);
     }
   }, [mounted, visible, shown, playOpen, playClose, cardId, cardImg, cardPills, geo]);
 
   const overlayStyle = useAnimatedStyle(() => ({ opacity: overlay.value }));
-  const imageStyle = useAnimatedStyle(() => ({
-    // Some quando a imagem flutuante (zoom) assume — troca acontece em escala 1.
-    opacity: imgOpacity.value * (1 - zoomVisible.value),
-    transform: [
-      // `pan` é o arrasto do carrossel; em `interactive` o morph já assentou
-      // (heroT=1), então `dx.value*(1-heroT.value)` é 0 e somar `pan` é seguro.
-      { translateX: dx.value * (1 - heroT.value) + pan.value },
-      { translateY: dy.value * (1 - heroT.value) },
-      { scale: scale0.value + (1 - scale0.value) * heroT.value },
-    ],
-  }));
-  // Vizinhos do carrossel (mesmo source — galeria é mock): cópias deslocadas em
-  // ±screenW que acompanham o arrasto, criando a ilusão de slide. Em repouso
-  // ficam totalmente fora da banda (overflow:hidden), logo invisíveis.
-  const neighborPrevStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.value - screenW }],
-  }));
-  const neighborNextStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: pan.value + screenW }],
-  }));
   const thumbsStyle = useAnimatedStyle(() => ({
     opacity: thumbs.value,
     transform: [{ translateY: (thumbs.value - 1) * THUMB_RISE }],
@@ -356,9 +399,10 @@ export function Lightbox({
 
   // Avança/retrocede o índice ativo com clamp nas bordas (carrossel finito). Roda
   // na JS thread (via runOnJS): dir +1 = próxima, -1 = anterior.
-  const step = useCallback((dir: number) => {
-    setActive((a) => Math.min(COUNT - 1, Math.max(0, a + dir)));
-  }, []);
+  // Toque na thumb e reabertura mudam o `active` pelo React: alinha a UI thread.
+  useLayoutEffect(() => {
+    activeSV.value = active;
+  }, [active, activeSV]);
 
   // Handlers do swipe (worklets) — compartilhados pelo gesto da IMAGEM e pelo do
   // FUNDO, p/ que arrastar a partir de qualquer um role o carrossel. Trava nas
@@ -370,10 +414,11 @@ export function Lightbox({
       const t = e.translationX;
       // Arrastar "para trás" no início (t>0) ou "para frente" no fim (t<0) não tem
       // destino — aplica resistência elástica em vez de seguir 1:1.
-      const overEdge = (active === 0 && t > 0) || (active === COUNT - 1 && t < 0);
+      const a = activeSV.value;
+      const overEdge = (a === 0 && t > 0) || (a === COUNT - 1 && t < 0);
       pan.value = overEdge ? t * EDGE_RESIST : t;
     },
-    [active, pan],
+    [activeSV, pan, COUNT],
   );
   const onPanEnd = useCallback(
     (e: { translationX: number; velocityX: number }) => {
@@ -382,21 +427,24 @@ export function Lightbox({
         Math.abs(e.translationX) > screenW * SWIPE_RATIO || Math.abs(e.velocityX) > SWIPE_VEL;
       // Sentido a partir do deslocamento (ou da velocidade em flicks curtos).
       const dir = (e.translationX || e.velocityX) < 0 ? 1 : -1;
-      const canMove = dir === 1 ? active < COUNT - 1 : active > 0;
+      const a = activeSV.value;
+      const canMove = dir === 1 ? a < COUNT - 1 : a > 0;
       if (passed && canMove) {
         const cfg = { duration: SWIPE_DUR, easing: Easing.out(Easing.cubic) } as const;
         pan.value = withTiming(dir === 1 ? -screenW : screenW, cfg, (fin) => {
           'worklet';
           if (!fin) return;
-          runOnJS(step)(dir);
-          pan.value = 0; // reset invisível (imagens idênticas)
+          // Mesmo frame: o slide vizinho (já montado) vira o central e o arrasto zera.
+          activeSV.value = a + dir;
+          pan.value = 0;
+          runOnJS(setActive)(a + dir);
         });
       } else {
         // Sem destino (borda) ou abaixo do threshold: volta ao limite atual.
         pan.value = withSpring(0, SPRING);
       }
     },
-    [active, screenW, pan, step],
+    [activeSV, screenW, pan, COUNT],
   );
 
   // Pan horizontal (1 dedo) com a navegação do carrossel. Builder porque uma
@@ -542,74 +590,60 @@ export function Lightbox({
             overflow: 'hidden',
           }}
         >
-          {/* Vizinhos do carrossel (esquerda/direita) — mesmo source, não
-              interativos; só aparecem durante o arrasto/snap (em repouso ficam
-              fora da banda). Vêm antes da central no JSX p/ ela ficar por cima.
-              Nas bordas o vizinho daquele lado NÃO é renderizado (carrossel
-              finito): no 1º item não há anterior, no último não há próximo —
-              arrastar além mostra só o fundo (parede), não um item escondido. */}
-          {[
-            { style: neighborPrevStyle, show: active > 0 },
-            { style: neighborNextStyle, show: active < COUNT - 1 },
-          ].map(({ style, show }, i) =>
-            show ? (
-              <Animated.View
+          {/* Janela de slides [anterior, atual, próxima], key = índice da foto: no fim do
+              swipe o vizinho já montado vira o central sem remontar (#105). A posição vem
+              de `activeSV` + `pan` na UI thread (ver `Slide`). Nas bordas o lado sem foto
+              não é renderizado (carrossel finito). */}
+          {[active - 1, active, active + 1]
+            .filter((i) => i >= 0 && i < COUNT)
+            .map((i) => (
+              <Slide
                 key={i}
-                pointerEvents="none"
-                style={[
-                  {
-                    position: 'absolute',
-                    left: GUTTER,
-                    top: geo.imageY - geo.bandTop,
-                    width: geo.imageSize,
-                    height: geo.imageSize,
-                  },
-                  style,
-                ]}
-              >
-                <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
-              </Animated.View>
-            ) : null,
-          )}
+                index={i}
+                source={galeria[i]}
+                rect={{ left: GUTTER, top: geo.imageY - geo.bandTop, size: geo.imageSize }}
+                screenW={screenW}
+                anim={{ activeSV, pan, dx, dy, heroT, scale0, imgOpacity, zoomVisible }}
+              />
+            ))}
+          {/* Área de toque fixa da imagem: os slides se movem, os gestos ficam aqui. */}
           <GestureDetector gesture={imageGesture}>
-            <Animated.View
-              style={[
-                {
-                  position: 'absolute',
-                  left: GUTTER,
-                  top: geo.imageY - geo.bandTop,
-                  width: geo.imageSize,
-                  height: geo.imageSize,
-                },
-                imageStyle,
-              ]}
-            >
-              <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
-            </Animated.View>
+            <View
+              testID="lightbox-imagem"
+              style={{
+                position: 'absolute',
+                left: GUTTER,
+                top: geo.imageY - geo.bandTop,
+                width: geo.imageSize,
+                height: geo.imageSize,
+              }}
+            />
           </GestureDetector>
         </View>
 
         {/* (C) Contador — posição fixa acima da imagem; só dá fade (overlay) */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            { position: 'absolute', top: geo.counterY, left: GUTTER, flexDirection: 'row' },
-            overlayStyle,
-          ]}
-        >
-          <View
-            style={{
-              paddingVertical: 4,
-              paddingHorizontal: 10,
-              borderRadius: 999,
-              backgroundColor: 'rgba(255,255,255,0.13)',
-            }}
+        {COUNT > 1 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              { position: 'absolute', top: geo.counterY, left: GUTTER, flexDirection: 'row' },
+              overlayStyle,
+            ]}
           >
-            <Text size={12.5} weight="semibold" color="rgba(255,255,255,0.72)">
-              {active + 1} / {COUNT}
-            </Text>
-          </View>
-        </Animated.View>
+            <View
+              style={{
+                paddingVertical: 4,
+                paddingHorizontal: 10,
+                borderRadius: 999,
+                backgroundColor: 'rgba(255,255,255,0.13)',
+              }}
+            >
+              <Text size={12.5} weight="semibold" color="rgba(255,255,255,0.72)">
+                {active + 1} / {COUNT}
+              </Text>
+            </View>
+          </Animated.View>
+        )}
 
         {/* (D) Pill "Pinça para ampliar" — ancorada à base-esquerda da imagem em
             repouso; entra só depois que o morph assenta (pincaStyle). */}
@@ -638,19 +672,21 @@ export function Lightbox({
         </Animated.View>
 
         {/* (E) Carrossel de thumbs — posição fixa abaixo da imagem; fade + subida */}
-        <Animated.View
-          pointerEvents="box-none"
-          style={[{ position: 'absolute', top: geo.thumbsY, left: 0, right: 0 }, thumbsStyle]}
-        >
-          <ThumbCarousel
-            source={shown.img}
-            active={active}
-            onSelect={setActive}
-            variant="dark"
-            padLeft={24}
-            padRight={24}
-          />
-        </Animated.View>
+        {COUNT > 1 && (
+          <Animated.View
+            pointerEvents="box-none"
+            style={[{ position: 'absolute', top: geo.thumbsY, left: 0, right: 0 }, thumbsStyle]}
+          >
+            <ThumbCarousel
+              sources={galeria}
+              active={active}
+              onSelect={setActive}
+              variant="dark"
+              padLeft={24}
+              padRight={24}
+            />
+          </Animated.View>
+        )}
 
         {/* Ações — fixas na base */}
         <Animated.View
@@ -706,7 +742,7 @@ export function Lightbox({
             zoomImageStyle,
           ]}
         >
-          <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
+          <ProductImage source={galeria[active]} radius={radius.card} style={{ width: '100%', height: '100%' }} />
         </Animated.View>
       </Animated.View>
       </GestureHandlerRootView>
