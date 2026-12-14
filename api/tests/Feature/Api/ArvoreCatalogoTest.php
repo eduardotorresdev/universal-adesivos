@@ -488,3 +488,21 @@ it('CRUD de nós: tipo (criar 1º e 2º nível, limite de 2 níveis, slug único
     $this->deleteJson("/api/categorias/nos/{$pai['id']}")->assertOk();
     expect(Categoria::find($pai['id']))->toBeNull();
 });
+
+it('produto sem nenhum vínculo na árvore volta para Universal: navegação e filtro (#94)', function () {
+    actingAsAdmin();
+    $f = montarDePara();
+    finalizarDePara($f);
+    $p = $f['produtos']['Capa pers yamaha'];
+    $universalEmCapas = fn () => collect(collect($this->getJson('/api/categorias/arvores')->json('data'))->firstWhere('title', 'Capas')['marcas'])
+        ->firstWhere('title', 'Universal')['produtos'] ?? 0;
+    $antes = $universalEmCapas();
+    expect(idsDoFiltro(['filtros' => ['marca_moto' => ['universal']]]))->not->toContain($p->id);
+
+    // Admin tira todos os vínculos: o produto passa a aparecer em Universal, sem gravar nada (é derivado).
+    $this->putJson("/api/produtos/{$p->id}/categorias", ['categoria_ids' => []])->assertOk();
+
+    expect(DB::table('categoria_produto')->where('produto_id', $p->id)->where('origem', 'manual')->count())->toBe(0)
+        ->and($universalEmCapas())->toBe($antes + 1)
+        ->and(idsDoFiltro(['filtros' => ['marca_moto' => ['universal']]]))->toContain($p->id);
+});

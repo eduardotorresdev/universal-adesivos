@@ -25,6 +25,7 @@ Decisão do usuário (opção A): **a cor sai da árvore e vive só em `produtos
 5. **Variantes = versão + cor, até 5 cores, opcionais.**
 6. **PDF do pedido** com as colunas **COD | PRODUTO | COR | VAR. | QUANT. | V.UNIT. | TOTAL** (substitui a decisão "nome + quadrado" do T10 quanto ao layout).
 7. **App obrigatório e vc ≤ 14 em campo continua funcionando**: contrato antigo intacto, só mudanças **aditivas**; nada exclusivo de Android (iOS e web seguem o mesmo contrato e a mesma navegação).
+8. **Produto sem nenhum vínculo na árvore volta para Universal** (13/12/2026, #94). Não se grava vínculo: é derivado. Sem marca/modelo (grupo `moto`), o produto sai em Tipo › Universal (`caminhos`) e casa o filtro `marca_moto=universal` (`aplicarFiltros`). Por isso tirar todos os vínculos no painel (`PUT produtos/{id}/categorias` com `[]`) já o devolve na hora. A dedução no deploy (§7, item 5) saiu junto com o `FiltroSyncService`. O painel não bloqueia salvar sem vínculo.
 
 **Fases (ordem final):** 1 proteção (grupo + escopo global + validadores) · 2 código, variantes e PDF · 3 árvore + migração + admin (backfill dos filtros em nós, Tipo › Marca › Modelo, de-para, segmento herdado, leitura pela árvore) · 4 app e site (iOS/Android/web). O backfill 1:1 dos filtros, que o texto abaixo põe na Fase 2, passa para a Fase 3; a Fase 2 **não cria nós** de cor nem de modelo: a cor vive na variante (nome + hex) e a versão é texto da variante.
 
