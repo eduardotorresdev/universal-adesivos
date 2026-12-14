@@ -354,6 +354,8 @@ function Table(
         editUrl = (id) => "",
         deleteUrl = (id) => "",
         onRemove = (id) => { },
+        // Linha a linha: esconde a lixeira de um registro que não sai por aqui (ex.: produto herdado de categoria).
+        canDelete = (row) => true,
         // Textos do diálogo de remoção, para recursos em que remover não é só tirar o
         // registro da lista (ex.: Clientes, cujos dados pessoais são anonimizados).
         deleteDialog = /** @type {any} */ ({}),
@@ -403,7 +405,7 @@ function Table(
                                     {actionLabels && " Editar"}
                                 </Link>
                             )}
-                            {deleteUrl(0) !== "" && (
+                            {deleteUrl(0) !== "" && canDelete(cell.row.original) && (
                                 <Button
                                     style="secondary"
                                     className="table__action"

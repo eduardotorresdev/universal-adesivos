@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     alternarSegmentoId,
     extrairSegmentoIdsAtuais,
+    extrairSegmentosHerdados,
 } from "./produtoSegmentos";
 
 describe("alternarSegmentoId", () => {
@@ -47,5 +48,23 @@ describe("extrairSegmentoIdsAtuais", () => {
                 segmentos: [{ id: 1 }, { nome: "sem id" }, "invalido"],
             })
         ).toEqual([1]);
+    });
+});
+
+describe("extrairSegmentosHerdados", () => {
+    it("devolve só os herdados de categoria, com o nome da categoria", () => {
+        expect(
+            extrairSegmentosHerdados({
+                segmentos: [
+                    { id: 1, origem: "manual", via_categoria: null },
+                    { id: 2, origem: "categoria", via_categoria: "Faixas" },
+                ],
+            })
+        ).toEqual({ 2: "Faixas" });
+    });
+
+    it("tolera payload sem segmentos", () => {
+        expect(extrairSegmentosHerdados(null)).toEqual({});
+        expect(extrairSegmentosHerdados({})).toEqual({});
     });
 });

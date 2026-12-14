@@ -51,7 +51,9 @@ class ProdutosController extends ApiController
         $model->Fotos;
         $model->Quantidades;
         $model->Quantidade;
-        $model->Segmentos;
+        // Herdado do nó exclusivo: o form mostra marcado e desabilitado, "via categoria X" (#115).
+        $model->Segmentos->each(fn ($segmento) => $segmento->setAttribute('origem', $segmento->pivot->origem)
+            ->setAttribute('via_categoria', $segmento->pivot->origem === 'categoria' ? $this->arvore()->noQueVincula($segmento, $model->id)?->title : null));
 
         return $model->makeVisible('codigo');
     }
@@ -277,8 +279,10 @@ class ProdutosController extends ApiController
             'segmento_ids.*' => ['integer', 'exists:segmentos,id'],
         ]);
 
-        $produto->Segmentos()->sync($request->input('segmento_ids', []));
-        // O nó exclusivo manda: o form não consegue tirar o segmento herdado dele.
+        // O form só mexe nos vínculos manuais (#115); o herdado do nó exclusivo fica, e não vira manual.
+        $herdados = $produto->Segmentos()->wherePivot('origem', 'categoria')->pluck('segmentos.id')->all();
+        $produto->Segmentos()->wherePivot('origem', 'manual')
+            ->sync(array_diff(array_map('intval', $request->input('segmento_ids', [])), $herdados));
         $this->arvore()->sincronizarSegmentos($produto);
 
         return response()->json(['message' => 'Segmentos do produto atualizados']);

@@ -19,6 +19,7 @@ import Swal from "sweetalert2";
 import {
     alternarSegmentoId,
     extrairSegmentoIdsAtuais,
+    extrairSegmentosHerdados,
     SegmentoOpcao,
 } from "./produtoSegmentos";
 import {
@@ -239,6 +240,7 @@ export const ProdutosCadastro = () => {
     const [variantes, setVariantes] = useState<VarianteCampo[]>([]);
     // Quem vê (ADR 0015): sem grupo marcado, o produto é de todos.
     const [segmentoIds, setSegmentoIds] = useState<number[]>([]);
+    const [segmentosHerdados, setSegmentosHerdados] = useState<Record<number, string>>({});
     const [soExclusivos, setSoExclusivos] = useState(false);
     // Onde aparece (ADR 0022, fase 3): `nos` fica null enquanto a API não tem a árvore, e aí vale só a categoria.
     const [nos, setNos] = useState<No[] | null>(null);
@@ -327,6 +329,7 @@ export const ProdutosCadastro = () => {
             });
             const grupos = extrairSegmentoIdsAtuais(produto);
             setSegmentoIds(grupos);
+            setSegmentosHerdados(extrairSegmentosHerdados(produto));
             setSoExclusivos(grupos.length > 0);
             // Com variantes, `variacoes` é a cópia derivada ("Opção"): não vai para o editor antigo.
             setVariacoes(
@@ -841,6 +844,10 @@ export const ProdutosCadastro = () => {
                                                         checked={segmentoIds.includes(
                                                             segmento.id
                                                         )}
+                                                        disabled={
+                                                            segmento.id in
+                                                            segmentosHerdados
+                                                        }
                                                         onChange={() =>
                                                             alterando(
                                                                 setSegmentoIds
@@ -856,6 +863,9 @@ export const ProdutosCadastro = () => {
                                                         {segmento.nome}
                                                         {!segmento.ativo &&
                                                             " (grupo desligado: ninguém dele vê)"}
+                                                        {segmento.id in
+                                                            segmentosHerdados &&
+                                                            ` (via categoria ${segmentosHerdados[segmento.id]}: desvincule pela categoria, no segmento)`}
                                                     </span>
                                                 </label>
                                             ))}

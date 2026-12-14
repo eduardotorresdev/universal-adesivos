@@ -116,6 +116,12 @@ class SegmentosController extends ApiController
             409,
             'Segmento com produtos vinculados não pode ser excluído. Desvincule os produtos primeiro.'
         );
+        // Categoria exclusiva também: apagar o segmento deixaria o nó (e os produtos que entrarem nele) sem dono (#115).
+        abort_if(
+            $segmento->categorias()->exists(),
+            409,
+            'Segmento com categorias exclusivas não pode ser excluído. Libere as categorias primeiro.'
+        );
 
         $segmento->delete();
 
@@ -175,13 +181,18 @@ class SegmentosController extends ApiController
     // Vínculo de Produtos (lado Segmento; mesmo pivot produto_segmento)
     // -----------------------------------------------------------------------
 
-    public function produtos($id, Request $request)
+    public function produtos($id, Request $request, CategoriaArvoreService $arvore)
     {
         $segmento = Segmento::find($id);
 
         abort_if(! $segmento, 404);
 
-        return response()->json($this->paginateRelation($segmento->produtos(), 'produtos', $request));
+        $pagina = $this->paginateRelation($segmento->produtos(), 'produtos', $request);
+        // `origem` + de qual categoria vem o herdado: o CMS tira a lixeira e mostra "via categoria X" (#115).
+        $pagina['records']->each(fn ($produto) => $produto->setAttribute('origem', $produto->pivot->origem)
+            ->setAttribute('via_categoria', $produto->pivot->origem === 'categoria' ? $arvore->noQueVincula($segmento, $produto->id)?->title : null));
+
+        return response()->json($pagina);
     }
 
     public function addProduto($id, Request $request)
@@ -266,13 +277,24 @@ class SegmentosController extends ApiController
         return response()->json(['message' => 'Categoria desvinculada: os produtos dela saíram deste segmento']);
     }
 
-    public function removeProduto($id, $produtoId)
+    public function removeProduto($id, $produtoId, CategoriaArvoreService $arvore)
     {
         $segmento = Segmento::find($id);
 
         abort_if(! $segmento, 404);
 
+        // Vínculo herdado de nó exclusivo não sai por aqui (#115): tirar a linha deixaria o produto aberto.
+        $categoria = $arvore->noQueVincula($segmento, (int) $produtoId);
+        abort_if(
+            $categoria !== null,
+            409,
+            "O vínculo vem da categoria {$categoria?->title}; desvincule pela categoria."
+        );
+
         $segmento->produtos()->detach($produtoId);
+        if ($produto = Produto::find($produtoId)) {
+            $arvore->sincronizarSegmentos($produto);
+        }
 
         return response()->json(['message' => 'Produto desvinculado do segmento']);
     }

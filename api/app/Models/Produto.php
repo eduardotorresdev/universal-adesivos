@@ -113,7 +113,7 @@ class Produto extends Model
     public function Segmentos()
     {
         return $this->belongsToMany(Segmento::class, 'produto_segmento', 'produto_id', 'segmento_id')
-            ->withTimestamps();
+            ->withPivot('origem')->withTimestamps();
     }
 
     public function Status()
