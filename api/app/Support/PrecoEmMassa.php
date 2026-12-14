@@ -17,20 +17,29 @@ final class PrecoEmMassa
 
     /**
      * Embalagem equivalente: quantidade efetiva + o que ela conta (`un`/`par`, o `unidade` do #157), não o
-     * tipo: "Unidade" e "Embalagem com 1 unidade" são o mesmo "1 un." (achado em prod, #166).
+     * tipo: "Unidade" e "Embalagem com 1 unidade" são o mesmo "1 un." (achado em prod, #166). Acima de 1,
+     * cartela e pacote são embalagens físicas diferentes (o app também os separa): `10-un-cartela`.
      */
     public static function chave(object $linha): string
     {
-        return (int) $linha->quantidade.'-'.$linha->unidade;
+        $q = (int) $linha->quantidade;
+
+        return "$q-{$linha->unidade}".($q > 1 ? '-'.self::nome($linha) : '');
     }
 
-    /** Rótulo curto do grupo, o mesmo do seletor do app (#157): "1 un.", "1 par", "Pacote 10 un.", "Pacote 5 pares". */
+    /** Rótulo curto do grupo, o mesmo do seletor do app (#157): "1 un.", "1 par", "Pacote 10 un.", "Cartela 10 un.". */
     public static function rotulo(object $linha): string
     {
         $q = (int) $linha->quantidade;
         $conta = $linha->unidade === 'par' ? ($q > 1 ? 'pares' : 'par') : 'un.';
 
-        return ($q > 1 ? 'Pacote ' : '')."$q $conta";
+        return ($q > 1 ? Str::ucfirst(self::nome($linha)).' ' : '')."$q $conta";
+    }
+
+    /** A regra do `PackageSelector` do app: "cartela …" é cartela; o resto, pacote. */
+    private static function nome(object $linha): string
+    {
+        return preg_match('/^cartela/i', (string) $linha->label) ? 'cartela' : 'pacote';
     }
 
     /**

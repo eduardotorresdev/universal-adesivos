@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Produto;
+use App\Models\QuantidadeProduto;
 use App\Models\QuantidadeTipo;
 use Illuminate\Support\Facades\DB;
 
@@ -12,6 +13,9 @@ function tiposDeEmbalagem(): array
         'unidade' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'unidade'], ['title' => 'Unidade', 'template' => 'unidade']),
         'embalagem' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'embalagem-com-unidades'], [
             'title' => 'Embalagem com unidades', 'template' => 'embalagem com 1 unidade', 'template_plural' => 'embalagem com {n} unidades',
+        ]),
+        'cartela' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'cartela-com-unidades'], [
+            'title' => 'Cartela com unidades', 'template' => 'cartela com 1 unidade', 'template_plural' => 'cartela com {n} unidades',
         ]),
         'pares' => QuantidadeTipo::query()->firstOrCreate(['slug' => 'embalagem-com-pares'], [
             'title' => 'Embalagem com pares', 'template' => 'embalagem com 1 par', 'template_plural' => 'embalagem com {n} pares',
@@ -40,9 +44,9 @@ function precoDe(Produto $produto, int $quantidade): array
     return [(float) $q->price, $q->prev_price === null ? null : (float) $q->prev_price];
 }
 
-function chaveDo(int $quantidade, string $unidade = 'un'): string
+function chaveDo(int $quantidade, string $unidade = 'un', string $nome = 'pacote'): string
 {
-    return "$quantidade-$unidade";
+    return "$quantidade-$unidade".($quantidade > 1 ? "-$nome" : '');
 }
 
 it('agrupa pela quantidade efetiva e o que ela conta, não pelo tipo: "Unidade" e "Embalagem com 1 unidade" são "1 un."; o par fica à parte', function () {
@@ -64,6 +68,37 @@ it('agrupa pela quantidade efetiva e o que ela conta, não pelo tipo: "Unidade" 
     expect(precoDe($a, 1))->toBe([15.0, null])
         ->and(precoDe($b, 1))->toBe([15.0, null])
         ->and(precoDe($c, 1))->toBe([18.0, null]);
+});
+
+it('acima de 1, cartela e pacote da mesma quantidade são grupos diferentes', function () {
+    actingAsAdmin();
+    $a = produtoComPrecos('A', [['embalagem', 10, 50, null]]);
+    $b = produtoComPrecos('B', [['cartela', 10, 30, null]]);
+    $ids = [$a->id, $b->id];
+
+    $this->postJson('/api/produtos/precos/previas', ['ids' => $ids])
+        ->assertOk()
+        ->assertJsonPath('grupos.*.chave', [chaveDo(10), chaveDo(10, 'un', 'cartela')])
+        ->assertJsonPath('grupos.*.label', ['Pacote 10 un.', 'Cartela 10 un.']);
+
+    $this->postJson('/api/produtos/precos/alteracoes', ['ids' => $ids, 'embalagem' => chaveDo(10, 'un', 'cartela'), 'preco' => 25, 'esperado' => 1])
+        ->assertOk();
+    expect(precoDe($a, 10))->toBe([50.0, null])
+        ->and(precoDe($b, 10))->toBe([25.0, null]);
+});
+
+it('só embalagens vivas de Produto entram: a apagada e a de outro tipo de dono ficam de fora', function () {
+    actingAsAdmin();
+    $a = produtoComPrecos('A', [['unidade', 1, 10, null], ['unidade', 10, 90, null]]);
+    $a->quantidades()->where('quantidade', 10)->first()->delete();
+    QuantidadeProduto::query()->forceCreate([
+        'produto_id' => $a->id, 'produto_type' => 'App\\Models\\PedidoProduto',
+        'quantidade_tipo_id' => tiposDeEmbalagem()['unidade']->id, 'quantidade' => 50, 'price' => 400,
+    ]);
+
+    $this->postJson('/api/produtos/precos/previas', ['ids' => [$a->id]])
+        ->assertOk()
+        ->assertJsonPath('grupos.*.chave', [chaveDo(1)]);
 });
 
 it('define o preço de um grupo de embalagem: só ele muda, e quem não tem a embalagem fica de fora', function () {

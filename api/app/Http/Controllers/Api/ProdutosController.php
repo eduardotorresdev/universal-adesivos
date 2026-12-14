@@ -322,7 +322,7 @@ class ProdutosController extends ApiController
     private function validarAlteracaoDePreco(Request $request): void
     {
         $request->validate([
-            'embalagem' => ['required', 'string', 'regex:/^\d+-(un|par)$/'],
+            'embalagem' => ['required', 'string', 'regex:/^\d+-(un|par)(-(cartela|pacote))?$/'],
             'preco' => ['required', 'numeric', 'gt:0', 'max:'.PrecoEmMassa::MAXIMO],
             // Promocional: o preço antigo aparece riscado, então tem de ser maior que o novo.
             'prev_price' => ['nullable', 'numeric', 'gt:preco', 'max:'.PrecoEmMassa::MAXIMO],
