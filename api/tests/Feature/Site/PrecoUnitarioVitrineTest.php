@@ -10,7 +10,7 @@ it('vitrine do cliente: pacote econômico em destaque com "cada", total do pacot
 
     $this->actingAs(createCliente())->get('/')->assertOk()
         ->assertSee('R$ 14,00', false)
-        ->assertSee('R$ 700,00 o pacote')
+        ->assertSee('R$ 700,00 o pacote com 50 un.')
         ->assertSee('-12% por unidade')
         ->assertSee('ou R$ 16,00');
 });

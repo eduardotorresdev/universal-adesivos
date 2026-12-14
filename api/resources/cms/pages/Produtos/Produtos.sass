@@ -188,6 +188,18 @@
     gap: 12px
     margin-bottom: 12px
 
+.produtos__embalagem
+    // legend não é item do grid: o gap não a separa do 1º campo (UX #157)
+    legend
+        margin-bottom: 12px
+        font-weight: 600
+    // "Vendido em" mais largo: "Embalagem com unidades" sem cortar (a coluna da esquerda, nas 2 linhas)
+    .form__group
+        > :nth-child(odd)
+            flex: 3
+        > :nth-child(even)
+            flex: 2
+
 .produtos__variantes-acoes
     display: flex
     flex-wrap: wrap

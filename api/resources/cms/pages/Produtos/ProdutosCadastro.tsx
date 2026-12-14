@@ -774,8 +774,8 @@ export const ProdutosCadastro = () => {
                                                             ref={ref}
                                                             name={`quantidades_${index}_prev_price`}
                                                             {...props}
-                                                            label="Preço antigo (R$), opcional"
-                                                            helperText="Aparece riscado."
+                                                            label="Preço antigo (R$)"
+                                                            helperText="Opcional. Aparece riscado."
                                                             errorMessage={
                                                                 errors
                                                                     .quantidades?.[

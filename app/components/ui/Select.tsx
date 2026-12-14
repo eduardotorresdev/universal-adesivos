@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 const DARK_BORDER = 'rgba(255,255,255,0.18)';
 const DARK_TEXT = '#B7B7B7';
 
-/** Trigger de dropdown (ex.: "Tipo de quantidade"). */
+/** Trigger de dropdown (ex.: a embalagem). */
 export function Select({
   label,
   onPress,
