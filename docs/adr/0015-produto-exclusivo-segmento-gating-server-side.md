@@ -68,8 +68,8 @@ Gestão (CMS): página **Segmentos** (CRUD + roster de clientes); no form do Pro
   **carrinho** (dropa item exclusivo não-elegível na reconciliação da leitura e no merge do
   buffer do convidado; idem na validação stateless do site); **recomendação** (filtra o pool
   — nunca sugere exclusivo a não-elegível); **repetir pedido** (pula item exclusivo
-  não-elegível — **em silêncio**, sem o aviso de produto sumido); **banners/links** (checar
-  destino). Migrations `segmentos`, `segmento_usuario`, `produto_segmento` + re-salvar
+  não-elegível, contado no aviso genérico de indisponível — ver emenda abaixo);
+  **banners/links** (sem checagem automática — ver emenda abaixo). Migrations `segmentos`, `segmento_usuario`, `produto_segmento` + re-salvar
   `database/seed/baseline.sql`.
 - **CMS**: página Segmentos (CRUD + roster); multi-select de segmentos no form de Produto.
 - **App**: tag **Exclusivo** + **moldura/borda premium** no card e destaque na interna;
@@ -84,7 +84,22 @@ Gestão (CMS): página **Segmentos** (CRUD + roster de clientes); no form do Pro
 - Elegibilidade é avaliada **a cada request** (vem do scope vivo) — revogar um Cliente de um
   Segmento tem efeito imediato, sem cache a invalidar.
 - Um Cliente que fez pedido de produto exclusivo e depois perdeu o Segmento vê o item sumir
-  de "repetir pedido" sem explicação — aceito (a alternativa vazaria o produto).
+  de "repetir pedido" só com o aviso genérico — aceito (a alternativa vazaria o produto).
+
+## Emenda (issue #119)
+
+- **Repetir pedido não é silencioso**: o item exclusivo não-elegível é pulado e entra na
+  mesma contagem dos itens sumidos (`skippedCount`), que o app mostra como aviso genérico
+  ("N itens indisponíveis foram removidos" / "Nenhum item deste pedido está mais
+  disponível"). Aceito: o aviso não distingue exclusivo de produto morto, então não vaza
+  a existência nem a exclusividade.
+- **Banner com link para produto exclusivo não é checado.** O link do banner é texto livre
+  e só o site o renderiza; o site não tem URL própria de produto (o detalhe abre em modal
+  a partir da vitrine) e o app não exibe banners. Não há formato de link reconhecível para
+  o CMS cruzar com `produto_segmento`, então não há aviso ao salvar. Cuidado operacional:
+  não divulgar produto exclusivo em banner (é público). Se surgir uma URL de produto
+  (rota no site ou deep link exibido em banner), o `BannersController` passa a avisar
+  ao salvar quando o destino for exclusivo.
 
 ## Alternativas rejeitadas
 
