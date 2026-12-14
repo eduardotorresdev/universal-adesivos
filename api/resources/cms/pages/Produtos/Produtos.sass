@@ -761,10 +761,15 @@
 
 // ---------- Preço em massa (#166) ----------
 
+// O diálogo cabe na janela e não rola: só o corpo da lista rola; o resto fica fixo.
 .preco-massa__wrap
-    max-width: 640px
-    gap: 16px
+    max-width: 680px
+    max-height: 85vh
+    box-sizing: border-box
+    margin: 7.5vh auto
+    gap: 14px
     padding: 24px 28px
+    overflow: hidden
 
 .preco-massa__titulo
     display: flex
@@ -777,44 +782,31 @@
         font-weight: 400
         color: $grey-600
 
+.preco-massa__embalagem .select__field
+    color: $black
+
 .preco-massa__campo
     display: flex
     flex-direction: column
     gap: 6px
-    margin: 0
-    padding: 0
-    border: 0
 
-    > span, legend
-        font-weight: 700
-        margin-bottom: 4px
-
-.preco-massa__embalagem .select__field
-    color: $black
-
-.preco-massa__modo:has(input:disabled)
-    color: $grey-600
-    cursor: not-allowed
-
-.preco-massa__modo
+.preco-massa__precos
     display: flex
     align-items: center
     gap: 8px
-    cursor: pointer
+    font-weight: 700
 
-.preco-massa__valor
-    display: flex
-    align-items: center
-    gap: 8px
-    max-width: 220px
-    margin-top: 4px
+    .input__field
+        flex: 0 0 140px
+        width: 140px
 
-.preco-massa__ajuda,
-.preco-massa__riscado small
-    color: $grey-600
-    font-size: .8125rem
+.preco-massa__rotulo
+    margin-right: 4px
 
-.preco-massa__riscado
+.preco-massa__erro
+    color: $danger-color
+
+.preco-massa__promocional
     display: grid
     grid-template-columns: auto 1fr
     column-gap: 8px
@@ -823,38 +815,57 @@
 
     small
         grid-column: 2
+        color: $grey-600
+        font-size: .8125rem
+
+.preco-massa__aviso
+    margin: 0
+    color: $danger-color
+    font-weight: 700
 
 .preco-massa__previa
-    border-radius: 8px
-    padding: 12px 14px
-    background: lighten($primary-color, 42%)
+    display: flex
+    flex-direction: column
+    gap: 8px
+    min-height: 0
+    flex: 1 1 auto
 
     p
         margin: 0
 
-.preco-massa__aviso
-    color: $danger-color
+.preco-massa__contagem
+    text-align: center
+    font-size: 1.375rem
     font-weight: 700
-    margin-bottom: 8px !important
 
-.preco-massa__fora
-    margin: 4px 0 0
-    padding-left: 18px
+.preco-massa__fora,
+.preco-massa__calculando
+    text-align: center
     color: $grey-600
-
-.preco-massa__exemplos
-    width: 100%
-    margin-top: 10px
-    border-collapse: collapse
     font-size: .875rem
 
-    caption
+.preco-massa__lista
+    min-height: 0
+    flex: 1 1 auto
+    overflow-y: auto
+    border: 1px solid rgba(0, 0, 0, .08)
+    border-radius: 8px
+
+    table
+        width: 100%
+        border-collapse: collapse
+        font-size: .875rem
+
+    th
+        position: sticky
+        top: 0
+        background: $white
         text-align: left
-        font-weight: 700
-        padding-bottom: 4px
+        padding: 6px 8px
+        border-bottom: 1px solid rgba(0, 0, 0, .08)
 
     td
-        padding: 4px 6px
+        padding: 6px 8px
         border-top: 1px solid rgba(0, 0, 0, .06)
         vertical-align: top
 
@@ -868,12 +879,45 @@
 .preco-massa__antes,
 .preco-massa__depois
     white-space: nowrap
-    text-align: right
+    text-align: right !important
+
+.preco-massa__paginacao
+    display: flex
+    justify-content: center
+    align-items: center
+    gap: 16px
+    font-size: .875rem
+
+    button
+        border: 0
+        background: none
+        padding: 4px 6px
+        color: darken($primary-color, 18%)
+        font-weight: 700
+        cursor: pointer
+
+        &:disabled
+            color: $grey-600
+            cursor: default
 
 .preco-massa__acoes
     display: flex
     justify-content: flex-end
     gap: 12px
+
+// Confirmação do preço em massa: botões à direita.
+.confirmacao-massa__acoes--direita
+    width: 100%
+    justify-content: flex-end
+    padding: 0 1.6em
+    box-sizing: border-box
+
+    // Sem a borda do foco quando ele vem do clique; pelo teclado (focus-visible) ela continua.
+    .button:focus:not(:focus-visible)
+        outline: none
+
+.preco-massa__operacao
+    margin: 0 0 8px
 
 .preco-massa__filtros
     list-style: none
@@ -885,6 +929,3 @@
 .confirmacao-massa__acoes .button:disabled
     opacity: .45
     cursor: not-allowed
-
-.preco-massa__operacao
-    margin: 0 0 8px
