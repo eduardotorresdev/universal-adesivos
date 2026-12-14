@@ -44,10 +44,11 @@ const Ctx = createContext<AuthState | null>(null);
 
 /**
  * Raízes de query cuja resposta o servidor filtra pelo Cliente (exclusivos de Segmento, ADR 0015).
- * As chaves não levam o Cliente, então a troca de sessão precisa descartá-las (#89). Mudança de
- * Segmento com a sessão aberta não passa por aqui: aparece quando o cache vence (até 5 min).
+ * As chaves não levam o Cliente, então a troca de sessão precisa descartá-las (#89); `produtos` é
+ * `queryKeys.produto` (favoritos do convidado). Fonte única: `hooks/useAuth` não mexe no catálogo.
+ * Mudança de Segmento com a sessão aberta não passa por aqui: aparece quando o cache vence (até 5 min).
  */
-const RAIZES_POR_CLIENTE = new Set(['catalog', 'product', 'search', 'recommendations']);
+const RAIZES_POR_CLIENTE = new Set(['catalog', 'product', 'produtos', 'search', 'recommendations']);
 
 function descartarCatalogo(queryClient: QueryClient) {
   // reset (não remove): telas montadas refazem a busca com a sessão nova.

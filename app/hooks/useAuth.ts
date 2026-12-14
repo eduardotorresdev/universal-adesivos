@@ -4,7 +4,6 @@ import { clearCartBuffer, clearGuestCupom, readCartBuffer, readGuestCupom } from
 import { queryKeys } from '@/lib/queryKeys';
 import { bufferToSyncItens, cartKeys, syncCart } from '@/modules/cart';
 import { ordersKeys } from '@/modules/orders';
-import { catalogKeys } from '@/modules/catalog/queries/catalogKeys';
 import { excluirConta } from '@/services/customer';
 import {
   atualizarSenha,
@@ -44,8 +43,7 @@ function useAposCriarSessao() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: cartKeys.all }),
       queryClient.invalidateQueries({ queryKey: ordersKeys.all }),
-      // Catálogo (filtros, árvore, produtos) depende do Cliente (produto exclusivo de Segmento, #181).
-      queryClient.invalidateQueries({ queryKey: catalogKeys.all }),
+      // Catálogo depende do Cliente (exclusivo de Segmento, #181): quem descarta é o AuthProvider (#89).
     ]);
   };
 }
@@ -83,7 +81,6 @@ function useAposEncerrarSessao() {
     await queryClient.removeQueries({ queryKey: queryKeys.clienteMe });
     await queryClient.removeQueries({ queryKey: ordersKeys.all });
     await queryClient.removeQueries({ queryKey: cartKeys.all });
-    await queryClient.invalidateQueries({ queryKey: catalogKeys.all });
   };
 }
 
