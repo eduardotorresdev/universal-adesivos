@@ -7,7 +7,12 @@ describe("confirmação da ação em massa (#99)", () => {
     const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")!;
     beforeAll(() => Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 100 }));
     afterAll(() => Object.defineProperty(HTMLElement.prototype, "offsetWidth", original));
-    afterEach(() => Swal.close());
+    // Todo Swal.fire agenda um setTimeout de 10 ms (SHOW_CLASS_TIMEOUT do sweetalert2) que lê
+    // `window`; esperar um timer de mesmo prazo o deixa disparar antes do jsdom ser desmontado (#91).
+    afterEach(async () => {
+        Swal.close();
+        await new Promise((r) => setTimeout(r, 10));
+    });
 
     it("abre com o foco em Cancelar: um Enter sem querer não confirma", async () => {
         Swal.fire(confirmacaoEmMassa(false, 12, false));

@@ -73,7 +73,7 @@ function makeCart() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
 });
 
 describe('useRepeatOrder', () => {

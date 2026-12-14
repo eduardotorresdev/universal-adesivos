@@ -79,9 +79,8 @@ const safeAreaMetrics = {
 let client: QueryClient;
 
 function renderScreen() {
-  // gcTime Infinity: sem o timer de GC de 5 min por query, que segurava o worker vivo
-  // depois da suíte (#91); o clear no afterEach descarta o cache de cada teste.
-  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  // O clear no afterEach descarta o cache de cada teste.
+  client = criarQueryClientDeTeste();
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
       <QueryClientProvider client={client}>

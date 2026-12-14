@@ -31,28 +31,28 @@ const params: ProdutosParams = { categoriaId: 1 };
 
 describe('findProdutoInCache', () => {
   it('acha o Produto cru no cache do catálogo', () => {
-    const client = new QueryClient();
+    const client = criarQueryClientDeTeste();
     seedPage(client, catalogKeys.produtos(params), [produto(764), produto(765)]);
 
     expect(findProdutoInCache(client, 765)?.title).toBe('Produto 765');
   });
 
   it('acha o Produto cru no cache da busca', () => {
-    const client = new QueryClient();
+    const client = criarQueryClientDeTeste();
     seedPage(client, searchKeys.produtos({ search: 'aranha' }), [produto(900)]);
 
     expect(findProdutoInCache(client, 900)?.id).toBe(900);
   });
 
   it('cache frio (id não carregado em nenhuma listagem) → undefined', () => {
-    const client = new QueryClient();
+    const client = criarQueryClientDeTeste();
     seedPage(client, catalogKeys.produtos(params), [produto(764)]);
 
     expect(findProdutoInCache(client, 999999)).toBeUndefined();
   });
 
   it('id inválido (NaN / ≤0) → undefined sem varrer', () => {
-    const client = new QueryClient();
+    const client = criarQueryClientDeTeste();
     seedPage(client, catalogKeys.produtos(params), [produto(764)]);
 
     expect(findProdutoInCache(client, Number('abc'))).toBeUndefined();

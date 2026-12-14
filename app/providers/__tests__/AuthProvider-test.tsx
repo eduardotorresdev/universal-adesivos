@@ -80,7 +80,7 @@ function expectCacheDoClienteDescartado() {
 }
 
 beforeEach(() => {
-  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient = criarQueryClientDeTeste();
   mockGetSession.mockReset();
   mockLoginMutate.mockReset();
   mockLogoutMutate.mockReset();

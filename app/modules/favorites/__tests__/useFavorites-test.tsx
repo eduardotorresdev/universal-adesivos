@@ -7,7 +7,7 @@
  */
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useFavorites } from '@/modules/favorites';
@@ -39,16 +39,14 @@ const produto = (id: number): Produto => ({
 });
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 // Replica o QueryProvider de produção (`staleTime: 30s`) — sem isso, um buffer
 // hidratado de `initialData` ficaria "fresco" e o storage nunca seria relido.
 function prodWrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 1000 * 30 } },
-  });
+  const client = criarQueryClientDeTeste({ defaultOptions: { queries: { staleTime: 1000 * 30 } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 

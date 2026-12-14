@@ -51,9 +51,9 @@ jobs:
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: app/.jest-cache
-          key: jest-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ github.sha }}
+          # Sem github.sha: a chave só muda com o lockfile, então o cache só é salvo quando ele muda.
+          key: jest-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
           restore-keys: |
-            jest-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-
             jest-${{ runner.os }}-
       - run: npx jest --ci --cacheDirectory .jest-cache
 

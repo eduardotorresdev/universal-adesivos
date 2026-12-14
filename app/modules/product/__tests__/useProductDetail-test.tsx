@@ -5,7 +5,7 @@
  * de "não encontrado".
  */
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useProductDetail } from '@/modules/product';
@@ -33,7 +33,7 @@ const produto = (overrides: Partial<Produto> = {}): Produto => ({
 });
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
@@ -107,7 +107,7 @@ describe('useProductDetail', () => {
 
   it('cache quente (produto já na listagem) → renderiza na hora, sem skeleton, revalidando em background', async () => {
     // Client com a infinite cache do catálogo já seedada com o mesmo Produto cru.
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = criarQueryClientDeTeste();
     const meta: PaginationMeta = { current_page: 1, last_page: 1, per_page: 24, total: 1 };
     const page: ProdutosPage = { data: [produto()], meta };
     client.setQueryData(catalogKeys.produtos({ categoriaId: 1 }), { pages: [page], pageParams: [1] });

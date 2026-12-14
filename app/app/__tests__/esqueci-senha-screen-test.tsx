@@ -3,7 +3,7 @@
  * mensagem genérica da API (#160). Service e navegação mockados.
  */
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -26,7 +26,7 @@ import EsqueciSenhaScreen from '@/app/esqueci-senha';
 const safeAreaMetrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
 function renderScreen() {
-  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
       <QueryClientProvider client={client}>

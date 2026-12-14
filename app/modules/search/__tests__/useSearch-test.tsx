@@ -4,7 +4,7 @@
  * Produto→Product, a contagem real (`meta.total`) e os estados de mode.
  */
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useSearch } from '@/modules/search';
@@ -40,7 +40,7 @@ const pageAt = (
 });
 
 function wrapper({ children }: { children: React.ReactNode }) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = criarQueryClientDeTeste();
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 

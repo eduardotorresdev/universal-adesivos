@@ -55,7 +55,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockReadGuestCupom.mockResolvedValue(null);
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client = criarQueryClientDeTeste();
 });
 
 // ---------------------------------------------------------------------------
