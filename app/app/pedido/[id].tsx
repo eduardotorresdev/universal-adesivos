@@ -123,7 +123,7 @@ export default function PedidoDetalheScreen() {
           <Section title={contarItens(items.length)}>
             {items.map((l, i) =>
               l.brinde ? (
-                <GiftRow key={l.id} product={l.product} qtyBadge={l.qty} last={i === items.length - 1} />
+                <GiftRow key={l.id} product={l.product} qtyBadge={l.qty > 1 ? l.qty : undefined} last={i === items.length - 1} />
               ) : (
                 <ReviewRow key={l.id} product={l.product} qty={l.qty} pkgIndex={l.pkgIndex} detalhe={resumoDe(l.variacoes)} hexes={hexesDe(l.variacoes)} last={i === items.length - 1} />
               ),
