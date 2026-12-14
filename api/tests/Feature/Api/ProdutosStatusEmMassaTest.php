@@ -51,6 +51,18 @@ it('com todos=1 aplica aos produtos do filtro atual (busca + categoria), e só a
         ->and($outraCategoria->fresh()->status_id)->toBe(1);
 });
 
+it('com todos=1 e busca pelo id ("cód. N"), pega só aquele produto', function () {
+    actingAsAdmin();
+    $alvo = createCatalogProduto('Kit Emblema');
+    $outro = createCatalogProduto('Faixa Lateral');
+
+    $this->postJson('/api/produtos/desativacoes', ['todos' => true, 'search' => "cód. {$alvo->id}"])
+        ->assertOk()->assertJsonPath('total', 1);
+
+    expect($alvo->fresh()->status_id)->toBe(2)
+        ->and($outro->fresh()->status_id)->toBe(1);
+});
+
 it('valida os ids', function (array $corpo, string $campo) {
     actingAsAdmin();
     $apagado = createCatalogProduto('Apagado');
