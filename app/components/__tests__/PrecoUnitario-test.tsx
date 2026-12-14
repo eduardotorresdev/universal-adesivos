@@ -1,6 +1,7 @@
 /** #156: preço por unidade em destaque, total do pacote embaixo e selo de economia. */
 import React from 'react';
 import { render } from '@testing-library/react-native';
+import { PixelRatio } from 'react-native';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { PkgRadioList } from '@/components/ui/PkgRadioList';
 import { CartRow, CrossSellItem } from '@/components/ui/CartItems';
@@ -105,5 +106,13 @@ describe('preço por unidade (#156)', () => {
     expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 3)).toBe('Adicionar\u00a0· R$\u00a0687,00');
     expect(rotuloAdicionar({ price: 29.9, quantidade: 1 }, 3)).toBe('Adicionar');
     expect(rotuloAdicionar(undefined)).toBe('Adicionar');
+  });
+
+  it('rotuloAdicionar sem largura para uma linha: "Adicionar" em cima e o valor embaixo, sem o "·"', () => {
+    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1);
+    expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 1, 'Adicionar', 300)).toBe('Adicionar\u00a0· R$\u00a0229,00');
+    expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 20, 'Adicionar', 100)).toBe('Adicionar\nR$\u00a04.580,00');
+    expect(rotuloAdicionar({ price: 29.9, quantidade: 1 }, 1, 'Adicionar', 50)).toBe('Adicionar');
+    jest.restoreAllMocks();
   });
 });
