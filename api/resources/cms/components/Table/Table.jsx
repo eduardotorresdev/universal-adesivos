@@ -129,6 +129,7 @@ function TableEngine({
                             <Select
                                 key={f.name}
                                 name={`filtro_${f.name}`}
+                                ariaLabel={f.placeholder ?? "Filtrar por categoria"}
                                 className={`table__filtro ${(filterValues[f.name] ?? '0') !== '0' ? 'table__filtro--ativo' : ''}`}
                                 value={filterValues[f.name] ?? '0'}
                                 onChange={(e) => {
@@ -275,6 +276,7 @@ function TableEngine({
                                 {`Mostrando ${page.length} de ${totalItems} resultados`}
                                 <Select
                                     name="table_por_pagina"
+                                    ariaLabel="Resultados por página"
                                     className="table__por-pagina"
                                     value={pageSize}
                                     onChange={(e) => {
