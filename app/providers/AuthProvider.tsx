@@ -7,6 +7,7 @@
  * Precisa estar **dentro** do QueryProvider (usa React Query).
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import {
   useExcluirContaCliente,
@@ -41,9 +42,26 @@ type AuthState = {
 
 const Ctx = createContext<AuthState | null>(null);
 
+/**
+ * Raízes de query cuja resposta o servidor filtra pelo Cliente (exclusivos de Segmento, ADR 0015).
+ * As chaves não levam o Cliente, então a troca de sessão precisa descartá-las (#89). Mudança de
+ * Segmento com a sessão aberta não passa por aqui: aparece quando o cache vence (até 5 min).
+ */
+const RAIZES_POR_CLIENTE = new Set(['catalog', 'product', 'search', 'recommendations']);
+
+function descartarCatalogo(queryClient: QueryClient) {
+  // reset (não remove): telas montadas refazem a busca com a sessão nova.
+  queryClient
+    .resetQueries({ predicate: (q) => RAIZES_POR_CLIENTE.has(String(q.queryKey[0])) })
+    .catch(() => {});
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [cliente, setCliente] = useState<ClienteProfile | null>(null);
   const [status, setStatus] = useState<AuthStatus>('loading');
+  const queryClient = useQueryClient();
+  const queryClientRef = useRef(queryClient);
+  queryClientRef.current = queryClient;
 
   const loginMutation = useLoginCliente();
   const loginSocialMutation = useLoginClienteSocial();
@@ -81,6 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       onSessionCleared(() => {
         setCliente(null);
         setStatus('guest');
+        descartarCatalogo(queryClientRef.current);
         // Mesma limpeza de `sair()`: a lista de favoritos do Cliente não vaza ao visitante.
         resetFavoritesRef.current().catch(() => {});
       }),
@@ -91,10 +110,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (session: ClienteSession) => {
       setCliente(session.user);
       setStatus('authenticated');
+      descartarCatalogo(queryClient);
       // Funde o buffer do convidado na lista do Cliente e zera o buffer.
       await mergeFavorites();
     },
-    [mergeFavorites],
+    [mergeFavorites, queryClient],
   );
 
   const login = useCallback(
@@ -116,9 +136,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const sair = useCallback(async () => {
     setCliente(null);
     setStatus('guest');
+    descartarCatalogo(queryClient);
     // Buffer recomeça vazio; lista do Cliente sai do cache (não vaza p/ guest).
     await resetFavorites();
-  }, [resetFavorites]);
+  }, [resetFavorites, queryClient]);
 
   const logout = useCallback(async () => {
     try {
