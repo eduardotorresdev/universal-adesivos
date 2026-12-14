@@ -7,6 +7,7 @@ type Props = {
     onSelecionarTodos: () => void;
     onAtivar: () => void;
     onDesativar: () => void;
+    onAlterarPreco: () => void;
     onLimpar: () => void;
 };
 
@@ -18,6 +19,7 @@ export const AcoesEmMassa = ({
     onSelecionarTodos,
     onAtivar,
     onDesativar,
+    onAlterarPreco,
     onLimpar,
 }: Props) => {
     if (selecionados === 0) return null;
@@ -37,6 +39,9 @@ export const AcoesEmMassa = ({
             </Button>
             <Button type="button" style="secondary" onClick={onDesativar}>
                 Desativar
+            </Button>
+            <Button type="button" style="secondary" onClick={onAlterarPreco}>
+                Alterar preço
             </Button>
             <button type="button" className="produtos__massa-limpar" onClick={onLimpar}>
                 Limpar seleção

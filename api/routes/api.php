@@ -179,6 +179,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('produtos/table', [ProdutosController::class, 'table']);
         Route::post('produtos/ativacoes', [ProdutosController::class, 'ativacoes']);
         Route::post('produtos/desativacoes', [ProdutosController::class, 'desativacoes']);
+        Route::post('produtos/precos/previas', [ProdutosController::class, 'previasPrecos']);
+        Route::post('produtos/precos/alteracoes', [ProdutosController::class, 'alteracoesPrecos']);
         Route::get('produtos/{id}/categorias', [ProdutosController::class, 'categorias'])->whereNumber('id');
         Route::put('produtos/{id}/categorias', [ProdutosController::class, 'vincularCategorias'])->whereNumber('id');
         Route::put('produtos/{id}/segmentos', [ProdutosController::class, 'segmentos'])->whereNumber('id');

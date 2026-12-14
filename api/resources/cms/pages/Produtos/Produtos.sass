@@ -758,3 +758,133 @@
     .button:focus
         outline: 3px solid darken($primary-color, 18%)
         outline-offset: 2px
+
+// ---------- Preço em massa (#166) ----------
+
+.preco-massa__wrap
+    max-width: 640px
+    gap: 16px
+    padding: 24px 28px
+
+.preco-massa__titulo
+    display: flex
+    flex-direction: column
+    margin: 0
+    font-size: 1.25rem
+
+    small
+        font-size: .875rem
+        font-weight: 400
+        color: $grey-600
+
+.preco-massa__campo
+    display: flex
+    flex-direction: column
+    gap: 6px
+    margin: 0
+    padding: 0
+    border: 0
+
+    > span, legend
+        font-weight: 700
+        margin-bottom: 4px
+
+.preco-massa__embalagem .select__field
+    color: $black
+
+.preco-massa__modo:has(input:disabled)
+    color: $grey-600
+    cursor: not-allowed
+
+.preco-massa__modo
+    display: flex
+    align-items: center
+    gap: 8px
+    cursor: pointer
+
+.preco-massa__valor
+    display: flex
+    align-items: center
+    gap: 8px
+    max-width: 220px
+    margin-top: 4px
+
+.preco-massa__ajuda,
+.preco-massa__riscado small
+    color: $grey-600
+    font-size: .8125rem
+
+.preco-massa__riscado
+    display: grid
+    grid-template-columns: auto 1fr
+    column-gap: 8px
+    align-items: center
+    cursor: pointer
+
+    small
+        grid-column: 2
+
+.preco-massa__previa
+    border-radius: 8px
+    padding: 12px 14px
+    background: lighten($primary-color, 42%)
+
+    p
+        margin: 0
+
+.preco-massa__aviso
+    color: $danger-color
+    font-weight: 700
+    margin-bottom: 8px !important
+
+.preco-massa__fora
+    margin: 4px 0 0
+    padding-left: 18px
+    color: $grey-600
+
+.preco-massa__exemplos
+    width: 100%
+    margin-top: 10px
+    border-collapse: collapse
+    font-size: .875rem
+
+    caption
+        text-align: left
+        font-weight: 700
+        padding-bottom: 4px
+
+    td
+        padding: 4px 6px
+        border-top: 1px solid rgba(0, 0, 0, .06)
+        vertical-align: top
+
+        small
+            display: block
+            color: $grey-600
+
+    s
+        color: $grey-600
+
+.preco-massa__antes,
+.preco-massa__depois
+    white-space: nowrap
+    text-align: right
+
+.preco-massa__acoes
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+
+.preco-massa__filtros
+    list-style: none
+    padding: 0
+    margin: 0 0 12px
+    font-weight: 700
+
+// O botão da confirmação digitada só libera com o número certo: desabilitado tem de parecer desabilitado.
+.confirmacao-massa__acoes .button:disabled
+    opacity: .45
+    cursor: not-allowed
+
+.preco-massa__operacao
+    margin: 0 0 8px

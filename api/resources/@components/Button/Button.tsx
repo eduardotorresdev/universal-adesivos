@@ -34,6 +34,8 @@ export const Button = ({
         <button
             type={link ? 'button' : type}
             style={styles}
+            // Antes só a classe: o botão "desabilitado" continuava clicável (#166).
+            disabled={disabled}
             onClick={(e) => {
                 if (link && to) {
                     e.preventDefault()
