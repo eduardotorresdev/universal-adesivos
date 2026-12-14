@@ -63,6 +63,12 @@
     left: auto
     right: -50px
 
+// Abaixo de 1024 px as setas (50 px para fora) passavam da tela: a página ficava mais larga que o
+// celular e o navegador a abria "afastada" (o modal saía pela direita no iPhone SE). Lá se desliza.
+@include medium
+    .categorias__arrow
+        display: none
+
 // Marca > modelo e filtros planos (ADR 0022)
 .arvore
     margin: 0 auto 20px

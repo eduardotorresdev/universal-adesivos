@@ -122,6 +122,12 @@
     .header__cliente .cliente__label
         display: none
 
+@include smallest
+    // iPhone SE (320 px): logo + 3 botões com 30 px de vão passavam da tela e o
+    // navegador abria a página "afastada", com o modal saindo pela direita.
+    .header__container.container
+        column-gap: 12px
+
 
 // Header escuro colado no hero das páginas institucionais: o hero já traz a
 // própria linha de destaque.
