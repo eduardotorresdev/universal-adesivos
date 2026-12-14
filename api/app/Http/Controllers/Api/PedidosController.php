@@ -243,14 +243,16 @@ class PedidosController extends ApiController
             // cupom) — ver ADR 0011 §3.
             $linhasBrinde = $this->linhasParaBrinde($dados['produtos'], $cartValidation['resolved']);
             // Cliente do limite por cliente: conta do logado ou Contato (por telefone) do convidado.
-            $resolvedBrinde = app(BrindeResolver::class)->avaliar($linhasBrinde, $subtotalBruto, $user, $usuarioId ?? $contatoId)['ganho'];
+            $clienteBrinde = $usuarioId ?? $contatoId;
+            $brindeResolver = app(BrindeResolver::class);
+            $resolvedBrinde = $brindeResolver->avaliar($linhasBrinde, $subtotalBruto, $user, $clienteBrinde)['ganho'];
 
-            // Trava do limite total (B2): checkouts simultâneos leram o mesmo teto; recontar com lock na transação.
-            if ($resolvedBrinde && $resolvedBrinde->brinde->limite_total !== null) {
+            // Trava dos limites (B2): checkouts simultâneos (ou duplo envio do mesmo cliente) leram o
+            // mesmo teto; a linha do brinde serializa e as contagens são refeitas com lock na transação.
+            if ($resolvedBrinde && ($resolvedBrinde->brinde->limite_total !== null || $resolvedBrinde->brinde->limite_por_cliente !== null)) {
                 $brindeTravado = Brinde::lockForUpdate()->find($resolvedBrinde->brinde->id);
-                $resgates = BrindeResgate::where('brinde_id', $brindeTravado->id)->lockForUpdate()->count();
 
-                if ($resgates >= $brindeTravado->limite_total) {
+                if (! $brindeResolver->dentroDoTeto($brindeTravado, $clienteBrinde, travar: true)) {
                     $resolvedBrinde = null;
                 }
             }

@@ -172,3 +172,16 @@ por cliente, convidado/ambos → só total) não dava como limitar o convidado i
    por cliente **não se aplica** no preview. A checagem real é no checkout; se o brinde mostrado não for
    concedido, o front avisa (resposta de `POST /pedidos` traz `brinde`).
 4. Sem migration (colunas já existiam). O público continua só decidindo **quem qualifica**.
+
+## Emenda — pedido cancelado devolve o limite (#120)
+
+1. As duas contagens do teto (`limite_total` e `limite_por_cliente`) **ignoram resgates de pedido
+   cancelado** (scope `BrindeResgate::naoCancelado`). O valor é **derivado**: cancelar não apaga o
+   resgate e não há listener; descancelar (se um dia existir) volta a ocupar a vaga sozinho.
+2. Fonte única: `BrindeResolver::dentroDoTeto`. O checkout reusa o mesmo método na recontagem
+   (`travar: true`): trava a linha do brinde (`FOR UPDATE`), que serializa os checkouts do mesmo
+   brinde, e refaz **as duas** contagens com `FOR UPDATE`, que lê o valor atual e não o snapshot da
+   transação. Assim o duplo envio do mesmo cliente também é barrado no `limite_por_cliente`, não só
+   o `limite_total`.
+3. A telemetria (conversão = `brinde_resgates`) continua contando o resgate do pedido cancelado; não
+   muda nesta leva.

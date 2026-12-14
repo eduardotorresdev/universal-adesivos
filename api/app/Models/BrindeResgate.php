@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PedidoStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class BrindeResgate extends Model
@@ -13,6 +14,12 @@ class BrindeResgate extends Model
         'usuario_id',
         'pedido_id',
     ];
+
+    /** Resgate de pedido cancelado devolve a vaga do limite (ADR 0011, #120): valor derivado, nada é apagado. */
+    public function scopeNaoCancelado($query)
+    {
+        return $query->whereDoesntHave('Pedido', fn ($q) => $q->where('status', PedidoStatus::Cancelado));
+    }
 
     public function Brinde()
     {
