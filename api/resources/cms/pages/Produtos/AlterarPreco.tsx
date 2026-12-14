@@ -1,14 +1,16 @@
 import api from "@cms/api";
-import { Button } from "@components";
+import { Button, Select } from "@components";
 import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import {
     brl,
     confirmacaoDigitada,
     confirmacaoSimples,
+    descreverOperacao,
     lerValor,
     Modo,
-    MOTIVOS_FORA,
+    MotivoFora,
+    motivoFora,
     precisaDigitar,
     Previa,
     TODAS,
@@ -36,13 +38,15 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const [modo, setModo] = useState<Modo>("definir");
     const [texto, setTexto] = useState("");
     const [riscado, setRiscado] = useState(false);
-    const [previa, setPrevia] = useState<Previa | null>(null);
+    // `de`: os parâmetros com que a prévia foi calculada. O botão só libera se forem os do formulário agora.
+    const [previa, setPrevia] = useState<(Previa & { de?: string }) | null>(null);
     const [aviso, setAviso] = useState("");
     const [versao, setVersao] = useState(0); // refaz a prévia (ex.: depois de um 409)
     const pedido = useRef(0);
 
     const valor = lerValor(texto);
     const valido = valor !== null && valor !== 0 && (modo !== "definir" || valor > 0) && embalagem !== "";
+    const parametros = valido ? JSON.stringify({ embalagem, modo, valor, riscado }) : undefined;
     // "Todas as embalagens" só no ± %, que mantém a proporção entre elas.
     const embalagemDoModo = modo !== "percentual" && embalagem === TODAS ? previa?.grupos[0]?.chave ?? "" : embalagem;
 
@@ -52,12 +56,14 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
 
     useEffect(() => {
         const atual = ++pedido.current;
+        // Os grupos não dependem do valor: com o formulário incompleto, basta a 1ª prévia.
+        if (!valido && previa) return;
         const corpo = valido ? { ...selecao, embalagem, modo, valor, riscado } : selecao;
         const t = setTimeout(async () => {
             try {
                 const { data } = await api.post<Previa>("produtos/precos/previas", corpo);
                 if (atual !== pedido.current) return; // chegou depois de uma mais nova
-                setPrevia(data);
+                setPrevia({ ...data, de: parametros });
                 setEmbalagem((e) => e || data.grupos[0]?.chave || "");
             } catch {
                 if (atual === pedido.current) setAviso("Não foi possível calcular a prévia. Confira os valores.");
@@ -75,13 +81,16 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
         return () => document.removeEventListener("keydown", esc);
     }, [onFechar]);
 
-    const pronta = valido && previa?.alterar !== undefined;
+    const pronta = valido && previa?.de === parametros && previa?.alterar !== undefined;
+    const calculando = valido && !pronta && !aviso;
     const n = pronta ? previa!.alterar! : 0;
     const fora = pronta ? Object.entries(previa!.fora!).filter(([, q]) => q > 0) : [];
 
     const alterar = () => {
         Swal.fire({
-            ...(precisaDigitar(n, todosDoFiltro) ? confirmacaoDigitada(n, filtros) : confirmacaoSimples(n)),
+            ...(precisaDigitar(n, todosDoFiltro)
+                ? confirmacaoDigitada(n, filtros, operacao)
+                : confirmacaoSimples(n, operacao)),
             preConfirm: async () => {
                 try {
                     const { data } = await api.post("produtos/precos/alteracoes", {
@@ -99,6 +108,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
         }).then((r) => {
             if (!r.isConfirmed || !r.value) return;
             if (r.value.conflito) {
+                setPrevia((p) => p && { ...p, de: undefined }); // a contagem velha não vale até a nova chegar
                 setAviso("A seleção mudou desde a prévia. Confira a prévia nova antes de alterar.");
                 setVersao((v) => v + 1);
                 return;
@@ -108,6 +118,12 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     };
 
     const modoAtual = MODOS.find((m) => m.id === modo)!;
+    const operacao = descreverOperacao(
+        modo,
+        valor ?? 0,
+        embalagem === TODAS ? null : previa?.grupos.find((g) => g.chave === embalagem)?.label ?? "",
+        riscado
+    );
 
     return (
         <div className="modal modal--open preco-massa" role="dialog" aria-modal="true" aria-labelledby="preco-massa-titulo">
@@ -118,9 +134,13 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                     <small>{previa ? `${previa.selecionados === 1 ? "1 produto selecionado" : `${previa.selecionados} produtos selecionados`}` : ""}</small>
                 </h2>
 
-                <label className="preco-massa__campo">
-                    <span>Qual embalagem</span>
-                    <select value={embalagem} onChange={(e) => setEmbalagem(e.target.value)} className="select__field">
+                <Select
+                    name="preco-massa-embalagem"
+                    label="Qual embalagem"
+                    className="preco-massa__embalagem"
+                    value={embalagem}
+                    onChange={(e) => setEmbalagem(e.currentTarget.value)}
+                >
                         {previa?.grupos.map((g) => (
                             <option key={g.chave} value={g.chave}>
                                 {g.label} — {g.produtos}
@@ -129,14 +149,21 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                         {modo === "percentual" && (previa?.grupos.length ?? 0) > 1 && (
                             <option value={TODAS}>Todas as embalagens (mantém a proporção)</option>
                         )}
-                    </select>
-                </label>
+                </Select>
 
                 <fieldset className="preco-massa__campo preco-massa__modos">
                     <legend>Como</legend>
                     {MODOS.map((m) => (
                         <label key={m.id} className="preco-massa__modo">
-                            <input type="radio" name="modo" value={m.id} checked={modo === m.id} onChange={() => setModo(m.id)} />
+                            <input
+                                type="radio"
+                                name="modo"
+                                value={m.id}
+                                checked={modo === m.id}
+                                // Com "Todas as embalagens", só o ± % (o único que mantém a proporção).
+                                disabled={embalagem === TODAS && m.id !== "percentual"}
+                                onChange={() => setModo(m.id)}
+                            />
                             {m.rotulo}
                         </label>
                     ))}
@@ -174,7 +201,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                                 <ul className="preco-massa__fora">
                                     {fora.map(([motivo, q]) => (
                                         <li key={motivo}>
-                                            {q} {MOTIVOS_FORA[motivo as keyof typeof MOTIVOS_FORA]}
+                                            {motivoFora(motivo as MotivoFora, q)}
                                         </li>
                                     ))}
                                 </ul>
@@ -203,7 +230,9 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                             )}
                         </>
                     ) : (
-                        <p className="preco-massa__vazia">Preencha o valor para ver a prévia.</p>
+                        <p className="preco-massa__vazia">
+                            {calculando ? "Calculando a prévia…" : valido ? "" : "Preencha o valor para ver a prévia."}
+                        </p>
                     )}
                 </section>
 
@@ -212,7 +241,11 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                         Cancelar
                     </Button>
                     <Button type="button" style="primary" disabled={!pronta || n === 0} onClick={alterar}>
-                        {pronta && n > 0 ? `Alterar ${n === 1 ? "1 produto" : `${n} produtos`}` : "Alterar preço"}
+                        {calculando
+                            ? "Calculando…"
+                            : pronta && n > 0
+                              ? `Alterar ${n === 1 ? "1 produto" : `${n} produtos`}`
+                              : "Alterar preço"}
                     </Button>
                 </div>
             </div>

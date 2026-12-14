@@ -1,6 +1,6 @@
 import Swal from "sweetalert2";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { confirmacaoDigitada, confirmacaoSimples, descreverFiltros, lerValor, precisaDigitar } from "./precoEmMassa";
+import { confirmacaoDigitada, confirmacaoSimples, descreverFiltros, descreverOperacao, lerValor, motivoFora, precisaDigitar } from "./precoEmMassa";
 
 describe("confirmação do preço em massa (#166)", () => {
     // Mesmo preparo do confirmacaoEmMassa.test: jsdom sem layout e o timer de 10 ms do Swal.
@@ -19,7 +19,7 @@ describe("confirmação do preço em massa (#166)", () => {
     };
 
     it("só libera o botão com o número certo digitado", async () => {
-        Swal.fire(confirmacaoDigitada(312, ['Busca: "faixa"']));
+        Swal.fire(confirmacaoDigitada(312, ['Busca: "faixa"'], "−10% em todas as embalagens"));
         await new Promise((r) => setTimeout(r, 50));
         const botao = Swal.getConfirmButton()!;
 
@@ -35,7 +35,7 @@ describe("confirmação do preço em massa (#166)", () => {
     });
 
     it("abre com o foco em Cancelar e mostra os filtros ativos como texto", async () => {
-        Swal.fire(confirmacaoDigitada(25, ['Busca: "<b>x</b>"', "Só os ativos"]));
+        Swal.fire(confirmacaoDigitada(25, ['Busca: "<b>x</b>"', "Só os ativos"], "Preço R$ 12,50 em Unidade"));
         await new Promise((r) => setTimeout(r, 50));
 
         expect(document.activeElement).toBe(Swal.getCancelButton());
@@ -43,13 +43,18 @@ describe("confirmação do preço em massa (#166)", () => {
         const itens = [...Swal.getHtmlContainer()!.querySelectorAll("li")].map((li) => li.textContent);
         expect(itens).toEqual(['Busca: "<b>x</b>"', "Só os ativos"]);
         expect(Swal.getHtmlContainer()!.querySelector("b")).toBeNull();
+        expect(Swal.getHtmlContainer()!.querySelector(".preco-massa__operacao")?.textContent).toBe("Preço R$ 12,50 em Unidade");
     });
 
     it("até 20 selecionados à mão: confirmação simples, sem digitar", () => {
         expect(precisaDigitar(20, false)).toBe(false);
         expect(precisaDigitar(21, false)).toBe(true);
         expect(precisaDigitar(3, true)).toBe(true);
-        expect(confirmacaoSimples(1)).toMatchObject({ title: "Alterar o preço de 1 produto?", focusCancel: true });
+        expect(confirmacaoSimples(1, "+R$ 5,00 em Unidade")).toMatchObject({
+            title: "Alterar o preço de 1 produto?",
+            text: "+R$ 5,00 em Unidade. O preço novo vale na hora, no site e no app.",
+            focusCancel: true,
+        });
     });
 });
 
@@ -69,5 +74,26 @@ describe("helpers do preço em massa", () => {
             'Busca: "faixa"', "Categoria: Tanques", "Só os ativos", "Grupo: Lojistas",
         ]);
         expect(descreverFiltros({}, nomes)).toEqual(["Sem filtro: todos os produtos da loja"]);
+    });
+});
+
+describe("motivos de ficar de fora (#166, UX)", () => {
+    it("concorda no singular e no plural", () => {
+        expect(motivoFora("nao_positivo", 1)).toBe("1 ficaria com preço ≤ R$ 0");
+        expect(motivoFora("nao_positivo", 14)).toBe("14 ficariam com preço ≤ R$ 0");
+        expect(motivoFora("acima_do_maximo", 2)).toBe("2 passariam de R$ 999.999,99");
+        expect(motivoFora("sem_mudanca", 1)).toBe("1 já está nesse preço");
+        expect(motivoFora("sem_mudanca", 3)).toBe("3 já estão nesse preço");
+        expect(motivoFora("sem_embalagem", 5)).toBe("5 sem essa embalagem");
+    });
+});
+
+describe("operação repetida na confirmação", () => {
+    it("descreve modo, valor, embalagem e riscado", () => {
+        expect(descreverOperacao("percentual", -10, null, false)).toBe("−10% em todas as embalagens");
+        expect(descreverOperacao("definir", 12.5, "Embalagem com 10 unidades", true)).toBe(
+            "Preço R$ 12,50 em Embalagem com 10 unidades, com o preço atual riscado"
+        );
+        expect(descreverOperacao("valor", 5, "Unidade", false)).toBe("+R$ 5,00 em Unidade");
     });
 });

@@ -789,6 +789,13 @@
         font-weight: 700
         margin-bottom: 4px
 
+.preco-massa__embalagem .select__field
+    color: $black
+
+.preco-massa__modo:has(input:disabled)
+    color: $grey-600
+    cursor: not-allowed
+
 .preco-massa__modo
     display: flex
     align-items: center
@@ -878,3 +885,6 @@
 .confirmacao-massa__acoes .button:disabled
     opacity: .45
     cursor: not-allowed
+
+.preco-massa__operacao
+    margin: 0 0 8px

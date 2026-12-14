@@ -29,12 +29,17 @@ export const TODAS = "todas";
 /** Acima disto (todos do filtro, ou mais de 20), a confirmação pede para digitar o número. */
 export const LIMITE_CONFIRMACAO_SIMPLES = 20;
 
-export const MOTIVOS_FORA: Record<keyof NonNullable<Previa["fora"]>, string> = {
-    sem_embalagem: "sem essa embalagem",
-    nao_positivo: "ficaria ≤ R$ 0",
-    acima_do_maximo: "passaria de R$ 999.999,99",
-    sem_mudanca: "já está nesse preço",
+export type MotivoFora = keyof NonNullable<Previa["fora"]>;
+
+const MOTIVOS_FORA: Record<MotivoFora, [singular: string, plural: string]> = {
+    sem_embalagem: ["sem essa embalagem", "sem essa embalagem"],
+    nao_positivo: ["ficaria com preço ≤ R$ 0", "ficariam com preço ≤ R$ 0"],
+    acima_do_maximo: ["passaria de R$ 999.999,99", "passariam de R$ 999.999,99"],
+    sem_mudanca: ["já está nesse preço", "já estão nesse preço"],
 };
+
+/** "1 ficaria com preço ≤ R$ 0" / "14 ficariam com preço ≤ R$ 0". */
+export const motivoFora = (motivo: MotivoFora, q: number) => `${q} ${MOTIVOS_FORA[motivo][q === 1 ? 0 : 1]}`;
 
 export const brl = (v: number) => `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -65,11 +70,11 @@ const BOTOES = {
 const alvo = (n: number) => (n === 1 ? "1 produto" : `${n} produtos`);
 
 /** Até 20 produtos selecionados à mão: a confirmação simples do #97. */
-export function confirmacaoSimples(n: number): SweetAlertOptions {
+export function confirmacaoSimples(n: number, operacao: string): SweetAlertOptions {
     return {
         ...BOTOES,
         title: `Alterar o preço de ${alvo(n)}?`,
-        text: "O preço novo vale na hora, no site e no app.",
+        text: `${operacao}. O preço novo vale na hora, no site e no app.`,
         icon: "warning",
         confirmButtonText: "Sim, alterar",
     };
@@ -79,9 +84,12 @@ export function confirmacaoSimples(n: number): SweetAlertOptions {
  * Todos do filtro ou mais de 20: mostra os filtros ativos e só libera o botão com N digitado.
  * O foco começa em Cancelar (o campo vem depois, no Tab).
  */
-export function confirmacaoDigitada(n: number, filtros: string[]): SweetAlertOptions {
+export function confirmacaoDigitada(n: number, filtros: string[], operacao: string): SweetAlertOptions {
     // Elemento, não string: a busca digitada entra como texto, nunca como HTML.
     const corpo = document.createElement("div");
+    const oQue = document.createElement("p");
+    oQue.className = "preco-massa__operacao";
+    oQue.textContent = operacao;
     const lista = document.createElement("ul");
     lista.className = "preco-massa__filtros";
     for (const f of filtros) {
@@ -91,7 +99,7 @@ export function confirmacaoDigitada(n: number, filtros: string[]): SweetAlertOpt
     }
     const pedido = document.createElement("p");
     pedido.textContent = `Para confirmar, digite ${n}.`;
-    corpo.append(lista, pedido);
+    corpo.append(oQue, lista, pedido);
 
     return {
         ...BOTOES,
@@ -111,6 +119,19 @@ export function confirmacaoDigitada(n: number, filtros: string[]): SweetAlertOpt
             Swal.getCancelButton()?.focus();
         },
     };
+}
+
+/** A operação em texto, repetida na confirmação: "−10% em todas as embalagens", "R$ 12,50 em Unidade". */
+export function descreverOperacao(modo: Modo, valor: number, embalagem: string | null, riscado: boolean): string {
+    const sinal = valor < 0 ? "−" : "+";
+    const quanto =
+        modo === "definir"
+            ? `Preço ${brl(valor)}`
+            : modo === "percentual"
+              ? `${sinal}${Math.abs(valor).toLocaleString("pt-BR")}%`
+              : `${sinal}${brl(Math.abs(valor))}`;
+    const onde = embalagem === null ? "todas as embalagens" : embalagem;
+    return `${quanto} em ${onde}${riscado ? ", com o preço atual riscado" : ""}`;
 }
 
 /** Filtros ativos da listagem, em texto, para a confirmação. */
