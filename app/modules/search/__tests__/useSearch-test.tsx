@@ -99,7 +99,7 @@ describe('useSearch', () => {
     expect(result.current.results).toHaveLength(2);
     const [first] = result.current.results;
     expect(first.tag).toBe('Adesivos');
-    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12 }]);
+    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12, quantidade: 1 }]);
     expect(first.img).toEqual({ uri: 'https://img/1.png' });
     expect(result.current.count).toBe(118); // total do meta, não results.length
   });
