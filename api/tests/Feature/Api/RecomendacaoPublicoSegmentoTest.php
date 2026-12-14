@@ -95,3 +95,17 @@ it('segmento com recomendação vinculada não pode ser excluído: 409', functio
         ->assertStatus(409)
         ->assertJsonPath('message', 'Segmento com recomendações vinculadas não pode ser excluído. Tire o segmento das recomendações primeiro.');
 });
+
+it('PUT que troca o público para não-logado sem mandar segmento_id limpa o segmento', function () {
+    actingAsAdmin();
+    $segmento = createSegmento();
+    $regra = createRecomendacao(['gatilho_tipo' => 'global', 'publico' => 'logado', 'segmento_id' => $segmento->id]);
+
+    $this->putJson("/api/recomendacoes/{$regra->id}", [
+        'gatilho_tipo' => 'global',
+        'produto_recomendado_id' => $regra->produto_recomendado_id,
+        'publico' => 'ambos',
+    ])->assertOk();
+
+    expect($regra->fresh()->segmento_id)->toBeNull();
+});
