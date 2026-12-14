@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DePedidoNaoCancelado;
 use Illuminate\Database\Eloquent\Model;
 
 class CupomUso extends Model
 {
+    use DePedidoNaoCancelado;
+
     public $timestamps = false;
 
     protected $table = 'cupom_usos';
