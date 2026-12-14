@@ -127,15 +127,26 @@ describe('useOrderDetail', () => {
 // #110: badge da aba Pedidos.
 describe('useOrdersEmAndamento', () => {
   it('conta só os pedidos que não foram entregues nem cancelados', async () => {
-    mockGetPedidos.mockResolvedValue([
-      resumo({ id: 1, status: 'confirmado' }),
-      resumo({ id: 2, status: 'em_separacao' }),
-      resumo({ id: 3, status: 'separado' }),
-      resumo({ id: 4, status: 'entregue' }),
-      resumo({ id: 5, status: 'cancelado' }),
-    ]);
+    const hoje = new Date().toISOString();
+    mockGetPedidos.mockResolvedValue(
+      (['confirmado', 'em_separacao', 'separado', 'entregue', 'cancelado'] as const).map((status, i) =>
+        resumo({ id: i + 1, status, created_at: hoje }),
+      ),
+    );
     const { result } = renderHook(() => useOrdersEmAndamento(), { wrapper });
     await waitFor(() => expect(result.current).toBe(3));
+  });
+
+  it('não conta pedido em andamento criado há mais de 30 dias (loja não fecha pedidos no CMS)', async () => {
+    const dias = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+    mockGetPedidos.mockResolvedValue([
+      resumo({ id: 1, status: 'confirmado', created_at: dias(29) }),
+      resumo({ id: 2, status: 'em_separacao', created_at: dias(31) }),
+      resumo({ id: 3, status: 'confirmado', created_at: dias(200) }),
+    ]);
+    const { result } = renderHook(() => useOrdersEmAndamento(), { wrapper });
+    await waitFor(() => expect(mockGetPedidos).toHaveBeenCalled());
+    await waitFor(() => expect(result.current).toBe(1));
   });
 
   it('visitante: 0 e nenhuma busca', () => {
