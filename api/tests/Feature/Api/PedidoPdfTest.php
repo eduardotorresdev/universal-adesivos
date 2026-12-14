@@ -68,13 +68,13 @@ it('mostra no pdf os dados que o cliente tem e omite os que faltam', function ()
         ->not->toContain('Logradouro');
 });
 
-it('rota web antiga do pdf não serve mais o pdf: cai no shell do CMS, para cliente e visitante', function () {
+it('rota web antiga do pdf responde 404, para cliente e visitante (#90)', function () {
     $this->withoutVite();
     $pedido = pedidoComItem(['usuario_id' => createCliente(['nome' => 'Fulano Sigiloso'])->id]);
 
     foreach ([null, createCliente(), Usuario::find($pedido->usuario_id)] as $user) {
         $user ? actingAsCliente($user) : null;
-        $r = $this->get("/admin/pedidos/pdf/{$pedido->id}");
+        $r = $this->get("/admin/pedidos/pdf/{$pedido->id}")->assertNotFound();
         expect($r->headers->get('content-type'))->not->toContain('pdf');
         expect($r->getContent())->not->toContain('Fulano Sigiloso');
     }
