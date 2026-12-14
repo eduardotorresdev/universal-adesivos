@@ -12,7 +12,7 @@ it('post carrinhos recomendacoes devolve produtos ranqueados para logado', funct
 
     actingAsCliente();
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y', [$vermelho->id]);
+    $y = comEmbalagem(createCatalogProduto('Y', [$vermelho->id]));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
     $response = $this->postJson('/api/carrinhos/recomendacoes', [
@@ -31,7 +31,7 @@ it('post carrinhos recomendacoes devolve produtos ranqueados para logado', funct
 
 it('post carrinhos recomendacoes funciona para convidado via device_id no corpo', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
     $response = $this->postJson('/api/carrinhos/recomendacoes', [
@@ -70,9 +70,9 @@ it('derive grava disparo para regras que casaram', function () {
     config(['recomendacao.teto_n' => 2]);
 
     $x = createCatalogProduto('X');
-    $y1 = createCatalogProduto('Y1');
-    $y2 = createCatalogProduto('Y2');
-    $y3 = createCatalogProduto('Y3');
+    $y1 = comEmbalagem(createCatalogProduto('Y1'));
+    $y2 = comEmbalagem(createCatalogProduto('Y2'));
+    $y3 = comEmbalagem(createCatalogProduto('Y3'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y1->id]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y2->id]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y3->id]);
@@ -90,9 +90,9 @@ it('derive grava servida apenas para os servidos', function () {
     config(['recomendacao.teto_n' => 2]);
 
     $x = createCatalogProduto('X');
-    $y1 = createCatalogProduto('Y1');
-    $y2 = createCatalogProduto('Y2');
-    $y3 = createCatalogProduto('Y3');
+    $y1 = comEmbalagem(createCatalogProduto('Y1'));
+    $y2 = comEmbalagem(createCatalogProduto('Y2'));
+    $y3 = comEmbalagem(createCatalogProduto('Y3'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y1->id, 'prioridade' => 3]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y2->id, 'prioridade' => 2]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y3->id, 'prioridade' => 1]);
@@ -112,7 +112,7 @@ it('duas chamadas iguais devolvem a mesma ordem', function () {
     actingAsCliente();
     $x = createCatalogProduto('X');
     collect(range(1, 4))->each(function (int $i) use ($x) {
-        $y = createCatalogProduto("Y{$i}");
+        $y = comEmbalagem(createCatalogProduto("Y{$i}"));
         createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
     });
 
@@ -170,7 +170,7 @@ it('impressoes rejeita par recomendacao produto que nao coincide', function () {
 
 it('produto indisponivel nao aparece no payload', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
     $y->delete();
 
@@ -185,7 +185,7 @@ it('produto indisponivel nao aparece no payload', function () {
 
 it('itens do carrinho nunca se recomendam', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
     $response = $this->postJson('/api/carrinhos/recomendacoes', [
@@ -204,8 +204,8 @@ it('itens do carrinho nunca se recomendam', function () {
 it('evento vista sem conversao alimenta supressao ponta a ponta', function () {
     actingAsCliente();
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y Suprimido');
-    $proximo = createCatalogProduto('Proximo Da Fila');
+    $y = comEmbalagem(createCatalogProduto('Y Suprimido'));
+    $proximo = comEmbalagem(createCatalogProduto('Proximo Da Fila'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id, 'prioridade' => 5]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $proximo->id, 'prioridade' => 1]);
 

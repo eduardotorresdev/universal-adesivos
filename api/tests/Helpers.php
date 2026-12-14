@@ -140,6 +140,20 @@ function seedRecomendacaoEvento(string $tipo, array $overrides = []): Recomendac
 }
 
 /** Liga o produto a um nó de detalhe (`categoria_produto` manual). */
+/** Dá ao produto uma embalagem (preço), sem a qual ele não é recomendável nem vendável (#114). */
+function comEmbalagem(Produto $produto, float $price = 12.5): Produto
+{
+    $tipo = QuantidadeTipo::query()->create([
+        'title' => 'Unidade',
+        'template' => '1 unidade',
+        'template_plural' => '{n} unidades',
+        'slug' => uniqid('unidade-'),
+    ]);
+    $produto->quantidades()->create(['prev_price' => null, 'price' => $price, 'quantidade' => 10, 'quantidade_tipo_id' => $tipo->id]);
+
+    return $produto;
+}
+
 function attachFiltroOpcao(Produto $produto, Categoria $no): void
 {
     $produto->Nos()->attach($no->id, ['origem' => 'manual']);

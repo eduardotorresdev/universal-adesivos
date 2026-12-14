@@ -28,7 +28,7 @@ function avaliarCarrinho(array $cartIds, $produtosCarrinho, ?JanelaRecomendacao 
 
 it('regra produto gatilho no carrinho entra no pool', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
     $resultado = avaliarCarrinho([$x->id], [$x]);
@@ -38,7 +38,7 @@ it('regra produto gatilho no carrinho entra no pool', function () {
 
 it('regra categoria gatilho casa qualquer item da categoria', function () {
     $cartItem = createCatalogProduto('Item Carrinho');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $cartItem->categoria_id, 'produto_recomendado_id' => $y->id]);
 
     $resultado = avaliarCarrinho([$cartItem->id], [$cartItem]);
@@ -48,7 +48,7 @@ it('regra categoria gatilho casa qualquer item da categoria', function () {
 
 it('regra global entra mesmo sem casar carrinho', function () {
     $cartItem = createCatalogProduto('Item Carrinho');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y->id]);
 
     $resultado = avaliarCarrinho([$cartItem->id], [$cartItem]);
@@ -59,7 +59,7 @@ it('regra global entra mesmo sem casar carrinho', function () {
 it('pool vazio quando nenhuma regra casa e sem global', function () {
     $cartItem = createCatalogProduto('Item Carrinho');
     $outroGatilho = createCatalogProduto('Outro Gatilho');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $outroGatilho->id, 'produto_recomendado_id' => $y->id]);
 
     $resultado = avaliarCarrinho([$cartItem->id], [$cartItem]);
@@ -69,7 +69,7 @@ it('pool vazio quando nenhuma regra casa e sem global', function () {
 
 it('exclui produto ja no carrinho', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
     $resultado = avaliarCarrinho([$x->id, $y->id], [$x, $y]);
@@ -80,14 +80,14 @@ it('exclui produto ja no carrinho', function () {
 it('exclui produto recomendado indisponivel do catalogo', function () {
     $x = createCatalogProduto('X');
 
-    $ySoftDeleted = createCatalogProduto('Y Soft Deleted');
+    $ySoftDeleted = comEmbalagem(createCatalogProduto('Y Soft Deleted'));
     $ySoftDeleted->delete();
 
-    $yInativo = createCatalogProduto('Y Inativo');
+    $yInativo = comEmbalagem(createCatalogProduto('Y Inativo'));
     $yInativo->update(['status_id' => 2]);
 
     $categoriaInativa = Categoria::query()->create(['title' => 'Categoria Inativa', 'slug' => uniqid('inativa-'), 'status_id' => 2]);
-    $yCategoriaInativa = Produto::query()->create(['title' => 'Y Categoria Inativa', 'status_id' => 1, 'categoria_id' => $categoriaInativa->id]);
+    $yCategoriaInativa = comEmbalagem(Produto::query()->create(['title' => 'Y Categoria Inativa', 'status_id' => 1, 'categoria_id' => $categoriaInativa->id]));
 
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $ySoftDeleted->id]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $yInativo->id]);
@@ -104,10 +104,10 @@ it('rank prioriza maior similaridade', function () {
     $azul = createOpcao($filtro, 'azul', 'Azul');
 
     $x = createCatalogProduto('X', [$vermelho->id, $azul->id]);
-    $y1 = createCatalogProduto('Y1 Similar', [$vermelho->id, $azul->id]);
+    $y1 = comEmbalagem(createCatalogProduto('Y1 Similar', [$vermelho->id, $azul->id]));
 
     $categoriaDistante = Categoria::query()->create(['title' => 'Categoria Distante', 'slug' => uniqid('distante-'), 'status_id' => 1]);
-    $y2 = Produto::query()->create(['title' => 'Y2 Distante', 'status_id' => 1, 'categoria_id' => $categoriaDistante->id]);
+    $y2 = comEmbalagem(Produto::query()->create(['title' => 'Y2 Distante', 'status_id' => 1, 'categoria_id' => $categoriaDistante->id]));
 
     createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y1->id]);
     createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y2->id]);
@@ -119,9 +119,9 @@ it('rank prioriza maior similaridade', function () {
 
 it('rank desempata por forca do gatilho', function () {
     $x = createCatalogProduto('X');
-    $yProduto = createCatalogProduto('Y Produto Gatilho');
-    $yCategoria = createCatalogProduto('Y Categoria Gatilho');
-    $yGlobal = createCatalogProduto('Y Global');
+    $yProduto = comEmbalagem(createCatalogProduto('Y Produto Gatilho'));
+    $yCategoria = comEmbalagem(createCatalogProduto('Y Categoria Gatilho'));
+    $yGlobal = comEmbalagem(createCatalogProduto('Y Global'));
 
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $yProduto->id]);
     createRecomendacao(['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $x->categoria_id, 'produto_recomendado_id' => $yCategoria->id]);
@@ -134,8 +134,8 @@ it('rank desempata por forca do gatilho', function () {
 
 it('rank desempata final por prioridade', function () {
     $x = createCatalogProduto('X');
-    $y1 = createCatalogProduto('Y1 Baixa Prioridade');
-    $y2 = createCatalogProduto('Y2 Alta Prioridade');
+    $y1 = comEmbalagem(createCatalogProduto('Y1 Baixa Prioridade'));
+    $y2 = comEmbalagem(createCatalogProduto('Y2 Alta Prioridade'));
 
     createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y1->id, 'prioridade' => 1]);
     createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y2->id, 'prioridade' => 5]);
@@ -148,7 +148,7 @@ it('rank desempata final por prioridade', function () {
 it('saida respeita teto n', function () {
     $x = createCatalogProduto('X');
     collect(range(1, 6))->each(function (int $i) {
-        $y = createCatalogProduto("Y{$i}");
+        $y = comEmbalagem(createCatalogProduto("Y{$i}"));
         createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y->id]);
     });
 
@@ -159,7 +159,7 @@ it('saida respeita teto n', function () {
 
 it('dedup mesmo produto recomendado por duas regras mantem melhor rank', function () {
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y');
+    $y = comEmbalagem(createCatalogProduto('Y'));
 
     createRecomendacao(['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $x->categoria_id, 'produto_recomendado_id' => $y->id]);
     $regraProduto = createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
@@ -173,7 +173,7 @@ it('dedup mesmo produto recomendado por duas regras mantem melhor rank', functio
 it('rotacao deterministica mesmo carrinho e janela gera mesma ordem', function () {
     $x = createCatalogProduto('X');
     collect(range(1, 5))->each(function (int $i) {
-        $y = createCatalogProduto("Y{$i}");
+        $y = comEmbalagem(createCatalogProduto("Y{$i}"));
         createRecomendacao(['gatilho_tipo' => 'global', 'produto_recomendado_id' => $y->id]);
     });
 
@@ -196,8 +196,8 @@ it('supressao remove produto com K vista sem conversao na janela', function () {
     $carrinho = Carrinho::resolverAbertoPara($cliente->id);
 
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y Suprimido');
-    $proximo = createCatalogProduto('Proximo Da Fila');
+    $y = comEmbalagem(createCatalogProduto('Y Suprimido'));
+    $proximo = comEmbalagem(createCatalogProduto('Proximo Da Fila'));
 
     $regraY = createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id, 'prioridade' => 5]);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $proximo->id, 'prioridade' => 1]);
@@ -219,7 +219,7 @@ it('supressao nao dispara se houve conversao', function () {
     $carrinho = Carrinho::resolverAbertoPara($cliente->id);
 
     $x = createCatalogProduto('X');
-    $y = createCatalogProduto('Y Convertido');
+    $y = comEmbalagem(createCatalogProduto('Y Convertido'));
 
     $regraY = createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $y->id]);
 
@@ -246,8 +246,20 @@ it('regra categoria gatilho vale para a subárvore do nó (produto da subcategor
     $pai = createTipo('protetores');
     $sub = createTipo('protetor-biz', 'Protetor Biz', $pai);
     $x = createCatalogProduto('X', [], $sub);
-    $y = createCatalogProduto('Y', [], createTipo('capas'));
+    $y = comEmbalagem(createCatalogProduto('Y', [], createTipo('capas')));
     createRecomendacao(['gatilho_tipo' => 'categoria', 'gatilho_categoria_id' => $pai->id, 'produto_recomendado_id' => $y->id]);
 
     expect(avaliarCarrinho([$x->id], [$x])->servidas->pluck('produto_recomendado_id')->all())->toBe([$y->id]);
+});
+
+it('nao recomenda produto sem embalagem (#114)', function () {
+    $x = createCatalogProduto('X');
+    $semEmbalagem = createCatalogProduto('Sem Embalagem');
+    $comEmbalagem = makeCatalogProduct(['title' => 'Com Embalagem'])['produto'];
+    createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $semEmbalagem->id]);
+    createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $comEmbalagem->id]);
+
+    $resultado = avaliarCarrinho([$x->id], [$x]);
+
+    expect($resultado->servidas->pluck('produto_recomendado_id')->all())->toBe([$comEmbalagem->id]);
 });

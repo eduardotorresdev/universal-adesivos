@@ -336,7 +336,7 @@ it('validação stateless aprova item exclusivo para cliente elegível', functio
 it('recomendação nunca sugere produto exclusivo a convidado não-elegível', function () {
     $segmento = createSegmento();
     $x = createCatalogProduto('Gatilho');
-    $exclusivo = createCatalogProduto('Recomendado Exclusivo');
+    $exclusivo = comEmbalagem(createCatalogProduto('Recomendado Exclusivo'));
     $segmento->produtos()->attach($exclusivo->id);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $exclusivo->id]);
 
@@ -394,7 +394,7 @@ it('favoritos sync não persiste id de produto exclusivo não-elegível', functi
 it('recomendação sugere produto exclusivo ao cliente elegível, com exclusivo=true no card', function () {
     $segmento = createSegmento();
     $x = createCatalogProduto('Gatilho');
-    $exclusivo = createCatalogProduto('Recomendado Exclusivo');
+    $exclusivo = comEmbalagem(createCatalogProduto('Recomendado Exclusivo'));
     $segmento->produtos()->attach($exclusivo->id);
     createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $x->id, 'produto_recomendado_id' => $exclusivo->id]);
 
