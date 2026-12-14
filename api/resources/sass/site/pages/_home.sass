@@ -3,6 +3,10 @@
 
 .home__modal
     max-width: 400px
+    // iPhone SE: o padding (30 px de cada lado) somava aos 90% e o modal passava da tela, cortando o fechar
+    box-sizing: border-box
+    width: calc(100% - 32px)
+    padding: 16px 20px 24px
     
     .modal__body
         display: grid
