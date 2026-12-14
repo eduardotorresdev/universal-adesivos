@@ -277,8 +277,10 @@ class ProdutosController extends ApiController
             'segmento_ids.*' => ['integer', 'exists:segmentos,id'],
         ]);
 
-        $produto->Segmentos()->sync($request->input('segmento_ids', []));
-        // O nó exclusivo manda: o form não consegue tirar o segmento herdado dele.
+        // O form só mexe nos vínculos manuais (#115); o herdado do nó exclusivo fica, e não vira manual.
+        $herdados = $produto->Segmentos()->wherePivot('origem', 'categoria')->pluck('segmentos.id')->all();
+        $produto->Segmentos()->wherePivot('origem', 'manual')
+            ->sync(array_diff(array_map('intval', $request->input('segmento_ids', [])), $herdados));
         $this->arvore()->sincronizarSegmentos($produto);
 
         return response()->json(['message' => 'Segmentos do produto atualizados']);

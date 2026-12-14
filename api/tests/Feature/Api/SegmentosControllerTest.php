@@ -412,3 +412,49 @@ it('valida a categoria e exige admin no vínculo de categoria', function () {
         ->assertJsonValidationErrors(['categoria_id']);
     $this->postJson('/api/segmentos/99999/categorias', ['categoria_id' => 1])->assertNotFound();
 });
+
+it('não desvincula pelo lado do segmento o produto herdado da categoria: 409 e o produto segue fechado (#115)', function () {
+    actingAsAdmin();
+
+    $segmento = createSegmento();
+    $a = makeCatalogProduct(['title' => 'Adesivo A']);
+    $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => $a['categoria']->id])->assertOk();
+
+    $this->deleteJson("/api/segmentos/{$segmento->id}/produtos/{$a['produto']->id}")
+        ->assertStatus(409)
+        ->assertJsonPath('message', "O vínculo vem da categoria {$a['categoria']->title}; desvincule pela categoria.");
+
+    expect($segmento->produtos()->wherePivot('origem', 'categoria')->pluck('produtos.id')->all())->toBe([$a['produto']->id]);
+});
+
+it('o form de produto só sincroniza vínculos manuais e não converte o herdado em manual (#115)', function () {
+    actingAsAdmin();
+
+    $herdado = createSegmento(['nome' => 'Herdado']);
+    $manual = createSegmento(['nome' => 'Manual']);
+    $a = makeCatalogProduct(['title' => 'Adesivo A']);
+    $this->postJson("/api/segmentos/{$herdado->id}/categorias", ['categoria_id' => $a['categoria']->id])->assertOk();
+    $this->putJson("/api/produtos/{$a['produto']->id}/segmentos", ['segmento_ids' => [$herdado->id, $manual->id]])->assertOk();
+
+    $origens = fn () => \Illuminate\Support\Facades\DB::table('produto_segmento')->where('produto_id', $a['produto']->id)
+        ->orderBy('segmento_id')->pluck('origem', 'segmento_id')->all();
+    expect($origens())->toBe([$herdado->id => 'categoria', $manual->id => 'manual']);
+
+    $this->putJson("/api/produtos/{$a['produto']->id}/segmentos", ['segmento_ids' => []])->assertOk();
+    expect($origens())->toBe([$herdado->id => 'categoria']);
+
+    // Liberar a categoria abre o produto: o herdado não virou manual no caminho.
+    $this->deleteJson("/api/segmentos/{$herdado->id}/categorias/{$a['categoria']->id}")->assertOk();
+    expect($origens())->toBe([]);
+});
+
+it('returns 409 when deleting a segmento with a categoria exclusiva (#115)', function () {
+    actingAsAdmin();
+
+    $segmento = createSegmento();
+    $vazia = createTipo('categoria-vazia');
+    $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => $vazia->id])->assertOk();
+
+    $this->deleteJson("/api/segmentos/{$segmento->id}")->assertStatus(409);
+    expect(Segmento::find($segmento->id))->not->toBeNull();
+});
