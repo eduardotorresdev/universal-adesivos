@@ -312,7 +312,10 @@ class PedidosController extends ApiController
                 'brinde' => $resolvedBrinde?->toArray(),
                 'items' => [],
             ];
-        });
+            // 3 tentativas: com as travas de cupom/brinde, o MySQL 5.7 pode dar deadlock (1213, gap lock)
+            // entre checkouts simultâneos; o Laravel só repete em erro de concorrência. O closure só mexe
+            // no banco (e-mail e sessão vêm depois do commit), então repetir é seguro.
+        }, 3);
 
         if (count($transactionResult['items']) > 0) {
             return response()->json([
