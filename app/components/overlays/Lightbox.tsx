@@ -1,5 +1,5 @@
 /** Lightbox de visualização rápida do produto (overlay sobre o catálogo). */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -35,8 +35,6 @@ const COUNTER_GAP = 8; // respiro entre contador e imagem
 const THUMBS_H = 68; // altura do ThumbCarousel (size 68)
 const THUMBS_GAP = 16; // respiro entre imagem e thumbs
 const PINCA_H = 26; // altura ~ da pill "Pinça para ampliar"
-/** Quantidade de imagens da galeria (mock — ver nota no componente). */
-const COUNT = 6;
 /** Parâmetros do swipe horizontal (navegação entre imagens). */
 const SWIPE_RATIO = 0.22; // fração da largura que aciona o snap
 const SWIPE_VEL = 650; // px/s de velocidade que também aciona
@@ -102,6 +100,9 @@ export function Lightbox({
   // Segura o último produto enquanto fecha — o pai zera `product` ao fechar,
   // e sem isso o overlay desmontaria antes da animação de saída rodar.
   const [shown, setShown] = useState(product);
+  // Galeria real do produto (#105); sem `images` (mocks) fica só a foto do card.
+  const galeria = shown?.images?.length ? shown.images : [shown?.img];
+  const COUNT = galeria.length;
   // Snapshot da origem junto do produto (também precisa sobreviver ao fechamento).
   const originRef = useRef(origin);
   useEffect(() => {
@@ -280,7 +281,7 @@ export function Lightbox({
       { scale: scale0.value + (1 - scale0.value) * heroT.value },
     ],
   }));
-  // Vizinhos do carrossel (mesmo source — galeria é mock): cópias deslocadas em
+  // Vizinhos do carrossel (foto anterior/seguinte da galeria): deslocados em
   // ±screenW que acompanham o arrasto, criando a ilusão de slide. Em repouso
   // ficam totalmente fora da banda (overflow:hidden), logo invisíveis.
   const neighborPrevStyle = useAnimatedStyle(() => ({
@@ -356,9 +357,17 @@ export function Lightbox({
 
   // Avança/retrocede o índice ativo com clamp nas bordas (carrossel finito). Roda
   // na JS thread (via runOnJS): dir +1 = próxima, -1 = anterior.
-  const step = useCallback((dir: number) => {
-    setActive((a) => Math.min(COUNT - 1, Math.max(0, a + dir)));
-  }, []);
+  const step = useCallback(
+    (dir: number) => {
+      setActive((a) => Math.min(COUNT - 1, Math.max(0, a + dir)));
+    },
+    [COUNT],
+  );
+  // O snap termina com a imagem nova em ±screenW; volta o arrasto a 0 junto com a troca do
+  // índice (antes era no worklet, mas lá a imagem antiga piscaria no centro por um frame).
+  useLayoutEffect(() => {
+    pan.value = 0;
+  }, [active, pan]);
 
   // Handlers do swipe (worklets) — compartilhados pelo gesto da IMAGEM e pelo do
   // FUNDO, p/ que arrastar a partir de qualquer um role o carrossel. Trava nas
@@ -373,7 +382,7 @@ export function Lightbox({
       const overEdge = (active === 0 && t > 0) || (active === COUNT - 1 && t < 0);
       pan.value = overEdge ? t * EDGE_RESIST : t;
     },
-    [active, pan],
+    [active, pan, COUNT],
   );
   const onPanEnd = useCallback(
     (e: { translationX: number; velocityX: number }) => {
@@ -389,14 +398,13 @@ export function Lightbox({
           'worklet';
           if (!fin) return;
           runOnJS(step)(dir);
-          pan.value = 0; // reset invisível (imagens idênticas)
         });
       } else {
         // Sem destino (borda) ou abaixo do threshold: volta ao limite atual.
         pan.value = withSpring(0, SPRING);
       }
     },
-    [active, screenW, pan, step],
+    [active, screenW, pan, step, COUNT],
   );
 
   // Pan horizontal (1 dedo) com a navegação do carrossel. Builder porque uma
@@ -549,9 +557,9 @@ export function Lightbox({
               finito): no 1º item não há anterior, no último não há próximo —
               arrastar além mostra só o fundo (parede), não um item escondido. */}
           {[
-            { style: neighborPrevStyle, show: active > 0 },
-            { style: neighborNextStyle, show: active < COUNT - 1 },
-          ].map(({ style, show }, i) =>
+            { style: neighborPrevStyle, show: active > 0, img: galeria[active - 1] },
+            { style: neighborNextStyle, show: active < COUNT - 1, img: galeria[active + 1] },
+          ].map(({ style, show, img }, i) =>
             show ? (
               <Animated.View
                 key={i}
@@ -567,7 +575,7 @@ export function Lightbox({
                   style,
                 ]}
               >
-                <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
+                <ProductImage source={img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
               </Animated.View>
             ) : null,
           )}
@@ -584,32 +592,34 @@ export function Lightbox({
                 imageStyle,
               ]}
             >
-              <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
+              <ProductImage source={galeria[active]} radius={radius.card} style={{ width: '100%', height: '100%' }} />
             </Animated.View>
           </GestureDetector>
         </View>
 
         {/* (C) Contador — posição fixa acima da imagem; só dá fade (overlay) */}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            { position: 'absolute', top: geo.counterY, left: GUTTER, flexDirection: 'row' },
-            overlayStyle,
-          ]}
-        >
-          <View
-            style={{
-              paddingVertical: 4,
-              paddingHorizontal: 10,
-              borderRadius: 999,
-              backgroundColor: 'rgba(255,255,255,0.13)',
-            }}
+        {COUNT > 1 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              { position: 'absolute', top: geo.counterY, left: GUTTER, flexDirection: 'row' },
+              overlayStyle,
+            ]}
           >
-            <Text size={12.5} weight="semibold" color="rgba(255,255,255,0.72)">
-              {active + 1} / {COUNT}
-            </Text>
-          </View>
-        </Animated.View>
+            <View
+              style={{
+                paddingVertical: 4,
+                paddingHorizontal: 10,
+                borderRadius: 999,
+                backgroundColor: 'rgba(255,255,255,0.13)',
+              }}
+            >
+              <Text size={12.5} weight="semibold" color="rgba(255,255,255,0.72)">
+                {active + 1} / {COUNT}
+              </Text>
+            </View>
+          </Animated.View>
+        )}
 
         {/* (D) Pill "Pinça para ampliar" — ancorada à base-esquerda da imagem em
             repouso; entra só depois que o morph assenta (pincaStyle). */}
@@ -638,19 +648,21 @@ export function Lightbox({
         </Animated.View>
 
         {/* (E) Carrossel de thumbs — posição fixa abaixo da imagem; fade + subida */}
-        <Animated.View
-          pointerEvents="box-none"
-          style={[{ position: 'absolute', top: geo.thumbsY, left: 0, right: 0 }, thumbsStyle]}
-        >
-          <ThumbCarousel
-            source={shown.img}
-            active={active}
-            onSelect={setActive}
-            variant="dark"
-            padLeft={24}
-            padRight={24}
-          />
-        </Animated.View>
+        {COUNT > 1 && (
+          <Animated.View
+            pointerEvents="box-none"
+            style={[{ position: 'absolute', top: geo.thumbsY, left: 0, right: 0 }, thumbsStyle]}
+          >
+            <ThumbCarousel
+              sources={galeria}
+              active={active}
+              onSelect={setActive}
+              variant="dark"
+              padLeft={24}
+              padRight={24}
+            />
+          </Animated.View>
+        )}
 
         {/* Ações — fixas na base */}
         <Animated.View
@@ -706,7 +718,7 @@ export function Lightbox({
             zoomImageStyle,
           ]}
         >
-          <ProductImage source={shown.img} radius={radius.card} style={{ width: '100%', height: '100%' }} />
+          <ProductImage source={galeria[active]} radius={radius.card} style={{ width: '100%', height: '100%' }} />
         </Animated.View>
       </Animated.View>
       </GestureHandlerRootView>

@@ -59,4 +59,25 @@ describe('Lightbox', () => {
     });
     expect(getByText('Adicionar')).toBeTruthy();
   });
+
+  // #105: a galeria repetia a foto principal 6 vezes.
+  it('mostra uma thumb por foto real do produto e o contador com o total', () => {
+    const fotos = [{ uri: 'https://example.com/a.jpg' }, { uri: 'https://example.com/b.jpg' }];
+    const { getByTestId, queryByTestId, getByText } = renderLB({
+      product: { ...product, img: fotos[0], images: fotos },
+    });
+    expect(getByTestId('thumb-0')).toBeTruthy();
+    expect(getByTestId('thumb-1')).toBeTruthy();
+    expect(queryByTestId('thumb-2')).toBeNull();
+    expect(getByText('1 / 2')).toBeTruthy();
+  });
+
+  it('com uma foto só, esconde a faixa de thumbs e o contador', () => {
+    const { queryByTestId, queryByText } = renderLB({
+      product: { ...product, images: [{ uri: 'https://example.com/a.jpg' }] },
+    });
+    expect(queryByTestId('thumb-carousel')).toBeNull();
+    expect(queryByText(/\d+ \/ \d+/)).toBeNull();
+  });
 });
+

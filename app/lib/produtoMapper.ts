@@ -18,6 +18,10 @@ export function mapProdutoToProduct(produto: Produto): Product {
     prev: q.prev_price ?? undefined,
   }));
 
+  const images = (produto.fotos ?? [])
+    .map((foto) => foto.url)
+    .filter((u): u is string => !!u)
+    .map((uri) => ({ uri }));
   const url = produto.fotos?.[0]?.url ?? undefined;
   const thumbUrl = produto.fotos?.[0]?.thumb_url ?? url;
 
@@ -30,6 +34,7 @@ export function mapProdutoToProduct(produto: Produto): Product {
     tag: produto.categoria?.title ?? '',
     pkgs,
     img: url ? { uri: url } : undefined,
+    images,
     thumb: thumbUrl ? { uri: thumbUrl } : undefined,
     promo: quantidades.some((q) => q.prev_price != null),
     single: quantidades.length === 1,
