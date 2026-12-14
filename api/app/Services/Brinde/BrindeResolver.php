@@ -54,7 +54,7 @@ class BrindeResolver
         // Só amplia o retorno — nenhuma mudança de comportamento.
         return [
             'ganho' => $ganho,
-            'proximo' => $this->proximoHint($candidatas, $batidas, $subtotalBruto),
+            'proximo' => $this->proximoHint($candidatas, $batidas, $vencedora, $subtotalBruto),
             'batidas' => $batidas->values(),
         ];
     }
@@ -152,13 +152,15 @@ class BrindeResolver
     }
 
     /**
-     * Hint (D1): entre as candidatas valor_total ainda não batidas, a de menor falta.
+     * Hint (D1): entre as candidatas valor_total ainda não batidas, a de menor falta —
+     * só as que, ao bater, ganhariam da vencedora atual (senão a dica promete o que não vem).
      */
-    private function proximoHint(Collection $candidatas, Collection $batidas, float $subtotalBruto): ?array
+    private function proximoHint(Collection $candidatas, Collection $batidas, ?Brinde $vencedora, float $subtotalBruto): ?array
     {
         $naoBatidas = $candidatas
             ->where('condicao_tipo', CondicaoBrinde::ValorTotal)
-            ->reject(fn (Brinde $brinde) => $batidas->contains('id', $brinde->id));
+            ->reject(fn (Brinde $brinde) => $batidas->contains('id', $brinde->id))
+            ->filter(fn (Brinde $brinde) => ! $vencedora || $this->compararConflito($brinde, $vencedora) < 0);
 
         $proxima = $naoBatidas
             ->sortBy(fn (Brinde $brinde) => (float) $brinde->condicao_valor - $subtotalBruto)

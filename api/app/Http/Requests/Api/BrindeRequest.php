@@ -73,6 +73,7 @@ class BrindeRequest extends FormRequest
             'condicao_categoria_id.exists' => 'A categoria informada não existe.',
             'condicao_produto_id.exists' => 'O produto gatilho informado não existe.',
             'brinde_produto_id.exists' => 'O produto do brinde informado não existe.',
+            'validade.after_or_equal' => 'A validade não pode ser anterior a hoje.',
         ];
     }
 }

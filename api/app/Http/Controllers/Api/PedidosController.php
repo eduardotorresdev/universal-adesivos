@@ -8,6 +8,7 @@ use App\Http\Requests\Api\PedidoRequest;
 use App\Http\Requests\Api\PedidoTransicaoRequest;
 use App\Http\Requests\Api\PedidoUpdateRequest;
 use App\Mail\PedidoCriado;
+use App\Models\Brinde;
 use App\Models\BrindeResgate;
 use App\Models\Carrinho;
 use App\Models\Consentimento;
@@ -243,6 +244,16 @@ class PedidosController extends ApiController
             $linhasBrinde = $this->linhasParaBrinde($dados['produtos'], $cartValidation['resolved']);
             // Cliente do limite por cliente: conta do logado ou Contato (por telefone) do convidado.
             $resolvedBrinde = app(BrindeResolver::class)->avaliar($linhasBrinde, $subtotalBruto, $user, $usuarioId ?? $contatoId)['ganho'];
+
+            // Trava do limite total (B2): checkouts simultâneos leram o mesmo teto; recontar com lock na transação.
+            if ($resolvedBrinde && $resolvedBrinde->brinde->limite_total !== null) {
+                $brindeTravado = Brinde::lockForUpdate()->find($resolvedBrinde->brinde->id);
+                $resgates = BrindeResgate::where('brinde_id', $brindeTravado->id)->lockForUpdate()->count();
+
+                if ($resgates >= $brindeTravado->limite_total) {
+                    $resolvedBrinde = null;
+                }
+            }
 
             if ($resolvedBrinde) {
                 $produtoBrinde = $resolvedBrinde->produtoBrinde;

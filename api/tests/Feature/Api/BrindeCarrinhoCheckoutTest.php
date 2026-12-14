@@ -456,3 +456,33 @@ it('preview do convidado sem identidade ainda mostra o brinde limitado por clien
         'produtos' => [cartPayload($catalog['produto'], $catalog['quantidades']->first(), ['quantidade' => 3])],
     ])->assertOk()->assertJsonPath('brinde.brinde_id', $brinde->id);
 });
+
+it('limite_total consumido por checkout simultâneo entre a avaliação e a gravação: pedido sai sem brinde (#117)', function () {
+    Mail::fake();
+    createAdminRecipient();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'convidado', 'limite_total' => 1]);
+
+    // Simula o outro checkout gravando o último resgate logo depois de o resolver ter lido o teto.
+    app()->instance(\App\Services\Brinde\BrindeResolver::class, new class(app(\App\Services\Catalogo\LiveProdutoLookup::class), app(\App\Services\CategoriaArvoreService::class), $brinde->id) extends \App\Services\Brinde\BrindeResolver
+    {
+        public function __construct($lookup, $arvore, private int $brindeId)
+        {
+            parent::__construct($lookup, $arvore);
+        }
+
+        public function avaliar(\Illuminate\Support\Collection $linhas, float $subtotalBruto, ?\App\Models\Usuario $user, ?int $clienteId = null): array
+        {
+            $resultado = parent::avaliar($linhas, $subtotalBruto, $user, $clienteId);
+            BrindeResgate::create(['brinde_id' => $this->brindeId, 'usuario_id' => null, 'pedido_id' => Pedido::create([])->id]);
+
+            return $resultado;
+        }
+    });
+
+    $response = pedidoConvidado($catalog);
+
+    expect($response->json('brinde'))->toBeNull()
+        ->and(BrindeResgate::where('brinde_id', $brinde->id)->count())->toBe(1)
+        ->and(\App\Models\PedidoProduto::where('pedido_id', $response->json('id'))->where('brinde', true)->exists())->toBeFalse();
+});

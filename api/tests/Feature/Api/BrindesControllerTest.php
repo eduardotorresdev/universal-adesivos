@@ -595,7 +595,7 @@ it('rejeita validade anterior ao hoje de Brasília ao criar e aceita o próprio 
 
     $this->postJson('/api/brindes', $payload + ['validade' => '2026-12-19'])
         ->assertStatus(422)
-        ->assertJsonValidationErrors('validade');
+        ->assertJsonValidationErrors(['validade' => 'A validade não pode ser anterior a hoje.']);
 
     $this->postJson('/api/brindes', $payload + ['validade' => '2026-12-20'])->assertOk();
 });
