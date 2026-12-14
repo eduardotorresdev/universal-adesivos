@@ -72,6 +72,8 @@ class RecomendacaoRanker
         $semExclusao = $disparo
             ->filter(fn (Recomendacao $regra) => ! in_array($regra->produto_recomendado_id, $cartProdutoIds, true))
             ->filter(fn (Recomendacao $regra) => $produtosRecomendados->has($regra->produto_recomendado_id))
+            // Sem embalagem não há preço nem o que adicionar ao carrinho (#114), igual ao BrindeResolver.
+            ->filter(fn (Recomendacao $regra) => $produtosRecomendados->get($regra->produto_recomendado_id)->Quantidades->isNotEmpty())
             ->values();
 
         $vistasSemConversaoPorProduto = $this->vistasSemConversaoPorProduto(
