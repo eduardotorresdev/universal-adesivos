@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { embalagemPadrao, precoUnitario } from './precoUnitario';
+import { embalagemPadrao, precoUnitario, rotuloAdicionar } from './precoUnitario';
 
 const un = { price: 16, quantidade: 1 };
 const pacote50 = { price: 700, quantidade: 50 };
@@ -70,4 +70,13 @@ describe('par e unidade não se comparam (#156, review)', () => {
     expect(precoUnitario(pkgs, 1)).toEqual({ unitario: 5, quantidade: 10, unidade: 'par', economia: { pct: 28, porUnidade: 2 } });
     expect(embalagemPadrao(pkgs)).toBe(1);
   });
+});
+
+describe("rotuloAdicionar (botão com o total do pacote)", () => {
+    it("pacote: total = preço × quantidade, sem quebra no valor; unidade: só o rótulo", () => {
+        expect(rotuloAdicionar({ price: "229.00", quantidade: 10 })).toBe("Adicionar\u00a0· R$\u00a0229,00");
+        expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 10)).toBe("Adicionar\u00a0· R$\u00a02.290,00");
+        expect(rotuloAdicionar({ price: 29.9, quantidade: 1 }, 3)).toBe("Adicionar");
+        expect(rotuloAdicionar(undefined)).toBe("Adicionar");
+    });
 });

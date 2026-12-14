@@ -1,7 +1,7 @@
 import store from "./store";
 import carrinho from "./slices/carrinhoSlice";
 import { delay } from "lodash";
-import { embalagemPadrao } from "./precoUnitario";
+import { embalagemPadrao, rotuloAdicionar } from "./precoUnitario";
 import { createApp } from "vue";
 import { Variante, varianteDaOpcao } from "./variantes";
 
@@ -77,6 +77,13 @@ const modalApp = createApp({
         };
     },
     computed: {
+        // Pacote: "Adicionar · R$ 229,00" (preço × quantidade ou × total das variações); senão o rótulo de sempre.
+        rotuloAdicionar(): string {
+            const pkg = (this.quantidade_produtos as Quantidade[])[this.quantidade_produto_id as number];
+            const qtd = (this.combinacoes as Combinacao[]).length ? (this as any).variacoesTotal : Math.floor(Number(this.quantidade)) || 1;
+            const rotulo = qtd > 0 ? rotuloAdicionar(pkg as any, qtd) : "Adicionar";
+            return rotulo === "Adicionar" ? "Adicionar produto" : rotulo;
+        },
         variacoesTotal(): number {
             return (this.combinacoes as Combinacao[]).reduce(
                 (soma, c) => soma + Math.max(0, Math.floor(Number(c.quantidade)) || 0),

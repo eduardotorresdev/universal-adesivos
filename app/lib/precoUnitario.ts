@@ -3,6 +3,8 @@
  * `price` (total do pacote) / `quantidade`; sem campo no CMS. Mesma regra do site/CMS
  * (`api/resources/ts/precoUnitario.ts`) e do Blade (`App\Support\PrecoUnitario`); mudou uma, mude as três.
  */
+import { brl } from './brl';
+
 export type EmbalagemPreco = { price: number; quantidade?: number; unidade?: 'un' | 'par' | string | null };
 
 export type PrecoUnitario = {
@@ -16,6 +18,16 @@ export type PrecoUnitario = {
 };
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * Rótulo do botão de adicionar (pedido do dono): com pacote (quantidade > 1), "Adicionar · R$ 229,00", com o total
+ * já multiplicado pela quantidade escolhida. Espaços inquebráveis: se faltar largura, quebra só depois do "·",
+ * nunca no meio do valor. Unidade ou sem embalagem: só "Adicionar".
+ */
+export function rotuloAdicionar(pkg: { price: number; quantidade?: number } | undefined, qtd = 1, base = 'Adicionar') {
+  if (!pkg || (pkg.quantidade ?? 1) <= 1) return base;
+  return `${base}\u00a0· R$\u00a0${brl(pkg.price * Math.max(1, qtd))}`;
+}
 
 /** Textos da tela: "cada" / "cada par", "por unidade" / "por par", "/un" / "/par". */
 export const textosDaUnidade = (u: 'un' | 'par') =>

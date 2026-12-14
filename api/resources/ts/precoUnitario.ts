@@ -18,6 +18,17 @@ export type PrecoUnitario = {
 
 const centavos = (v: number) => Math.round(v * 100) / 100;
 
+/**
+ * Rótulo do botão de adicionar (pedido do dono): com pacote (quantidade > 1), "Adicionar · R$ 229,00", o total
+ * já multiplicado pela quantidade. Espaços inquebráveis: se quebrar, é depois do "·", nunca no valor.
+ * Mesma regra do app (`app/lib/precoUnitario.ts`).
+ */
+export function rotuloAdicionar(pkg: EmbalagemPreco | undefined, qtd = 1, base = "Adicionar"): string {
+    if (!pkg || Number(pkg.quantidade ?? 1) <= 1) return base;
+    const total = (Number(pkg.price) * Math.max(1, qtd)).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `${base}\u00a0· R$\u00a0${total}`;
+}
+
 /** Textos da tela: "cada" / "cada par", "por unidade" / "por par", "/un" / "/par". */
 export const textosDaUnidade = (u: 'un' | 'par') =>
   u === 'par' ? { cada: 'cada par', por: 'por par', barra: '/par' } : { cada: 'cada', por: 'por unidade', barra: '/un' };
