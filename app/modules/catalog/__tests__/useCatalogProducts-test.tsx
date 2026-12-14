@@ -58,7 +58,7 @@ describe('useCatalogProducts', () => {
     expect(result.current.products).toHaveLength(2);
     const [first] = result.current.products;
     expect(first.tag).toBe('Adesivos');
-    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12 }]);
+    expect(first.pkgs).toEqual([{ id: 100, label: 'Unidade', price: 10, prev: 12, quantidade: 1 }]);
     expect(first.img).toEqual({ uri: 'https://img/1.png' });
     expect(first.promo).toBe(true);
     expect(result.current.count).toBe(596); // total do meta, não products.length

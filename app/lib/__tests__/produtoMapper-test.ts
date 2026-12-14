@@ -23,7 +23,7 @@ describe('mapProdutoToProduct', () => {
     expect(product.id).toBe(764);
     expect(product.title).toBe('Adesivo Aranha G Preta');
     expect(product.tag).toBe('Adesivos diversos');
-    expect(product.pkgs).toEqual([{ id: 10, label: 'Embalagem c/ 10', price: 24.9, prev: undefined }]);
+    expect(product.pkgs).toEqual([{ id: 10, label: 'Embalagem c/ 10', price: 24.9, prev: undefined, quantidade: 10 }]);
     expect(product.img).toEqual({ uri: 'https://img/1.png' });
   });
 

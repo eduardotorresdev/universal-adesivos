@@ -1,6 +1,7 @@
 import store from "./store";
 import carrinho from "./slices/carrinhoSlice";
 import { delay } from "lodash";
+import { embalagemPadrao } from "./precoUnitario";
 import { createApp } from "vue";
 import { Variante, varianteDaOpcao } from "./variantes";
 
@@ -112,6 +113,8 @@ produtos?.addEventListener("click", async (e: Event) => {
         modal?.classList.toggle("modal--open");
         (modalApp.$data as any).quantidade = 1;
         (modalApp.$data as any).quantidade_produtos = produto.quantidades;
+        // #156: vem escolhida a embalagem mais econômica (a 1ª se nenhuma economiza).
+        (modalApp.$data as any).quantidade_produto_id = embalagemPadrao(produto.quantidades);
         const grupos = (produto.variacoes ?? []).filter((g) => g?.valores?.length);
         (modalApp.$data as any).combinacoes = combinacoesDe(grupos, produto.variantes);
         (modalApp.$data as any).variacoesTitulo = grupos.map((g) => g.nome.toLowerCase()).join(" e ");

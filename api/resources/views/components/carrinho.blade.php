@@ -35,6 +35,7 @@
                 <span class="produto__preco">
                     @{{ formatPrice((item.quantidade_produto?.price || 0) * item.quantidade) }}
                 </span>
+                <span class="produto__unitario" v-if="unitarioDe(item.quantidade_produto)">@{{ unitarioDe(item.quantidade_produto) }}</span>
                 @endauth
                 <span class="produto__pacote">
                     <strong>Pacote:</strong> @{{ item.quantidade_produto?.label || 'Pacote indisponível' }}

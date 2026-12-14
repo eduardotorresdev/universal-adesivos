@@ -46,6 +46,7 @@ import { OndeAparece } from "./OndeAparece";
 import { caminho } from "../Categorias/arvore";
 import { CoresEVersoes } from "./CoresEVersoes";
 import { ProdutoPrevia } from "./ProdutoPrevia";
+import { precoUnitario } from "../../../ts/precoUnitario";
 
 type QuantidadeTipo = {
     id: number;
@@ -138,6 +139,13 @@ const unwrapApiData = <T,>(payload: T | { data: T }) =>
     payload && typeof payload === "object" && "data" in payload
         ? payload.data
         : payload;
+
+/** "1.234,56" (campo com máscara) → 1234.56; vazio → 0. */
+const precoDoCampo = (valor: unknown) =>
+    Number(String(valor ?? "").replace(/\./g, "").replace(",", ".")) || 0;
+
+const formatarBRL = (valor: number) =>
+    `R$ ${valor.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 
 /** 15.9 (API) → "15,90" (campo com máscara); vazio continua vazio. */
 const precoParaCampo = (valor: unknown) =>
@@ -513,6 +521,10 @@ export const ProdutosCadastro = () => {
         (tipo) => String(tipo.id) === String(embalagem?.quantidade_tipo_id)
     );
     const unidades = Number(embalagem?.quantidade) || 0;
+    const embalagensPreco = (valores.quantidades ?? []).map((q) => ({
+        price: precoDoCampo(q.price),
+        quantidade: Number(q.quantidade) || 0,
+    }));
     const temErro =
         Object.keys(errors).length > 0 || !!erroOpcoes || !!erroQuemVe;
 
@@ -772,6 +784,18 @@ export const ProdutosCadastro = () => {
                                             )}
                                         />
                                     </div>
+                                    {(() => {
+                                        // #156: o cliente vê o preço por unidade e a economia do pacote.
+                                        const unidade = precoUnitario(embalagensPreco, index);
+                                        return unidade ? (
+                                            <p className="produtos__dica" data-testid={`embalagem-unitario-${index}`}>
+                                                {formatarBRL(unidade.unitario)}/un
+                                                {unidade.economia
+                                                    ? ` · economiza ${unidade.economia.pct}% (${formatarBRL(unidade.economia.porUnidade)}/un) contra a menor embalagem`
+                                                    : ""}
+                                            </p>
+                                        ) : null;
+                                    })()}
                                 </fieldset>
                             ))}
                         </Card>

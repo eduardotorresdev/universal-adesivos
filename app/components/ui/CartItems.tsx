@@ -13,6 +13,7 @@ import { Progress } from './Progress';
 import { SwatchRow } from './Swatch';
 import { confirmRemoveFromCart } from './feedback';
 import { Product, brl } from '@/mocks/products';
+import { precoUnitario } from '@/lib/precoUnitario';
 
 export function Thumb({ product, size = 64 }: { product: Product; size?: number }) {
   return (
@@ -53,6 +54,7 @@ export function CartRow({
   last?: boolean;
 }) {
   const pk = product.pkgs[pkgIndex];
+  const unidade = precoUnitario(product.pkgs, pkgIndex);
   return (
     <View
       testID={`cart-row-${product.id}`}
@@ -128,6 +130,11 @@ export function CartRow({
             <Text size="base" weight="extrabold">
               R$ {brl(pk.price * qty)}
             </Text>
+            {unidade ? (
+              <Text testID={`cart-unitario-${product.id}`} size="xs" color={colors.fgMuted}>
+                R$ {brl(unidade.unitario)}/un
+              </Text>
+            ) : null}
           </View>
         </View>
       </View>

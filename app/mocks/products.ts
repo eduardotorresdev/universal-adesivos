@@ -11,6 +11,8 @@ export type Pkg = {
   label: string;
   price: number;
   prev?: number;
+  /** Unidades no pacote (`quantidade` da API): base do preço por unidade (#156). */
+  quantidade?: number;
 };
 
 export type Product = {

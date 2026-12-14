@@ -6,6 +6,8 @@ import { colors } from '@/theme';
 import { Text } from './Text';
 import { Pkg, brl } from '@/mocks/products';
 import { pkgLabel } from '@/lib/pkgLabel';
+import { precoUnitario } from '@/lib/precoUnitario';
+import { EconomiaSelo } from './Price';
 
 export function PkgRadioList({
   pkgs,
@@ -16,13 +18,12 @@ export function PkgRadioList({
   selected: number;
   onSelect: (i: number) => void;
 }) {
-  // Melhor preço = menor preço por unidade (heurística simples: menor price).
-  const cheapest = pkgs.reduce((min, p, i) => (p.price < pkgs[min].price ? i : min), 0);
 
   return (
     <View style={{ gap: 10 }}>
       {pkgs.map((pk, i) => {
         const on = i === selected;
+        const unidade = precoUnitario(pkgs, i);
         return (
           <Pressable
             key={pk.label + i}
@@ -59,10 +60,16 @@ export function PkgRadioList({
               <Text size="base" weight="semibold">
                 {pkgLabel(pk.label)}
               </Text>
-              {pkgs.length > 1 && i === cheapest ? (
-                <Text size="xs" weight="semibold" color={colors.success} style={{ marginTop: 1 }}>
-                  Melhor preço
+              {/* #156: o unitário e a economia (o antigo "Melhor preço" marcava o menor total, não o melhor unitário). */}
+              {unidade ? (
+                <Text size="xs" weight="semibold" color={colors.fgMuted} style={{ marginTop: 1 }}>
+                  R$ {brl(unidade.unitario)} cada
                 </Text>
+              ) : null}
+              {unidade?.economia ? (
+                <View style={{ marginTop: 3 }}>
+                  <EconomiaSelo pct={unidade.economia.pct} />
+                </View>
               ) : null}
             </View>
             <View style={{ alignItems: 'flex-end' }}>

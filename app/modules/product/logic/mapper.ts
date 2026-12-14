@@ -40,6 +40,7 @@ export function mapProdutoToProductDetail(produto: Produto): ProductDetail {
     label: q.label,
     price: q.price,
     prev: q.prev_price ?? undefined,
+    quantidade: q.quantidade,
   }));
 
   const images: ImageSourcePropType[] = (produto.fotos ?? [])

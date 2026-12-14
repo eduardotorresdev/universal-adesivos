@@ -5,6 +5,18 @@ import Animated, { withTiming, Easing } from 'react-native-reanimated';
 import { colors } from '@/theme';
 import { Text } from './Text';
 import { brl } from '@/mocks/products';
+import type { PrecoUnitario } from '@/lib/precoUnitario';
+
+/** Selo de "leve mais, pague menos" (#156): só quando o pacote sai mais barato por unidade. */
+export function EconomiaSelo({ pct }: { pct: number }) {
+  return (
+    <View style={{ alignSelf: 'flex-start', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 6, backgroundColor: colors.successSubtle }}>
+      <Text size={11} weight="extrabold" color={colors.successStrong}>
+        -{pct}% por unidade
+      </Text>
+    </View>
+  );
+}
 
 export function Price({
   value,
@@ -13,6 +25,7 @@ export function Price({
   accent,
   size = 19,
   reserveStrike = false,
+  unidade,
 }: {
   value: number;
   prev?: number;
@@ -22,7 +35,14 @@ export function Price({
   /** Reserva a linha do preço-riscado mesmo sem `prev` — mantém a altura estável
    *  entre pacotes com/sem desconto (só na variante `vertical`). */
   reserveStrike?: boolean;
+  /** Pacote com mais de 1 unidade (#156): o unitário vira o destaque e o total do pacote vai embaixo. */
+  unidade?: PrecoUnitario | null;
 }) {
+  const total = value;
+  if (unidade) {
+    value = unidade.unitario;
+    prev = prev ? Math.round((prev / unidade.quantidade) * 100) / 100 : undefined;
+  }
   const off = prev && prev > value ? Math.round((1 - value / prev) * 100) : 0;
   const nowColor = accent ? colors.primary : colors.fg;
   const vertical = variant === 'vertical';
@@ -47,6 +67,11 @@ export function Price({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Text size={size} weight="extrabold" color={nowColor} tracking="tight">
         R$ {brl(value)}
+        {unidade ? (
+          <Text size={12} weight="semibold" color={colors.fgMuted}>
+            {' '}cada
+          </Text>
+        ) : null}
       </Text>
       {off > 0 ? (
         <View style={{ paddingVertical: 2, paddingHorizontal: 6, borderRadius: 6, backgroundColor: colors.successSubtle }}>
@@ -58,11 +83,21 @@ export function Price({
     </View>
   );
 
+  const pacote = unidade ? (
+    <>
+      <Text size={12} weight="medium" color={colors.fgMuted}>
+        R$ {brl(total)} o pacote
+      </Text>
+      {unidade.economia ? <EconomiaSelo pct={unidade.economia.pct} /> : null}
+    </>
+  ) : null;
+
   if (vertical) {
     return (
-      <View style={{ alignItems: 'flex-start' }}>
+      <View style={{ alignItems: 'flex-start', gap: unidade ? 2 : 0 }}>
         {prevEl}
         {row}
+        {pacote}
       </View>
     );
   }
@@ -95,12 +130,14 @@ export function AnimatedPrice({
   pkgIndex,
   accent,
   reserveStrike = false,
+  unidade,
 }: {
   value: number;
   prev?: number;
   pkgIndex: number;
   accent?: boolean;
   reserveStrike?: boolean;
+  unidade?: PrecoUnitario | null;
 }) {
   const prevIndexRef = useRef(pkgIndex);
   const dir = pkgIndex >= prevIndexRef.current ? 1 : -1; // +1 direita, -1 esquerda
@@ -138,7 +175,7 @@ export function AnimatedPrice({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Price value={value} prev={prev} variant="vertical" accent={accent} reserveStrike={reserveStrike} />
+        <Price value={value} prev={prev} variant="vertical" accent={accent} reserveStrike={reserveStrike} unidade={unidade} />
       </View>
       {/* camada animada sobreposta, remontada a cada troca de pkgIndex */}
       <Animated.View
@@ -147,7 +184,7 @@ export function AnimatedPrice({
         exiting={exiting}
         style={{ position: 'absolute', left: 0, right: 0, top: 0 }}
       >
-        <Price value={value} prev={prev} variant="vertical" accent={accent} reserveStrike={reserveStrike} />
+        <Price value={value} prev={prev} variant="vertical" accent={accent} reserveStrike={reserveStrike} unidade={unidade} />
       </Animated.View>
     </View>
   );
