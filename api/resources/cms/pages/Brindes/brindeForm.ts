@@ -22,7 +22,7 @@ export type BrindeFormData = {
 
 // Campos numéricos vazios ("" do <input>, null do reset) viram null em vez de
 // NaN — senão o yup vaza o typeError cru em inglês nos campos opcionais.
-const vazioParaNull = (valor: unknown, original: unknown) =>
+export const vazioParaNull = (valor: unknown, original: unknown) =>
     original === "" || original === null || Number.isNaN(original) ? null : valor;
 
 // Espelha as rules de App\Http\Requests\Api\BrindeRequest (ADR 0011).

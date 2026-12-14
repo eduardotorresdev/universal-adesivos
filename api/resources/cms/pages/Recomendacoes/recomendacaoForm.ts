@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { PublicoTipo, vazioParaNull } from "../Brindes/brindeForm";
 
 export type GatilhoTipo = "produto" | "categoria" | "global";
 
@@ -9,6 +10,9 @@ export type RecomendacaoFormData = {
     produto_recomendado_id: number | null;
     prioridade: number;
     ativo: boolean;
+    publico: PublicoTipo;
+    validade: string | null;
+    segmento_id: number | null;
 };
 
 // Espelha as rules de App\Http\Requests\Api\RecomendacaoRequest (ADR 0012).
@@ -50,4 +54,12 @@ export const recomendacaoSchema = yup.object({
         ),
     prioridade: yup.number().integer().min(0).default(0),
     ativo: yup.boolean().default(true),
+    // Mesmos campos do brinde, mais o segmento (só para logado; #121).
+    publico: yup
+        .mixed<PublicoTipo>()
+        .oneOf(["convidado", "logado", "ambos"])
+        .default("ambos")
+        .label("Público"),
+    validade: yup.string().nullable().transform(vazioParaNull),
+    segmento_id: yup.number().nullable().transform(vazioParaNull),
 });

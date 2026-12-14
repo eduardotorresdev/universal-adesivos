@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\SegmentoRequest;
 use App\Models\Produto;
+use App\Models\Recomendacao;
 use App\Models\Segmento;
 use App\Models\Usuario;
 use App\Services\CategoriaArvoreService;
@@ -121,6 +122,11 @@ class SegmentosController extends ApiController
             $segmento->categorias()->exists(),
             409,
             'Segmento com categorias exclusivas não pode ser excluído. Libere as categorias primeiro.'
+        );
+        abort_if(
+            Recomendacao::where('segmento_id', $segmento->id)->exists(),
+            409,
+            'Segmento com recomendações vinculadas não pode ser excluído. Tire o segmento das recomendações primeiro.'
         );
 
         $segmento->delete();

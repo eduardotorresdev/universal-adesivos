@@ -6707,7 +6707,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6787,6 +6787,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (68,'2026_12_12_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (69,'2026_12_13_000001_add_refresh_token_to_usuario_contas_sociais',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (70,'2026_12_13_000002_cor_da_arvore_vira_variante',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (71,'2026_12_13_000003_envio_de_campanhas',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (72,'2026_12_14_000001_add_publico_validade_segmento_to_recomendacoes',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -7575,6 +7576,9 @@ CREATE TABLE `recomendacoes` (
   `produto_recomendado_id` bigint unsigned NOT NULL,
   `prioridade` int NOT NULL DEFAULT '0',
   `ativo` tinyint(1) NOT NULL DEFAULT '1',
+  `publico` enum('convidado','logado','ambos') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ambos',
+  `validade` date DEFAULT NULL,
+  `segmento_id` bigint unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -7582,10 +7586,12 @@ CREATE TABLE `recomendacoes` (
   KEY `recomendacoes_gatilho_produto_id_foreign` (`gatilho_produto_id`),
   KEY `recomendacoes_gatilho_categoria_id_foreign` (`gatilho_categoria_id`),
   KEY `recomendacoes_produto_recomendado_id_foreign` (`produto_recomendado_id`),
+  KEY `recomendacoes_segmento_id_foreign` (`segmento_id`),
   CONSTRAINT `recomendacoes_gatilho_categoria_id_foreign` FOREIGN KEY (`gatilho_categoria_id`) REFERENCES `categorias` (`id`) ON DELETE SET NULL,
   CONSTRAINT `recomendacoes_gatilho_produto_id_foreign` FOREIGN KEY (`gatilho_produto_id`) REFERENCES `produtos` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `recomendacoes_produto_recomendado_id_foreign` FOREIGN KEY (`produto_recomendado_id`) REFERENCES `produtos` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `recomendacoes_produto_recomendado_id_foreign` FOREIGN KEY (`produto_recomendado_id`) REFERENCES `produtos` (`id`),
+  CONSTRAINT `recomendacoes_segmento_id_foreign` FOREIGN KEY (`segmento_id`) REFERENCES `segmentos` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -7594,6 +7600,8 @@ CREATE TABLE `recomendacoes` (
 
 LOCK TABLES `recomendacoes` WRITE;
 /*!40000 ALTER TABLE `recomendacoes` DISABLE KEYS */;
+INSERT INTO `recomendacoes` (`id`, `gatilho_tipo`, `gatilho_produto_id`, `gatilho_categoria_id`, `produto_recomendado_id`, `prioridade`, `ativo`, `publico`, `validade`, `segmento_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'global',NULL,NULL,3,10,1,'logado',NULL,1,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
+INSERT INTO `recomendacoes` (`id`, `gatilho_tipo`, `gatilho_produto_id`, `gatilho_categoria_id`, `produto_recomendado_id`, `prioridade`, `ativo`, `publico`, `validade`, `segmento_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (2,'global',NULL,NULL,1,0,1,'ambos','2026-01-31',NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
 /*!40000 ALTER TABLE `recomendacoes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8076,4 +8084,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-13 22:24:05
+-- Dump completed on 2026-12-14  3:13:57

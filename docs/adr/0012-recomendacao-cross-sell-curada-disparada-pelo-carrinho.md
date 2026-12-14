@@ -185,3 +185,16 @@ padrão**, com filtro de período opcional por `created_at` (`de`/`ate`). O conv
 Leitura pura sobre a tabela de eventos; **não** cria migration nem coluna nova (os índices
 `(carrinho_id, tipo)` e `(device_id, tipo, created_at)` de #92 já suportam o `GROUP BY`). O §15 já
 antecipava o reúso pelo Brinde: este é o contrato que #95 copia.
+
+## Emenda (2026-12-14 — validade, público e segmento #121)
+
+A regra ganha os mesmos recortes do brinde (ADR 0011), sem complicar o motor:
+
+- **`publico`** (`convidado`/`logado`/`ambos`, padrão `ambos`) e **`validade`** (`date` nula; vale até
+  o fim do dia em `America/Sao_Paulo`). `Recomendacao::scopeAtivas` passa a filtrar a validade como
+  `Brinde::scopeDisponiveis`; o par de públicos de cada identidade sai de `PublicoBrinde::para(?Usuario)`,
+  usado pelos dois motores.
+- **`segmento_id`** (nulo, FK sem cascade): só com `publico=logado` (fora disso, 422). A regra com
+  segmento só entra no ranking para membro do roster de segmento **ativo**
+  (`Recomendacao::scopeParaUsuario`, aplicado em `RecomendacaoService` antes do ranker).
+- `SegmentosController::destroy` dá 409 enquanto houver recomendação vinculada ao segmento.

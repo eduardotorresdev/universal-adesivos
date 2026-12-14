@@ -85,11 +85,23 @@ export const RecomendacoesDadosTab = ({ id }: RecomendacoesDadosTabProps) => {
             produto_recomendado_id: null,
             prioridade: 0,
             ativo: true,
+            publico: "ambos",
+            validade: null,
+            segmento_id: null,
         },
     });
 
     const gatilhoTipo = watch("gatilho_tipo");
     const gatilhoCategoriaId = watch("gatilho_categoria_id");
+    const publico = watch("publico");
+    const segmentoId = watch("segmento_id");
+    const [segmentos, setSegmentos] = useState<{ id: number; nome: string }[]>([]);
+
+    useEffect(() => {
+        api.get("segmentos")
+            .then((r) => setSegmentos(r.data?.data ?? r.data ?? []))
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         let mounted = true;
@@ -110,6 +122,11 @@ export const RecomendacoesDadosTab = ({ id }: RecomendacoesDadosTabProps) => {
                     produto_recomendado_id: recomendacao.produto_recomendado_id,
                     prioridade: recomendacao.prioridade,
                     ativo: recomendacao.ativo,
+                    publico: recomendacao.publico ?? "ambos",
+                    validade: recomendacao.validade
+                        ? String(recomendacao.validade).slice(0, 10)
+                        : null,
+                    segmento_id: recomendacao.segmento_id ?? null,
                 });
                 setProdutoGatilho(recomendacao.produto_gatilho ?? null);
                 setProdutoRecomendado(recomendacao.produto_recomendado ?? null);
@@ -142,11 +159,16 @@ export const RecomendacoesDadosTab = ({ id }: RecomendacoesDadosTabProps) => {
 
     const onSubmit = async (data: RecomendacaoFormData) => {
         setLoading(true);
+        // Segmento só vale para logado: fora disso, a API recusa (422).
+        const payload = {
+            ...data,
+            segmento_id: data.publico === "logado" ? data.segmento_id : null,
+        };
 
         try {
             const response = id
-                ? await api.put(`recomendacoes/${id}`, data)
-                : await api.post("recomendacoes", data);
+                ? await api.put(`recomendacoes/${id}`, payload)
+                : await api.post("recomendacoes", payload);
 
             toast.success(response.data.message);
             navigate("/recomendacoes/listagem", { state: location.state });
@@ -340,11 +362,81 @@ export const RecomendacoesDadosTab = ({ id }: RecomendacoesDadosTabProps) => {
                         <span className="recomendacoes__step-num">3</span>
                         <div>
                             <h4>Configurações</h4>
-                            <p>Prioridade de exibição e status da regra.</p>
+                            <p>
+                                Público, validade, prioridade e status da regra.
+                            </p>
                         </div>
                     </div>
 
                     <div className="recomendacoes__config">
+                        <Select
+                            name="publico"
+                            label="Público"
+                            register={register}
+                            value={publico}
+                            onChange={(e) =>
+                                setValue(
+                                    "publico",
+                                    e.currentTarget
+                                        .value as RecomendacaoFormData["publico"]
+                                )
+                            }
+                            errorMessage={errors.publico?.message}
+                        >
+                            <option value="ambos">Convidado e logado</option>
+                            <option value="convidado">Só convidado</option>
+                            <option value="logado">Só logado</option>
+                        </Select>
+
+                        {publico === "logado" && (
+                            <Select
+                                name="segmento_id"
+                                label="Segmento"
+                                register={register}
+                                value={segmentoId ?? ""}
+                                onChange={(e) =>
+                                    setValue(
+                                        "segmento_id",
+                                        e.currentTarget.value
+                                            ? Number(e.currentTarget.value)
+                                            : null
+                                    )
+                                }
+                                errorMessage={errors.segmento_id?.message}
+                            >
+                                <option value="">Todos os logados</option>
+                                {segmentos.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                        {s.nome}
+                                    </option>
+                                ))}
+                            </Select>
+                        )}
+
+                        {/* Input nativo type=date, como no brinde: o TextInput só cobre text/password/number. */}
+                        <div className="input">
+                            <label htmlFor="validade" className="input__label">
+                                Validade
+                            </label>
+                            <div className="input__wrap">
+                                <input
+                                    {...register("validade")}
+                                    id="validade"
+                                    type="date"
+                                    className="input__field"
+                                />
+                            </div>
+                            <span className="input__helper">
+                                Opcional — vale até o fim desse dia (horário de
+                                Brasília).
+                            </span>
+                            {errors.validade?.message && (
+                                <span className="input__error">
+                                    {errors.validade.message}
+                                </span>
+                            )}
+                        </div>
+
                         <TextInput
                             name="prioridade"
                             type="number"

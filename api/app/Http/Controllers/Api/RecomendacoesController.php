@@ -28,7 +28,7 @@ class RecomendacoesController extends ApiController
     {
         $this->model = new Recomendacao();
         $this->searchableColumns = ['gatilho_tipo'];
-        $this->relations = ['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado'];
+        $this->relations = ['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado', 'segmento'];
     }
 
     public function index()
@@ -162,7 +162,7 @@ class RecomendacoesController extends ApiController
     private function enriquecerPorRegra(array $porRegra): array
     {
         $regras = Recomendacao::withTrashed()
-            ->with(['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado'])
+            ->with(['produtoGatilho', 'categoriaGatilho', 'produtoRecomendado', 'segmento'])
             ->whereIn('id', array_column($porRegra, 'id'))
             ->get()
             ->keyBy('id');
