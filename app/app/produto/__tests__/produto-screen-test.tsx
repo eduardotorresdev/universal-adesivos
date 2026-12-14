@@ -111,6 +111,23 @@ describe('ProdutoScreen', () => {
     expect(queryByTestId('thumb-0')).toBeNull();
   });
 
+  // #111: tocar na foto não abria nada.
+  it('tocar na foto abre as fotos em tela cheia na foto ativa, e o botão fecha', async () => {
+    const { findByText, getByTestId, getByText, getByLabelText, queryByTestId } = renderScreen();
+    await findByText('Adesivo Aranha G Preta');
+
+    fireEvent.press(getByTestId('thumb-1'));
+    const foto = getByLabelText('Ampliar foto de Adesivo Aranha G Preta');
+    expect(foto.props.accessibilityRole).toBe('button');
+    fireEvent.press(foto);
+
+    expect(getByTestId('foto-viewer').props.initialScrollIndex).toBe(1);
+    expect(getByText('2 / 2')).toBeTruthy();
+
+    fireEvent.press(getByLabelText('Fechar fotos'));
+    expect(queryByTestId('foto-viewer')).toBeNull();
+  });
+
   it('produto sem descrição omite a seção Descrição', async () => {
     mockGetProductDetail.mockResolvedValue(produto({ description: null }));
     const { findByText, queryByText } = renderScreen();
