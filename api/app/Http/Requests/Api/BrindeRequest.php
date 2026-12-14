@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api;
 
 use App\Enums\CondicaoBrinde;
 use App\Enums\PublicoBrinde;
+use App\Models\Brinde;
 use App\Models\Categoria;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,8 +46,21 @@ class BrindeRequest extends FormRequest
             'limite_por_cliente' => ['nullable', 'integer', 'min:1'],
             'prioridade' => ['sometimes', 'integer', 'min:0'],
             'ativo' => ['sometimes', 'boolean'],
-            'validade' => ['nullable', 'date'],
+            'validade' => ['nullable', 'date', ...$this->regraValidadeFutura()],
         ];
+    }
+
+    // Só barra data passada quando a validade muda: editar um brinde já vencido sem tocar na data continua possível.
+    private function regraValidadeFutura(): array
+    {
+        $id = $this->route('id');
+        $atual = $id ? Brinde::find($id)?->validade?->toDateString() : null;
+
+        if ($atual !== null && $atual === $this->input('validade')) {
+            return [];
+        }
+
+        return ['after_or_equal:'.today('America/Sao_Paulo')->toDateString()];
     }
 
     public function messages()

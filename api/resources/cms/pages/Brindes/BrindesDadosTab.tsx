@@ -424,8 +424,8 @@ export const BrindesDadosTab = ({ id }: BrindesDadosTabProps) => {
                                 />
                             </div>
                             <span className="input__helper">
-                                Opcional — a partir dessa data o brinde deixa de
-                                valer.
+                                Opcional — vale até o fim desse dia (horário de
+                                Brasília).
                             </span>
                             {errors.validade?.message && (
                                 <span className="input__error">

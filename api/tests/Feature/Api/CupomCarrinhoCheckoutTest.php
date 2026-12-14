@@ -128,9 +128,25 @@ it('rejeita cupom expirado com CUPOM_EXPIRADO', function () {
     actingAsCliente();
     $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 10.0, 'quantidade' => 1]]]);
     addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 1);
-    createCupom(['codigo' => 'EXPIRADO', 'validade' => now()->subDay()->toDateString()]);
+    createCupom(['codigo' => 'EXPIRADO', 'validade' => today('America/Sao_Paulo')->subDay()->toDateString()]);
 
     $this->postJson('/api/carrinhos/cupons', ['codigo' => 'EXPIRADO'])
+        ->assertStatus(422)
+        ->assertJsonPath('code', 'CUPOM_EXPIRADO');
+});
+
+it('aceita cupom às 22h de Brasília do último dia e expira à meia-noite (#116)', function () {
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 10.0, 'quantidade' => 1]]]);
+    addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 1);
+    createCupom(['codigo' => 'ULTIMODIA', 'validade' => '2026-12-20']);
+
+    // 22h de Brasília = 01h UTC do dia seguinte.
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-20 22:00', 'America/Sao_Paulo'));
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'ULTIMODIA'])->assertOk();
+
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-21 00:01', 'America/Sao_Paulo'));
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'ULTIMODIA'])
         ->assertStatus(422)
         ->assertJsonPath('code', 'CUPOM_EXPIRADO');
 });
@@ -420,11 +436,11 @@ it('cupom expirado entre aplicar e submeter: checkout 422, 0 pedidos, 0 cupom_us
     $produto = $catalog['produto'];
     $quantidade = $catalog['quantidades']->first();
     addItemAoCarrinho($produto, $quantidade, 2);
-    $cupom = createCupom(['codigo' => 'VAIEXPIRAR', 'validade' => now()->toDateString()]);
+    $cupom = createCupom(['codigo' => 'VAIEXPIRAR', 'validade' => today('America/Sao_Paulo')->toDateString()]);
     $this->postJson('/api/carrinhos/cupons', ['codigo' => 'VAIEXPIRAR'])->assertOk();
 
     // Cupom expira (ex.: admin edita a validade) entre aplicar e o checkout.
-    $cupom->update(['validade' => now()->subDay()->toDateString()]);
+    $cupom->update(['validade' => today('America/Sao_Paulo')->subDay()->toDateString()]);
 
     $this->postJson('/api/pedidos', [
         'produtos' => [cartPayload($produto, $quantidade, ['quantidade' => 2])],

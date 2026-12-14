@@ -76,11 +76,34 @@ it('scopeDisponiveis excludes inativos and expired', function () {
         'brinde_produto_id' => $p->id,
         'publico' => 'ambos',
         'ativo' => true,
-        'validade' => now()->subDay(),
+        'validade' => today('America/Sao_Paulo')->subDay()->toDateString(),
     ]);
 
     $disponiveis = Brinde::disponiveis()->get();
 
     expect($disponiveis)->toHaveCount(1);
     expect($disponiveis->first()->id)->toBe($ativo->id);
+});
+
+it('scopeDisponiveis mantém o brinde até o fim do último dia no horário de Brasília (#116)', function () {
+    ['produto' => $p] = makeCatalogProduct();
+
+    // 22h de Brasília do último dia = 01h UTC do dia seguinte.
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-20 22:00', 'America/Sao_Paulo'));
+
+    Brinde::create([
+        'nome' => 'Vale até hoje',
+        'condicao_tipo' => 'valor_total',
+        'condicao_valor' => 100,
+        'brinde_produto_id' => $p->id,
+        'publico' => 'ambos',
+        'ativo' => true,
+        'validade' => '2026-12-20',
+    ]);
+
+    expect(Brinde::disponiveis()->count())->toBe(1);
+
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-21 00:01', 'America/Sao_Paulo'));
+
+    expect(Brinde::disponiveis()->count())->toBe(0);
 });

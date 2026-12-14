@@ -156,7 +156,7 @@ it('empate_de_prioridade_e_valor_vence_o_menor_id', function () {
 
 it('regra_inativa_ou_expirada_nao_concede', function () {
     createBrinde(['condicao_valor' => 100, 'ativo' => false]);
-    createBrinde(['condicao_valor' => 100, 'validade' => now()->subDay()->toDateString()]);
+    createBrinde(['condicao_valor' => 100, 'validade' => today('America/Sao_Paulo')->subDay()->toDateString()]);
 
     $resultado = app(BrindeResolver::class)->avaliar(collect([]), 200.0, null);
 

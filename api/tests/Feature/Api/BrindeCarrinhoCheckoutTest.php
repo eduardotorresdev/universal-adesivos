@@ -332,10 +332,10 @@ it('checkout com cupom inválido não grava brinde_resgates', function () {
     $quantidade = $catalog['quantidades']->first();
     addItemAoCarrinho($produto, $quantidade, 3); // subtotal 300
     createBrinde(['condicao_valor' => 250]);
-    $cupom = createCupom(['codigo' => 'VAIEXPIRAR', 'validade' => now()->toDateString()]);
+    $cupom = createCupom(['codigo' => 'VAIEXPIRAR', 'validade' => today('America/Sao_Paulo')->toDateString()]);
     $this->postJson('/api/carrinhos/cupons', ['codigo' => 'VAIEXPIRAR'])->assertOk();
 
-    $cupom->update(['validade' => now()->subDay()->toDateString()]);
+    $cupom->update(['validade' => today('America/Sao_Paulo')->subDay()->toDateString()]);
 
     $this->postJson('/api/pedidos', [
         'produtos' => [cartPayload($produto, $quantidade, ['quantidade' => 3])],

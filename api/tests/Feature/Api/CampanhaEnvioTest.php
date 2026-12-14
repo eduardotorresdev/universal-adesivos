@@ -243,6 +243,7 @@ it('keeps the accepted group when the second group of a split batch fails, and n
     $chamada = 0;
     Http::fake([EXPO_SEND => function (Request $req) use (&$chamada, $a, $b) {
         $chamada++;
+
         return match ($chamada) {
             1 => Http::response(['errors' => [[
                 'code' => 'PUSH_TOO_MANY_EXPERIENCE_IDS',
