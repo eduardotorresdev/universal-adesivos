@@ -5,7 +5,7 @@
     </label>
     @endif
     <div class="select__wrap">
-        <select class="select__field" @if($vModel) v-model="{{ $vModel }}" @endif name="{{ $name }}" id="{{ $name }}" @foreach($validators as $validator=> $params)
+        <select class="select__field" {{ $attributes }} @if($vModel) v-model="{{ $vModel }}" @endif name="{{ $name }}" id="{{ $name }}" @foreach($validators as $validator=> $params)
             @if(is_int($validator))
             data-pristine-{{$params}}
             @else
