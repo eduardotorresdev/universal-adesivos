@@ -5,7 +5,7 @@
  */
 import { PixelRatio } from 'react-native';
 import { brl } from './brl';
-import { BUTTON_GAP, BUTTON_ICON, BUTTON_PADDING_X } from '@/components/ui/Button';
+import { buttonMetrics } from '@/theme';
 
 export type EmbalagemPreco = { price: number; quantidade?: number; unidade?: 'un' | 'par' | string | null };
 
@@ -42,7 +42,7 @@ export function rotuloAdicionar(
 
 /** Largura do texto num `Button` com ícone: tira o padding dos dois lados, o ícone e o vão. */
 export const larguraTextoDoBotao = (larguraBotao: number) =>
-  larguraBotao - 2 * BUTTON_PADDING_X - BUTTON_ICON - BUTTON_GAP;
+  larguraBotao - 2 * buttonMetrics.paddingX - buttonMetrics.icon - buttonMetrics.gap;
 
 /** Textos da tela: "cada" / "cada par", "por unidade" / "por par", "/un" / "/par". */
 export const textosDaUnidade = (u: 'un' | 'par') =>
