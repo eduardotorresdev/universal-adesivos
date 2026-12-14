@@ -181,13 +181,18 @@ class SegmentosController extends ApiController
     // Vínculo de Produtos (lado Segmento; mesmo pivot produto_segmento)
     // -----------------------------------------------------------------------
 
-    public function produtos($id, Request $request)
+    public function produtos($id, Request $request, CategoriaArvoreService $arvore)
     {
         $segmento = Segmento::find($id);
 
         abort_if(! $segmento, 404);
 
-        return response()->json($this->paginateRelation($segmento->produtos(), 'produtos', $request));
+        $pagina = $this->paginateRelation($segmento->produtos(), 'produtos', $request);
+        // `origem` + de qual categoria vem o herdado: o CMS tira a lixeira e mostra "via categoria X" (#115).
+        $pagina['records']->each(fn ($produto) => $produto->setAttribute('origem', $produto->pivot->origem)
+            ->setAttribute('via_categoria', $produto->pivot->origem === 'categoria' ? $arvore->noQueVincula($segmento, $produto->id)?->title : null));
+
+        return response()->json($pagina);
     }
 
     public function addProduto($id, Request $request)
@@ -279,8 +284,7 @@ class SegmentosController extends ApiController
         abort_if(! $segmento, 404);
 
         // Vínculo herdado de nó exclusivo não sai por aqui (#115): tirar a linha deixaria o produto aberto.
-        $categoria = $segmento->categorias()->orderBy('title')->get()
-            ->first(fn ($no) => $arvore->produtoIdsDoNo($no->id)->contains((int) $produtoId));
+        $categoria = $arvore->noQueVincula($segmento, (int) $produtoId);
         abort_if(
             $categoria !== null,
             409,

@@ -343,6 +343,13 @@ class CategoriaArvoreService
         }
     }
 
+    /** O nó exclusivo do segmento que cobre o produto (de onde vem o vínculo herdado), ou null. */
+    public function noQueVincula(Segmento $segmento, int $produtoId): ?Categoria
+    {
+        return $segmento->categorias()->orderBy('title')->get()
+            ->first(fn ($no) => $this->produtoIdsDoNo($no->id)->contains($produtoId));
+    }
+
     /** Ids dos produtos do nó: tipo principal ou vínculo em qualquer nó da subárvore. */
     public function produtoIdsDoNo(int $noId): Collection
     {

@@ -221,7 +221,19 @@ export const SegmentosProdutosTab = ({
                 onRemove={() =>
                     toast.success("Produto desvinculado do segmento")
                 }
-                columns={[{ Header: "Título", accessor: "title" }]}
+                // Herdado da categoria exclusiva só sai pela categoria (#115).
+                canDelete={(row: { origem?: string }) => row.origem !== "categoria"}
+                columns={[
+                    { Header: "Título", accessor: "title" },
+                    {
+                        Header: "Vínculo",
+                        accessor: "via_categoria",
+                        Cell: ({ row }: any) =>
+                            row.original.origem === "categoria"
+                                ? `via categoria ${row.original.via_categoria}`
+                                : "manual",
+                    },
+                ]}
                 emptyState="Nenhum produto vinculado a este segmento ainda."
             />
         </Card>

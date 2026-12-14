@@ -33,3 +33,18 @@ export const extrairSegmentoIdsAtuais = (produto: unknown): number[] => {
         )
         .filter((id): id is number => id !== null && !Number.isNaN(id));
 };
+
+// Segmentos herdados de uma categoria exclusiva (`origem: "categoria"`, #115): id → nome da
+// categoria. O form os mostra marcados e desabilitados; só saem pela categoria.
+export const extrairSegmentosHerdados = (
+    produto: unknown
+): Record<number, string> => {
+    const segmentos = (produto as { segmentos?: unknown } | null)?.segmentos;
+    if (!Array.isArray(segmentos)) return {};
+
+    return Object.fromEntries(
+        segmentos
+            .filter((s) => s?.origem === "categoria")
+            .map((s) => [Number(s.id), String(s.via_categoria ?? "")])
+    );
+};

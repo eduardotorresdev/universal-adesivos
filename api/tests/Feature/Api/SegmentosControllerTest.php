@@ -458,3 +458,21 @@ it('returns 409 when deleting a segmento with a categoria exclusiva (#115)', fun
     $this->deleteJson("/api/segmentos/{$segmento->id}")->assertStatus(409);
     expect(Segmento::find($segmento->id))->not->toBeNull();
 });
+
+it('expõe a origem do vínculo e a categoria do herdado, na aba do segmento e no form do produto (#115)', function () {
+    actingAsAdmin();
+
+    $segmento = createSegmento();
+    $a = makeCatalogProduct(['title' => 'Adesivo A']);
+    $avulso = makeCatalogProduct(['title' => 'Capa avulsa']);
+    $segmento->produtos()->attach($avulso['produto']->id);
+    $this->postJson("/api/segmentos/{$segmento->id}/categorias", ['categoria_id' => $a['categoria']->id])->assertOk();
+
+    $records = collect($this->getJson("/api/segmentos/{$segmento->id}/produtos")->assertOk()->json('records'))->keyBy('id');
+    expect($records[$a['produto']->id])->toMatchArray(['origem' => 'categoria', 'via_categoria' => $a['categoria']->title])
+        ->and($records[$avulso['produto']->id])->toMatchArray(['origem' => 'manual', 'via_categoria' => null]);
+
+    $this->getJson("/api/produtos/cadastros/{$a['produto']->id}")->assertOk()
+        ->assertJsonPath('segmentos.0.origem', 'categoria')
+        ->assertJsonPath('segmentos.0.via_categoria', $a['categoria']->title);
+});

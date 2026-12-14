@@ -46,7 +46,7 @@ export const SegmentosListagem = () => {
     const removerSegmento = (row: SegmentoRow) => {
         Swal.fire({
             title: `Remover o segmento ${row.nome}?`,
-            html: "Os clientes do roster serão desvinculados. Segmentos com produtos vinculados não podem ser removidos.",
+            html: "Os clientes do roster serão desvinculados. Segmentos com produtos ou categorias exclusivas vinculados não podem ser removidos.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Sim, remover segmento",
@@ -65,8 +65,10 @@ export const SegmentosListagem = () => {
                             error.response?.status
                         )
                     ) {
+                        // O 409 tem mais de um motivo (produto, categoria exclusiva): a API diz qual.
                         Swal.showValidationMessage(
-                            `O segmento ${row.nome} tem produtos vinculados e não pode ser removido — sem o vínculo, os produtos ficariam abertos a todos. Desvincule os produtos na edição do segmento antes de removê-lo.`
+                            error.response?.data?.message ??
+                                `O segmento ${row.nome} não pode ser removido.`
                         );
                     } else {
                         Swal.showValidationMessage(
