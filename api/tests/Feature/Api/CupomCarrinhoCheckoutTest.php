@@ -452,3 +452,56 @@ it('cupom expirado entre aplicar e submeter: checkout 422, 0 pedidos, 0 cupom_us
     $this->assertDatabaseCount('cupom_usos', 0);
     $this->assertDatabaseHas('carrinhos', ['status' => 'aberto']);
 });
+
+// ---------------------------------------------------------------------------
+// Pedido cancelado devolve o uso do cupom (#148)
+// ---------------------------------------------------------------------------
+
+it('uso de pedido cancelado não conta no limite global, e volta a contar se o pedido sair do cancelado', function () {
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 10.0, 'quantidade' => 1]]]);
+    addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 1);
+    $cupom = createCupom(['codigo' => 'GLOBAL148', 'usos_totais' => 1]);
+    $pedido = Pedido::find(seedCupomUso($cupom)->pedido_id);
+
+    $pedido->transicionarPara(\App\Enums\PedidoStatus::Cancelado);
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'GLOBAL148'])->assertOk();
+
+    $pedido->update(['status' => \App\Enums\PedidoStatus::Confirmado]);
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'GLOBAL148'])
+        ->assertStatus(422)->assertJsonPath('code', 'CUPOM_LIMITE_GLOBAL');
+});
+
+it('uso de pedido soft-deletado segue contando no limite (só cancelado devolve)', function () {
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 10.0, 'quantidade' => 1]]]);
+    addItemAoCarrinho($catalog['produto'], $catalog['quantidades']->first(), 1);
+    $cupom = createCupom(['codigo' => 'APAGADO', 'usos_totais' => 1]);
+    Pedido::find(seedCupomUso($cupom)->pedido_id)->delete();
+
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'APAGADO'])
+        ->assertStatus(422)->assertJsonPath('code', 'CUPOM_LIMITE_GLOBAL');
+});
+
+it('cancelar o pedido devolve o uso por cliente: o checkout seguinte usa o cupom de novo', function () {
+    Mail::fake();
+    createAdminRecipient();
+    actingAsCliente();
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 10.0, 'quantidade' => 1]]]);
+    $produto = $catalog['produto'];
+    $quantidade = $catalog['quantidades']->first();
+    createCupom(['codigo' => 'DENOVO', 'usos_por_cliente' => 1]);
+    $payload = ['produtos' => [cartPayload($produto, $quantidade, ['quantidade' => 2])]];
+
+    addItemAoCarrinho($produto, $quantidade, 2);
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'DENOVO'])->assertOk();
+    $primeiro = $this->postJson('/api/pedidos', $payload)->assertOk()->json('id');
+    Pedido::find($primeiro)->transicionarPara(\App\Enums\PedidoStatus::Cancelado);
+
+    addItemAoCarrinho($produto, $quantidade, 2);
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'DENOVO'])->assertOk();
+    $segundo = $this->postJson('/api/pedidos', $payload)->assertOk()->json('id');
+
+    expect(Pedido::find($segundo)->cupom_codigo)->toBe('DENOVO')
+        ->and(CupomUso::count())->toBe(2);
+});

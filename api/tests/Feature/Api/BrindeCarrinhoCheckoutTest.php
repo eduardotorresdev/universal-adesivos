@@ -536,3 +536,15 @@ it('duplo envio do mesmo cliente: o segundo checkout recontado no lock sai sem b
     expect($response->json('brinde'))->toBeNull()
         ->and(BrindeResgate::where('brinde_id', $brinde->id)->count())->toBe(1);
 });
+
+it('resgate de pedido soft-deletado segue contando no teto (só cancelado devolve)', function () {
+    $catalog = makeCatalogProduct(['quantidades' => [['prev_price' => null, 'price' => 100.0, 'quantidade' => 1]]]);
+    $brinde = createBrinde(['condicao_valor' => 250, 'publico' => 'convidado', 'limite_total' => 1]);
+    $apagado = Pedido::create([]);
+    BrindeResgate::create(['brinde_id' => $brinde->id, 'usuario_id' => null, 'pedido_id' => $apagado->id]);
+    $apagado->delete();
+
+    $this->postJson('/api/carrinhos/validacoes', [
+        'produtos' => [cartPayload($catalog['produto'], $catalog['quantidades']->first(), ['quantidade' => 3])],
+    ])->assertOk()->assertJsonPath('brinde', null);
+});

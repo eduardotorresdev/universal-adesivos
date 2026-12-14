@@ -156,7 +156,7 @@ class PedidosController extends ApiController
             $cupomCodigo = $usuarioId ? $carrinho?->cupom_codigo : ($dados['cupom_codigo'] ?? null);
             $resolvedCupom = null;
             if ($cupomCodigo) {
-                $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user);
+                $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user, travar: true);
             }
 
             // Guest checkout materializa o comprador como Contato (tipo 3), deduped
