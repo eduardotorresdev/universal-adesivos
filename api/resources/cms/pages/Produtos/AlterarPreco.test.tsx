@@ -68,13 +68,24 @@ describe("<AlterarPreco /> (#166)", () => {
     const botaoAlterar = () => [...host.querySelectorAll<HTMLButtonElement>(".preco-massa__acoes button")].at(-1)!;
     const esperarPrevia = () => act(() => new Promise((r) => setTimeout(r, 350)));
 
-    it("sem preço, a prévia não aparece; com o embalagem sem promoção, avisa quem perde o riscado", () => {
+    it("sem preço, a prévia não aparece; o promocional é um switch, sem aviso de riscado", () => {
         expect(host.querySelector(".preco-massa__previa")).toBeNull();
         expect(host.textContent).not.toContain("Preencha");
-        expect(host.querySelector(".preco-massa__promocional small")?.textContent).toBe("2 produtos perdem o preço riscado atual");
+        expect(host.textContent).not.toContain("perde");
+        expect(promocional().getAttribute("role")).toBe("switch");
+        expect(promocional().checked).toBe(false);
+        // O texto visível nomeia o switch: clicar nele alterna.
+        act(() => host.querySelector<HTMLElement>(".preco-massa__promocional .switch__texto")!.click());
+        expect(promocional().checked).toBe(true);
+    });
 
-        act(() => promocional().click());
-        expect(host.querySelector(".preco-massa__promocional small")).toBeNull();
+    it("contagem numa linha só, com a seleção como base e sem a linha de fora", async () => {
+        servidor.alterar = 2;
+        digitar("Novo preço (R$)", "12");
+        await esperarPrevia();
+        expect(host.querySelector(".preco-massa__contagem")?.textContent).toBe("2 de 3 produtos serão alterados");
+        expect(host.textContent).not.toContain("de fora");
+        servidor.alterar = 3;
     });
 
     it("o checkbox fica acima dos preços e abre o de/para na mesma linha", () => {
@@ -119,12 +130,12 @@ describe("<AlterarPreco /> (#166)", () => {
         expect(botaoAlterar().disabled).toBe(false); // trocar de página não invalida a prévia
     });
 
-    it("sem promoção, a lista mostra o riscado sendo apagado", async () => {
+    it("sem promoção, o Depois mostra só o preço novo", async () => {
         digitar("Novo preço (R$)", "12");
         await esperarPrevia();
         const depois = host.querySelector("td.preco-massa__depois")!;
         expect(depois.querySelector("s")).toBeNull();
-        expect(depois.textContent).toContain("sem o riscado");
+        expect(depois.textContent?.trim()).toBe("R$ 12,00");
         expect(host.querySelector("td.preco-massa__antes s")?.textContent).toBe("R$ 25,00");
     });
 
@@ -170,9 +181,9 @@ describe("<AlterarPreco /> (#166)", () => {
         servidor.alterar = 3;
     });
 
-    it("botões à direita, com o Cancelar no estilo secondary", () => {
+    it("botões à direita, com o Cancelar no estilo cinza claro (default)", () => {
         const [cancelar] = host.querySelectorAll<HTMLButtonElement>(".preco-massa__acoes button");
         expect(cancelar.textContent).toBe("Cancelar");
-        expect(cancelar.className).toContain("button--secondary");
+        expect(cancelar.className).toContain("button--default");
     });
 });

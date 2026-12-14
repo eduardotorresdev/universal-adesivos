@@ -1,5 +1,5 @@
 import api from "@cms/api";
-import { Button, Select } from "@components";
+import { Button, Select, Switch } from "@components";
 import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import {
@@ -8,10 +8,8 @@ import {
     confirmacaoSimples,
     contagem,
     erroDoPreco,
-    foraDaAlteracao,
     ItemPrevia,
     lerValor,
-    perdemRiscado,
     precisaDigitar,
     textoDaConfirmacao,
     Previa,
@@ -47,7 +45,6 @@ const Linha = ({ item }: { item: ItemPrevia }) => (
         <td aria-hidden="true">→</td>
         <td className="preco-massa__depois">
             <DePara riscado={item.riscado_depois} preco={item.depois} forte />
-            {item.riscado_antes !== null && item.riscado_depois === null && <small>sem o riscado</small>}
         </td>
     </tr>
 );
@@ -114,7 +111,6 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const n = pronta ? previa!.alterar! : 0;
     // Erro só depois de digitar algo: o campo vazio não precisa de bronca.
     const mostrarErro = erro && (textoPreco.trim() !== "" || (promocional && textoAntigo.trim() !== ""));
-    const fora = pronta ? foraDaAlteracao(previa!.fora!, grupo?.label ?? "") : "";
 
     const alterar = () => {
         const titulo = tituloDaConfirmacao(preco!, antigo);
@@ -185,11 +181,14 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                     ))}
                 </Select>
 
-                <label className="preco-massa__promocional">
-                    <input type="checkbox" checked={promocional} onChange={(e) => setPromocional(e.target.checked)} />
+                <Switch
+                    className="preco-massa__promocional"
+                    checked={promocional}
+                    onChange={() => setPromocional((p) => !p)}
+                    showStatus={false}
+                >
                     Preço promocional
-                    {!promocional && (grupo?.com_riscado ?? 0) > 0 && <small>{perdemRiscado(grupo!.com_riscado)}</small>}
-                </label>
+                </Switch>
 
                 <div className="preco-massa__campo">
                     <span className="preco-massa__precos">
@@ -225,8 +224,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                     <section className="preco-massa__previa" aria-live="polite">
                         {pronta ? (
                             <>
-                                <p className="preco-massa__contagem">{contagem(n)}</p>
-                                {fora && <p className="preco-massa__fora">{fora}</p>}
+                                <p className="preco-massa__contagem">{contagem(n, previa!.selecionados)}</p>
                                 {previa!.itens!.length > 0 && (
                                     <div className="preco-massa__lista">
                                         <table>
@@ -271,7 +269,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                 )}
 
                 <div className="preco-massa__acoes">
-                    <Button type="button" style="secondary" onClick={onFechar}>
+                    <Button type="button" style="default" onClick={onFechar}>
                         Cancelar
                     </Button>
                     <Button type="button" style="primary" disabled={!pronta || n === 0} onClick={alterar}>

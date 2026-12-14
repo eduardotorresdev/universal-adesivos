@@ -54,28 +54,15 @@ export function erroDoPreco(preco: number | null, antigo: number | null, promoci
     return null;
 }
 
-/** "36 produtos serão alterados" / "1 produto será alterado" / "Nenhum produto será alterado". */
-export const contagem = (n: number) =>
-    n === 0 ? "Nenhum produto será alterado" : n === 1 ? "1 produto será alterado" : `${n} produtos serão alterados`;
-
-/** '2 ficam de fora (sem a opção "Unidade")'; vazio se ninguém fica de fora. */
-export function foraDaAlteracao(fora: NonNullable<Previa["fora"]>, embalagem: string): string {
-    const total = fora.sem_embalagem + fora.sem_mudanca;
-    if (total === 0) return "";
-    const motivos = [
-        fora.sem_embalagem && { q: fora.sem_embalagem, texto: `sem a opção "${embalagem}"` },
-        fora.sem_mudanca && {
-            q: fora.sem_mudanca,
-            texto: fora.sem_mudanca === 1 ? "já está nesse preço" : "já estão nesse preço",
-        },
-    ].filter(Boolean) as { q: number; texto: string }[];
-    const porque = motivos.length === 1 ? motivos[0].texto : motivos.map((m) => `${m.q} ${m.texto}`).join(", ");
-    return `${total} ${total === 1 ? "fica" : "ficam"} de fora (${porque})`;
+/**
+ * "12 de 36 produtos serão alterados", com a seleção como base; "36 produtos serão alterados" quando
+ * todos mudam. Os motivos de quem fica de fora seguem no backend, mas não aparecem mais (UX).
+ */
+export function contagem(n: number, selecionados: number): string {
+    if (n === 0) return "Nenhum produto será alterado";
+    if (n === selecionados) return n === 1 ? "1 produto será alterado" : `${n} produtos serão alterados`;
+    return `${n} de ${selecionados} produtos ${n === 1 ? "será alterado" : "serão alterados"}`;
 }
-
-/** Aviso do riscado que some quando a alteração não é promocional. */
-export const perdemRiscado = (n: number) =>
-    n === 1 ? "1 produto perde o preço riscado atual" : `${n} produtos perdem o preço riscado atual`;
 
 export const precisaDigitar = (n: number, todosDoFiltro: boolean) => todosDoFiltro || n > LIMITE_CONFIRMACAO_SIMPLES;
 
@@ -87,17 +74,28 @@ const BOTOES = {
     customClass: {
         actions: "confirmacao-massa__acoes confirmacao-massa__acoes--direita",
         confirmButton: "button button--primary",
-        cancelButton: "button button--secondary",
+        cancelButton: "button button--default",
     },
     cancelButtonText: "Cancelar",
     showLoaderOnConfirm: true,
 } as const;
 
-/** Título da confirmação: "O preço vai mudar para R$ 15,90", mais "(de R$ 29,90)" no promocional. */
-export const tituloDaConfirmacao = (preco: number, antigo: number | null) => {
+/**
+ * Título da confirmação: "O preço vai mudar para R$ 15,90"; no promocional, o antigo riscado antes:
+ * "O preço vai mudar para ~~R$ 29,90~~ R$ 15,90". Elemento: o <s> não passa como texto.
+ */
+export function tituloDaConfirmacao(preco: number, antigo: number | null): HTMLElement {
     const valor = (v: number) => brl(v).replace(" ", "\u00a0"); // "R$" não fica sozinho no fim da linha
-    return `O preço vai mudar para ${valor(preco)}${antigo !== null ? ` (de ${valor(antigo)})` : ""}`;
-};
+    const titulo = document.createElement("span");
+    titulo.append("O preço vai mudar para ");
+    if (antigo !== null) {
+        const riscado = document.createElement("s");
+        riscado.textContent = valor(antigo);
+        titulo.append(riscado, " ");
+    }
+    titulo.append(valor(preco));
+    return titulo;
+}
 
 /**
  * 'Vai modificar o preço de 12 produtos, na opção "Embalagem com 5 unidades".' "Todos os produtos da loja"
@@ -109,7 +107,7 @@ export function textoDaConfirmacao(n: number, embalagem: string, lojaInteira: bo
 }
 
 /** Até 20 produtos selecionados à mão: a confirmação simples do #97. */
-export function confirmacaoSimples(titulo: string, texto: string): SweetAlertOptions {
+export function confirmacaoSimples(titulo: HTMLElement, texto: string): SweetAlertOptions {
     return {
         ...BOTOES,
         title: titulo,
@@ -124,7 +122,7 @@ export function confirmacaoSimples(titulo: string, texto: string): SweetAlertOpt
  * (a instrução vai no placeholder). O foco começa em Cancelar (o campo vem depois, no Tab).
  * `filtros`: os do "todos do filtro"; vazio na seleção à mão ou sem filtro.
  */
-export function confirmacaoDigitada(n: number, titulo: string, texto: string, filtros: string[]): SweetAlertOptions {
+export function confirmacaoDigitada(n: number, titulo: HTMLElement, texto: string, filtros: string[]): SweetAlertOptions {
     // Elemento, não string: a busca digitada entra como texto, nunca como HTML.
     const corpo = document.createElement("div");
     const frase = document.createElement("p");

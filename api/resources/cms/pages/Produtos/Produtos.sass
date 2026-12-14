@@ -807,16 +807,8 @@
     color: $danger-color
 
 .preco-massa__promocional
-    display: grid
-    grid-template-columns: auto 1fr
-    column-gap: 8px
-    align-items: center
-    cursor: pointer
-
-    small
-        grid-column: 2
-        color: $grey-600
-        font-size: .8125rem
+    align-self: flex-start
+    font-weight: 700
 
 .preco-massa__aviso
     margin: 0
@@ -838,7 +830,6 @@
     font-size: 1.375rem
     font-weight: 700
 
-.preco-massa__fora,
 .preco-massa__calculando
     text-align: center
     color: $grey-600
@@ -887,6 +878,8 @@
     align-items: center
     gap: 16px
     font-size: .875rem
+
+    padding: 10px 0
 
     button
         border: 0
