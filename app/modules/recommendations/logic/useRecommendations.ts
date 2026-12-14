@@ -5,7 +5,7 @@
  * carrinho é injetada pelo chamador (`addToCart`) para não acoplar este módulo
  * a `modules/cart`.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getDeviceId } from '@/lib/deviceId';
 import type { Product } from '@/mocks/products';
@@ -18,6 +18,8 @@ import type { RecommendationView } from '../types';
 export function useRecommendations(
   produtoIds: number[],
   addToCart: (input: AddToCartInput) => unknown,
+  // Produto do brinde já ganho neste carrinho: não se sugere comprar o que vem de graça (#149).
+  brindeProdutoId?: number,
 ) {
   const [deviceId, setDeviceId] = useState<string>();
 
@@ -63,8 +65,13 @@ export function useRecommendations(
     [addToCart],
   );
 
+  const items = useMemo(
+    () => (query.data ?? []).filter((item) => item.product.id !== brindeProdutoId),
+    [query.data, brindeProdutoId],
+  );
+
   return {
-    items: query.data ?? [],
+    items,
     isLoading: query.isPending,
     reportView,
     addRecommended,

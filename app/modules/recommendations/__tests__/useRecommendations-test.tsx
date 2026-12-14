@@ -87,6 +87,26 @@ describe('useRecommendations', () => {
     expect(result.current.items).toEqual([]);
   });
 
+  it('tira da lista o produto do brinde já ganho no carrinho (#149)', async () => {
+    const outro = { ...produtoRaw, id: 8, title: 'Chaveiro' };
+    mockPostRecomendacoes.mockResolvedValue({
+      recomendacoes: [
+        { recomendacao_id: 5, produto: produtoRaw },
+        { recomendacao_id: 6, produto: outro },
+      ],
+    });
+    const { result, rerender } = renderHook(
+      ({ brindeId }: { brindeId?: number }) => useRecommendations([1], jest.fn(), brindeId),
+      { wrapper, initialProps: { brindeId: 8 } },
+    );
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0].product.id).toBe(7);
+
+    // Sem brinde ganho, o produto volta a ser recomendável.
+    rerender({ brindeId: undefined });
+    expect(result.current.items.map((i) => i.product.id)).toEqual([7, 8]);
+  });
+
   it('não busca quando o carrinho está vazio (U6)', async () => {
     const { result } = renderHook(() => useRecommendations([], jest.fn()), { wrapper });
 

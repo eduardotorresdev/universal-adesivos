@@ -37,7 +37,11 @@ export default function CarrinhoScreen() {
   } = useCart();
   const [pkgDrawer, setPkgDrawer] = useState<CartLineView | undefined>();
   const produtoIds = useMemo(() => itens.map((l) => l.produto_id), [itens]);
-  const { items: recommendations, reportView, addRecommended } = useRecommendations(produtoIds, add);
+  const { items: recommendations, reportView, addRecommended } = useRecommendations(
+    produtoIds,
+    add,
+    brinde.ganho?.product.id,
+  );
 
   // A recomendação mora no rodapé, logo acima do subtotal (proposta visual): a
   // lista é curta e fica sempre visível, então cada item conta como impressão
