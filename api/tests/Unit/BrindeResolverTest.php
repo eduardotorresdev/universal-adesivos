@@ -231,9 +231,26 @@ it('hint_proximo_brinde_escolhe_a_menor_falta', function () {
         ->and((float) $resultado['proximo']['falta'])->toBe(50.0);
 });
 
+it('hint_nao_sugere_regra_que_perderia_para_a_vencedora (#117)', function () {
+    $a = createBrinde(['condicao_valor' => 100, 'nome' => 'A', 'prioridade' => 10]);
+    createBrinde(['condicao_valor' => 300, 'nome' => 'B', 'prioridade' => 0]);
+
+    $resultado = app(BrindeResolver::class)->avaliar(collect([]), 150.0, null);
+
+    expect($resultado['ganho']->brinde->id)->toBe($a->id)
+        ->and($resultado['proximo'])->toBeNull();
+});
+
+it('hint_sem_vencedora_continua_sugerindo_a_menor_falta (#117)', function () {
+    createBrinde(['condicao_valor' => 300, 'nome' => 'B', 'prioridade' => 0]);
+
+    expect((float) app(BrindeResolver::class)->avaliar(collect([]), 150.0, null)['proximo']['meta'])->toBe(300.0);
+});
+
 it('hint_ignora_regra_ja_batida', function () {
     $meta200 = createBrinde(['condicao_valor' => 200, 'nome' => 'Meta 200']);
-    createBrinde(['condicao_valor' => 500, 'nome' => 'Meta 500']);
+    // Prioridade maior: ao bater, ganharia da Meta 200 — por isso vale como dica.
+    createBrinde(['condicao_valor' => 500, 'nome' => 'Meta 500', 'prioridade' => 1]);
 
     $resultado = app(BrindeResolver::class)->avaliar(collect([]), 250.0, null);
 
