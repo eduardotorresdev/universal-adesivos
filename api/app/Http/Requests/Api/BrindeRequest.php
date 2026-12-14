@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Enums\CondicaoBrinde;
+use App\Enums\PeriodoLimiteBrinde;
 use App\Enums\PublicoBrinde;
 use App\Models\Brinde;
 use App\Models\Categoria;
@@ -44,6 +45,7 @@ class BrindeRequest extends FormRequest
             'publico' => ['required', Rule::enum(PublicoBrinde::class)],
             'limite_total' => ['nullable', 'integer', 'min:1'],
             'limite_por_cliente' => ['nullable', 'integer', 'min:1'],
+            'limite_por_cliente_periodo' => ['sometimes', Rule::enum(PeriodoLimiteBrinde::class)],
             'prioridade' => ['sometimes', 'integer', 'min:0'],
             'ativo' => ['sometimes', 'boolean'],
             'validade' => ['nullable', 'date', ...$this->regraValidadeFutura()],

@@ -255,12 +255,16 @@ test("os limites por cliente e geral aparecem independentes do público (ADR 001
     await login(page);
     await page.goto("/admin/brindes/cadastro");
 
-    const porCliente = page.getByLabel("Limite por cliente");
+    const porCliente = page.getByLabel("Limite por cliente", { exact: true });
+    const periodo = page.getByLabel("Limite por cliente vale"); // #154: no total / por mês
     const geral = page.getByLabel("Limite geral da promoção");
 
     for (const publico of ["ambos", "convidado", "logado"]) {
         await page.locator('select[name="publico"]').selectOption(publico);
         await expect(porCliente).toBeVisible();
+        await expect(periodo).toHaveValue("sempre");
         await expect(geral).toBeVisible();
     }
+    await periodo.selectOption("mes");
+    await expect(periodo).toHaveValue("mes");
 });

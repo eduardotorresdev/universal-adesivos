@@ -69,6 +69,9 @@
         <p class="carrinho__brinde-hint" v-if="carrinho.itens.length && carrinho.proximo_brinde">
             Faltam @{{ formatPrice(carrinho.proximo_brinde.falta) }} para ganhar @{{ carrinho.proximo_brinde.produto?.title || carrinho.proximo_brinde.nome }}
         </p>
+        <p class="carrinho__brinde-hint" v-if="carrinho.itens.length && carrinho.brinde_ja_ganho_no_mes">
+            Você já ganhou este brinde este mês: @{{ carrinho.brinde_ja_ganho_no_mes.produto?.title || carrinho.brinde_ja_ganho_no_mes.nome }}.
+        </p>
     </div>
     <div class="carrinho__footer">
         <span class="carrinho__quantidade">

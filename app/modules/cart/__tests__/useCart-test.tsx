@@ -579,7 +579,7 @@ describe('useCart — brinde do convidado (preview via validacoes)', () => {
 
     expect(result.current.itens).toHaveLength(1);
     expect(mockValidateCart).toHaveBeenCalledTimes(1);
-    expect(result.current.brinde).toEqual({ ganho: null, progresso: null });
+    expect(result.current.brinde).toEqual({ ganho: null, progresso: null, jaGanhoNoMes: null });
   });
 
   it('falha do preview não quebra o carrinho: brinde vazio, itens mantidos', async () => {
@@ -590,7 +590,7 @@ describe('useCart — brinde do convidado (preview via validacoes)', () => {
 
     expect(mockValidateCart).toHaveBeenCalled();
     expect(result.current.itens).toHaveLength(1);
-    expect(result.current.brinde).toEqual({ ganho: null, progresso: null });
+    expect(result.current.brinde).toEqual({ ganho: null, progresso: null, jaGanhoNoMes: null });
   });
 
   it('debounce: vários toques no stepper viram 1 POST', async () => {
@@ -633,7 +633,7 @@ describe('useCart — brinde do convidado (preview via validacoes)', () => {
       rejectNew(new Error('network'));
     });
     await settle();
-    expect(result.current.brinde).toEqual({ ganho: null, progresso: null });
+    expect(result.current.brinde).toEqual({ ganho: null, progresso: null, jaGanhoNoMes: null });
   });
 
   it('cupom com cupom_erro no preview zera o desconto', async () => {

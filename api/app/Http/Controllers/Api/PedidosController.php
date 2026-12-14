@@ -466,6 +466,7 @@ class PedidosController extends ApiController
             'cupom_erro' => $cupomErro,
             'brinde' => $brindeResultado['ganho']?->toArray(),
             'proximo_brinde' => $brindeResultado['proximo'],
+            'brinde_ja_ganho_no_mes' => $brindeResultado['ja_ganho_no_mes'],
         ]);
     }
 

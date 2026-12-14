@@ -58,10 +58,14 @@ export interface ProximoBrinde extends Brinde {
     falta: number,
 }
 
+// Regra mensal que o cliente já ganhou este mês e que valeria nesta cesta (#154).
+export type BrindeJaGanho = Pick<Brinde, 'brinde_id' | 'nome' | 'produto'>;
+
 interface Carrinho {
     itens: Produto[],
     brinde?: Brinde | null,
     proximo_brinde?: ProximoBrinde | null,
+    brinde_ja_ganho_no_mes?: BrindeJaGanho | null,
 }
 
 const carrinhoJson = localStorage.getItem('@universal:carrinho');
@@ -180,11 +184,13 @@ const carrinhoSlice = createSlice({
         setBrinde: (state, action) => {
             state.brinde = action.payload.brinde ?? null;
             state.proximo_brinde = action.payload.proximo_brinde ?? null;
+            state.brinde_ja_ganho_no_mes = action.payload.brinde_ja_ganho_no_mes ?? null;
         },
         limpar: (state, action) => {
             state.itens = []
             state.brinde = null
             state.proximo_brinde = null
+            state.brinde_ja_ganho_no_mes = null
         }
     },
 });
