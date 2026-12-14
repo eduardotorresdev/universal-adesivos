@@ -51,7 +51,6 @@ class Produto extends Model
         return $query->where('status_id', 1);
     }
 
-    /** Ativo e com categoria ativa (não apagada): o mesmo critério da vitrine. */
     /**
      * Ordenação pública do catálogo (#106): `preco`/`-preco` pelo menor preço entre as embalagens
      * (as variantes não têm preço próprio), sem embalagem por último; `codigo` = id; senão título.
@@ -80,6 +79,7 @@ class Produto extends Model
             ->orderBy('produtos.id');
     }
 
+    /** Ativo e com categoria ativa (não apagada): o mesmo critério da vitrine. */
     public function scopeVivo($query)
     {
         return $query->where('produtos.status_id', 1)
