@@ -50,10 +50,13 @@ class RecomendacaoRanker
             ? collect($this->arvore->nosDoTipoPrincipal($produtosCarrinho->pluck('id')->all()))->flatten()->unique()->values()->all()
             : [];
 
+        // Gatilho por produto só olha produto vivo e visível (#118): id cru do payload vazaria exclusivo.
+        $cartProdutoIdsVisiveis = $produtosCarrinho->pluck('id')->all();
+
         $disparo = $regrasAtivas
             ->filter(fn (Recomendacao $regra) => match ($regra->gatilho_tipo) {
                 GatilhoRecomendacao::Global => true,
-                GatilhoRecomendacao::Produto => in_array($regra->gatilho_produto_id, $cartProdutoIds, true),
+                GatilhoRecomendacao::Produto => in_array($regra->gatilho_produto_id, $cartProdutoIdsVisiveis, true),
                 GatilhoRecomendacao::Categoria => in_array($regra->gatilho_categoria_id, $cartNoIds, true),
             })
             ->values();

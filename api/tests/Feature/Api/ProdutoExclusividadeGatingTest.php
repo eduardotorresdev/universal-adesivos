@@ -372,6 +372,23 @@ it('item exclusivo não-elegível no carrinho não influencia o scoring da recom
     expect($response->json('recomendacoes'))->toHaveCount(0);
 });
 
+it('id de produto exclusivo não-elegível no payload não dispara regra por produto (#118)', function () {
+    $segmento = createSegmento();
+    $exclusivo = makeCatalogProduct(['title' => 'Exclusivo Gatilho'])['produto'];
+    $segmento->produtos()->attach($exclusivo->id);
+    $recomendado = makeCatalogProduct(['title' => 'Recomendado Aberto'])['produto'];
+    createRecomendacao(['gatilho_tipo' => 'produto', 'gatilho_produto_id' => $exclusivo->id, 'produto_recomendado_id' => $recomendado->id]);
+
+    $response = $this->postJson('/api/carrinhos/recomendacoes', [
+        'produtos' => [['id' => $exclusivo->id]],
+        'device_id' => 'guest-gatilho-118',
+    ]);
+
+    $response->assertOk();
+    expect($response->json('recomendacoes'))->toHaveCount(0);
+    $this->assertDatabaseMissing('recomendacao_eventos', ['tipo' => 'disparo']);
+});
+
 it('favoritos sync não persiste id de produto exclusivo não-elegível', function () {
     $segmento = createSegmento();
     $aberto = makeCatalogProduct(['title' => 'Aberto Sync']);
