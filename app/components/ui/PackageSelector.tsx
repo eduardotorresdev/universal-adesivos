@@ -1,6 +1,6 @@
 /** Seletor de embalagem (1 fixa / 2 chips / 3+ dropdown) — lógica de ui.jsx. */
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { PixelRatio, View } from 'react-native';
 import { colors } from '@/theme';
 import { Text } from './Text';
 import { SegChips, Select } from './Select';
@@ -15,7 +15,9 @@ const CHIPS_GAP = 6;
 
 /** Os 2 chips cabem em `largura` sem cortar o texto? */
 export function chipsCabem(labels: string[], largura: number) {
-  const precisa = labels.reduce((s, l) => s + l.length * CHAR_W + CHIP_EXTRA, CHIPS_GAP * (labels.length - 1));
+  // Fonte de acessibilidade (Dynamic Type / "Tamanho da fonte") aumenta o texto real.
+  const charW = CHAR_W * PixelRatio.getFontScale();
+  const precisa = labels.reduce((s, l) => s + l.length * charW + CHIP_EXTRA, CHIPS_GAP * (labels.length - 1));
   return largura >= precisa;
 }
 

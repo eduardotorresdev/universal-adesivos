@@ -1,7 +1,8 @@
 /** Sucesso da compra — confirmação + economia + número do pedido. */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/theme';
 import { Text, Button, Icon, SuccessCheck, Toast } from '@/components/ui';
@@ -20,6 +21,14 @@ export default function SucessoScreen() {
   const [aviso, setAviso] = useState<string | null>(brindeEsgotado === '1' ? AVISO_BRINDE_ESGOTADO : null);
   const { isAuthenticated } = useAuth();
   const economia = parseFloat(economiaParam ?? '0') || 0;
+
+  // Header escuro (secondary) → status bar clara em foco; restaura a escura ao sair (#108).
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
+  );
 
   // Gatilho com valor para a permissão de notificação: acompanhar este pedido.
   useEffect(() => {

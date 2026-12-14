@@ -4,7 +4,8 @@
  * Fecha pelo botão ou pelo voltar do Android. Sem dependência nova: Modal + FlatList
  * paginada + gesture-handler/reanimated (os mesmos da Lightbox).
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { FlatList, ImageSourcePropType, Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -127,6 +128,12 @@ export function FotoViewer({
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(initialIndex);
   const [zoomed, setZoomed] = useState(false);
+
+  // Fundo preto: status bar clara enquanto aberto (#108). O pai só monta o viewer aberto.
+  useEffect(() => {
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('dark');
+  }, []);
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent>

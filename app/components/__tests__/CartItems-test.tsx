@@ -1,4 +1,5 @@
 import React from 'react';
+import { PixelRatio } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { CartRow, CrossSellItem, GiftRow } from '@/components/ui/CartItems';
 import { chipsCabem } from '@/components/ui/PackageSelector';
@@ -18,6 +19,10 @@ const renderRow = (product: Product) =>
   render(
     <CartRow product={product} qty={1} pkgIndex={0} onQty={() => {}} onSelectPkg={() => {}} onOpenDrawer={() => {}} />,
   );
+
+// Fonte padrão do aparelho; o mock do jest não devolve 1.
+beforeEach(() => jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1));
+afterEach(() => jest.restoreAllMocks());
 
 const layout = (width: number) => ({ nativeEvent: { layout: { width, height: 32, x: 0, y: 0 } } });
 
@@ -51,6 +56,11 @@ describe('CartRow — embalagem e preço (#107)', () => {
     expect(chipsCabem(['Unidade', 'Kit 10'], 170)).toBe(true);
     expect(chipsCabem(['Unidade', 'Kit 10'], 120)).toBe(false);
     expect(chipsCabem(['Cartela com 40 unidades', 'Kit 10'], 130)).toBe(false);
+  });
+
+  it('chipsCabem considera a fonte de acessibilidade ampliada', () => {
+    jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(1.5);
+    expect(chipsCabem(['Unidade', 'Kit 10'], 170)).toBe(false);
   });
 });
 
