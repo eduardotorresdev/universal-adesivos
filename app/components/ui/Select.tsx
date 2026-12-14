@@ -15,15 +15,20 @@ export function Select({
   onPress,
   fullWidth,
   dark,
+  accessibilityLabel,
 }: {
   label: string;
   onPress?: () => void;
   fullWidth?: boolean;
   dark?: boolean;
+  /** Rótulo completo quando `label` é a versão curta. */
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       style={{
         height: 32,
         flexDirection: 'row',
@@ -53,23 +58,45 @@ export function SegChips({
   active,
   onSelect,
   dark,
+  accessibilityLabels,
 }: {
   options: string[];
   active: number;
   onSelect: (i: number) => void;
   dark?: boolean;
+  /** Rótulos completos (leitor de tela) quando `options` são as versões curtas. */
+  accessibilityLabels?: string[];
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 6, width: '100%' }}>
       {options.map((opt, i) => (
-        <SegChip key={opt + i} label={opt} on={i === active} dark={dark} onPress={() => onSelect(i)} />
+        <SegChip
+          key={opt + i}
+          label={opt}
+          a11yLabel={accessibilityLabels?.[i] ?? opt}
+          on={i === active}
+          dark={dark}
+          onPress={() => onSelect(i)}
+        />
       ))}
     </View>
   );
 }
 
 /** Chip individual com transição suave de cor (bg/borda). */
-function SegChip({ label, on, dark, onPress }: { label: string; on: boolean; dark?: boolean; onPress: () => void }) {
+function SegChip({
+  label,
+  a11yLabel,
+  on,
+  dark,
+  onPress,
+}: {
+  label: string;
+  a11yLabel: string;
+  on: boolean;
+  dark?: boolean;
+  onPress: () => void;
+}) {
   const t = useSharedValue(on ? 1 : 0);
   useEffect(() => {
     t.value = withTiming(on ? 1 : 0, { duration: 160 });
@@ -87,7 +114,13 @@ function SegChip({ label, on, dark, onPress }: { label: string; on: boolean; dar
   const fg = on ? (dark ? '#111' : colors.primaryStrong) : dark ? DARK_TEXT : colors.fgMuted;
 
   return (
-    <Pressable style={{ flex: 1, minWidth: 0 }} onPress={onPress}>
+    <Pressable
+      style={{ flex: 1, minWidth: 0 }}
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={a11yLabel}
+      accessibilityState={{ checked: on }}
+    >
       <Animated.View
         style={[
           {
