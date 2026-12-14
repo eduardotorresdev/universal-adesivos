@@ -27,4 +27,4 @@ Não há rollback por código: o `down()` só recria as tabelas **vazias**. Volt
 
 ## Apps
 
-Os aliases `GET /api/categorias`, `/api/filtros` e `/api/filtros/previews` (app vc ≤ 15) saíram na #54, depois que o app novo chegou à produção das lojas e o access log de prod zerou para esses caminhos. Hoje eles dão 404; o app lê `categorias/arvores`, `categorias/facetas` e `categorias/contagens`.
+Os aliases `GET /api/categorias`, `/api/filtros` e `/api/filtros/previews` (app vc ≤ 15) saíram na #54, com o app novo publicado no alpha (Android) e no TestFlight (iOS). No access log de prod houve uma única chamada em 14/12, de um aparelho da loja que atualizou o app em seguida (log só do dia; arquivamento ligado em 14/12). Hoje eles dão 404; o app lê `categorias/arvores`, `categorias/facetas` e `categorias/contagens`.
