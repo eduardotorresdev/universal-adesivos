@@ -73,8 +73,12 @@ const safeAreaMetrics = {
   insets: { top: 47, left: 0, right: 0, bottom: 34 },
 };
 
+let client: QueryClient;
+
 function renderScreen() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // gcTime Infinity: sem o timer de GC de 5 min por query, que segurava o worker vivo
+  // depois da suíte (#91); o clear no afterEach descarta o cache de cada teste.
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
       <QueryClientProvider client={client}>
@@ -93,6 +97,8 @@ beforeEach(async () => {
   mockGetProductDetail.mockReset();
   mockGetProductDetail.mockResolvedValue(produto());
 });
+
+afterEach(() => client?.clear());
 
 describe('ProdutoScreen', () => {
   it('produto com dados renderiza título, descrição e a galeria (2 fotos)', async () => {
