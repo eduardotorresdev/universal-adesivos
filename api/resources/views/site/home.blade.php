@@ -131,9 +131,10 @@
         {{ $produtos->appends(request()->query())->links('components.pagination') }}
     </div>
     <x-modal className="home__modal">
-        <x-select name="quantidade_produto_id" label="Pacote" vModel="quantidade_produto_id">
+        {{-- Tela estreita: rótulo curto ("Pacote 5 un."), como no app; o completo fica no aria-label. --}}
+        <x-select name="quantidade_produto_id" label="Pacote" vModel="quantidade_produto_id" v-bind:aria-label="'Pacote: ' + (quantidade_produtos[quantidade_produto_id]?.label ?? '')">
             <option :key="quantidade.id" v-bind:value="i" v-for="(quantidade, i) in quantidade_produtos">
-                @{{ quantidade.label }}</option>
+                @{{ rotulosEmbalagem[i] }}</option>
         </x-select>
         <div v-show="!combinacoes.length">
             <x-text-input type="number" name="quantidade_produto_id" label="Quantidade" v-model="quantidade"></x-text-input>

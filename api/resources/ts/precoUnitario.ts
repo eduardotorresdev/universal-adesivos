@@ -29,6 +29,22 @@ export function rotuloAdicionar(pkg: EmbalagemPreco | undefined, qtd = 1, base =
     return `${base}\u00a0· R$\u00a0${total}`;
 }
 
+/**
+ * Rótulos curtos das embalagens, os mesmos do app (`rotulosPorQuantidade`): "Pacote 5 un." / "Cartela 10 un." /
+ * "1 un." / "1 par" / "Pacote 10 pares". `undefined` se alguma não diz a quantidade ou se dois ficariam iguais.
+ */
+export function rotulosCurtosEmbalagem(
+    pkgs: { quantidade?: number | string | null; unidade?: string | null; label?: string | null }[]
+): string[] | undefined {
+    if (!pkgs.every((p) => Number(p.quantidade) >= 1)) return undefined;
+    const rotulos = pkgs.map((p) => {
+        const q = Number(p.quantidade);
+        const qtd = `${q} ${p.unidade === "par" ? (q > 1 ? "pares" : "par") : "un."}`;
+        return q > 1 ? `${/^cartela/i.test(p.label ?? "") ? "Cartela" : "Pacote"} ${qtd}` : qtd;
+    });
+    return new Set(rotulos).size === rotulos.length ? rotulos : undefined;
+}
+
 /** Textos da tela: "cada" / "cada par", "por unidade" / "por par", "/un" / "/par". */
 export const textosDaUnidade = (u: 'un' | 'par') =>
   u === 'par' ? { cada: 'cada par', por: 'por par', barra: '/par' } : { cada: 'cada', por: 'por unidade', barra: '/un' };

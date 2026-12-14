@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { embalagemPadrao, precoUnitario, rotuloAdicionar } from './precoUnitario';
+import { embalagemPadrao, precoUnitario, rotuloAdicionar, rotulosCurtosEmbalagem } from './precoUnitario';
 
 const un = { price: 16, quantidade: 1 };
 const pacote50 = { price: 700, quantidade: 50 };
@@ -78,5 +78,23 @@ describe("rotuloAdicionar (botão com o total do pacote)", () => {
         expect(rotuloAdicionar({ price: 229, quantidade: 10 }, 10)).toBe("Adicionar\u00a0· R$\u00a02.290,00");
         expect(rotuloAdicionar({ price: 29.9, quantidade: 1 }, 3)).toBe("Adicionar");
         expect(rotuloAdicionar(undefined)).toBe("Adicionar");
+    });
+});
+
+describe("rotulosCurtosEmbalagem (select do modal em tela estreita)", () => {
+    it("mesmos rótulos do app: Pacote/Cartela N un., 1 un., pares", () => {
+        expect(
+            rotulosCurtosEmbalagem([
+                { quantidade: 1, label: "unidade" },
+                { quantidade: "5", label: "embalagem com 5 unidades" },
+                { quantidade: 10, label: "cartela com 10 unidades" },
+                { quantidade: 10, unidade: "par", label: "embalagem com 10 pares" },
+            ])
+        ).toEqual(["1 un.", "Pacote 5 un.", "Cartela 10 un.", "Pacote 10 pares"]);
+    });
+
+    it("sem quantidade ou com rótulos repetidos: undefined (fica o completo)", () => {
+        expect(rotulosCurtosEmbalagem([{ quantidade: null, label: "x" }])).toBeUndefined();
+        expect(rotulosCurtosEmbalagem([{ quantidade: 1, label: "unidade" }, { quantidade: 1, label: "cartela com 1 unidade" }])).toBeUndefined();
     });
 });
