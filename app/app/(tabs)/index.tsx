@@ -22,6 +22,7 @@ import { SortMenu } from '@/components/overlays/SortMenu';
 import { FilterDrawer } from '@/components/overlays/FilterDrawer';
 import { Lightbox } from '@/components/overlays/Lightbox';
 import { SearchPanel } from '@/components/overlays/SearchPanel';
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import { PkgDrawer } from '@/components/overlays/PkgDrawer';
 import { Product } from '@/mocks';
 import { useCatalogProducts, useCatalogCategorias } from '@/modules/catalog';
@@ -110,7 +111,8 @@ export default function CatalogoScreen() {
   const [selByProduct, setSelByProduct] = useState<Record<number, number>>({});
 
   const qtyOf = (id: number) => lineFor(id)?.qty ?? 0;
-  const selOf = (id: number) => lineFor(id)?.pkgIndex ?? selByProduct[id] ?? 0;
+  // No carrinho vale a escolhida; fora dele, a escolhida aqui ou a mais econômica (#156).
+  const selOf = (p: Product) => lineFor(p.id)?.pkgIndex ?? selByProduct[p.id] ?? embalagemPadrao(p.pkgs);
 
   // `v` é a quantidade absoluta vinda do stepper. Fora do carrinho: cria a linha;
   // dentro: ajusta (0 remove). A embalagem é a selecionada localmente (`selByProduct`).
@@ -123,7 +125,7 @@ export default function CatalogoScreen() {
     if (lineFor(id)) {
       setQty(id, v);
     } else {
-      const pkgIndex = selByProduct[id] ?? 0;
+      const pkgIndex = selByProduct[id] ?? embalagemPadrao(product.pkgs);
       add({ product, quantidade_produto_id: product.pkgs[pkgIndex]?.id ?? 0, quantidade: v });
     }
   };
@@ -135,7 +137,7 @@ export default function CatalogoScreen() {
 
   // Trocar embalagem: se o item já está no carrinho com qty>1, confirma reset p/ 1.
   const changePkg = (product: Product, i: number) => {
-    if (i === selOf(product.id)) return;
+    if (i === selOf(product)) return;
     if (qtyOf(product.id) > 1) {
       confirmPkgChangeResetQty(() => {
         setLineQty(product, 1);
@@ -192,7 +194,7 @@ export default function CatalogoScreen() {
                 product={item}
                 fav={isFavorite(item.id)}
                 qty={qtyOf(item.id)}
-                pkgIndex={selOf(item.id)}
+                pkgIndex={selOf(item)}
                 onPress={(origin) => openLightbox(item, origin)}
                 onOpenDetails={() => router.push(`/produto/${item.id}`)}
                 onToggleFav={() => toggleFavorite(item.id)}
@@ -297,7 +299,7 @@ export default function CatalogoScreen() {
         onClose={() => setLightbox(undefined)}
         onAdd={() => {
           if (lightbox) {
-            const pkgIndex = selOf(lightbox.id);
+            const pkgIndex = selOf(lightbox);
             add({
               product: lightbox,
               quantidade_produto_id: lightbox.pkgs[pkgIndex]?.id ?? 0,
@@ -315,7 +317,7 @@ export default function CatalogoScreen() {
       <PkgDrawer
         visible={!!pkgDrawer}
         product={pkgDrawer}
-        selected={pkgDrawer ? selOf(pkgDrawer.id) : 0}
+        selected={pkgDrawer ? selOf(pkgDrawer) : 0}
         onSelect={(i) => pkgDrawer && changePkg(pkgDrawer, i)}
         onClose={() => setPkgDrawer(undefined)}
       />

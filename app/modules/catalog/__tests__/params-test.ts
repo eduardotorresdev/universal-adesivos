@@ -65,7 +65,7 @@ describe('mapProdutoToProduct', () => {
 
   it('pkgs mapeiam label/price/prev', () => {
     expect(mapProdutoToProduct(produto()).pkgs).toEqual([
-      { id: 3, label: 'Unidade', price: 10, prev: 12 },
+      { id: 3, label: 'Unidade', price: 10, prev: 12, quantidade: 1 },
     ]);
   });
 

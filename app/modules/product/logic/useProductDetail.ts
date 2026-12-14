@@ -8,6 +8,7 @@
  * `subtotalLabel` já formatado) para o presenter só renderizar. Estado que afeta
  * dados mora aqui, não no presenter (mesmo princípio de `modules/search`).
  */
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import { useCallback, useMemo, useState } from 'react';
 import { ImageSourcePropType } from 'react-native';
 
@@ -47,7 +48,9 @@ export function useProductDetail(id: string | number): ProductDetailLogic {
     [query.data],
   );
 
-  const [selectedPkg, setSelectedPkg] = useState(0);
+  // Sem escolha do cliente, vem a embalagem mais econômica (#156).
+  const [escolhida, setSelectedPkg] = useState<number | null>(null);
+  const selectedPkg = escolhida ?? (product ? embalagemPadrao(product.pkgs) : 0);
   const [activeImage, setActiveImage] = useState(0);
   const [qty, setQty] = useState(1);
 

@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { colors, radius, shadows } from '@/theme';
 import { Text } from './Text';
 import { AnimatedPrice } from './Price';
+import { precoUnitario } from '@/lib/precoUnitario';
 import { FavButton } from './FavButton';
 import { HighlightBadge } from './Badge';
 import { AddToCart } from './Stepper';
@@ -121,10 +122,20 @@ export function ProductCard({
         </View>
 
         <View style={{ minHeight: 40, justifyContent: 'flex-end' }}>
-          <AnimatedPrice value={pk.price} prev={pk.prev} pkgIndex={pkgIndex} accent={dark} reserveStrike={anyPrev} />
+          <AnimatedPrice
+            value={pk.price}
+            prev={pk.prev}
+            pkgIndex={pkgIndex}
+            accent={dark}
+            reserveStrike={anyPrev}
+            unidade={precoUnitario(product.pkgs, pkgIndex)}
+          />
         </View>
 
-        <AddToCart value={qty} onChange={(v) => onQtyChange?.(v)} dark={dark} />
+        {/* Preso ao rodapé: no grid, o card com pacote (2 linhas a mais de preço) e o de unidade alinham o botão. */}
+        <View testID="product-card-acao" style={{ marginTop: 'auto' }}>
+          <AddToCart value={qty} onChange={(v) => onQtyChange?.(v)} dark={dark} />
+        </View>
       </View>
     </View>
   );

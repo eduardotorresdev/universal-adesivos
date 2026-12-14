@@ -67,29 +67,45 @@
                 Indisponível
             </span>
             @else
-            @if(count($produto->Quantidades))
-            @if ($produto->Quantidades[0]->prev_price)
+            {{-- #156: destaca a embalagem mais econômica (a 1ª se nenhuma economiza), com o preço por unidade. --}}
+            @php
+                $padrao = \App\Support\PrecoUnitario::padrao($produto->Quantidades);
+                $principal = $produto->Quantidades[$padrao] ?? null;
+                $unidade = \App\Support\PrecoUnitario::de($produto->Quantidades, $padrao);
+                $outra = $principal ? ($produto->Quantidades[$padrao === 0 ? 1 : 0] ?? null) : null;
+            @endphp
+            @if($principal)
+            @if ($principal->prev_price)
             <span class="produto__preco--prev produto__preco">
-                R$ {{ number_format($produto->Quantidades[0]->prev_price, 2, ',', '.') }}
+                R$ {{ number_format($unidade && auth()->check() ? $principal->prev_price / $unidade['quantidade'] : $principal->prev_price, 2, ',', '.') }}
             </span>
             @endif
             @auth
             <span class="produto__preco">
-                R$ {{ number_format($produto->Quantidades[0]->price, 2, ',', '.') }}
+                R$ {{ number_format($unidade ? $unidade['unitario'] : $principal->price, 2, ',', '.') }}@if ($unidade)<small class="produto__cada"> {{ $unidade['unidade'] === 'par' ? 'cada par' : 'cada' }}</small>@endif
             </span>
+            @if ($unidade)
+            <span class="produto__pacote-total">R$ {{ number_format($principal->price, 2, ',', '.') }} o pacote com {{ $unidade['quantidade'] }} {{ $unidade['unidade'] === 'par' ? 'pares' : 'un.' }}</span>
+            @if ($unidade['economia'])
+            <span class="produto__economia">-{{ $unidade['economia']['pct'] }}% {{ $unidade['unidade'] === 'par' ? 'por par' : 'por unidade' }}</span>
+            @endif
+            @endif
             @endauth
+            {{-- logado com pacote: a quantidade já está em "o pacote com N un." --}}
+            @if (! $unidade || ! auth()->check())
             <span class="produto__pacote">
-                {{ $produto->Quantidades[0]->label }}
+                {{ $principal->label }}
             </span>
             @endif
-            @if (count($produto->Quantidades) > 1)
+            @endif
+            @if ($outra)
             @auth
             <span class="produto__collection">
-                ou R$ {{ number_format($produto->Quantidades[1]->price, 2, ',', '.') }}
+                ou R$ {{ number_format($outra->price, 2, ',', '.') }}
             </span>
             @endauth
             <span class="produto__pacote produto__pacote--collection">
-                @guest ou @endguest {{ $produto->Quantidades[1]->label }}
+                @guest ou @endguest {{ $outra->label }}
             </span>
             @endif
             <a href="{{ route('categoria', $produto->categoria->slug) }}" class="produto__categoria">{{ $produto->categoria->title }}</a>

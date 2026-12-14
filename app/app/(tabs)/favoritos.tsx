@@ -2,6 +2,7 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import { colors, radius, shadows } from '@/theme';
 import { Text, FavRow, Skeleton, Icon, confirmRemoveFromFavorites } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
@@ -19,7 +20,8 @@ export default function FavoritosScreen() {
     } else if (lineFor(p.id)) {
       setQty(p.id, v);
     } else {
-      add({ product: p, quantidade_produto_id: p.pkgs[0]?.id ?? 0, quantidade: v });
+      // Mesma pré-seleção do catálogo: a embalagem mais econômica (#156).
+      add({ product: p, quantidade_produto_id: p.pkgs[embalagemPadrao(p.pkgs)]?.id ?? 0, quantidade: v });
     }
   };
 

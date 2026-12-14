@@ -135,7 +135,14 @@ export function mapBufferToView(
       const source = l.embalagens?.length
         ? l.embalagens
         : [{ id: l.quantidade_produto_id, label: l.label, price: l.price, prev: l.prev }];
-      const pkgs: Pkg[] = source.map((e) => ({ id: e.id, label: e.label, price: e.price, prev: e.prev }));
+      const pkgs: Pkg[] = source.map((e) => ({
+        id: e.id,
+        label: e.label,
+        price: e.price,
+        prev: e.prev,
+        ...('quantidade' in e && e.quantidade ? { quantidade: e.quantidade } : {}),
+        ...('unidade' in e && e.unidade ? { unidade: e.unidade } : {}),
+      }));
       const product: Product = {
         id: l.produto_id,
         title: l.title,
@@ -195,7 +202,7 @@ export function viewToBuffer(view: CartView): GuestCartLine[] {
       ...(l.variacoes?.length ? { variacoes: l.variacoes } : {}),
       embalagens: l.product.pkgs
         .filter((p): p is Pkg & { id: number } => typeof p.id === 'number')
-        .map((p) => ({ id: p.id, label: p.label, price: p.price, prev: p.prev })),
+        .map((p) => ({ id: p.id, label: p.label, price: p.price, prev: p.prev, ...(p.quantidade ? { quantidade: p.quantidade } : {}), ...(p.unidade ? { unidade: p.unidade } : {}) })),
     };
   });
 }

@@ -1,4 +1,4 @@
-/** Drawer de seleção de embalagem (3+ opções) — "Tipo de quantidade". */
+/** Drawer de seleção de embalagem (3+ opções) — "Embalagem", o mesmo nome do card (UX #157). */
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,7 @@ export function PkgDrawer({
   const insets = useSafeAreaInsets();
 
   return (
-    <BottomSheet visible={visible} title="Tipo de quantidade" onClose={onClose}>
+    <BottomSheet visible={visible} title="Embalagem" onClose={onClose}>
       {shown ? (
         <View style={{ padding: 16, paddingBottom: 16 + insets.bottom, gap: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

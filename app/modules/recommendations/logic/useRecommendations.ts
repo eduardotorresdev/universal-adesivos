@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getDeviceId } from '@/lib/deviceId';
+import { embalagemPadrao } from '@/lib/precoUnitario';
 import type { Product } from '@/mocks/products';
 import type { AddToCartInput } from '@/modules/cart';
 import { useRecommendationsQuery } from '../queries/recommendations';
@@ -58,7 +59,7 @@ export function useRecommendations(
 
   const addRecommended = useCallback(
     (product: Product) => {
-      const pkg = product.pkgs[0];
+      const pkg = product.pkgs[embalagemPadrao(product.pkgs)]; // a mais econômica, como no catálogo (#156)
       if (!pkg?.id) return;
       return addToCart({ product, quantidade_produto_id: pkg.id });
     },

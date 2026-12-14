@@ -52,6 +52,7 @@
                 Preço por pacote
             </h5>
             <span class="produto__preco" v-html="formatPrice(item.quantidade_produto?.price || 0)"></span>
+            <span class="produto__unitario" v-if="unitarioDe(item.quantidade_produto)">@{{ unitarioDe(item.quantidade_produto) }}</span>
             @endauth
             <h5 class="compra__label compra__label--quantidade">
                 Quantidade
