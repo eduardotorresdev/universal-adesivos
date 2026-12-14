@@ -31,7 +31,7 @@ class CupomResolver
             throw new CupomInvalidoException('CUPOM_INATIVO', 'Cupom inativo.');
         }
 
-        if ($cupom->validade !== null && $cupom->validade->copy()->endOfDay()->isPast()) {
+        if ($cupom->validade !== null && $cupom->validade->toDateString() < today('America/Sao_Paulo')->toDateString()) {
             throw new CupomInvalidoException('CUPOM_EXPIRADO', 'Cupom expirado.');
         }
 

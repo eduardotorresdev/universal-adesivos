@@ -574,3 +574,48 @@ it('does not write to brinde_resgates when creating a brinde', function () {
 
     $this->assertDatabaseCount('brinde_resgates', 0);
 });
+
+// ---------------------------------------------------------------------------
+// Validade no fuso de Brasília (#116)
+// ---------------------------------------------------------------------------
+
+it('rejeita validade anterior ao hoje de Brasília ao criar e aceita o próprio hoje às 22h', function () {
+    actingAsAdmin();
+    ['produto' => $p] = makeCatalogProduct();
+    // 22h de Brasília de 20/12 = 01h UTC de 21/12: o hoje é 20/12.
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-20 22:00', 'America/Sao_Paulo'));
+
+    $payload = [
+        'nome' => 'Chaveiro grátis',
+        'condicao_tipo' => 'valor_total',
+        'condicao_valor' => 250,
+        'brinde_produto_id' => $p->id,
+        'publico' => 'ambos',
+    ];
+
+    $this->postJson('/api/brindes', $payload + ['validade' => '2026-12-19'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('validade');
+
+    $this->postJson('/api/brindes', $payload + ['validade' => '2026-12-20'])->assertOk();
+});
+
+it('aceita editar um brinde vencido sem mexer na validade, mas não trocar para outra data passada', function () {
+    actingAsAdmin();
+    $brinde = createBrinde(['validade' => '2026-12-01']);
+    $this->travelTo(\Carbon\Carbon::parse('2026-12-20 12:00', 'America/Sao_Paulo'));
+
+    $payload = [
+        'nome' => 'Renomeado',
+        'condicao_tipo' => 'valor_total',
+        'condicao_valor' => 250,
+        'brinde_produto_id' => $brinde->brinde_produto_id,
+        'publico' => 'ambos',
+    ];
+
+    $this->putJson("/api/brindes/{$brinde->id}", $payload + ['validade' => '2026-12-01'])->assertOk();
+
+    $this->putJson("/api/brindes/{$brinde->id}", $payload + ['validade' => '2026-12-02'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('validade');
+});

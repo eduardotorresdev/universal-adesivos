@@ -61,6 +61,6 @@ class Brinde extends Model
     public function scopeDisponiveis($query)
     {
         return $query->where('ativo', true)
-            ->where(fn ($w) => $w->whereNull('validade')->orWhereDate('validade', '>=', today()));
+            ->where(fn ($w) => $w->whereNull('validade')->orWhereDate('validade', '>=', today('America/Sao_Paulo')->toDateString()));
     }
 }
