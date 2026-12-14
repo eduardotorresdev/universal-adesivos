@@ -287,6 +287,7 @@ it('recusa carrinho e pedido com exclusivo depois que o cliente sai do segmento'
     ])->assertStatus(422);
 
     $this->postJson('/api/pedidos', ['produtos' => [cartPayload($produto, $embalagem)]])
+        ->assertStatus(422)
         ->assertJsonPath('items.0.produto_id', $produto->id);
 
     $this->assertDatabaseCount('pedidos', 0);
