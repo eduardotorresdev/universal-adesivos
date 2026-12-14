@@ -13,6 +13,8 @@ import Swal from "sweetalert2";
 import { caminho } from "../Categorias/arvore";
 import { Categoria, opcoesDeCategoria } from "./produtoCategorias";
 import { AcoesEmMassa } from "./AcoesEmMassa";
+import { AlterarPreco } from "./AlterarPreco";
+import { descreverFiltros } from "./precoEmMassa";
 import {
     alternar,
     alternarPagina,
@@ -54,6 +56,7 @@ export const ProdutosListagem = () => {
     const estado = useRef({ selecao, pagina });
     estado.current = { selecao, pagina };
     const chaveDosFiltros = useRef("");
+    const [alterandoPreco, setAlterandoPreco] = useState(false);
 
     const aoCarregar = ({ records, totalItems, params }: any) => {
         const filtros = filtrosDaListagem(params);
@@ -114,8 +117,27 @@ export const ProdutosListagem = () => {
                 onSelecionarTodos={() => setSelecao({ ids: [], todosDoFiltro: true })}
                 onAtivar={() => aplicar(true)}
                 onDesativar={() => aplicar(false)}
+                onAlterarPreco={() => setAlterandoPreco(true)}
                 onLimpar={() => setSelecao(vazia)}
             />
+
+            {alterandoPreco && (
+                <AlterarPreco
+                    selecao={corpo(selecao, pagina.filtros)}
+                    todosDoFiltro={selecao.todosDoFiltro}
+                    filtros={descreverFiltros(pagina.filtros, {
+                        categorias: opcoesDeCategoria(categorias),
+                        segmentos: segmentos ?? [],
+                    })}
+                    onFechar={() => setAlterandoPreco(false)}
+                    onAlterado={(mensagem) => {
+                        setAlterandoPreco(false);
+                        Swal.fire(mensagem, "", "success");
+                        setSelecao(vazia);
+                        tabela.current?.update();
+                    }}
+                />
+            )}
 
             <div className="produtos__lista">
                 <Table

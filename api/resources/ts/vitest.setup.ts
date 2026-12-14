@@ -30,3 +30,6 @@ Object.defineProperty(window, "localStorage", {
     configurable: true,
     value: storage,
 });
+
+// jsdom não implementa scrollTo (o SweetAlert chama ao fechar): sem isto, cada teste com Swal sujava o log.
+window.scrollTo = () => {};

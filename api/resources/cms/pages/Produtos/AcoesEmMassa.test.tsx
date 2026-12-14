@@ -8,7 +8,7 @@ describe("<AcoesEmMassa /> (#97)", () => {
     let host: HTMLDivElement;
     let root: Root;
     const handlers = () => ({
-        onSelecionarTodos: vi.fn(), onAtivar: vi.fn(), onDesativar: vi.fn(), onLimpar: vi.fn(),
+        onSelecionarTodos: vi.fn(), onAtivar: vi.fn(), onDesativar: vi.fn(), onAlterarPreco: vi.fn(), onLimpar: vi.fn(),
     });
 
     const render = (props: Parameters<typeof AcoesEmMassa>[0]) =>
@@ -39,11 +39,13 @@ describe("<AcoesEmMassa /> (#97)", () => {
         act(() => botao("Selecionar todos os 30 do filtro")!.click());
         act(() => botao("Desativar")!.click());
         act(() => botao("Ativar")!.click());
+        act(() => botao("Alterar preço")!.click());
         act(() => botao("Limpar seleção")!.click());
 
         expect(h.onSelecionarTodos).toHaveBeenCalledOnce();
         expect(h.onDesativar).toHaveBeenCalledOnce();
         expect(h.onAtivar).toHaveBeenCalledOnce();
+        expect(h.onAlterarPreco).toHaveBeenCalledOnce();
         expect(h.onLimpar).toHaveBeenCalledOnce();
     });
 
