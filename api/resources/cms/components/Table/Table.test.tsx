@@ -46,3 +46,34 @@ describe("Table: coluna com truncar (sobra do #99)", () => {
         host.remove();
     });
 });
+
+describe("Table: selects com nome acessível (#92)", () => {
+    it("cada filtro e o seletor de página têm aria-label", async () => {
+        const host = document.createElement("div");
+        document.body.appendChild(host);
+        const root = createRoot(host);
+
+        await act(async () => {
+            root.render(
+                <MemoryRouter>
+                    <Table
+                        url="clientes/table"
+                        id={false}
+                        actions={false}
+                        columns={[{ Header: "Nome", accessor: "nome" }]}
+                        filterBy={[
+                            { name: "status", placeholder: "Filtrar por status", options: [{ id: 1, title: "Ativo" }] },
+                            { name: "categoria", options: [] },
+                        ]}
+                    />
+                </MemoryRouter>
+            );
+        });
+
+        const labels = [...host.querySelectorAll("select")].map((s) => s.getAttribute("aria-label"));
+        expect(labels).toEqual(["Filtrar por status", "Filtrar por categoria", "Resultados por página"]);
+
+        act(() => root.unmount());
+        host.remove();
+    });
+});

@@ -9,6 +9,8 @@ interface SelectProps {
     className?: string;
     onChange?: (e: SyntheticEvent<HTMLSelectElement>) => void;
     label?: string;
+    /** Nome acessível quando não há label visível (ex.: filtros da Table). */
+    ariaLabel?: string;
     children: ReactNode;
     register?: UseFormRegister<any>;
     errorMessage?: string;
@@ -23,6 +25,7 @@ export const Select = ({
     className = "",
     children,
     label,
+    ariaLabel,
     onChange,
     errorMessage,
     style,
@@ -46,6 +49,7 @@ export const Select = ({
                     className="select__field"
                     name={name}
                     id={name}
+                    aria-label={ariaLabel}
                     onChange={(e) => {
                         // Sem isto o onChange abaixo apagava o do react-hook-form (o valor só chegava no blur).
                         registered?.onChange(e);
