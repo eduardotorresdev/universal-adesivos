@@ -438,7 +438,6 @@ class CategoriaArvoreService
         return Categoria::query()->whereNull('parent_id')->pluck('slug')->all();
     }
 
-    /** Nós candidatos da faceta (todos os status), na ordem do CMS. */
     /** Rótulo de uma opção de faceta (o mesmo do drawer: "Até 2017" no ano, o nome da cor); null se não existe. */
     public function rotuloDaOpcao(string $faceta, string $slug): ?string
     {
@@ -450,6 +449,7 @@ class CategoriaArvoreService
         return $no ? $this->rotulo($no) : null;
     }
 
+    /** Nós candidatos da faceta (todos os status), na ordem do CMS. */
     private function nosDaFaceta(string $faceta): Collection
     {
         $grupo = self::FACETAS[$faceta][1];
