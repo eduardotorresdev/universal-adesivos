@@ -136,6 +136,26 @@ it('com filtro aplicado, mostra o total e um chip por opção; o ✕ tira só el
     $this->get('/')->assertOk()->assertDontSee('filtros-ativos', false);
 });
 
+it('na página do tipo, os links de marca e modelo usam o formato do drawer (filtros[...]) e marcam o ativo', function () {
+    arvoreMigrada();
+    $base = route('categoria', 'protetores');
+
+    $this->get('/categorias/protetores')->assertOk()
+        ->assertSee('href="'.e($base.'?'.http_build_query(['filtros' => ['marca_moto' => ['honda']]])).'"', false)
+        ->assertDontSee('arvore__lista--modelos', false);
+
+    $r = $this->get('/categorias/protetores?ordenar-por=codigo&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz')->assertOk()
+        ->assertSee('arvore__lista--modelos', false)->assertDontSee('Protetor Pop');
+    $nav = $r->viewData('navegacao');
+    expect(collect($nav['marcas'])->firstWhere('title', 'Honda')['ativo'])->toBeTrue()
+        ->and(collect($nav['modelos'])->firstWhere('title', 'Biz')['ativo'])->toBeTrue()
+        ->and(collect($nav['modelos'])->firstWhere('title', 'Pop')['url'])
+        ->toBe($base.'?'.http_build_query(['ordenar-por' => 'codigo', 'filtros' => ['modelo_moto' => ['pop'], 'marca_moto' => ['honda']]]))
+        ->and($nav['todas'])->toBe($base.'?ordenar-por=codigo');
+
+    $this->get('/')->assertOk()->assertDontSee('arvore__lista', false);
+});
+
 it('busca por código (só número) não mostra o botão de filtros', function () {
     $r = arvoreMigrada();
 
