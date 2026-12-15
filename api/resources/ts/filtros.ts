@@ -66,9 +66,10 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         const marcada = sel[f.slug]?.includes(o.slug) ?? false;
         const n = total(f.slug, o.slug);
         // Marcada fica habilitada mesmo com 0: senão não dá para desmarcar.
+        // aria-disabled (não disabled): segue focável e o leitor de tela anuncia "indisponível"; o clique é barrado abaixo.
         const desabilitada = n === 0 && !marcada;
         return `<label class="${classe}${desabilitada ? ` ${classe}--off` : ""}">
-            <input type="checkbox" name="filtros[${esc(f.slug)}][]" value="${esc(o.slug)}" ${marcada ? "checked" : ""} ${desabilitada ? "disabled" : ""}>
+            <input type="checkbox" name="filtros[${esc(f.slug)}][]" value="${esc(o.slug)}" ${marcada ? "checked" : ""} ${desabilitada ? 'aria-disabled="true"' : ""}>
             ${conteudo}${n !== undefined && classe !== "filtros__cor" ? ` <span class="filtros__n">(${n})</span>` : ""}</label>`;
     };
 
@@ -100,7 +101,8 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         const foco = ativo && secoes.contains(ativo)
             ? (ativo.classList.contains("filtros__busca") ? ".filtros__busca" : `input[name="${CSS.escape(ativo.name)}"][value="${CSS.escape(ativo.value)}"]`)
             : null;
-        secoes.innerHTML = secoesVisiveis(facetas, sel).filter((f) => f.options.length)
+        // Dentro de uma categoria, "Tipo de produto" só teria os outros tipos com (0): sai.
+        secoes.innerHTML = secoesVisiveis(facetas, sel).filter((f) => f.options.length && !(f.slug === "tipo_produto" && contexto.categoria_slug))
             .map((f) => `<fieldset class="filtros__secao"><legend class="filtros__legenda">${esc(f.label)}</legend>${corpo(f)}</fieldset>`).join("");
         const campo = foco ? secoes.querySelector<HTMLInputElement>(foco) : null;
         campo?.focus();
@@ -124,6 +126,9 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         }, 250);
     };
 
+    secoes.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement).getAttribute("aria-disabled") === "true") e.preventDefault();
+    });
     secoes.addEventListener("change", (e) => {
         const alvo = e.target as HTMLInputElement;
         const faceta = alvo.name.match(/^filtros\[(.+)\]\[\]$/)?.[1];
@@ -143,6 +148,8 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         contar();
     });
     painel.querySelector(".filtros__fechar")?.addEventListener("click", () => painel.close());
+    // showModal já prende o foco e fecha no Esc; ao fechar (X, Esc ou fundo), o foco volta ao botão.
+    painel.addEventListener("close", () => abrir.focus());
     // Clique no fundo (fora do form) fecha, como o sheet do app.
     painel.addEventListener("click", (e) => e.target === painel && painel.close());
 

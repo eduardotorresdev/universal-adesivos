@@ -37,7 +37,46 @@ class ProdutosController extends Controller
 
         $produtos = $produtos->paginate(20, ['*'], 'pagina');
 
-        return view('site.home')->with(compact('produtos', 'banners', 'filtros'))->with('contexto', array_filter(['categoria_slug' => $slug]));
+        return view('site.home')->with(compact('produtos', 'banners', 'filtros'))->with([
+            'contexto' => array_filter(['categoria_slug' => $slug]),
+            'ativos' => $this->ativos($arvore, $filtros),
+        ]);
+    }
+
+    /**
+     * Chips dos filtros aplicados, acima da grade: rótulo + link que tira só aquele (com a cascata: tirar a marca tira
+     * o modelo) e o "Limpar tudo". Volta à 1ª página.
+     *
+     * @return array{chips: array<int, array{label: string, url: string}>, limpar: string}|null
+     */
+    private function ativos(CategoriaArvoreService $arvore, array $filtros): ?array
+    {
+        if (! $filtros) {
+            return null;
+        }
+        $query = Arr::except(request()->query(), ['filtros', 'pagina']);
+        $url = fn (array $f) => url()->current().(($q = http_build_query($query + ($f ? ['filtros' => $f] : []))) ? '?'.$q : '');
+        $chips = [];
+        foreach ($filtros as $faceta => $slugs) {
+            foreach ($slugs as $slug) {
+                $sem = $filtros;
+                $sem[$faceta] = array_values(array_diff($slugs, [$slug]));
+                $chips[] = ['label' => $arvore->rotuloDaOpcao($faceta, $slug) ?? $slug, 'url' => $url(self::podar(array_filter($sem)))];
+            }
+        }
+
+        return ['chips' => $chips, 'limpar' => $url([])];
+    }
+
+    /** Tira a faceta cujo pai (`depends_on`) ficou sem seleção, em cascata, como o drawer. */
+    private static function podar(array $filtros): array
+    {
+        do {
+            $antes = count($filtros);
+            $filtros = array_filter($filtros, fn ($_, $faceta) => ! ($pai = CategoriaArvoreService::FACETAS[$faceta][2]) || isset($filtros[$pai]), ARRAY_FILTER_USE_BOTH);
+        } while (count($filtros) !== $antes);
+
+        return $filtros;
     }
 
     /**
@@ -56,12 +95,8 @@ class ProdutosController extends Controller
                 }
             }
         }
-        do {
-            $antes = count($out);
-            $out = array_filter($out, fn ($_, $faceta) => ! ($pai = CategoriaArvoreService::FACETAS[$faceta][2]) || isset($out[$pai]), ARRAY_FILTER_USE_BOTH);
-        } while (count($out) !== $antes);
 
-        return $out;
+        return self::podar($out);
     }
 
     /** `?marca=honda&modelo=biz&cilindrada[]=160` (navegação antiga) → `filtros[...]`; null se não há parâmetro antigo. */

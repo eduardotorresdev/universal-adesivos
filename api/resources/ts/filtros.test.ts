@@ -9,6 +9,7 @@ const op = (slug: string, label: string, parent_slug: string | null = null, hex?
     slug, label, parent_slug, metadata: hex ? { hex } : null,
 });
 const FACETAS: Faceta[] = [
+    { slug: "tipo_produto", label: "Tipo de produto", depends_on: null, render_type: "default", options: [op("protetores", "Protetores")] },
     { slug: "marca_moto", label: "Marca da moto", depends_on: null, render_type: "default", options: [op("honda", "Honda"), op("yamaha", "Yamaha")] },
     { slug: "modelo_moto", label: "Modelo da moto", depends_on: "marca_moto", render_type: "default", options: [op("biz", "Biz", "honda"), op("pop", "Pop", "honda"), op("fazer", "Fazer", "yamaha")] },
     { slug: "cilindrada", label: "Cilindrada", depends_on: "modelo_moto", render_type: "default", options: [op("125", "125")] },
@@ -23,8 +24,8 @@ describe("regras puras (as mesmas do app)", () => {
     });
 
     it("seção dependente só aparece com o pai escolhido", () => {
-        expect(secoesVisiveis(FACETAS, {}).map((f) => f.slug)).toEqual(["marca_moto", "cor"]);
-        expect(secoesVisiveis(FACETAS, { marca_moto: ["honda"] }).map((f) => f.slug)).toEqual(["marca_moto", "modelo_moto", "cor"]);
+        expect(secoesVisiveis(FACETAS, {}).map((f) => f.slug)).toEqual(["tipo_produto", "marca_moto", "cor"]);
+        expect(secoesVisiveis(FACETAS, { marca_moto: ["honda"] }).map((f) => f.slug)).toEqual(["tipo_produto", "marca_moto", "modelo_moto", "cor"]);
     });
 
     it("parâmetros seguem o contrato filtros[faceta][]=slug com o contexto da tela", () => {
@@ -77,7 +78,12 @@ describe("drawer", () => {
         const honda = painel.querySelector<HTMLInputElement>('input[value="honda"]')!;
         expect(honda.checked).toBe(true);
         expect(honda.closest("label")!.textContent).toContain("(5)");
-        expect(painel.querySelector<HTMLInputElement>('input[value="yamaha"]')!.disabled).toBe(true);
+        const yamaha = painel.querySelector<HTMLInputElement>('input[value="yamaha"]')!;
+        expect(yamaha.getAttribute("aria-disabled")).toBe("true");
+        yamaha.click(); // sem produto: não marca
+        expect(yamaha.checked).toBe(false);
+        // Dentro de uma categoria, a seção "Tipo de produto" não aparece.
+        expect(painel.querySelector('input[name="filtros[tipo_produto][]"]')).toBeNull();
         expect(painel.querySelector(".filtros__ver")!.textContent).toBe("Ver 7 produtos");
         expect(painel.querySelector(".filtros__amostra")!.getAttribute("style")).toContain("#d92828");
     });
@@ -128,6 +134,15 @@ describe("drawer", () => {
 
         const dados = new URLSearchParams(new FormData(painel.querySelector("form")!) as any).toString();
         expect(dados).toBe("filtros%5Bmarca_moto%5D%5B%5D=honda&filtros%5Bmodelo_moto%5D%5B%5D=pop");
+    });
+
+    it("fora de categoria mostra Tipo de produto; ao fechar, o foco volta ao botão Filtros", async () => {
+        montar();
+        await abrirETerminar();
+        expect(painel.querySelector('input[name="filtros[tipo_produto][]"]')).not.toBeNull();
+
+        painel.dispatchEvent(new Event("close"));
+        expect(document.activeElement).toBe(abrir);
     });
 
     it("resposta velha de contagem não sobrescreve a nova", async () => {

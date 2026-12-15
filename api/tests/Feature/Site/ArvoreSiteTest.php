@@ -105,6 +105,37 @@ it('a contagem do drawer (GET /api/categorias/contagens) bate com a listagem do 
     }
 });
 
+it('produto com "Também em" aparece na página do outro tipo, na contagem e na faceta Tipo de produto', function () {
+    ['tipo' => $protetores] = arvoreMigrada();
+    $kits = createTipo('kits', 'Kits');
+    $p = produtoNo('Kit Protetor Duplo', $protetores);
+    app(\App\Services\CategoriaArvoreService::class)->vincular($p, [$kits->id]);
+
+    $this->get('/categorias/kits')->assertOk()->assertSee('Kit Protetor Duplo');
+    expect($this->getJson('/api/categorias/contagens?categoria_slug=kits')->json('data.total'))->toBe(1);
+    $this->get('/?filtros[tipo_produto][]=kits')->assertOk()->assertSee('Kit Protetor Duplo')->assertDontSee('Protetor Pop');
+    expect($this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=kits')->json('data.total'))->toBe(1);
+});
+
+it('com filtro aplicado, mostra o total e um chip por opção; o ✕ tira só ela (com a cascata) e volta à página 1', function () {
+    arvoreMigrada();
+
+    $r = $this->get('/?ordenar-por=codigo&pagina=2&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz')->assertOk()
+        ->assertSee('<p class="filtros-ativos__total" role="status">2 produtos</p>', false)
+        ->assertSee('aria-label="Remover filtro Honda"', false)->assertSee('aria-label="Remover filtro Biz"', false);
+    $base = route('home').'?ordenar-por=codigo';
+    // Tirar Honda tira Biz (modelo depende da marca); tirar Biz deixa Honda; Limpar tudo deixa só a ordenação.
+    expect($r->viewData('ativos'))->toBe([
+        'chips' => [
+            ['label' => 'Honda', 'url' => $base],
+            ['label' => 'Biz', 'url' => $base.'&'.http_build_query(['filtros' => ['marca_moto' => ['honda']]])],
+        ],
+        'limpar' => $base,
+    ]);
+
+    $this->get('/')->assertOk()->assertDontSee('filtros-ativos', false);
+});
+
 it('busca por código (só número) não mostra o botão de filtros', function () {
     $r = arvoreMigrada();
 

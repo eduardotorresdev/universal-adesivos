@@ -119,6 +119,11 @@
         border-color: $black
         color: $white
 
+        // Selecionado não depende só da cor.
+        &::before
+            content: '✓ '
+            font-weight: 700
+
     &:has(input:focus-visible)
         outline: 2px solid $primary-color
         outline-offset: 2px
@@ -145,8 +150,24 @@
     border: 1px solid $grey-400
     box-shadow: 0 0 0 3px $white
 
+.filtros__amostra
+    display: flex
+    align-items: center
+    justify-content: center
+
 .filtros__cor:has(input:checked) .filtros__amostra
     box-shadow: 0 0 0 3px $white, 0 0 0 5px $black
+
+    // ✓ com contorno: lê em cor clara e escura.
+    &::after
+        content: '✓'
+        color: $white
+        font-weight: 700
+        font-size: 1.1rem
+        text-shadow: 0 0 2px $black, 0 0 2px $black
+
+.filtros__cor:has(input:checked) .filtros__rotulo
+    font-weight: 700
 
 .filtros__cor:has(input:focus-visible) .filtros__amostra
     outline: 2px solid $primary-color
@@ -167,6 +188,8 @@
     display: flex
     flex-direction: column
     margin-top: 8px
+    max-height: 244px // ~6 modelos; o resto rola
+    overflow-y: auto
 
 .filtros__linha
     display: flex
@@ -210,3 +233,41 @@
 
     .filtros__form
         max-height: 85dvh
+
+// Filtros aplicados, acima da grade.
+.filtros-ativos
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 10px 16px
+
+.filtros-ativos__total
+    font-weight: 700
+
+.filtros-ativos__lista
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: 8px
+    list-style: none
+    margin: 0
+    padding: 0
+
+.filtros-ativos__chip
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    padding: 6px 12px
+    border-radius: 18px
+    background: $black
+    color: $white
+    font-size: 0.9rem
+
+    &:hover
+        color: $primary-color
+
+.filtros-ativos__limpar
+    font-size: 0.9rem
+    font-weight: 700
+    text-decoration: underline
+    color: $black
