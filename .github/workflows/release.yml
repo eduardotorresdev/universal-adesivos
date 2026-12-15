@@ -1,0 +1,45 @@
+name: Release
+
+# Site (prod.yml) e app (mobile.yml: Android no alpha e iOS no TestFlight, perfil test) do
+# mesmo commit, com uma aprovação só: o job gate no environment production. Os workflows
+# chamados recebem gated=true e não pedem outra. Testes e backup do banco seguem lá dentro.
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Subir o site
+        type: boolean
+        default: true
+      app:
+        description: Gerar o app (Android alpha + TestFlight)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: inputs.site || inputs.app
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Release de ${GITHUB_SHA::7} aprovado (site=${{ inputs.site }}, app=${{ inputs.app }})"
+
+  site:
+    needs: gate
+    if: inputs.site
+    uses: ./.github/workflows/prod.yml
+    with:
+      gated: true
+    secrets: inherit
+
+  app:
+    needs: gate
+    if: inputs.app
+    uses: ./.github/workflows/mobile.yml
+    with:
+      platform: all
+      profile: test
+      gated: true
+    secrets: inherit

@@ -67,5 +67,6 @@ python3 app/.claude/skills/release-app/play-tracks.py promote production 12  # l
 
 - O Google pode revisar a versão antes de liberar, e o Play Store do aparelho demora para atualizar.
   "Publicado no alpha" não quer dizer que o aparelho do Gilvan já tem a versão.
-- Uma mudança só de API/site não precisa de build. O deploy é pelo workflow `Release` (`prod.yml`), que faz
-  backup do banco antes do migrate.
+- Uma mudança só de API/site não precisa de build. O deploy é pelo workflow `Deploy site` (`prod.yml`), ou
+  pelo `Release` (`release.yml`, site + app numa aprovação só, com o app desmarcável); os dois fazem backup do
+  banco antes do migrate.
