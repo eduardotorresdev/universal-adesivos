@@ -35,8 +35,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (index === -1) return;
 
-            const item = splide.Components.Pagination.getAt(index);
-            splide.Components.Controller.go(`>${item.page}`);
+            // toPage converte o índice do slide na página; Pagination.getAt(índice do slide) dava undefined no
+            // desktop (7 por página) e o erro abortava o mount: carrossel de tipos em branco.
+            splide.go(`>${splide.Components.Controller.toPage(index)}`);
         });
 
         splide.mount();

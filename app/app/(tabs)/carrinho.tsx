@@ -61,7 +61,12 @@ export default function CarrinhoScreen() {
 
   // Repetir pedido (#77): itens pulados (D3) e embalagens substituídas (D6) chegam
   // como params de navegação — hints efêmeros, não persistem em CartLineView.
-  const { repeatSkipped, repeatChanged } = useLocalSearchParams<{ repeatSkipped?: string; repeatChanged?: string }>();
+  // repeatAt: a aba não remonta (irParaAba volta ao Tabs existente); o nonce dispara o aviso a cada Repetir.
+  const { repeatSkipped, repeatChanged, repeatAt } = useLocalSearchParams<{
+    repeatSkipped?: string;
+    repeatChanged?: string;
+    repeatAt?: string;
+  }>();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const changedIds = useMemo(
     () => new Set((repeatChanged ?? '').split(',').filter(Boolean).map(Number)),
@@ -73,7 +78,7 @@ export default function CarrinhoScreen() {
     if (n > 0) {
       setToastMessage(`${n} ${n === 1 ? 'item indisponível foi removido' : 'itens indisponíveis foram removidos'}`);
     }
-  }, [repeatSkipped]);
+  }, [repeatSkipped, repeatAt]);
 
   const hideToast = useCallback(() => setToastMessage(null), []);
 

@@ -67,7 +67,7 @@
     display: flex
     flex-wrap: wrap
     gap: 6px
-    margin: 0 0 15px
+    margin: 0
     padding: 0
     list-style: none
     color: $grey-600
@@ -93,3 +93,7 @@
 
     .barra__aba
         padding: 12px 10px 9px
+
+// O caminho e a linha Filtros/Ordenar formam um bloco só (o row-gap da .produtos os separava demais).
+.caminho + .produtos__header
+    margin-top: -18px

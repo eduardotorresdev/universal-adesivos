@@ -46,12 +46,6 @@ class ProdutosController extends Controller
         ]);
     }
 
-    /**
-     * Chips dos filtros aplicados, acima da grade: rótulo + link que tira só aquele (com a cascata: tirar a marca tira
-     * o modelo) e o "Limpar tudo". Volta à 1ª página.
-     *
-     * @return array{chips: array<int, array{label: string, url: string}>, limpar: string}|null
-     */
     /** URL da listagem atual com outra seleção (mantém busca e ordenação; volta à 1ª página). */
     private static function url(array $filtros): string
     {

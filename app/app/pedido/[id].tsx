@@ -44,6 +44,7 @@ export default function PedidoDetalheScreen() {
         params: {
           repeatSkipped: String(result.skippedCount),
           repeatChanged: result.changedProductIds.join(','),
+          repeatAt: String(Date.now()),
         },
       });
     } catch {
