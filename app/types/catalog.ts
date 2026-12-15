@@ -134,7 +134,12 @@ export type ProdutosPage = {
   meta: PaginationMeta;
 };
 
-/** Árvore Tipo › Marca › Modelo do cliente (`GET /api/categorias/arvores`, ADR 0022). */
-export type ArvoreModelo = { id: number; slug: string; title: string; produtos: number };
-export type ArvoreMarca = ArvoreModelo & { modelos: ArvoreModelo[] };
-export type ArvoreTipo = ArvoreModelo & { marcas: ArvoreMarca[] };
+/** Barra Marca › Modelo › Ano (`GET /api/categorias/barras`, categorização v2). `slug` null = "Todas/Todos". */
+export type BarraOpcao = { slug: string | null; label: string; total: number; ativo: boolean };
+export type BarraLinha = { faceta: 'marca_moto' | 'modelo_moto' | 'ano'; rotulo: string; opcoes: BarraOpcao[] };
+export type Barra = {
+  linhas: BarraLinha[];
+  caminho: { faceta: string; slug: string; label: string }[];
+  /** Há cilindrada, cor, acabamento ou tema com produto: o botão Filtros tem o que mostrar. */
+  filtros_extras: boolean;
+};

@@ -21,7 +21,7 @@ jest.mock('expo-router', () => ({
   __esModule: true,
   useLocalSearchParams: jest.fn(() => ({ id: '764' })),
   useFocusEffect: jest.fn(),
-  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) },
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), dismissTo: jest.fn(), canGoBack: jest.fn(() => true) },
 }));
 
 const mockSetStatusBarStyle = jest.fn();
@@ -171,11 +171,15 @@ describe('ProdutoScreen', () => {
     expect(getByTestId('fav-probe').props.children).toBe('yes');
   });
 
-  it('tocar em Adicionar adiciona ao carrinho e navega para o carrinho', async () => {
-    const { findByTestId } = renderScreen();
+  it('tocar em Adicionar fica na tela com o aviso; "Ver carrinho" volta às abas que já existem (não empilha outras)', async () => {
+    const { findByTestId, findByText, getByText } = renderScreen();
 
     fireEvent.press(await findByTestId('produto-adicionar'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+    expect(await findByText('✓ Adicionado ao carrinho')).toBeTruthy();
+    expect(mockRouter.push).not.toHaveBeenCalled();
+
+    fireEvent.press(getByText('Ver carrinho'));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith('/(tabs)/carrinho');
   });
 
   it('pacote selecionado: o botão mostra o total, preço × quantidade; unidade fica só "Adicionar"', async () => {
@@ -202,7 +206,7 @@ describe('ProdutoScreen', () => {
     expect(await findByTestId('variante-unica')).toHaveTextContent('Cor: Preto');
     expect(queryByTestId('variacao-grid')).toBeNull();
     fireEvent.press(getByTestId('produto-adicionar'));
-    expect(mockRouter.push).toHaveBeenCalledWith('/(tabs)/carrinho');
+    expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
   it('duas variantes ou mais: segue a grade de quantidade por opção', async () => {
@@ -243,6 +247,6 @@ describe('ProdutoScreen', () => {
     expect(mockGetProductDetail).not.toHaveBeenCalled();
 
     fireEvent.press(getByText('Ver catálogo'));
-    expect(router.replace).toHaveBeenCalledWith('/(tabs)');
+    expect(router.dismissTo).toHaveBeenCalledWith('/(tabs)');
   });
 });

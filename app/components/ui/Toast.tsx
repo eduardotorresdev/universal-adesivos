@@ -1,6 +1,6 @@
 /** Toast curto, não-bloqueante, auto-dismiss — aviso ao chegar numa tela (ex.: "N itens indisponíveis foram removidos" ao repetir pedido). */
 import React, { useEffect } from 'react';
-import { StyleProp, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { colors, radius, shadows } from '@/theme';
 import { Text } from './Text';
@@ -13,11 +13,14 @@ export function Toast({
   onHide,
   duration = DEFAULT_DURATION,
   style,
+  action,
 }: {
   message: string | null;
   onHide: () => void;
   duration?: number;
   style?: StyleProp<ViewStyle>;
+  /** Ação à direita (ex.: "Ver carrinho"). */
+  action?: { label: string; onPress: () => void };
 }) {
   useEffect(() => {
     if (!message) return;
@@ -31,8 +34,13 @@ export function Toast({
     <Animated.View
       entering={FadeInDown}
       exiting={FadeOutDown}
+      accessibilityLiveRegion="polite"
       style={[
         {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
           position: 'absolute',
           left: 16,
           right: 16,
@@ -46,9 +54,16 @@ export function Toast({
         style,
       ]}
     >
-      <Text size="sm" weight="semibold" color={colors.fgOnInverse}>
+      <Text size="sm" weight="semibold" color={colors.fgOnInverse} style={{ flexShrink: 1 }}>
         {message}
       </Text>
+      {action ? (
+        <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Text size="sm" weight="bold" color={colors.primary}>
+            {action.label}
+          </Text>
+        </Pressable>
+      ) : null}
     </Animated.View>
   );
 }

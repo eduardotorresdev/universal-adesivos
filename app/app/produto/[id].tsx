@@ -2,7 +2,7 @@
  *  Presenter puro: consome só `useProductDetail` e não transforma dados. */
 import React from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius } from '@/theme';
 import {
@@ -18,11 +18,12 @@ import {
   Swatch,
   Skeleton,
   ExclusivoBadge,
+  Toast,
 } from '@/components/ui';
 import { useProductDetail } from '@/modules/product';
 import { useCart } from '@/modules/cart';
 import { useFavorites } from '@/modules/favorites';
-import { goBack } from '@/lib/navigation';
+import { goBack, irParaAba } from '@/lib/navigation';
 import { larguraTextoDoBotao, rotuloAdicionar } from '@/lib/precoUnitario';
 import { brl } from '@/mocks';
 import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
@@ -46,6 +47,10 @@ export default function ProdutoScreen() {
   const [fotosAbertas, setFotosAbertas] = React.useState(false);
   // Largura dos botões de adicionar: sem espaço, o total vai para a 2ª linha (sem o "·" pendurado).
   const [larguraAdicionar, setLarguraAdicionar] = React.useState<number>();
+  // Adicionar fica na tela (categorização v2): aviso com "Ver carrinho" logo acima do rodapé de compra.
+  const [aviso, setAviso] = React.useState<string | null>(null);
+  const [rodapeH, setRodapeH] = React.useState(0);
+  const esconderAviso = React.useCallback(() => setAviso(null), []);
   const quantidades = editadas ?? quantidadesDe(linha?.variacoes);
   const detalhamento = detalhar(grupos, quantidades);
   const totalVariacoes = totalDe(detalhamento);
@@ -62,7 +67,7 @@ export default function ProdutoScreen() {
             <Text size="md" color={colors.fgMuted} style={{ textAlign: 'center' }}>
               Ele pode ter saído do catálogo. Veja os outros produtos disponíveis.
             </Text>
-            <Button label="Ver catálogo" onPress={() => router.replace('/(tabs)')} style={{ alignSelf: 'center' }} />
+            <Button label="Ver catálogo" onPress={() => irParaAba('/(tabs)')} style={{ alignSelf: 'center' }} />
           </View>
           <View style={{ flex: 2 }} />
         </View>
@@ -170,7 +175,7 @@ export default function ProdutoScreen() {
 
       {/* Footer: subtotal + adicionar */}
       {!p.isLoading && product && comVariacoes ? (
-        <View style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
+        <View onLayout={(e) => setRodapeH(e.nativeEvent.layout.height)} style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text size="md" color={colors.fgMuted}>
               {totalVariacoes === 0
@@ -226,14 +231,14 @@ export default function ProdutoScreen() {
                     variacoes: detalhamento,
                   });
                 }
-                router.push('/(tabs)/carrinho');
+                setAviso(totalVariacoes === 0 ? 'Removido do carrinho' : linha ? '✓ Carrinho atualizado' : '✓ Adicionado ao carrinho');
               }}
             />
           </View>
         </View>
       ) : null}
       {!p.isLoading && product && !comVariacoes ? (
-        <View style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
+        <View onLayout={(e) => setRodapeH(e.nativeEvent.layout.height)} style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text size="md" color={colors.fgMuted}>
               Subtotal
@@ -275,13 +280,20 @@ export default function ProdutoScreen() {
                     quantidade_produto_id: product.pkgs[p.selectedPkg]?.id ?? 0,
                     quantidade: p.qty,
                   });
-                  router.push('/(tabs)/carrinho');
+                  setAviso('✓ Adicionado ao carrinho');
                 }}
               />
             </View>
           </View>
         </View>
       ) : null}
+      <Toast
+        message={aviso}
+        onHide={esconderAviso}
+        duration={4000}
+        style={{ bottom: rodapeH + 12 }}
+        action={aviso && aviso !== 'Removido do carrinho' ? { label: 'Ver carrinho', onPress: () => irParaAba('/(tabs)/carrinho') } : undefined}
+      />
       {/* Montado só aberto: cada abertura começa na foto ativa, sem estado da anterior. */}
       {product && fotosAbertas ? (
         <FotoViewer

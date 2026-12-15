@@ -41,7 +41,8 @@ export function SortRow({
         produtos
       </Text>
       <ActionPill ref={sortRef} label={sortLabel} icon="updown" on={sortActive} onPress={onSort} />
-      <ActionPill label="Filtros" icon="sliders" count={filterCount} on={filterCount > 0} onPress={onFilter} />
+      {/* Sem onFilter (tipo sem cilindrada, cor, acabamento nem tema), o botão some: sobra só a ordenação. */}
+      {onFilter ? <ActionPill label="Filtros" icon="sliders" count={filterCount} on={filterCount > 0} onPress={onFilter} /> : null}
     </View>
   );
 }

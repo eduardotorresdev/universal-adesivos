@@ -2,7 +2,7 @@ import { api } from '@/services/api';
 import { ApiCollectionResponse, ApiPaginatedResponse, ApiResourceResponse } from '@/types/api';
 import {
   Banner,
-  ArvoreTipo,
+  Barra,
   FiltroCatalogo,
   FiltrosPreview,
   FiltrosPreviewParams,
@@ -60,22 +60,14 @@ export async function getProduto(id: number) {
 }
 
 /** Árvore do cliente. Erro ou formato inesperado → `null`: o app volta ao catálogo por filtros. */
-export async function getArvores(): Promise<ArvoreTipo[] | null> {
+/** Barra Marca › Modelo › Ano no contexto da listagem. Servidor sem o endpoint (antigo): null, sem barra. */
+export async function getBarras(params: FiltrosPreviewParams): Promise<Barra | null> {
   try {
-    const response = await api.get<ApiCollectionResponse<ArvoreTipo>>('/api/categorias/arvores');
-    return Array.isArray(response.data?.data) ? response.data.data : null;
+    const response = await api.get<ApiResourceResponse<Barra>>('/api/categorias/barras', {
+      params: { categoria_id: params.categoriaId, search: params.search, scope: params.scope, filtros: params.filtros },
+    });
+    return response.data?.data ?? null;
   } catch {
     return null;
   }
-}
-
-/** Produtos de um nó da árvore (`tipo_id` restringe marca/modelo ao caminho Tipo › …). */
-export async function getProdutosDoNo(
-  id: number,
-  params: { tipoId?: number; page?: number; perPage?: number; sort?: ProdutosParams['sort'] },
-): Promise<ProdutosPage> {
-  const response = await api.get<ApiPaginatedResponse<Produto>>(`/api/categorias/${id}/produtos`, {
-    params: { tipo_id: params.tipoId, page: params.page, per_page: params.perPage, sort: params.sort },
-  });
-  return response.data;
 }

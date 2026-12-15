@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { api, rawApi } from '@/services/api';
-import { getArvores } from '@/services/catalog';
+import { getBarras } from '@/services/catalog';
 import { readCartBuffer, writeCartBuffer } from '@/lib/cartStorage';
 import { clearSession, setSession } from '@/lib/session';
 
@@ -28,12 +28,12 @@ beforeEach(async () => {
 });
 
 describe('401 e a sessão', () => {
-  it('convidado (sem token): 401 em /categorias/arvores não apaga o carrinho nem tenta refresh', async () => {
+  it('convidado (sem token): 401 em /categorias/barras não apaga o carrinho nem tenta refresh', async () => {
     const refresh = jest.fn();
     rawApi.defaults.adapter = refresh;
     await writeCartBuffer([linha]);
 
-    await expect(getArvores()).resolves.toBeNull();
+    await expect(getBarras({})).resolves.toBeNull();
 
     expect(refresh).not.toHaveBeenCalled();
     await expect(readCartBuffer()).resolves.toHaveLength(1);

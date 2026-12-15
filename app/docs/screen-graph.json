@@ -208,15 +208,14 @@
     { "from": "tabs.carrinho", "to": "tabs.home", "kind": "tab", "trigger": "carrinho vazio: Ver catálogo (navigate)", "src": "app/(tabs)/carrinho.tsx:91" },
     { "from": "tabs.carrinho", "to": "produto", "kind": "push", "trigger": "linha com variações: Alterar opções", "when": "item do carrinho tem variações (#180)", "params": { "id": "produto_id" }, "src": "app/(tabs)/carrinho.tsx:127" },
     { "from": "tabs.*", "to": "produto", "kind": "push", "trigger": "Adicionar / stepper de produto com variações (card, lightbox, favoritos, recomendação)", "when": "produto tem variações: a quantidade é informada na grade da tela do produto (#180)", "params": { "id": "produto_id" }, "src": "modules/cart/logic/useCart.ts:191" },
-    { "from": "produto", "to": "tabs.carrinho", "kind": "push", "trigger": "Adicionar / Atualizar carrinho (grade de variações)", "when": "produto tem variações (#180)", "src": "app/produto/[id].tsx:185" },
+    { "from": "produto", "to": "tabs.carrinho", "kind": "back", "trigger": "Aviso \"✓ Adicionado ao carrinho\" › Ver carrinho", "when": "depois de Adicionar / Atualizar carrinho (Adicionar fica na tela)", "src": "app/produto/[id].tsx:295", "$note": "irParaAba = router.dismissTo: volta ao Tabs da pilha; push criava outro Tabs e o Início dele nascia zerado" },
     { "from": "tabs.carrinho", "to": "revisao", "kind": "push", "trigger": "Finalizar compra", "src": "app/(tabs)/carrinho.tsx:204" },
 
-    { "from": "produto", "to": "tabs.home", "kind": "replace", "trigger": "Ver catálogo", "when": "produto não encontrado (404)", "src": "app/produto/[id].tsx:59" },
+    { "from": "produto", "to": "tabs.home", "kind": "back", "trigger": "Ver catálogo", "when": "produto não encontrado (404)", "src": "app/produto/[id].tsx:70", "$note": "irParaAba (dismissTo); sem Tabs na pilha, abre no lugar" },
     { "from": "produto", "to": "login", "kind": "push", "trigger": "AppHeader: avatar", "when": "visitante", "src": "components/AppHeader.tsx:66" },
     { "from": "produto", "to": "conta.minha-conta", "kind": "push", "trigger": "AppHeader: menu > Minha Conta", "when": "logado", "src": "components/AppHeader.tsx:71" },
     { "from": "produto", "to": "login", "kind": "replace", "trigger": "AppHeader: menu > Sair da Conta (logout)", "when": "logado", "params": { "variant": "logout", "nome": "nome_curto" }, "src": "components/AppHeader.tsx:85" },
     { "from": "produto", "to": "conta.atendimento", "kind": "push", "trigger": "AppHeader: CTA ajuda", "src": "components/AppHeader.tsx:103" },
-    { "from": "produto", "to": "tabs.carrinho", "kind": "push", "trigger": "Adicionar (adiciona e abre carrinho)", "src": "app/produto/[id].tsx:226" },
     { "from": "produto", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/produto/[id].tsx:71", "when": "canGoBack" },
     { "from": "produto", "to": "tabs.home", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/produto/[id].tsx:71" },
 
@@ -225,9 +224,9 @@
     { "from": "revisao", "to": "tabs.carrinho", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/revisao.tsx:117" },
 
     { "from": "sucesso", "to": "pedido", "kind": "replace", "trigger": "Ver pedido", "src": "app/sucesso.tsx:75" },
-    { "from": "sucesso", "to": "tabs.home", "kind": "replace", "trigger": "Voltar para o catálogo", "src": "app/sucesso.tsx:78" },
+    { "from": "sucesso", "to": "tabs.home", "kind": "back", "trigger": "Voltar para o catálogo", "src": "app/sucesso.tsx:101", "$note": "irParaAba (dismissTo): o Início que já existe, com a lista como estava" },
 
-    { "from": "pedido", "to": "tabs.carrinho", "kind": "push", "trigger": "Repetir pedido OK", "params": { "repeatSkipped": "n", "repeatChanged": "ids csv" }, "src": "app/pedido/[id].tsx:42" },
+    { "from": "pedido", "to": "tabs.carrinho", "kind": "back", "trigger": "Repetir pedido OK", "params": { "repeatSkipped": "n", "repeatChanged": "ids csv" }, "src": "app/pedido/[id].tsx:42", "$note": "irParaAba (dismissTo): o Carrinho do Tabs da pilha, não um Tabs novo" },
     { "from": "pedido", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/pedido/[id].tsx:56", "when": "canGoBack" },
     { "from": "pedido", "to": "tabs.pedidos", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/pedido/[id].tsx:56" },
 
