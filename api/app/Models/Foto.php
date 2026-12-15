@@ -6,6 +6,7 @@ use App\Models\Traits\FileUrl;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use kornrunner\Blurhash\Blurhash;
 
 class Foto extends Model
@@ -59,18 +60,18 @@ class Foto extends Model
     }
 
     /**
-     * Get the url for thumb path.
+     * Placeholder (JPEG em base64) do blurhash. Decodificar custa ~9 ms por foto e o card da lista mostra uma por
+     * foto: o mesmo hash dá sempre a mesma imagem, então decodifica uma vez e guarda no cache.
      */
     protected function hashImage(): Attribute
     {
-        $blurhash = $this->hash;
+        return Attribute::make(
+            get: fn () => $this->hash ? Cache::rememberForever('blurhash:'.sha1($this->hash), fn () => self::placeholder($this->hash)) : null,
+        );
+    }
 
-        if (! $blurhash) {
-            return Attribute::make(
-                get: fn () => null,
-            );
-        }
-
+    private static function placeholder(string $blurhash): string
+    {
         $width = 60;
         $height = 50;
 
@@ -88,9 +89,7 @@ class Foto extends Model
         $buffer = ob_get_contents();
         ob_end_clean();
 
-        return Attribute::make(
-            get: fn () => base64_encode($buffer),
-        );
+        return base64_encode($buffer);
     }
 
     public function hasRelationship()
