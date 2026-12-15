@@ -1,7 +1,8 @@
 name: Deploy site
 
-# Sozinho: Run workflow, com aprovação do environment production.
+# Sozinho: Run workflow, com aprovação no job gate (environment production).
 # Pelo release.yml (site + app numa aprovação só): gated=true, porque o gate de lá já aprovou.
+# O deploy roda no environment production-deploy (sem revisor, só a main), onde ficam as secrets.
 on:
   workflow_dispatch:
   workflow_call:
@@ -19,10 +20,20 @@ jobs:
     uses: ./.github/workflows/web.yml
     secrets: inherit
 
-  build:
+  gate:
     needs: test
+    if: ${{ !inputs.gated }}
     runs-on: ubuntu-latest
-    environment: ${{ !inputs.gated && 'production' || '' }}
+    environment: production
+    steps:
+      - run: echo "Deploy do site aprovado"
+
+  build:
+    needs: [test, gate]
+    # gate pulado só quando quem chama é o release.yml (gated existe só no workflow_call).
+    if: ${{ !cancelled() && needs.test.result == 'success' && (inputs.gated || needs.gate.result == 'success') }}
+    runs-on: ubuntu-latest
+    environment: production-deploy
     defaults:
       run:
         working-directory: ./api

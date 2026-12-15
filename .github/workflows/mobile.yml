@@ -63,12 +63,23 @@ jobs:
             jest-${{ runner.os }}-
       - run: npx jest --ci --cacheDirectory .jest-cache
 
-  android:
+  # Aprovação do Run workflow direto (environment production). Pulado quando quem chama é o
+  # release.yml (gated existe só no workflow_call). Os builds rodam no production-deploy
+  # (sem revisor, só a main), onde ficam as secrets.
+  gate:
     needs: test
-    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'ios'
+    if: github.event_name == 'workflow_dispatch' && !inputs.gated
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Build do app aprovado"
+
+  android:
+    needs: [test, gate]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.test.result == 'success' && (inputs.gated || needs.gate.result == 'success') && inputs.platform != 'ios' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: ${{ !inputs.gated && 'production' || '' }}
+    environment: production-deploy
     env:
       PROFILE: ${{ inputs.profile }}
     steps:
@@ -111,12 +122,12 @@ jobs:
           eas submit --non-interactive --platform android --profile "$PROFILE" --path build/app.aab
 
   ios:
-    needs: test
-    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android' && vars.IOS_ENABLED == 'true'
+    needs: [test, gate]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.test.result == 'success' && (inputs.gated || needs.gate.result == 'success') && inputs.platform != 'android' && vars.IOS_ENABLED == 'true' }}
     # Assinatura local (credentials.json): o .p12 e o profile vêm dos secrets.
     # A Apple exige o SDK do iOS 26+ (Xcode 26) desde 2026; o macos-15 ainda usa o Xcode 16 (ITMS-90725).
     runs-on: macos-26
-    environment: ${{ !inputs.gated && 'production' || '' }}
+    environment: production-deploy
     timeout-minutes: 90
     env:
       PROFILE: ${{ inputs.profile }}

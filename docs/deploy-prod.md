@@ -7,6 +7,20 @@
   - o **site** (`prod.yml`): testes (`web.yml`), backup do banco, manutenção, rsync + `make post-deploy`, sai da manutenção e smoke test (só `200` passa, e a página de suspensão reprova);
   - o **app** (`mobile.yml`, perfil `test`): jest + tsc, Android no alpha do Play e iOS no TestFlight (o iOS só com a variável `IOS_ENABLED=true`).
   - Os checkboxes `site` e `app` (ligados por padrão) pulam o que não mudou. Um lado falhar não derruba o outro.
-- **Só o site ou só o app, à parte:** **Deploy site** (`prod.yml`) e **Mobile** (`mobile.yml`) continuam com *Run workflow* próprio, cada um com a sua aprovação. O input `gated`, que tira a segunda aprovação, existe só no `workflow_call` (quem chama é o `release.yml`, já aprovado); pelo *Run workflow* direto ele não existe, e o job pede aprovação sempre.
-- **Secrets** (do repositório; o environment `production` só guarda a aprovação e a regra de branch): `PROD_DEPLOY_HOST` (`br250.hostgator.com.br`), `PROD_DEPLOY_PORT` (22), `PROD_DEPLOY_USER`, `PROD_DEPLOY_PATH`, `PROD_DEPLOY_KEY` + `PROD_DEPLOY_PASS` (chave `deploy_ci`, só do CI, autorizada em cPanel → SSH Access).
+- **Só o site ou só o app, à parte:** **Deploy site** (`prod.yml`) e **Mobile** (`mobile.yml`) continuam com *Run workflow* próprio, cada um com uma aprovação (o job `gate` deles, environment `production`). O input `gated`, que pula esse gate, existe só no `workflow_call` (quem chama é o `release.yml`, já aprovado); pelo *Run workflow* direto ele não existe, e o gate pede aprovação sempre.
+- **Dois environments:**
+  - `production`: **só a aprovação** (revisor obrigatório + branch policy). Nenhuma secret.
+  - `production-deploy`: onde rodam os jobs que usam secrets (deploy do site, build/envio do Android e do iOS). Sem revisor, branch policy **só `main`**, com as **secrets de deploy dentro**. Assim, um workflow de outra branch não lê as secrets.
+- **Secrets de deploy:** `PROD_DEPLOY_HOST` (`br250.hostgator.com.br`), `PROD_DEPLOY_PORT` (22), `PROD_DEPLOY_USER`, `PROD_DEPLOY_PATH`, `PROD_DEPLOY_KEY` + `PROD_DEPLOY_PASS` (chave `deploy_ci`, só do CI, autorizada em cPanel → SSH Access); app: `EXPO_TOKEN`, `GOOGLE_SERVICES_JSON`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_API_KEY_P8`, `IOS_DIST_P12_BASE64`, `IOS_DIST_P12_PASSWORD` (se houver), `IOS_PROVISIONING_PROFILE_BASE64`. A variável `IOS_ENABLED` fica no repositório (não é secret).
 - **Não há QA.** O deploy do repo `universal-adesivos-legado` está **desativado** (ele apontava para o br1032); não reative.
+
+### Mover as secrets do repositório para o `production-deploy` (DevOps, uma vez)
+
+Até o passo 3, os jobs já rodam no `production-deploy` e leem as secrets **do repositório** (o GitHub cai nelas quando o environment não tem a sua). Nada quebra entre o merge e a mudança; a proteção só passa a valer no passo 4.
+
+1. **Criar e travar o environment** (se o primeiro run depois do merge já o criou, só configurar): Settings → Environments → `production-deploy`: sem revisor; *Deployment branches and tags* → *Selected branches and tags* → `main`. Conferir que o `production` segue com revisor + branch policy.
+2. **Copiar as secrets para o environment**, com os mesmos nomes e valores (o GitHub não mostra os valores do repositório; eles estão na pasta de credenciais): `gh secret set NOME --env production-deploy < arquivo` (ou `--body`), uma por secret da lista acima.
+   - Conferir: `gh api repos/eduardotorresdev/universal-adesivos/environments/production-deploy/secrets --jq '.secrets[].name'`.
+3. **Validar**: disparar o **Release** (ou o **Deploy site** e o **Mobile**). Com as duas cópias, vale a do environment: se passar, as do environment estão certas.
+4. **Apagar as do repositório**: `gh secret delete NOME` (repositório, sem `--env`), uma por secret. `gh api repos/eduardotorresdev/universal-adesivos/actions/secrets --jq '.secrets[].name'` deve sair vazio.
+   - Se algo falhar depois: recriar a secret no `production-deploy` (não no repositório) e disparar de novo.
