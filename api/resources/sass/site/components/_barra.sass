@@ -94,6 +94,11 @@
     .barra__aba
         padding: 12px 10px 9px
 
+    // Degradê na borda direita (como no app): avisa que a linha rola; o padding deixa a última aba sair dele.
+    .barra__abas
+        padding-right: 32px
+        mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent)
+
 // O caminho e a linha Filtros/Ordenar formam um bloco só (o row-gap da .produtos os separava demais).
 .caminho + .produtos__header
     margin-top: -18px

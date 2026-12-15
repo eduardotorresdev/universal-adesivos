@@ -1,3 +1,4 @@
+@if ($banners->isNotEmpty())
 <div class="banners">
     <div class="banners__splide splide">
         <div class="banners__track splide__track">
@@ -15,3 +16,4 @@
         </div>
     </div>
 </div>
+@endif

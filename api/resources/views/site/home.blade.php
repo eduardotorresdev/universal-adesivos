@@ -22,6 +22,10 @@
     <div class="produtos__header">
         <x-banners />
         <div class="produtos__acoes">
+            @if(! empty($ativos) || ! empty($barra))
+            {{-- Quantos produtos, à esquerda de Filtros/Ordenar (no celular, na linha de baixo). --}}
+            <p class="filtros-ativos__total" role="status">{{ $produtos->total() }} {{ $produtos->total() === 1 ? 'produto' : 'produtos' }}</p>
+            @endif
             {{-- Busca por código (só número) acha um produto pelo id: filtro não se aplica. --}}
             {{-- Dentro de um tipo, o botão só aparece se houver cilindrada, cor, acabamento ou tema para escolher. --}}
             @if (isset($filtros) && ! is_numeric(request()->query('busca')) && ($barra['filtros_extras'] ?? true))
@@ -33,18 +37,15 @@
             </x-select>
         </div>
     </div>
-    @if(! empty($ativos) || ! empty($barra))
-    {{-- Quantos produtos e um chip por filtro aplicado (como no app); cada ✕ tira só ele da URL. --}}
+    @if(! empty($ativos))
+    {{-- Um chip por filtro aplicado (como no app); cada ✕ tira só ele da URL. --}}
     <div class="filtros-ativos">
-        <p class="filtros-ativos__total" role="status">{{ $produtos->total() }} {{ $produtos->total() === 1 ? 'produto' : 'produtos' }}</p>
-        @if(! empty($ativos))
         <ul class="filtros-ativos__lista" aria-label="Filtros aplicados">
             @foreach ($ativos['chips'] as $chip)
             <li><a class="filtros-ativos__chip" href="{{ $chip['url'] }}" aria-label="Remover filtro {{ $chip['label'] }}">{{ $chip['label'] }} <i class="fa-solid fa-xmark" aria-hidden="true"></i></a></li>
             @endforeach
             <li><a class="filtros-ativos__limpar" href="{{ $ativos['limpar'] }}">Limpar filtros</a></li>
         </ul>
-        @endif
     </div>
     @endif
     {{-- Com a barra, o caminho já diz 'Busca "x"' e o total fica acima. --}}

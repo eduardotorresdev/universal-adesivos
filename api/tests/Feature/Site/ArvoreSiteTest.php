@@ -243,7 +243,7 @@ it('thumb do tipo na home cai para a foto da subcategoria e, sem ela, para a de 
     $this->get('/')->assertOk()->assertSee('categorias/protetores.jpg');
 });
 
-/** Fixture da barra: a árvore base + anos (só "Até 2017" com produto). */
+/** Fixture da barra: a árvore base + anos ("Até 2017" e "2018 a 2021" com produto; "2030" sem). */
 function arvoreComAnos(): array
 {
     $f = arvoreMigrada();
@@ -252,6 +252,9 @@ function arvoreComAnos(): array
     $ate2017->forceFill(['metadata' => ['ano_fim' => 2017]])->save();
     noArvore('ano', '2030', '2030')->forceFill(['metadata' => ['ano_inicio' => 2030]])->save();
     produtoNo('Protetor Biz antigo', $f['tipo'], [$no('honda'), $no('biz'), $ate2017]);
+    $de2018 = noArvore('ano', '2018-a-2021', '2018 a 2021');
+    $de2018->forceFill(['metadata' => ['ano_inicio' => 2018, 'ano_fim' => 2021]])->save();
+    produtoNo('Protetor Biz novo', $f['tipo'], [$no('honda'), $no('biz'), $de2018]);
 
     return $f;
 }
@@ -264,23 +267,23 @@ it('barra Marca › Modelo › Ano no tipo: abas com contagem, o nível seguinte
 
     $barra = $this->get('/categorias/protetores')->assertOk()->viewData('barra');
     expect(array_column($barra['linhas'], 'faceta'))->toBe(['marca_moto'])
-        ->and($abas($barra['linhas'][0]))->toBe([['Todas', 5, true], ['Honda', 4, false], ['Yamaha', 1, false]])
+        ->and($abas($barra['linhas'][0]))->toBe([['Todas', 6, true], ['Honda', 5, false], ['Yamaha', 1, false]])
         ->and($barra['linhas'][0]['opcoes'][1]['url'])->toBe($url.'?filtros%5Bmarca_moto%5D%5B%5D=honda');
 
     $r = $this->get('/categorias/protetores?ordenar-por=codigo&pagina=2&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz')->assertOk();
     $barra = $r->viewData('barra');
     expect(array_column($barra['linhas'], 'faceta'))->toBe(['marca_moto', 'modelo_moto', 'ano'])
-        ->and($abas($barra['linhas'][0]))->toBe([['Todas', 5, false], ['Honda', 4, true], ['Yamaha', 1, false]])
-        ->and($abas($barra['linhas'][1]))->toBe([['Todos', 4, false], ['Biz', 3, true], ['Pop', 1, false]])
+        ->and($abas($barra['linhas'][0]))->toBe([['Todas', 6, false], ['Honda', 5, true], ['Yamaha', 1, false]])
+        ->and($abas($barra['linhas'][1]))->toBe([['Todos', 5, false], ['Biz', 4, true], ['Pop', 1, false]])
         // Ano: os intervalos da árvore, só os que têm produto ("2030" não tem).
-        ->and($abas($barra['linhas'][2]))->toBe([['Todos', 3, true], ['Até 2017', 1, false]])
+        ->and($abas($barra['linhas'][2]))->toBe([['Todos', 4, true], ['2018 a 2021', 1, false], ['Até 2017', 1, false]])
         // Trocar o modelo mantém a marca e a ordenação e volta à página 1; "Todas" tira marca e modelo.
         ->and($barra['linhas'][1]['opcoes'][2]['url'])->toBe($url.'?ordenar-por=codigo&filtros%5Bmarca_moto%5D%5B%5D=honda&filtros%5Bmodelo_moto%5D%5B%5D=pop')
         ->and($barra['linhas'][0]['opcoes'][0]['url'])->toBe($url.'?ordenar-por=codigo')
         ->and(array_column($barra['caminho'], 'label'))->toBe(['Protetores', 'Honda', 'Biz']);
-    $r->assertSee('class="barra__aba barra__aba--ativa" aria-current="true">Biz <span class="barra__n">3</span>', false)
+    $r->assertSee('class="barra__aba barra__aba--ativa" aria-current="true">Biz <span class="barra__n">4</span>', false)
         ->assertSee('<span aria-current="page">Biz</span>', false)
-        ->assertSee('<p class="filtros-ativos__total" role="status">3 produtos</p>', false);
+        ->assertSee('<p class="filtros-ativos__total" role="status">4 produtos</p>', false);
 
     // Cada aba leva a uma lista com exatamente o número que ela mostra.
     foreach ($barra['linhas'] as $linha) {
@@ -295,16 +298,24 @@ it('a barra também fica em "Todos tipos" e na busca, com as contagens do contex
     $r = arvoreComAnos();
 
     $home = $this->get('/?filtros[marca_moto][]=honda')->assertOk()->viewData('barra');
-    expect($abas($home['linhas'][0]))->toBe([['Todas', 5, false], ['Honda', 4, true], ['Yamaha', 1, false]])
+    expect($abas($home['linhas'][0]))->toBe([['Todas', 6, false], ['Honda', 5, true], ['Yamaha', 1, false]])
         ->and(array_column($home['caminho'], 'label'))->toBe(['Todos os tipos', 'Honda'])
         ->and($home['linhas'][0]['opcoes'][0]['url'])->toBe(route('home'))
         // Fora de um tipo o drawer tem o tipo: o botão Filtros fica.
         ->and($home['filtros_extras'])->toBeTrue();
 
-    $busca = $this->get('/?busca=Biz')->assertOk()->viewData('barra');
-    expect($abas($busca['linhas'][0]))->toBe([['Todas', 3, true], ['Honda', 3, false]])
-        ->and($busca['caminho'][0]['label'])->toBe('Busca "Biz"')
-        ->and($busca['linhas'][0]['opcoes'][1]['url'])->toBe(route('home').'?busca=Biz&filtros%5Bmarca_moto%5D%5B%5D=honda');
+    $busca = $this->get('/?busca=Protetor')->assertOk()->viewData('barra');
+    expect($abas($busca['linhas'][0]))->toBe([['Todas', 6, true], ['Honda', 5, false], ['Yamaha', 1, false]])
+        ->and($busca['caminho'][0]['label'])->toBe('Busca "Protetor"')
+        ->and($busca['linhas'][0]['opcoes'][1]['url'])->toBe(route('home').'?busca=Protetor&filtros%5Bmarca_moto%5D%5B%5D=honda');
+
+    // Um nível com uma opção só além de "Todas" não é escolha: a linha some ("Biz" só tem Honda, e só o modelo Biz).
+    $biz = $this->get('/?busca=Biz')->assertOk()->viewData('barra');
+    expect($biz['linhas'])->toBe([])->and(array_column($biz['caminho'], 'label'))->toBe(['Busca "Biz"']);
+    // Escolhida, a opção única segue no caminho e o nível de baixo aparece.
+    $honda = $this->get('/?busca=Biz&filtros[marca_moto][]=honda')->viewData('barra');
+    expect(array_column($honda['linhas'], 'faceta'))->toBe([])
+        ->and(array_column($honda['caminho'], 'label'))->toBe(['Busca "Biz"', 'Honda']);
     $this->get('/?busca='.$r['p']['pop']->id)->assertOk()->assertDontSee('class="barra"', false);
 
     // Cada aba leva a uma lista com exatamente o número que ela mostra (home e busca).
@@ -318,6 +329,14 @@ it('a barra também fica em "Todos tipos" e na busca, com as contagens do contex
     $api = $this->getJson('/api/categorias/barras?filtros[marca_moto][]=honda')->assertOk()->json('data');
     expect(array_map(fn ($o) => [$o['label'], $o['total'], $o['ativo']], $api['linhas'][0]['opcoes']))->toBe($abas($home['linhas'][0]))
         ->and($api['filtros_extras'])->toBeTrue();
+
+    // Mesma ordem em todo contexto: a da árvore (`ordem`, depois título), não a das contagens.
+    Categoria::withoutGlobalScope('grupo')->where('slug', 'yamaha')->update(['ordem' => -1]);
+    app(\App\Services\CategoriaArvoreService::class)->esquecer();
+    $marcas = fn (string $url) => array_column($this->get($url)->viewData('barra')['linhas'][0]['opcoes'], 'label');
+    expect($marcas('/'))->toBe(['Todas', 'Yamaha', 'Honda'])
+        ->and($marcas('/categorias/protetores'))->toBe(['Todas', 'Yamaha', 'Honda'])
+        ->and($marcas('/?busca=Protetor'))->toBe(['Todas', 'Yamaha', 'Honda']);
 });
 
 it('botão Filtros só com cilindrada, cor, acabamento ou tema; marca, modelo e ano não viram chip nem contam no badge', function () {

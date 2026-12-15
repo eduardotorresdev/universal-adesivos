@@ -798,13 +798,17 @@ class CategoriaArvoreService
             if (! $opcoes) {
                 break;
             }
+            if ($escolhido) {
+                $caminho[] = ['faceta' => $faceta, 'slug' => $escolhido, 'label' => collect($opcoes)->firstWhere('slug', $escolhido)['label']];
+            }
+            // Uma opção só além de "Todas" não é escolha: a linha some (o caminho segue levando de volta, se escolhida).
+            if (count($opcoes) === 1) {
+                continue;
+            }
             $linhas[] = ['faceta' => $faceta, 'rotulo' => $rotulo, 'opcoes' => [
                 ['slug' => null, 'label' => $faceta === 'marca_moto' ? 'Todas' : 'Todos', 'total' => $total($sem), 'ativo' => empty($filtros[$faceta])],
                 ...$opcoes,
             ]];
-            if ($escolhido) {
-                $caminho[] = ['faceta' => $faceta, 'slug' => $escolhido, 'label' => collect($opcoes)->firstWhere('slug', $escolhido)['label']];
-            }
         }
         $extras = collect(['cilindrada', 'cor', 'acabamento', 'tema'])->contains(function ($faceta) use ($filtros, $total) {
             $pai = self::FACETAS[$faceta][2];
