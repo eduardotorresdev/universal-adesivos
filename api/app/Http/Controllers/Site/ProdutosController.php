@@ -30,16 +30,19 @@ class ProdutosController extends Controller
         // Auth opcional (ADR 0015): vitrine do site (Blade) passa pelo mesmo gate de exclusividade do catálogo da API.
         $produtos = $model->with('Quantidades', 'Fotos')->vivo()->visivelPara(Auth::user());
         $filtros = $this->filtros($arvore);
+        $produtos = $this->buscar($produtos);
+        // Barra Marca › Modelo › Ano só dentro de um tipo; contada sobre a mesma base da lista (antes dos filtros).
+        $barra = $slug !== null && ! is_numeric(request()->query('busca')) ? $this->barra($arvore, $produtos, $filtros, $slug) : null;
         $arvore->aplicarFiltros($produtos, $filtros);
 
-        $produtos = $this->buscar($produtos);
         $produtos = $this->ordenar($produtos);
 
         $produtos = $produtos->paginate(20, ['*'], 'pagina');
 
         return view('site.home')->with(compact('produtos', 'banners', 'filtros'))->with([
             'contexto' => array_filter(['categoria_slug' => $slug]),
-            'ativos' => $this->ativos($arvore, $filtros),
+            'ativos' => $this->ativos($arvore, $filtros, $barra !== null),
+            'barra' => $barra,
         ]);
     }
 
@@ -49,23 +52,54 @@ class ProdutosController extends Controller
      *
      * @return array{chips: array<int, array{label: string, url: string}>, limpar: string}|null
      */
-    private function ativos(CategoriaArvoreService $arvore, array $filtros): ?array
+    /** URL da listagem atual com outra seleção (mantém busca e ordenação; volta à 1ª página). */
+    private static function url(array $filtros): string
     {
-        if (! $filtros) {
+        $query = Arr::except(request()->query(), ['filtros', 'pagina']) + ($filtros ? ['filtros' => $filtros] : []);
+
+        // `filtros[marca_moto][]=x`, não `[0]=x`: a mesma URL do submit do drawer (uma URL por página, bom para o SEO).
+        return url()->current().($query ? '?'.preg_replace('/%5B\d+%5D/', '%5B%5D', http_build_query($query)) : '');
+    }
+
+    /** Linhas da barra com o href de cada aba e o caminho "Tipo › Marca › Modelo › Ano" (cada item leva àquele nível). */
+    private function barra(CategoriaArvoreService $arvore, $produtos, array $filtros, string $slug): array
+    {
+        $barra = $arvore->barra(clone $produtos, $filtros);
+        $nivel = fn (string $faceta, ?string $escolha) => self::url(self::podar(Arr::except($filtros, [$faceta, ...CategoriaArvoreService::abaixo($faceta)])
+            + ($escolha === null ? [] : [$faceta => [$escolha]])));
+        foreach ($barra['linhas'] as &$linha) {
+            foreach ($linha['opcoes'] as &$o) {
+                $o['url'] = $nivel($linha['faceta'], $o['slug']);
+            }
+        }
+        unset($linha, $o);
+        $tipo = Categoria::where('slug', $slug)->value('title') ?? $slug;
+        $barra['caminho'] = [
+            ['label' => $tipo, 'url' => $nivel('marca_moto', null)],
+            ...array_map(fn ($c) => ['label' => $c['label'], 'url' => $nivel($c['faceta'], $c['slug'])], $barra['caminho']),
+        ];
+
+        return $barra;
+    }
+
+    /** Chips dos filtros aplicados. Com a barra na tela, marca/modelo/ano ficam nela (e no caminho), não em chip. */
+    private function ativos(CategoriaArvoreService $arvore, array $filtros, bool $comBarra): ?array
+    {
+        $fixos = $comBarra ? Arr::only($filtros, CategoriaArvoreService::BARRA) : [];
+        $chipaveis = array_diff_key($filtros, $fixos);
+        if (! $chipaveis) {
             return null;
         }
-        $query = Arr::except(request()->query(), ['filtros', 'pagina']);
-        $url = fn (array $f) => url()->current().(($q = http_build_query($query + ($f ? ['filtros' => $f] : []))) ? '?'.$q : '');
         $chips = [];
-        foreach ($filtros as $faceta => $slugs) {
+        foreach ($chipaveis as $faceta => $slugs) {
             foreach ($slugs as $slug) {
                 $sem = $filtros;
                 $sem[$faceta] = array_values(array_diff($slugs, [$slug]));
-                $chips[] = ['label' => $arvore->rotuloDaOpcao($faceta, $slug) ?? $slug, 'url' => $url(self::podar(array_filter($sem)))];
+                $chips[] = ['label' => $arvore->rotuloDaOpcao($faceta, $slug) ?? $slug, 'url' => self::url(self::podar(array_filter($sem)))];
             }
         }
 
-        return ['chips' => $chips, 'limpar' => $url([])];
+        return ['chips' => $chips, 'limpar' => self::url($fixos)];
     }
 
     /** Tira a faceta cujo pai (`depends_on`) ficou sem seleção, em cascata, como o drawer. */

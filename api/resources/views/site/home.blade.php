@@ -2,15 +2,29 @@
 
 @section('pre-container')
 <x-categorias />
+@if (! empty($barra['linhas']))
+@include('site.partials.barra')
+@endif
 @endsection
 
 @section('content')
 <div class="home__produtos produtos">
+    @if(! empty($barra))
+    <nav class="caminho" aria-label="Caminho">
+        <ol class="caminho__lista">
+            <li><a href="{{ url('/') }}">Início</a></li>
+            @foreach ($barra['caminho'] as $item)
+            <li>@if ($loop->last)<span aria-current="page">{{ $item['label'] }}</span>@else<a href="{{ $item['url'] }}">{{ $item['label'] }}</a>@endif</li>
+            @endforeach
+        </ol>
+    </nav>
+    @endif
     <div class="produtos__header">
         <x-banners />
         <div class="produtos__acoes">
             {{-- Busca por código (só número) acha um produto pelo id: filtro não se aplica. --}}
-            @if (isset($filtros) && ! is_numeric(request()->query('busca')))
+            {{-- Dentro de um tipo, o botão só aparece se houver cilindrada, cor, acabamento ou tema para escolher. --}}
+            @if (isset($filtros) && ! is_numeric(request()->query('busca')) && ($barra['filtros_extras'] ?? true))
             @include('site.partials.filtros')
             @endif
             <x-select name="filtrar" label="Ordenar por:" :inline="true" className="produtos__filtrar">
@@ -19,16 +33,18 @@
             </x-select>
         </div>
     </div>
-    @if(! empty($ativos))
-    {{-- Filtros aplicados (como no app): quantos produtos e um chip por opção, cada ✕ tira só ela da URL. --}}
+    @if(! empty($ativos) || ! empty($barra))
+    {{-- Quantos produtos e um chip por filtro aplicado (como no app); cada ✕ tira só ele da URL. --}}
     <div class="filtros-ativos">
         <p class="filtros-ativos__total" role="status">{{ $produtos->total() }} {{ $produtos->total() === 1 ? 'produto' : 'produtos' }}</p>
+        @if(! empty($ativos))
         <ul class="filtros-ativos__lista" aria-label="Filtros aplicados">
             @foreach ($ativos['chips'] as $chip)
             <li><a class="filtros-ativos__chip" href="{{ $chip['url'] }}" aria-label="Remover filtro {{ $chip['label'] }}">{{ $chip['label'] }} <i class="fa-solid fa-xmark" aria-hidden="true"></i></a></li>
             @endforeach
-            <li><a class="filtros-ativos__limpar" href="{{ $ativos['limpar'] }}">Limpar tudo</a></li>
+            <li><a class="filtros-ativos__limpar" href="{{ $ativos['limpar'] }}">Limpar filtros</a></li>
         </ul>
+        @endif
     </div>
     @endif
     @if(request()->input('busca'))

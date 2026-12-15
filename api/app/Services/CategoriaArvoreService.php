@@ -32,11 +32,15 @@ class CategoriaArvoreService
         'marca_moto' => ['Marca da moto', 'moto', null, 'moto'],
         'modelo_moto' => ['Modelo da moto', 'moto', 'marca_moto', 'moto'],
         'cilindrada' => ['Cilindrada', 'cilindrada', 'modelo_moto', 'moto'],
-        'ano' => ['Ano', 'ano', 'cilindrada', 'moto'],
+        // Ano depende do modelo (não da cilindrada): é o 3º nível da barra Marca › Modelo › Ano.
+        'ano' => ['Ano', 'ano', 'modelo_moto', 'moto'],
         'cor' => ['Cor', null, null, 'visual'],
         'acabamento' => ['Acabamento', 'acabamento', null, 'visual'],
         'tema' => ['Tema', 'tema', null, 'visual'],
     ];
+
+    /** Facetas da barra Marca › Modelo › Ano (fora do drawer de filtros). */
+    public const BARRA = ['marca_moto', 'modelo_moto', 'ano'];
 
     private ?Collection $nos = null;
 
@@ -701,30 +705,18 @@ class CategoriaArvoreService
     {
         $sel = $this->selecao($filtros);
         $marcados = collect(is_array($filtros) ? $filtros : [])->map(fn ($v) => array_map('strval', Arr::flatten(Arr::wrap($v))));
-        $produtos = (clone $base)->get(['produtos.id', 'produtos.categoria_id']);
-        $links = DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
-            ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
-        $casaTudo = function ($p, array $sel) use ($links) {
-            foreach ($sel as $faceta => $s) {
-                if (! $this->casa((int) $p->id, (int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
-                    return false;
-                }
-            }
+        $contar = $this->contador($base);
 
-            return true;
-        };
-
-        $facetas = collect(self::FACETAS)->map(function ($def, $faceta) use ($sel, $produtos, $casaTudo, $marcados) {
-            $contar = function (string $slug, string $label) use ($faceta, $sel, $produtos, $casaTudo, $marcados) {
-                $trocada = array_merge($sel, $this->selecao([$faceta => [$slug]]));
-                $total = $produtos->filter(fn ($p) => $casaTudo($p, $trocada))->count();
+        $facetas = collect(self::FACETAS)->map(function ($def, $faceta) use ($sel, $contar, $marcados) {
+            $opcao = function (string $slug, string $label) use ($faceta, $sel, $contar, $marcados) {
+                $total = $contar(array_merge($sel, $this->selecao([$faceta => [$slug]])));
 
                 return ['slug' => $slug, 'label' => $label, 'total' => $total,
                     'selected' => in_array($slug, $marcados->get($faceta, []), true), 'disabled' => $total === 0];
             };
             if ($faceta === 'cor') {
                 return ['slug' => $faceta, 'label' => $def[0],
-                    'options' => array_map(fn ($slug) => $contar((string) $slug, $this->cores()[$slug]['label']), array_keys($this->cores()))];
+                    'options' => array_map(fn ($slug) => $opcao((string) $slug, $this->cores()[$slug]['label']), array_keys($this->cores()))];
             }
             $opcoes = $this->nosDaFaceta($faceta)->where('status_id', 1);
             if ($faceta === 'tipo_produto') {
@@ -734,7 +726,7 @@ class CategoriaArvoreService
             return [
                 'slug' => $faceta,
                 'label' => $def[0],
-                'options' => $opcoes->map(fn (Categoria $n) => $contar($n->slug, $this->rotulo($n)))->values()->all(),
+                'options' => $opcoes->map(fn (Categoria $n) => $opcao($n->slug, $this->rotulo($n)))->values()->all(),
             ];
         })->values()->all();
 
@@ -745,6 +737,86 @@ class CategoriaArvoreService
             'produtos' => $query->orderBy('title')->limit($limite)->get(),
             'filtros' => $facetas,
         ];
+    }
+
+    /** Conta, em memória, quantos produtos da base casam uma seleção (saída de `selecao`): uma query só para N contagens. */
+    private function contador(Builder $base): \Closure
+    {
+        $produtos = (clone $base)->setEagerLoads([])->get(['produtos.id', 'produtos.categoria_id']);
+        $links = DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
+            ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
+
+        return fn (array $sel) => $produtos->filter(function ($p) use ($sel, $links) {
+            foreach ($sel as $faceta => $s) {
+                if (! $this->casa((int) $p->id, (int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
+                    return false;
+                }
+            }
+
+            return true;
+        })->count();
+    }
+
+    /** Facetas que dependem de `$faceta`, em cascata (marca → modelo → cilindrada, ano). */
+    public static function abaixo(string $faceta): array
+    {
+        $out = [];
+        foreach (self::FACETAS as $f => [, , $pai]) {
+            if ($pai !== null && ($pai === $faceta || in_array($pai, $out, true))) {
+                $out[] = $f;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Barra Marca › Modelo › Ano (categorização v2): uma linha por nível, a seguinte só com um item escolhido na anterior.
+     * Cada aba conta a seleção atual com aquele nível trocado e os de baixo limpos; só entra aba com produto (ou a ativa).
+     * `filtros_extras`: há cilindrada, cor, acabamento ou tema com produto, ou seja, o botão Filtros tem o que mostrar.
+     *
+     * @param  array<string, string[]>  $filtros  seleção já validada (`filtros[faceta][]=slug`)
+     * @return array{linhas: array, caminho: array, filtros_extras: bool}
+     */
+    public function barra(Builder $base, array $filtros): array
+    {
+        $contar = $this->contador($base);
+        $total = fn (array $f) => $contar($this->selecao($f));
+        $linhas = [];
+        $caminho = [];
+        foreach (array_combine(self::BARRA, ['Marca', 'Modelo', 'Ano']) as $faceta => $rotulo) {
+            $pai = self::FACETAS[$faceta][2];
+            if ($pai && count($filtros[$pai] ?? []) !== 1) {
+                break;
+            }
+            $sem = Arr::except($filtros, [$faceta, ...self::abaixo($faceta)]);
+            $escolhido = count($filtros[$faceta] ?? []) === 1 ? $filtros[$faceta][0] : null;
+            $nos = $this->nosDaFaceta($faceta)->where('status_id', 1)
+                ->filter(fn (Categoria $n) => $faceta !== 'modelo_moto' || $this->nos()->get($n->parent_id)?->slug === $filtros['marca_moto'][0]);
+            $opcoes = $nos->map(fn (Categoria $n) => ['slug' => $n->slug, 'label' => $this->rotulo($n), 'total' => $total($sem + [$faceta => [$n->slug]]), 'ativo' => $n->slug === $escolhido])
+                ->filter(fn ($o) => $o['total'] > 0 || $o['ativo'])->unique('slug')->values()->all();
+            if (! $opcoes) {
+                break;
+            }
+            $linhas[] = ['faceta' => $faceta, 'rotulo' => $rotulo, 'opcoes' => [
+                ['slug' => null, 'label' => $faceta === 'marca_moto' ? 'Todas' : 'Todos', 'total' => $total($sem), 'ativo' => empty($filtros[$faceta])],
+                ...$opcoes,
+            ]];
+            if ($escolhido) {
+                $caminho[] = ['faceta' => $faceta, 'slug' => $escolhido, 'label' => collect($opcoes)->firstWhere('slug', $escolhido)['label']];
+            }
+        }
+        $extras = collect(['cilindrada', 'cor', 'acabamento', 'tema'])->contains(function ($faceta) use ($filtros, $total) {
+            $pai = self::FACETAS[$faceta][2];
+            if ($pai && empty($filtros[$pai])) {
+                return false;
+            }
+            $slugs = $faceta === 'cor' ? array_keys($this->cores()) : $this->nosDaFaceta($faceta)->where('status_id', 1)->pluck('slug')->all();
+
+            return ! empty($filtros[$faceta]) || collect($slugs)->contains(fn ($s) => $total([$faceta => [(string) $s]] + $filtros) > 0);
+        });
+
+        return ['linhas' => $linhas, 'caminho' => $caminho, 'filtros_extras' => $extras];
     }
 
     // ------------------------------------------------------------------ navegação Tipo > Marca > Modelo

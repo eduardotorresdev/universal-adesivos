@@ -1,8 +1,9 @@
 /**
  * Drawer "Filtros" do catálogo do site, com o comportamento do FilterDrawer do app (app/components/overlays/FilterDrawer.tsx):
- * seções de GET /api/categorias/facetas, cascata `depends_on`, cor em swatch, ano em chips, modelo com busca filtrado
- * pelas marcas, contagem ao vivo de GET /api/categorias/contagens e "Limpar tudo". Aplicar = submit GET do form
- * (`filtros[faceta][]=slug`), e o servidor filtra pelo mesmo CategoriaArvoreService.
+ * seções de GET /api/categorias/facetas, cascata `depends_on`, cor em swatch, contagem ao vivo de
+ * GET /api/categorias/contagens e "Limpar filtros". Marca, modelo e ano ficam na barra (BARRA): fora do drawer, contam
+ * como contexto e vão no submit pelos campos ocultos do form. Aplicar = submit GET do form (`filtros[faceta][]=slug`),
+ * e o servidor filtra pelo mesmo CategoriaArvoreService.
  */
 import axios from "axios";
 
@@ -56,6 +57,11 @@ export function corClara(hex: string): boolean {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179;
 }
 
+/** Facetas da barra Marca › Modelo › Ano (CategoriaArvoreService::BARRA). */
+export const BARRA = ["marca_moto", "modelo_moto", "ano"];
+
+const fixos = (sel: Selecao): Selecao => Object.fromEntries(Object.entries(sel).filter(([f]) => BARRA.includes(f)));
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): void {
@@ -67,7 +73,6 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
     let sel: Selecao = aplicada;
     let facetas: Faceta[] | null = null;
     let contagem: Map<string, number> | null = null;
-    let busca = "";
     let pedido = 0;
     let espera: ReturnType<typeof setTimeout> | undefined;
 
@@ -89,19 +94,6 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
             return `<div class="filtros__cores">${f.options.map((o) => opcao(f, o, "filtros__cor",
                 `<span class="filtros__amostra${corClara(o.metadata?.hex ?? "#cccccc") ? " filtros__amostra--clara" : ""}" style="background:${esc(o.metadata?.hex ?? "#cccccc")}"></span><span class="filtros__rotulo">${esc(o.label)}</span>`)).join("")}</div>`;
         }
-        if (f.slug === "modelo_moto") {
-            const marcas = sel.marca_moto ?? [];
-            const q = busca.toLowerCase();
-            const linhas = f.options.map((o) => {
-                const fora = (marcas.length > 0 && !marcas.includes(o.parent_slug ?? "")) || !o.label.toLowerCase().includes(q);
-                // Fora da busca fica escondido (não removido): o modelo já marcado continua indo no submit.
-                return opcao(f, o, "filtros__linha", esc(o.label)).replace("<label", `<label${fora ? " hidden" : ""}`);
-            });
-            const vazio = !f.options.some((o) => (!marcas.length || marcas.includes(o.parent_slug ?? "")) && o.label.toLowerCase().includes(q));
-            return `<input type="search" class="filtros__busca" placeholder="Buscar modelo…" aria-label="Buscar modelo" value="${esc(busca)}">
-                <div class="filtros__linhas">${linhas.join("")}</div>
-                ${vazio ? `<p class="filtros__aviso">Nenhum modelo para “${esc(busca)}”</p>` : ""}`;
-        }
         return `<div class="filtros__chips">${f.options.map((o) => opcao(f, o, "filtros__chip", esc(o.label))).join("")}</div>`;
     };
 
@@ -110,15 +102,14 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         // Redesenhar troca os elementos: devolve o foco ao mesmo campo (teclado e leitor de tela não perdem o lugar).
         const ativo = document.activeElement as HTMLInputElement | null;
         const foco = ativo && secoes.contains(ativo)
-            ? (ativo.classList.contains("filtros__busca") ? ".filtros__busca" : `input[name="${CSS.escape(ativo.name)}"][value="${CSS.escape(ativo.value)}"]`)
+            ? `input[name="${CSS.escape(ativo.name)}"][value="${CSS.escape(ativo.value)}"]`
             : null;
         // Dentro de uma categoria, "Tipo de produto" só teria os outros tipos com (0): sai.
-        secoes.innerHTML = secoesVisiveis(facetas, sel).filter((f) => f.options.length && !(f.slug === "tipo_produto" && contexto.categoria_slug))
+        secoes.innerHTML = secoesVisiveis(facetas, sel).filter((f) => f.options.length && !BARRA.includes(f.slug) && !(f.slug === "tipo_produto" && contexto.categoria_slug))
             .map((f) => `<fieldset class="filtros__secao"><legend class="filtros__legenda">${esc(f.label)}</legend>${corpo(f)}</fieldset>`).join("");
         const campo = foco ? secoes.querySelector<HTMLInputElement>(foco) : null;
         campo?.focus();
-        if (campo?.type === "search") campo.setSelectionRange(busca.length, busca.length);
-        limpar.disabled = !Object.values(sel).some((v) => v.length);
+        limpar.disabled = !Object.entries(sel).some(([f, v]) => v.length && !BARRA.includes(f));
     };
 
     const contar = () => {
@@ -148,13 +139,8 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
         desenhar();
         contar();
     });
-    secoes.addEventListener("input", (e) => {
-        if (!(e.target as HTMLElement).classList.contains("filtros__busca")) return;
-        busca = (e.target as HTMLInputElement).value;
-        desenhar();
-    });
     limpar.addEventListener("click", () => {
-        sel = {};
+        sel = fixos(sel); // a barra (marca/modelo/ano) não é filtro do drawer: fica
         desenhar();
         contar();
     });
@@ -166,7 +152,6 @@ export function iniciarFiltros(painel: HTMLDialogElement, abrir: HTMLElement): v
 
     abrir.addEventListener("click", async () => {
         sel = aplicada; // reabrir descarta o rascunho não aplicado, como no app
-        busca = "";
         painel.showModal();
         contar();
         if (facetas) return desenhar();
