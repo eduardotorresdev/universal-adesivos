@@ -4,7 +4,7 @@ use App\Models\Categoria;
 use App\Models\Produto;
 use Illuminate\Support\Facades\DB;
 
-// ADR 0022, fase 4 (site): navegação Tipo > Marca > Modelo, filtros planos, variante com cor e `codigo` interno.
+// ADR 0022, fase 4 (site): filtros da árvore (marca, modelo, cilindrada...), variante com cor e `codigo` interno.
 
 function noArvore(string $grupo, string $slug, string $title, ?Categoria $pai = null): Categoria
 {
@@ -46,27 +46,101 @@ function arvoreMigrada(): array
 
 beforeEach(fn () => $this->withoutVite());
 
-it('navega Tipo > Marca > Modelo pela árvore e cada recorte lista só o que cabe', function () {
+it('links antigos de marca, modelo e filtro plano redirecionam (301) para os filtros do drawer', function () {
     arvoreMigrada();
 
-    $this->get('/categorias/protetores')->assertOk()
-        ->assertSee('arvore__lista--marcas', false)
-        ->assertSee('Protetor Biz 125')->assertSee('Protetor Pop')->assertSee('Protetor Yamaha');
+    $this->get('/categorias/protetores?marca=honda&modelo=biz&cilindrada[]=160&ordenar-por=codigo')
+        ->assertStatus(301)
+        ->assertRedirect(route('categoria', 'protetores').'?'.http_build_query(['ordenar-por' => 'codigo', 'filtros' => ['marca_moto' => ['honda'], 'modelo_moto' => ['biz'], 'cilindrada' => ['160']]]));
 
-    $this->get('/categorias/protetores?marca=honda')->assertOk()
-        ->assertSee('arvore__lista--modelos', false)
-        ->assertSee('Protetor Biz 125')->assertSee('Protetor Pop')->assertDontSee('Protetor Yamaha');
-
-    $this->get('/categorias/protetores?marca=honda&modelo=biz')->assertOk()
-        ->assertSee('Protetor Biz 125')->assertSee('Protetor Biz 160')
-        ->assertDontSee('Protetor Pop')->assertDontSee('Protetor Yamaha');
+    $this->followingRedirects()->get('/categorias/protetores?marca=honda&modelo=biz&cilindrada[]=160')->assertOk()
+        ->assertSee('Protetor Biz 160')->assertDontSee('Protetor Biz 125')->assertDontSee('Protetor Pop');
 });
 
-it('cilindrada é filtro plano, combinado com o modelo', function () {
+it('filtros na URL (GET) filtram a home, a busca e a categoria pelo mesmo contrato do app', function () {
     arvoreMigrada();
 
-    $this->get('/categorias/protetores?marca=honda&modelo=biz&cilindrada[]=160')->assertOk()
-        ->assertSee('Protetor Biz 160')->assertDontSee('Protetor Biz 125');
+    $this->get('/?filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz&filtros[cilindrada][]=160')->assertOk()
+        ->assertSee('Protetor Biz 160')->assertDontSee('Protetor Biz 125')->assertDontSee('Protetor Yamaha')
+        ->assertSee('aria-label="Filtros, 3 ativos"', false)->assertSee('<span class="filtros__badge" aria-hidden="true">3</span>', false);
+
+    $this->get('/?busca=Protetor&filtros[marca_moto][]=yamaha')->assertOk()
+        ->assertSee('Protetor Yamaha')->assertDontSee('Protetor Pop')
+        ->assertSee('<input type="hidden" name="busca" value="Protetor">', false);
+
+    $this->get('/categorias/protetores?filtros[marca_moto][]=honda&filtros[modelo_moto][]=pop')->assertOk()
+        ->assertSee('Protetor Pop')->assertDontSee('Protetor Biz 125')
+        ->assertSee('"categoria_slug":"protetores"', false);
+
+    // OU dentro da faceta, E entre facetas.
+    $this->get('/?filtros[marca_moto][]=honda&filtros[marca_moto][]=yamaha')->assertOk()
+        ->assertSee('Protetor Pop')->assertSee('Protetor Yamaha');
+});
+
+it('opção que não existe é ignorada e a faceta sem o pai escolhido sai, como a cascata do drawer', function () {
+    arvoreMigrada();
+
+    $this->get('/?filtros[marca_moto][]=honda&filtros[marca_moto][]=nao-existe')->assertOk()
+        ->assertSee('Protetor Pop')->assertDontSee('Protetor Yamaha')->assertSee('aria-label="Filtros, 1 ativo"', false);
+
+    // Modelo sem marca: o drawer não mostra a seção, então o filtro não vale.
+    $this->get('/?filtros[modelo_moto][]=biz')->assertOk()
+        ->assertSee('Protetor Pop')->assertSee('Protetor Yamaha')->assertDontSee('filtros__badge', false);
+});
+
+it('a contagem do drawer (GET /api/categorias/contagens) bate com a listagem do site no mesmo contexto', function () {
+    arvoreMigrada();
+    $casos = [
+        ['/', [], ['filtros' => ['marca_moto' => ['honda']]]],
+        ['/', ['search' => 'Biz'], ['busca' => 'Biz', 'filtros' => ['marca_moto' => ['honda'], 'modelo_moto' => ['biz'], 'cilindrada' => ['125']]]],
+        ['/categorias/protetores', ['categoria_slug' => 'protetores'], ['filtros' => ['marca_moto' => ['honda'], 'modelo_moto' => ['biz']]]],
+        ['/categorias/protetores', ['categoria_slug' => 'protetores'], []],
+    ];
+
+    foreach ($casos as [$pagina, $contexto, $query]) {
+        $listagem = $this->get($pagina.'?'.http_build_query($query))->assertOk()->viewData('produtos')->total();
+        $contagem = $this->getJson('/api/categorias/contagens?'.http_build_query($contexto + ['filtros' => $query['filtros'] ?? []]))
+            ->assertOk()->json('data.total');
+        expect($contagem)->toBe($listagem)->and($listagem)->toBeGreaterThan(0);
+    }
+});
+
+it('produto com "Também em" aparece na página do outro tipo, na contagem e na faceta Tipo de produto', function () {
+    ['tipo' => $protetores] = arvoreMigrada();
+    $kits = createTipo('kits', 'Kits');
+    $p = produtoNo('Kit Protetor Duplo', $protetores);
+    app(\App\Services\CategoriaArvoreService::class)->vincular($p, [$kits->id]);
+
+    $this->get('/categorias/kits')->assertOk()->assertSee('Kit Protetor Duplo');
+    expect($this->getJson('/api/categorias/contagens?categoria_slug=kits')->json('data.total'))->toBe(1);
+    $this->get('/?filtros[tipo_produto][]=kits')->assertOk()->assertSee('Kit Protetor Duplo')->assertDontSee('Protetor Pop');
+    expect($this->getJson('/api/categorias/contagens?filtros[tipo_produto][]=kits')->json('data.total'))->toBe(1);
+});
+
+it('com filtro aplicado, mostra o total e um chip por opção; o ✕ tira só ela (com a cascata) e volta à página 1', function () {
+    arvoreMigrada();
+
+    $r = $this->get('/?ordenar-por=codigo&pagina=2&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz')->assertOk()
+        ->assertSee('<p class="filtros-ativos__total" role="status">2 produtos</p>', false)
+        ->assertSee('aria-label="Remover filtro Honda"', false)->assertSee('aria-label="Remover filtro Biz"', false);
+    $base = route('home').'?ordenar-por=codigo';
+    // Tirar Honda tira Biz (modelo depende da marca); tirar Biz deixa Honda; Limpar tudo deixa só a ordenação.
+    expect($r->viewData('ativos'))->toBe([
+        'chips' => [
+            ['label' => 'Honda', 'url' => $base],
+            ['label' => 'Biz', 'url' => $base.'&'.http_build_query(['filtros' => ['marca_moto' => ['honda']]])],
+        ],
+        'limpar' => $base,
+    ]);
+
+    $this->get('/')->assertOk()->assertDontSee('filtros-ativos', false);
+});
+
+it('busca por código (só número) não mostra o botão de filtros', function () {
+    $r = arvoreMigrada();
+
+    $this->get('/')->assertOk()->assertSee('filtros__abrir', false);
+    $this->get('/?busca='.$r['p']['pop']->id)->assertOk()->assertSee('Protetor Pop')->assertDontSee('filtros__abrir', false);
 });
 
 it('o tipo mostra o produto que ainda mora numa subcategoria antiga', function () {
@@ -75,20 +149,20 @@ it('o tipo mostra o produto que ainda mora numa subcategoria antiga', function (
     $honda = Categoria::withoutGlobalScope('grupo')->where('slug', 'honda')->first();
     produtoNo('Protetor na subcategoria', $sub, [$honda]);
 
-    $this->get('/categorias/protetores?marca=honda')->assertOk()->assertSee('Protetor na subcategoria');
+    $this->get('/categorias/protetores?filtros[marca_moto][]=honda')->assertOk()->assertSee('Protetor na subcategoria');
 });
 
 it('a regra de segmento continua valendo na navegação pela árvore', function () {
     $r = arvoreMigrada();
     createSegmento()->produtos()->attach($r['p']['pop']->id);
 
-    $this->get('/categorias/protetores?marca=honda')->assertOk()->assertDontSee('Protetor Pop');
+    $this->get('/categorias/protetores?filtros[marca_moto][]=honda')->assertOk()->assertDontSee('Protetor Pop');
 
     $segmento = createSegmento(['nome' => 'Clube']);
     $segmento->produtos()->attach($r['p']['pop']->id);
     $cliente = createCliente();
     $segmento->clientes()->attach($cliente->id);
-    $this->actingAs($cliente)->get('/categorias/protetores?marca=honda')->assertOk()->assertSee('Protetor Pop');
+    $this->actingAs($cliente)->get('/categorias/protetores?filtros[marca_moto][]=honda')->assertOk()->assertSee('Protetor Pop');
 });
 
 it('o código interno não aparece no HTML do site nem entra na busca', function () {
@@ -133,17 +207,10 @@ it('a Área do Cliente mostra versão e cor do pedido, sem o código', function 
 it('parâmetros de query em array não derrubam o site (500)', function () {
     ['tipo' => $tipo] = arvoreMigrada();
 
-    foreach (['marca[]=x', 'modelo[]=x', 'busca[]=x', 'ordenar-por[]=x', 'cilindrada[][]=x'] as $q) {
-        $this->get("/categorias/protetores?$q")->assertOk();
+    foreach (['marca[]=x', 'modelo[]=x', 'busca[]=x', 'ordenar-por[]=x', 'cilindrada[][]=x', 'filtros=x', 'filtros[marca_moto][][]=x', 'filtros[nao_existe][]=x'] as $q) {
+        $this->followingRedirects()->get("/categorias/protetores?$q")->assertOk();
     }
     $this->get('/?busca[]=x&ordenar-por[]=x')->assertOk();
-});
-
-it('o link "Todas as marcas" não termina em "?" vazio', function () {
-    arvoreMigrada();
-
-    $this->get('/categorias/protetores')->assertOk()
-        ->assertSee('href="'.route('categoria', 'protetores').'"', false);
 });
 
 it('categoria inexistente no site é 404; subcategoria antiga desativada segue abrindo', function () {

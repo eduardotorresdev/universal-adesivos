@@ -412,7 +412,11 @@ class CategoriaArvoreService
 
     // ------------------------------------------------------------------ facetas, filtros e contagens (app, /api/produtos)
 
-    /** Produtos da categoria por id ou slug: ela + filhas ativas (ADR 0021) + os movidos dela pelo --finalizar (`legado`). */
+    /**
+     * Produtos da categoria por id ou slug: ela + filhas ativas (ADR 0021), pelo tipo principal ou por vínculo em
+     * `categoria_produto`: o "Também em" do CMS (`manual`) e os movidos pelo --finalizar (`legado`). Os ids são só
+     * nós de tipo (escopo global), então nenhum vínculo de filtro entra aqui.
+     */
     public function filtrarPorCategoria(Builder $query, ?int $id, ?string $slug): Builder
     {
         $raizes = collect();
@@ -425,13 +429,24 @@ class CategoriaArvoreService
         $ids = Categoria::query()->whereIn('parent_id', $raizes)->ativo()->pluck('id')->merge($raizes)->all();
 
         return $query->where(fn ($q) => $q->whereIn('produtos.categoria_id', $ids)
-            ->orWhereIn('produtos.id', DB::table('categoria_produto')->where('origem', 'legado')->whereIn('categoria_id', $ids)->select('produto_id')));
+            ->orWhereIn('produtos.id', DB::table('categoria_produto')->whereIn('categoria_id', $ids)->select('produto_id')));
     }
 
     /** Slugs dos tipos de 1º nível (inclui inativos: o onboarding não quebra por um tipo ainda vazio). */
     public function slugsDosTipos(): array
     {
         return Categoria::query()->whereNull('parent_id')->pluck('slug')->all();
+    }
+
+    /** Rótulo de uma opção de faceta (o mesmo do drawer: "Até 2017" no ano, o nome da cor); null se não existe. */
+    public function rotuloDaOpcao(string $faceta, string $slug): ?string
+    {
+        if ($faceta === 'cor') {
+            return $this->cores()[$slug]['label'] ?? null;
+        }
+        $no = isset(self::FACETAS[$faceta]) ? $this->nosDaFaceta($faceta)->firstWhere('slug', $slug) : null;
+
+        return $no ? $this->rotulo($no) : null;
     }
 
     /** Nós candidatos da faceta (todos os status), na ordem do CMS. */
@@ -524,7 +539,9 @@ class CategoriaArvoreService
         foreach ($this->selecao($filtros) as $faceta => $sel) {
             ['ids' => $ids, 'universal' => $universal] = $sel;
             if ($faceta === 'tipo_produto') {
-                $query->whereIn('produtos.categoria_id', $ids);
+                // Tipo principal ou "Também em" (vínculo não legado), como a página da categoria.
+                $query->where(fn ($q) => $q->whereIn('produtos.categoria_id', $ids)->orWhereExists(fn ($b) => $b->selectRaw('1')->from('categoria_produto')
+                    ->whereColumn('categoria_produto.produto_id', 'produtos.id')->where('categoria_produto.origem', '!=', 'legado')->whereIn('categoria_produto.categoria_id', $ids)));
 
                 continue;
             }
@@ -550,7 +567,7 @@ class CategoriaArvoreService
     private function casa(int $produtoId, int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
     {
         if ($faceta === 'tipo_produto') {
-            return in_array($categoriaId, $sel['ids'], true);
+            return in_array($categoriaId, $sel['ids'], true) || (bool) array_intersect($nosDoProduto, $sel['ids']);
         }
         if ($faceta === 'cor') {
             return in_array($produtoId, $sel['produtos'], true);

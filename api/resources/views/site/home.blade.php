@@ -2,26 +2,35 @@
 
 @section('pre-container')
 <x-categorias />
-@isset($navegacao)
-@include('site.partials.navegacao-arvore', ['nav' => $navegacao])
-@endisset
 @endsection
 
 @section('content')
 <div class="home__produtos produtos">
     <div class="produtos__header">
-        <x-button className="produtos__nav--prev" :link="$produtos->previousPageUrl()" :disabled="$produtos->previousPageUrl() === null">
-            <i class="fa-solid fa-arrow-left"></i> Anterior
-        </x-button>
-        <x-button className="produtos__nav--next" :link="$produtos->nextPageUrl()" :disabled="$produtos->nextPageUrl() === null">
-            Próximo <i class="fa-solid fa-arrow-right"></i>
-        </x-button>
         <x-banners />
-        <x-select name="filtrar" label="Ordenar por:" :inline="true" className="produtos__filtrar">
-            <option value="nome" {{ request()->input('ordenar-por') === 'nome' ? 'selected' : '' }}>Nome</option>
-            <option value="codigo" {{ request()->input('ordenar-por') === 'codigo' ? 'selected' : '' }}>Código</option>
-        </x-select>
+        <div class="produtos__acoes">
+            {{-- Busca por código (só número) acha um produto pelo id: filtro não se aplica. --}}
+            @if (isset($filtros) && ! is_numeric(request()->query('busca')))
+            @include('site.partials.filtros')
+            @endif
+            <x-select name="filtrar" label="Ordenar por:" :inline="true" className="produtos__filtrar">
+                <option value="nome" {{ request()->input('ordenar-por') === 'nome' ? 'selected' : '' }}>Nome</option>
+                <option value="codigo" {{ request()->input('ordenar-por') === 'codigo' ? 'selected' : '' }}>Código</option>
+            </x-select>
+        </div>
     </div>
+    @if(! empty($ativos))
+    {{-- Filtros aplicados (como no app): quantos produtos e um chip por opção, cada ✕ tira só ela da URL. --}}
+    <div class="filtros-ativos">
+        <p class="filtros-ativos__total" role="status">{{ $produtos->total() }} {{ $produtos->total() === 1 ? 'produto' : 'produtos' }}</p>
+        <ul class="filtros-ativos__lista" aria-label="Filtros aplicados">
+            @foreach ($ativos['chips'] as $chip)
+            <li><a class="filtros-ativos__chip" href="{{ $chip['url'] }}" aria-label="Remover filtro {{ $chip['label'] }}">{{ $chip['label'] }} <i class="fa-solid fa-xmark" aria-hidden="true"></i></a></li>
+            @endforeach
+            <li><a class="filtros-ativos__limpar" href="{{ $ativos['limpar'] }}">Limpar tudo</a></li>
+        </ul>
+    </div>
+    @endif
     @if(request()->input('busca'))
     <p>({{ $produtos->total() }}) {{ $produtos->total() > 1 ? 'resultados' : 'resultado' }} para a busca "{{ request()->input('busca') }}"</p>
     @endif
