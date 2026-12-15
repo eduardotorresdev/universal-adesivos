@@ -321,3 +321,14 @@ it('GET /api/categorias/barras (app) devolve a mesma barra do site, e 422 para f
 
     $this->getJson('/api/categorias/barras?filtros[nao_existe][]=x')->assertStatus(422);
 });
+
+it('Adicionar fica na lista (card com o lugar do "✓ No carrinho") e o carrinho tem "Continuar comprando" na linha do título', function () {
+    ['p' => $p] = arvoreMigrada();
+
+    $this->get('/categorias/protetores')->assertOk()
+        ->assertSee('data-produto-id="'.$p['pop']->id.'"', false)
+        ->assertSee('<span class="produto__action-no-carrinho"></span>', false);
+    // Sem lista visitada a volta é a home; continuarComprando.ts troca pelo endereço da última lista.
+    $this->get('/minha-compra')->assertOk()
+        ->assertSee('<a href="'.url('/').'" class="header__continuar">', false);
+});

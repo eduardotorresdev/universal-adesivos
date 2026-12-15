@@ -55,7 +55,7 @@
     @endif
     <ul class="produtos__list">
         @foreach ($produtos as $produto)
-        <li data-produto="{{ $produto->makeHidden('codigo')->toJson() }}" class="produtos__item produto produto--{{ $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
+        <li data-produto="{{ $produto->makeHidden('codigo')->toJson() }}" data-produto-id="{{ $produto->id }}" class="produtos__item produto produto--{{ $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
             @if ($produto['prev_price'] && $produto['status'])
             <span class="produto__promo">promoção</span>
             @endif
@@ -145,9 +145,8 @@
                     @endif
                     @endauth
                 </span>
-                <span class="produto__action-feedback">
-                    Adicionado <i class="fa-solid fa-check"></i>
-                </span>
+                {{-- Preenchido por noCarrinho.ts: "✓ No carrinho (n)". --}}
+                <span class="produto__action-no-carrinho"></span>
             </x-button>
         </li>
         @endforeach
