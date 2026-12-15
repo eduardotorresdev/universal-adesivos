@@ -7,92 +7,79 @@ use App\Models\Banner;
 use App\Models\Categoria;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ProdutosController extends Controller
 {
     public function index($slug = null)
     {
+        // Links antigos (?marca=, ?modelo=, ?cilindrada[]=...) viram o contrato do drawer: um sistema só de filtro.
+        if ($legado = $this->filtrosLegados()) {
+            return redirect()->to(url()->current().'?'.http_build_query($legado), 301);
+        }
         $banners = Banner::with('Foto')->ativo()->get();
 
         $arvore = app(CategoriaArvoreService::class);
-        // Slug pode se repetir entre categorias (o CMS não impedia): lista todas.
-        $categorias = Categoria::where('slug', $slug)->get();
         // Slug que não existe (nem como subcategoria antiga, desativada) é link quebrado: 404, não lista vazia.
-        abort_if($slug !== null && $categorias->isEmpty(), 404);
-        $navegacao = null;
+        abort_if($slug !== null && ! Categoria::where('slug', $slug)->exists(), 404);
 
-        if ($categorias->isNotEmpty() && $categorias->every(fn ($c) => ! $c->parent_id)) {
-            // Tipo de 1º nível: Tipo > Marca > Modelo e filtros planos pela árvore.
-            [$ids, $navegacao] = $this->porArvore($arvore, $categorias);
-            $model = Produto::whereIn('produtos.id', $ids);
-        } else {
-            // Sem slug: todos. Subcategoria: ela + filhas + os movidos dela pelo --finalizar.
-            $model = $slug === null ? Produto::query() : $arvore->filtrarPorCategoria(Produto::query(), null, $slug);
-        }
-        $produtos = $model->with('Quantidades', 'Fotos')->whereHas('Categoria', function ($query) {
-            $query->where('status_id', 1);
-        })
-            ->ativo()
-            // Auth opcional (ADR 0015): vitrine do site (Blade) passa pelo mesmo gate
-            // de exclusividade do catálogo da API — guest via `Auth::user()` null.
-            ->visivelPara(Auth::user());
+        // Tipo ou subcategoria: ela + filhas + os movidos dela pelo --finalizar (slug repetido: todas).
+        $model = $slug === null ? Produto::query() : $arvore->filtrarPorCategoria(Produto::query(), null, $slug);
+        // Auth opcional (ADR 0015): vitrine do site (Blade) passa pelo mesmo gate de exclusividade do catálogo da API.
+        $produtos = $model->with('Quantidades', 'Fotos')->vivo()->visivelPara(Auth::user());
+        $filtros = $this->filtros($arvore);
+        $arvore->aplicarFiltros($produtos, $filtros);
 
         $produtos = $this->buscar($produtos);
         $produtos = $this->ordenar($produtos);
 
         $produtos = $produtos->paginate(20, ['*'], 'pagina');
 
-        return view('site.home')->with(compact('produtos', 'banners', 'navegacao'));
+        return view('site.home')->with(compact('produtos', 'banners', 'filtros'))->with('contexto', array_filter(['categoria_slug' => $slug]));
     }
 
     /**
-     * Tipo > Marca > Modelo pela árvore (marca/modelo por slug na query) e filtros planos (cilindrada, ano,
-     * acabamento, tema) por slug, OU dentro do grupo e E entre grupos.
-     *
-     * @return array{0: int[], 1: array}
+     * `filtros[faceta][]=slug` da URL, só com o que existe (link antigo com slug apagado não dá 422 nem lista vazia) e
+     * sem faceta cujo pai (`depends_on`) ficou sem seleção, como a cascata do drawer.
      */
-    private function porArvore(CategoriaArvoreService $arvore, $tipos): array
+    private function filtros(CategoriaArvoreService $arvore): array
     {
-        $cliente = Auth::user();
-        $nos = $arvore->nos();
-        $tipoIds = $tipos->pluck('id')->all();
-        $arv = collect($arvore->navegacao($cliente))->whereIn('id', $tipoIds);
-        $marcas = $arv->flatMap(fn ($t) => $t['marcas'])->unique('id')->values();
-        $marca = $marcas->firstWhere('slug', request()->query('marca'));
-        $modelos = $marca ? collect($marca['modelos']) : collect();
-        $modelo = $modelos->firstWhere('slug', request()->query('modelo'));
-        $alvo = $modelo ?? $marca;
-
-        $ids = collect();
-        foreach ($tipos as $tipo) {
-            $ids = $ids->merge($alvo
-                ? $arvore->produtoIdsNavegacao($nos[$alvo['id']], $cliente, $tipo->id)
-                : $arvore->produtoIdsNavegacao($tipo, $cliente));
-        }
-        $ids = $ids->unique()->values();
-
-        // Filtros planos: opções que existem nesse recorte e as marcadas.
-        $links = DB::table('categoria_produto')->whereIn('produto_id', $ids)->where('origem', '!=', 'legado')->get(['produto_id', 'categoria_id']);
-        $planos = [];
-        $presentes = $links->pluck('categoria_id')->flip(); // grupos planos não têm filhos
-        foreach (['cilindrada', 'ano', 'acabamento', 'tema'] as $grupo) {
-            $opcoes = $nos->filter(fn ($n) => $n->grupo === $grupo && $n->status_id == 1 && isset($presentes[$n->id]))
-                ->map(fn ($n) => ['slug' => $n->slug, 'title' => $n->title])->values();
-            $marcados = array_filter((array) request()->query($grupo));
-            if ($marcados) {
-                $permitidos = $nos->filter(fn ($n) => $n->grupo === $grupo && in_array($n->slug, $marcados, true))->keys()->all();
-                $ids = $ids->intersect($links->filter(fn ($l) => in_array($l->categoria_id, $permitidos, true))->pluck('produto_id'))->values();
-            }
-            if ($opcoes->isNotEmpty()) {
-                $planos[$grupo] = ['opcoes' => $opcoes->all(), 'marcados' => array_values($marcados)];
+        $out = [];
+        foreach ((array) request()->query('filtros', []) as $faceta => $slugs) {
+            foreach (array_unique(array_filter(Arr::flatten(Arr::wrap($slugs)), 'is_string')) as $slug) {
+                try {
+                    $arvore->selecao([$faceta => [$slug]]);
+                    $out[$faceta][] = $slug;
+                } catch (ValidationException) {
+                }
             }
         }
+        do {
+            $antes = count($out);
+            $out = array_filter($out, fn ($_, $faceta) => ! ($pai = CategoriaArvoreService::FACETAS[$faceta][2]) || isset($out[$pai]), ARRAY_FILTER_USE_BOTH);
+        } while (count($out) !== $antes);
 
-        return [$ids->all(), [
-            'tipo' => $tipos->first(), 'marcas' => $marcas->all(), 'marca' => $marca, 'modelos' => $modelos->all(), 'modelo' => $modelo, 'planos' => $planos,
-        ]];
+        return $out;
+    }
+
+    /** `?marca=honda&modelo=biz&cilindrada[]=160` (navegação antiga) → `filtros[...]`; null se não há parâmetro antigo. */
+    private function filtrosLegados(): ?array
+    {
+        $antigos = ['marca' => 'marca_moto', 'modelo' => 'modelo_moto', 'cilindrada' => 'cilindrada', 'ano' => 'ano', 'acabamento' => 'acabamento', 'tema' => 'tema'];
+        $query = request()->query();
+        if (! array_intersect_key($query, $antigos)) {
+            return null;
+        }
+        foreach ($antigos as $antigo => $faceta) {
+            foreach (array_filter(Arr::flatten(Arr::wrap($query[$antigo] ?? [])), 'is_string') as $slug) {
+                $query['filtros'][$faceta][] = $slug;
+            }
+            unset($query[$antigo]);
+        }
+
+        return $query;
     }
 
     private function buscar($query)

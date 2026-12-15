@@ -2,9 +2,6 @@
 
 @section('pre-container')
 <x-categorias />
-@isset($navegacao)
-@include('site.partials.navegacao-arvore', ['nav' => $navegacao])
-@endisset
 @endsection
 
 @section('content')
@@ -17,10 +14,16 @@
             Próximo <i class="fa-solid fa-arrow-right"></i>
         </x-button>
         <x-banners />
-        <x-select name="filtrar" label="Ordenar por:" :inline="true" className="produtos__filtrar">
-            <option value="nome" {{ request()->input('ordenar-por') === 'nome' ? 'selected' : '' }}>Nome</option>
-            <option value="codigo" {{ request()->input('ordenar-por') === 'codigo' ? 'selected' : '' }}>Código</option>
-        </x-select>
+        <div class="produtos__acoes">
+            {{-- Busca por código (só número) acha um produto pelo id: filtro não se aplica. --}}
+            @if (isset($filtros) && ! is_numeric(request()->query('busca')))
+            @include('site.partials.filtros')
+            @endif
+            <x-select name="filtrar" label="Ordenar por:" :inline="true" className="produtos__filtrar">
+                <option value="nome" {{ request()->input('ordenar-por') === 'nome' ? 'selected' : '' }}>Nome</option>
+                <option value="codigo" {{ request()->input('ordenar-por') === 'codigo' ? 'selected' : '' }}>Código</option>
+            </x-select>
+        </div>
     </div>
     @if(request()->input('busca'))
     <p>({{ $produtos->total() }}) {{ $produtos->total() > 1 ? 'resultados' : 'resultado' }} para a busca "{{ request()->input('busca') }}"</p>

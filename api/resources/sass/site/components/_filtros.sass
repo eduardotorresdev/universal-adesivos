@@ -1,0 +1,212 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// Drawer "Filtros" do catálogo (resources/ts/filtros.ts): lateral no desktop, sheet de baixo no celular.
+.filtros__abrir
+    display: inline-flex
+    align-items: center
+    gap: 8px
+    font: 700 1rem $font-primary
+    color: $black
+    background: $grey-300
+    border: 0
+    border-radius: 20px
+    padding: 10px 15px
+    cursor: pointer
+
+    &:hover
+        background: $black
+        color: $primary-color
+
+.filtros__badge
+    min-width: 22px
+    height: 22px
+    padding: 0 6px
+    border-radius: 11px
+    background: $primary-color
+    color: $white
+    font-size: 0.8rem
+    line-height: 22px
+    text-align: center
+
+.filtros
+    margin: 0 0 0 auto
+    padding: 0
+    width: 420px
+    max-width: 100vw
+    height: 100dvh
+    max-height: 100dvh
+    border: 0
+    font-family: $font-primary
+    color: $black
+
+    &::backdrop
+        background: rgba(0, 0, 0, 0.45)
+
+.filtros__form
+    display: flex
+    flex-direction: column
+    height: 100%
+
+.filtros__topo
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 16px 20px
+    border-bottom: 1px solid $grey-400
+
+.filtros__titulo
+    font-size: 1.25rem
+    font-weight: 700
+
+.filtros__fechar
+    background: none
+    border: 0
+    font-size: 1.3rem
+    padding: 6px 10px
+    cursor: pointer
+
+.filtros__secoes
+    flex: 1
+    overflow-y: auto
+    padding: 0 20px
+
+.filtros__secao
+    border: 0
+    border-bottom: 1px solid $grey-300
+    padding: 16px 0
+    margin: 0
+
+.filtros__secao:last-child
+    border-bottom: 0
+
+// float tira a legenda da borda do fieldset: ela fica dentro da seção, como um título comum.
+.filtros__legenda
+    float: left
+    width: 100%
+    padding: 0
+    font-weight: 700
+    margin-bottom: 12px
+
+    & + *
+        clear: both
+
+.filtros__chips, .filtros__cores
+    display: flex
+    flex-wrap: wrap
+    gap: 8px
+
+.filtros__cores
+    gap: 12px
+
+// O checkbox some, mas segue focável e anunciado; o rótulo é o alvo de toque.
+.filtros__chip input, .filtros__cor input
+    position: absolute
+    opacity: 0
+    width: 1px
+    height: 1px
+
+.filtros__chip
+    position: relative
+    display: inline-block
+    padding: 7px 12px
+    border: 1px solid $grey-400
+    border-radius: 18px
+    cursor: pointer
+
+    &:has(input:checked)
+        background: $black
+        border-color: $black
+        color: $white
+
+    &:has(input:focus-visible)
+        outline: 2px solid $primary-color
+        outline-offset: 2px
+
+.filtros__n
+    opacity: 0.7
+    font-size: 0.85em
+
+.filtros__cor
+    position: relative
+    display: flex
+    flex-direction: column
+    align-items: center
+    gap: 4px
+    width: 64px
+    font-size: 0.8rem
+    text-align: center
+    cursor: pointer
+
+.filtros__amostra
+    width: 36px
+    height: 36px
+    border-radius: 50%
+    border: 1px solid $grey-400
+    box-shadow: 0 0 0 3px $white
+
+.filtros__cor:has(input:checked) .filtros__amostra
+    box-shadow: 0 0 0 3px $white, 0 0 0 5px $black
+
+.filtros__cor:has(input:focus-visible) .filtros__amostra
+    outline: 2px solid $primary-color
+    outline-offset: 6px
+
+.filtros__chip--off, .filtros__cor--off, .filtros__linha--off
+    opacity: 0.4
+    cursor: not-allowed
+
+.filtros__busca
+    width: 100%
+    padding: 10px 14px
+    border: 1px solid $grey-400
+    border-radius: 20px
+    font: 1rem $font-primary
+
+.filtros__linhas
+    display: flex
+    flex-direction: column
+    margin-top: 8px
+
+.filtros__linha
+    display: flex
+    align-items: center
+    gap: 10px
+    padding: 8px 0
+    cursor: pointer
+
+    input
+        width: 18px
+        height: 18px
+        accent-color: $black
+
+    &[hidden]
+        display: none
+
+.filtros__aviso
+    padding: 16px 0
+    color: $grey-600
+
+.filtros__rodape
+    display: flex
+    gap: 12px
+    padding: 14px 20px
+    border-top: 1px solid $grey-400
+
+    .filtros__ver
+        flex: 1
+
+    button:disabled
+        opacity: 0.5
+        cursor: not-allowed
+
+@include small
+    .filtros
+        margin: auto 0 0
+        width: 100vw
+        height: auto
+        max-height: 85dvh
+        border-radius: 16px 16px 0 0
+
+    .filtros__form
+        max-height: 85dvh
