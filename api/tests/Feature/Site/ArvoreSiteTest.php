@@ -82,7 +82,8 @@ it('opção que não existe é ignorada e a faceta sem o pai escolhido sai, como
     arvoreMigrada();
 
     $this->get('/?filtros[marca_moto][]=honda&filtros[marca_moto][]=nao-existe')->assertOk()
-        ->assertSee('Protetor Pop')->assertDontSee('Protetor Yamaha')->assertSee('aria-label="Remover filtro Honda"', false);
+        ->assertSee('Protetor Pop')->assertDontSee('Protetor Yamaha')
+        ->assertSee('class="barra__aba barra__aba--ativa" aria-current="true">Honda', false);
 
     // Modelo sem marca: o drawer não mostra a seção, então o filtro não vale.
     $this->get('/?filtros[modelo_moto][]=biz')->assertOk()
@@ -121,21 +122,22 @@ it('produto com "Também em" aparece na página do outro tipo, na contagem e na 
 it('com filtro aplicado, mostra o total e um chip por opção; o ✕ tira só ela (com a cascata) e volta à página 1', function () {
     arvoreMigrada();
 
-    $r = $this->get('/?ordenar-por=codigo&pagina=2&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz')->assertOk()
+    $r = $this->get('/?ordenar-por=codigo&pagina=2&filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz&filtros[cilindrada][]=125&filtros[cilindrada][]=160')->assertOk()
         ->assertSee('<p class="filtros-ativos__total" role="status">2 produtos</p>', false)
-        ->assertSee('aria-label="Remover filtro Honda"', false)->assertSee('aria-label="Remover filtro Biz"', false);
-    $base = route('home').'?ordenar-por=codigo';
-    // Fora de um tipo não há barra, então marca e modelo viram chip. Tirar Honda tira Biz (modelo depende da marca);
-    // tirar Biz deixa Honda; Limpar filtros deixa só a ordenação.
+        ->assertSee('aria-label="Remover filtro 125"', false)->assertSee('aria-label="Remover filtro 160"', false)
+        ->assertDontSee('aria-label="Remover filtro Honda"', false);
+    $moto = route('home').'?ordenar-por=codigo&filtros%5Bmarca_moto%5D%5B%5D=honda&filtros%5Bmodelo_moto%5D%5B%5D=biz';
+    // Marca e modelo ficam na barra (também na home), não em chip. Cada ✕ tira só a sua cilindrada; Limpar filtros
+    // mantém a barra e a ordenação.
     expect($r->viewData('ativos'))->toBe([
         'chips' => [
-            ['label' => 'Honda', 'url' => $base],
-            ['label' => 'Biz', 'url' => $base.'&filtros%5Bmarca_moto%5D%5B%5D=honda'],
+            ['label' => '125', 'url' => $moto.'&filtros%5Bcilindrada%5D%5B%5D=160'],
+            ['label' => '160', 'url' => $moto.'&filtros%5Bcilindrada%5D%5B%5D=125'],
         ],
-        'limpar' => $base,
+        'limpar' => $moto,
     ]);
 
-    $this->get('/')->assertOk()->assertDontSee('filtros-ativos', false);
+    $this->get('/')->assertOk()->assertDontSee('filtros-ativos__chip', false);
 });
 
 it('busca por código (só número) não mostra o botão de filtros', function () {
@@ -287,8 +289,35 @@ it('barra Marca › Modelo › Ano no tipo: abas com contagem, o nível seguinte
         }
     }
 
-    // Fora de um tipo não há barra.
-    expect($this->get('/?filtros[marca_moto][]=honda')->viewData('barra'))->toBeNull();
+});
+
+it('a barra também fica em "Todos tipos" e na busca, com as contagens do contexto; não na busca por código', function () use ($abas) {
+    $r = arvoreComAnos();
+
+    $home = $this->get('/?filtros[marca_moto][]=honda')->assertOk()->viewData('barra');
+    expect($abas($home['linhas'][0]))->toBe([['Todas', 5, false], ['Honda', 4, true], ['Yamaha', 1, false]])
+        ->and(array_column($home['caminho'], 'label'))->toBe(['Todos os tipos', 'Honda'])
+        ->and($home['linhas'][0]['opcoes'][0]['url'])->toBe(route('home'))
+        // Fora de um tipo o drawer tem o tipo: o botão Filtros fica.
+        ->and($home['filtros_extras'])->toBeTrue();
+
+    $busca = $this->get('/?busca=Biz')->assertOk()->viewData('barra');
+    expect($abas($busca['linhas'][0]))->toBe([['Todas', 3, true], ['Honda', 3, false]])
+        ->and($busca['caminho'][0]['label'])->toBe('Busca "Biz"')
+        ->and($busca['linhas'][0]['opcoes'][1]['url'])->toBe(route('home').'?busca=Biz&filtros%5Bmarca_moto%5D%5B%5D=honda');
+    $this->get('/?busca='.$r['p']['pop']->id)->assertOk()->assertDontSee('class="barra"', false);
+
+    // Cada aba leva a uma lista com exatamente o número que ela mostra (home e busca).
+    foreach ([...$home['linhas'], ...$busca['linhas']] as $linha) {
+        foreach ($linha['opcoes'] as $o) {
+            expect($this->get($o['url'])->viewData('produtos')->total())->toBe($o['total']);
+        }
+    }
+
+    // O app: sem tipo, a mesma barra e o botão Filtros.
+    $api = $this->getJson('/api/categorias/barras?filtros[marca_moto][]=honda')->assertOk()->json('data');
+    expect(array_map(fn ($o) => [$o['label'], $o['total'], $o['ativo']], $api['linhas'][0]['opcoes']))->toBe($abas($home['linhas'][0]))
+        ->and($api['filtros_extras'])->toBeTrue();
 });
 
 it('botão Filtros só com cilindrada, cor, acabamento ou tema; marca, modelo e ano não viram chip nem contam no badge', function () {

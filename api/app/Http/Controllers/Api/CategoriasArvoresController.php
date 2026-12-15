@@ -89,7 +89,12 @@ class CategoriasArvoresController extends Controller
         $this->arvore->selecao($filtros); // faceta ou slug inválido: 422, como /contagens
         $filtros = collect($filtros)->map(fn ($v) => array_values(array_map('strval', Arr::flatten(Arr::wrap($v)))))->filter()->all();
 
-        return response()->json(['data' => $this->arvore->barra($this->baseDaTela($request), $filtros)]);
+        $barra = $this->arvore->barra($this->baseDaTela($request), $filtros);
+        // Fora de um tipo (nenhum ou vários), o drawer tem o tipo: o botão Filtros fica, como no site.
+        $umTipo = $request->filled('categoria_id') || $request->filled('categoria_slug') || count($filtros['tipo_produto'] ?? []) === 1;
+        $barra['filtros_extras'] = $barra['filtros_extras'] || ! $umTipo;
+
+        return response()->json(['data' => $barra]);
     }
 
     /** Produtos vivos visíveis + o contexto da tela (categoria, busca, promoções), antes dos filtros. */

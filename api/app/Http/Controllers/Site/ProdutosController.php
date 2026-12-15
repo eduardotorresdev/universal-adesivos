@@ -31,8 +31,9 @@ class ProdutosController extends Controller
         $produtos = $model->with('Quantidades', 'Fotos')->vivo()->visivelPara(Auth::user());
         $filtros = $this->filtros($arvore);
         $produtos = $this->buscar($produtos);
-        // Barra Marca › Modelo › Ano só dentro de um tipo; contada sobre a mesma base da lista (antes dos filtros).
-        $barra = $slug !== null && ! is_numeric(request()->query('busca')) ? $this->barra($arvore, $produtos, $filtros, $slug) : null;
+        // Barra Marca › Modelo › Ano em toda listagem (tipo, "Todos tipos" e busca; não na busca por código), contada
+        // sobre a mesma base da lista (antes dos filtros): o filtro por moto fica sempre na barra, nunca no drawer.
+        $barra = ! is_numeric(request()->query('busca')) ? $this->barra($arvore, $produtos, $filtros, $slug) : null;
         $arvore->aplicarFiltros($produtos, $filtros);
 
         $produtos = $this->ordenar($produtos);
@@ -56,7 +57,7 @@ class ProdutosController extends Controller
     }
 
     /** Linhas da barra com o href de cada aba e o caminho "Tipo › Marca › Modelo › Ano" (cada item leva àquele nível). */
-    private function barra(CategoriaArvoreService $arvore, $produtos, array $filtros, string $slug): array
+    private function barra(CategoriaArvoreService $arvore, $produtos, array $filtros, ?string $slug): array
     {
         $barra = $arvore->barra(clone $produtos, $filtros);
         $nivel = fn (string $faceta, ?string $escolha) => self::url(self::podar(Arr::except($filtros, [$faceta, ...CategoriaArvoreService::abaixo($faceta)])
@@ -67,9 +68,16 @@ class ProdutosController extends Controller
             }
         }
         unset($linha, $o);
-        $tipo = Categoria::where('slug', $slug)->value('title') ?? $slug;
+        $busca = trim((string) request()->query('busca'));
+        $raiz = match (true) {
+            $slug !== null => Categoria::where('slug', $slug)->value('title') ?? $slug,
+            $busca !== '' => "Busca \"{$busca}\"",
+            default => 'Todos os tipos',
+        };
+        // Fora de um tipo, o drawer tem o tipo: o botão Filtros fica.
+        $barra['filtros_extras'] = $barra['filtros_extras'] || $slug === null;
         $barra['caminho'] = [
-            ['label' => $tipo, 'url' => $nivel('marca_moto', null)],
+            ['label' => $raiz, 'url' => $nivel('marca_moto', null)],
             ...array_map(fn ($c) => ['label' => $c['label'], 'url' => $nivel($c['faceta'], $c['slug'])], $barra['caminho']),
         ];
 

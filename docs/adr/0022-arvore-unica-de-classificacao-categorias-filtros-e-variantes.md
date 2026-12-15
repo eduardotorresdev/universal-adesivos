@@ -18,7 +18,7 @@ Decisão do usuário (opção A): **a cor sai da árvore e vive só em `produtos
 
 ### Barra Marca › Modelo › Ano (15/12/2026, categorização v2, PR #175): vale mais que o restante do texto
 
-- **Marca, modelo e ano são subníveis da barra de categorias** dentro de um tipo, em abas com contagem e caminho (`CategoriaArvoreService::BARRA` / `barra()`). Saíram do drawer de filtros no site e no app; o drawer fica com cilindrada, cor, acabamento e tema e só aparece se algum deles tem produto.
+- **Marca, modelo e ano são subníveis da barra de categorias** em toda listagem (dentro de um tipo, em "Todos tipos" e na busca por texto; não na busca por código), em abas com contagem e caminho (`CategoriaArvoreService::BARRA` / `barra()`). Saíram do drawer de filtros no site e no app; o drawer fica com cilindrada, cor, acabamento e tema e só aparece se algum deles tem produto.
 - **`GET /api/categorias/barras`** (mesmos parâmetros do `/contagens`) devolve a barra que o site monta, para o app. `/api/categorias/arvores` e `/categorias/{id}/produtos` seguem no servidor para o app antigo.
 - **A faceta `ano` depende de `modelo_moto`** (antes de `cilindrada`). O app antigo segue o `depends_on`, então o "Ano" passa a aparecer depois do Modelo.
 - App: a listagem é sempre por `filtros` (a contagem da aba é a da lista). A volta às abas usa `router.dismissTo` (`irParaAba`), porque `router.push` para uma aba a partir de uma tela de pilha criava um segundo Tabs, com o Início zerado.

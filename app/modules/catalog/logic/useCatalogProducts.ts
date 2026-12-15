@@ -33,9 +33,9 @@ export type CatalogProducts = {
   /** Params da seleção comprometida SEM filtros — base p/ o preview do drawer. */
   buildPreviewParams: () => FiltrosPreviewParams;
   loadMore: () => void;
-  /** Barra Marca › Modelo › Ano do tipo escolhido; `null` = sem tipo único escolhido (ou servidor sem a barra). */
+  /** Barra Marca › Modelo › Ano da listagem atual; `null` = carregando ou servidor sem a barra. */
   barra: Barra | null;
-  /** Botão Filtros: some dentro de um tipo sem cilindrada, cor, acabamento nem tema. */
+  /** Botão Filtros: some dentro de um tipo sem cilindrada, cor, acabamento nem tema (fora de um tipo, fica). */
   temFiltros: boolean;
   /** Toque numa aba da barra (`null` = "Todas/Todos"): troca o nível e limpa os de baixo. */
   escolherNaBarra: (faceta: string, slug: string | null) => void;
@@ -66,11 +66,10 @@ export function useCatalogProducts(): CatalogProducts {
     return rest;
   }, [params]);
 
-  // A barra só existe dentro de um tipo (um só); conta sobre a mesma base da listagem.
-  const umTipo = filtros.tipo_produto?.length === 1;
+  // Barra em toda listagem (um tipo, "Todos tipos" ou vários): o filtro por moto fica sempre nela, nunca no drawer.
+  // Conta sobre a mesma base da listagem.
   const { filtros: _f, perPage: _p, sort: _s, ...base } = params;
-  const barraQuery = useBarraQuery({ ...base, filtros }, umTipo);
-  const barra = umTipo ? barraQuery.data ?? null : null;
+  const barra = useBarraQuery({ ...base, filtros }).data ?? null;
 
   return {
     products,

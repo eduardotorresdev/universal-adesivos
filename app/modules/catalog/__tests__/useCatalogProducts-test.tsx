@@ -87,14 +87,17 @@ describe('useCatalogProducts', () => {
     await waitFor(() => expect(mockGetCatalogProdutos).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'preco' })));
   });
 
-  it('barra só com um tipo escolhido, na mesma base da listagem; a aba troca o nível e limpa os de baixo', async () => {
+  it('barra em "Todos tipos" e dentro do tipo, na mesma base da listagem; a aba troca o nível e limpa os de baixo', async () => {
+    const todos: Barra = { linhas: [{ faceta: 'marca_moto', rotulo: 'Marca', opcoes: [{ slug: null, label: 'Todas', total: 9, ativo: true }] }], caminho: [], filtros_extras: true };
     const barra: Barra = { linhas: [{ faceta: 'marca_moto', rotulo: 'Marca', opcoes: [{ slug: null, label: 'Todas', total: 3, ativo: true }] }], caminho: [], filtros_extras: false };
-    mockGetBarras.mockResolvedValue(barra);
+    mockGetBarras.mockResolvedValue(todos);
     const { result } = renderHook(() => useCatalogProducts(), { wrapper });
-    await waitFor(() => expect(result.current.isLoading).toBe(false), { timeout: 5000 });
-    expect(result.current.barra).toBeNull();
+    // "Todos tipos": a barra também aparece (o filtro por moto nunca vai para o drawer).
+    await waitFor(() => expect(result.current.barra).toEqual(todos), { timeout: 5000 });
+    expect(mockGetBarras).toHaveBeenLastCalledWith(expect.objectContaining({ filtros: {} }));
     expect(result.current.temFiltros).toBe(true);
-    expect(mockGetBarras).not.toHaveBeenCalled();
+
+    mockGetBarras.mockResolvedValue(barra);
 
     act(() => result.current.applyFiltros({ tipo_produto: ['protetores'], marca_moto: ['honda'], modelo_moto: ['biz'], cor: ['preto'] }));
     await waitFor(() => expect(result.current.barra).toEqual(barra));

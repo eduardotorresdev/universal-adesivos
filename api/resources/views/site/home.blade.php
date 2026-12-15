@@ -47,7 +47,8 @@
         @endif
     </div>
     @endif
-    @if(request()->input('busca'))
+    {{-- Com a barra, o caminho já diz 'Busca "x"' e o total fica acima. --}}
+    @if(request()->input('busca') && empty($barra))
     <p>({{ $produtos->total() }}) {{ $produtos->total() > 1 ? 'resultados' : 'resultado' }} para a busca "{{ request()->input('busca') }}"</p>
     @endif
     @if(count($produtos) === 0)
