@@ -572,22 +572,6 @@ class CategoriaArvoreService
         return $query;
     }
 
-    /** O produto (id, categoria_id + nós vinculados) casa a faceta? Mesma regra de `aplicarFiltros`, em memória. */
-    private function casa(int $produtoId, int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
-    {
-        if ($faceta === 'tipo_produto') {
-            return in_array($categoriaId, $sel['ids'], true) || (bool) array_intersect($nosDoProduto, $sel['ids']);
-        }
-        if ($faceta === 'cor') {
-            return in_array($produtoId, $sel['produtos'], true);
-        }
-        if (array_intersect($nosDoProduto, $sel['ids'])) {
-            return true;
-        }
-
-        return $sel['universal'] && ! array_filter($nosDoProduto, fn ($id) => $this->nos()->get($id)?->grupo === 'moto');
-    }
-
     /**
      * Definição das facetas do drawer do app: opções ativas com ao menos um produto vivo visível ao cliente
      * (`$todas`, admin: todas). Cilindrada traz `groups` (cilindrada × modelo com contagem).
@@ -747,7 +731,7 @@ class CategoriaArvoreService
     /** Conta, em memória, quantos produtos da base casam uma seleção (saída de `selecao`): uma query só para N contagens. */
     private function contador(Builder $base): \Closure
     {
-        // A barra conta uma vez por aba: índice em arrays (isset), sem hidratar modelos. Mesma regra do casa().
+        // A barra conta uma vez por aba: índice em arrays (isset), sem hidratar modelos. Mesma regra do aplicarFiltros().
         $produtos = (clone $base)->setEagerLoads([])->toBase()->get(['produtos.id', 'produtos.categoria_id']);
         $nos = [];
         foreach (DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
