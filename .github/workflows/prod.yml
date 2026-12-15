@@ -1,7 +1,14 @@
-name: Release
+name: Deploy site
 
+# Sozinho: Run workflow, com aprovação do environment production.
+# Pelo release.yml (site + app numa aprovação só): gated=true, porque o gate de lá já aprovou.
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      gated:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +22,7 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ !inputs.gated && 'production' || '' }}
     defaults:
       run:
         working-directory: ./api
