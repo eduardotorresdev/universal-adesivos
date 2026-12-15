@@ -28,7 +28,8 @@ class ProdutosController extends Controller
         // Tipo ou subcategoria: ela + filhas + os movidos dela pelo --finalizar (slug repetido: todas).
         $model = $slug === null ? Produto::query() : $arvore->filtrarPorCategoria(Produto::query(), null, $slug);
         // Auth opcional (ADR 0015): vitrine do site (Blade) passa pelo mesmo gate de exclusividade do catálogo da API.
-        $produtos = $model->with('Quantidades', 'Fotos')->vivo()->visivelPara(Auth::user());
+        // Relações que o card usa (o tipo e o rótulo da embalagem): sem elas, uma query por card.
+        $produtos = $model->with('Quantidades.QuantidadeTipo', 'Fotos', 'Categoria')->vivo()->visivelPara(Auth::user());
         $filtros = $this->filtros($arvore);
         $produtos = $this->buscar($produtos);
         // Barra Marca › Modelo › Ano em toda listagem (tipo, "Todos tipos" e busca; não na busca por código), contada

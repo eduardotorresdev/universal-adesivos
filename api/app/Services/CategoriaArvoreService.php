@@ -46,6 +46,9 @@ class CategoriaArvoreService
 
     private ?array $cores = null;
 
+    /** @var array<string, Collection> nós de cada faceta, já ordenados (selecao() roda uma vez por aba da barra). */
+    private array $porFaceta = [];
+
     /** @return Collection<int, Categoria> id => nó (todos os grupos, inclusive inativos; sem apagados) */
     public function nos(): Collection
     {
@@ -56,6 +59,7 @@ class CategoriaArvoreService
     {
         $this->nos = null;
         $this->cores = null;
+        $this->porFaceta = [];
     }
 
     /**
@@ -401,7 +405,8 @@ class CategoriaArvoreService
     /** Carrossel do site: o tipo de 1º nível (marca/modelo vêm da árvore), com o gate 0015. */
     public function vitrineDoSite(?Usuario $cliente): Collection
     {
-        return Categoria::with(['Produto' => fn ($q) => $q->has('Fotos'), 'Produto.Fotos', 'Foto', 'Filhas.Foto'])
+        // Thumb de reserva: um produto com foto por tipo (ofMany), não todos os produtos do tipo com todas as fotos.
+        return Categoria::with(['Produto' => fn ($q) => $q->ofMany(['id' => 'min'], fn ($p) => $p->has('Fotos')), 'Produto.Fotos', 'Foto', 'Filhas.Foto'])
             ->ativo()
             ->whereNull('parent_id')
             ->visivelPara($cliente)
@@ -458,7 +463,7 @@ class CategoriaArvoreService
     {
         $grupo = self::FACETAS[$faceta][1];
 
-        return $this->nos()->filter(fn (Categoria $n) => $n->grupo === $grupo && match ($faceta) {
+        return $this->porFaceta[$faceta] ??= $this->nos()->filter(fn (Categoria $n) => $n->grupo === $grupo && match ($faceta) {
             'tipo_produto', 'marca_moto' => ! $n->parent_id,
             'modelo_moto' => (bool) $n->parent_id,
             default => true,
@@ -565,22 +570,6 @@ class CategoriaArvoreService
         }
 
         return $query;
-    }
-
-    /** O produto (id, categoria_id + nós vinculados) casa a faceta? Mesma regra de `aplicarFiltros`, em memória. */
-    private function casa(int $produtoId, int $categoriaId, array $nosDoProduto, string $faceta, array $sel): bool
-    {
-        if ($faceta === 'tipo_produto') {
-            return in_array($categoriaId, $sel['ids'], true) || (bool) array_intersect($nosDoProduto, $sel['ids']);
-        }
-        if ($faceta === 'cor') {
-            return in_array($produtoId, $sel['produtos'], true);
-        }
-        if (array_intersect($nosDoProduto, $sel['ids'])) {
-            return true;
-        }
-
-        return $sel['universal'] && ! array_filter($nosDoProduto, fn ($id) => $this->nos()->get($id)?->grupo === 'moto');
     }
 
     /**
@@ -742,19 +731,51 @@ class CategoriaArvoreService
     /** Conta, em memória, quantos produtos da base casam uma seleção (saída de `selecao`): uma query só para N contagens. */
     private function contador(Builder $base): \Closure
     {
-        $produtos = (clone $base)->setEagerLoads([])->get(['produtos.id', 'produtos.categoria_id']);
-        $links = DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
-            ->get(['produto_id', 'categoria_id'])->groupBy('produto_id')->map(fn ($l) => $l->pluck('categoria_id')->all());
+        // A barra conta uma vez por aba: índice em arrays (isset), sem hidratar modelos. Mesma regra do aplicarFiltros().
+        $produtos = (clone $base)->setEagerLoads([])->toBase()->get(['produtos.id', 'produtos.categoria_id']);
+        $nos = [];
+        foreach (DB::table('categoria_produto')->whereIn('produto_id', $produtos->pluck('id'))->where('origem', '!=', 'legado')
+            ->get(['produto_id', 'categoria_id']) as $l) {
+            $nos[(int) $l->produto_id][] = (int) $l->categoria_id;
+        }
+        $motos = $this->nos()->filter(fn (Categoria $n) => $n->grupo === 'moto')->keys()->flip()->all();
+        $idx = $produtos->map(function ($p) use ($nos, $motos) {
+            $meus = $nos[(int) $p->id] ?? [];
 
-        return fn (array $sel) => $produtos->filter(function ($p) use ($sel, $links) {
-            foreach ($sel as $faceta => $s) {
-                if (! $this->casa((int) $p->id, (int) $p->categoria_id, $links->get($p->id, []), $faceta, $s)) {
-                    return false;
+            return [(int) $p->id, (int) $p->categoria_id, $meus, (bool) array_filter($meus, fn ($id) => isset($motos[$id]))];
+        })->all();
+
+        return function (array $sel) use ($idx) {
+            $sel = array_map(fn ($s) => ['ids' => array_flip($s['ids']), 'universal' => $s['universal'], 'produtos' => array_flip($s['produtos'] ?? [])], $sel);
+            $n = 0;
+            foreach ($idx as [$id, $tipo, $meus, $temMoto]) {
+                foreach ($sel as $faceta => $s) {
+                    $casa = match ($faceta) {
+                        'tipo_produto' => isset($s['ids'][$tipo]) || self::algum($meus, $s['ids']),
+                        'cor' => isset($s['produtos'][$id]),
+                        default => self::algum($meus, $s['ids']) || ($s['universal'] && ! $temMoto),
+                    };
+                    if (! $casa) {
+                        continue 2;
+                    }
                 }
+                $n++;
             }
 
-            return true;
-        })->count();
+            return $n;
+        };
+    }
+
+    /** Algum dos ids está no conjunto (`array_flip`)? */
+    private static function algum(array $ids, array $conjunto): bool
+    {
+        foreach ($ids as $id) {
+            if (isset($conjunto[$id])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Facetas que dependem de `$faceta`, em cascata (marca → modelo → cilindrada, ano). */

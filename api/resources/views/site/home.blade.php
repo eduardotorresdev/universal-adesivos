@@ -57,7 +57,7 @@
     @endif
     <ul class="produtos__list">
         @foreach ($produtos as $produto)
-        <li data-produto="{{ $produto->makeHidden('codigo')->toJson() }}" data-produto-id="{{ $produto->id }}" class="produtos__item produto produto--{{ $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
+        <li data-produto="{{ $produto->makeHidden(['codigo', 'categoria'])->toJson() }}" data-produto-id="{{ $produto->id }}" class="produtos__item produto produto--{{ $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
             @if ($produto['prev_price'] && $produto['status'])
             <span class="produto__promo">promoção</span>
             @endif
@@ -89,7 +89,7 @@
             @if($produto->description)
             <span class="produto__description"><i class="fa-solid fa-arrow-right"></i> {{ $produto->description }}</span>
             @endif
-            @if ($produto->status === 2)
+            @if ($produto->status_id == 2)
             <span class="produto__unavailable">
                 Indisponível
             </span>
@@ -135,9 +135,9 @@
                 @guest ou @endguest {{ $outra->label }}
             </span>
             @endif
-            <a href="{{ route('categoria', $produto->categoria->slug) }}" class="produto__categoria">{{ $produto->categoria->title }}</a>
+            <a href="{{ route('categoria', $produto->Categoria->slug) }}" class="produto__categoria">{{ $produto->Categoria->title }}</a>
             @endif
-            <x-button className="produto__action" :disabled="$produto->status === 2">
+            <x-button className="produto__action" :disabled="$produto->status_id == 2">
                 <span class="produto__action-label">
                     <span>Adicionar <i class="fa-solid fa-cart-plus"></i></span>
                     {{-- Pacote: o total numa 2ª linha, sem cortar no card estreito. --}}

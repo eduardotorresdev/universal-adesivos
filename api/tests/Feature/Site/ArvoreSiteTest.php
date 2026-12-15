@@ -380,3 +380,41 @@ it('Adicionar fica na lista (card com o lugar do "✓ No carrinho") e o carrinho
     $this->get('/minha-compra')->assertOk()
         ->assertSee('<a href="'.url('/').'" class="header__continuar">', false);
 });
+
+it('a listagem não faz uma query por card (foto, embalagem, tipo) nem por tipo no carrossel', function () {
+    $f = arvoreMigrada();
+    $un = \App\Models\QuantidadeTipo::create(['title' => 'Un', 'template' => '1 un', 'template_plural' => '{n} un', 'slug' => 'un-'.uniqid()]);
+    $novos = function (int $n) use ($f, $un) {
+        foreach (range(1, $n) as $i) {
+            $p = produtoNo('Protetor extra '.uniqid(), $f['tipo']);
+            $p->Quantidades()->create(['price' => 10, 'quantidade' => 1, 'quantidade_tipo_id' => $un->id]);
+            $p->Quantidades()->create(['price' => 9, 'quantidade' => 5, 'quantidade_tipo_id' => $un->id]);
+            $p->Fotos()->create(['path' => 'produtos/x.jpg', 'thumb_path' => 'produtos/thumbs/x.jpg', 'hash' => 'LEHV6nWB2yk8pyo0adR*.7kCMdnj']);
+        }
+    };
+    $queries = function (string $url) {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get($url)->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+
+    $novos(2);
+    $antes = [$queries('/'), $queries('/categorias/protetores')];
+    $novos(6);
+    expect([$queries('/'), $queries('/categorias/protetores')])->toBe($antes);
+});
+
+it('o placeholder do blurhash é decodificado uma vez e sai do cache nas visitas seguintes', function () {
+    $f = arvoreMigrada();
+    $hash = 'LEHV6nWB2yk8pyo0adR*.7kCMdnj';
+    $f['p']['pop']->Fotos()->create(['path' => 'produtos/x.jpg', 'thumb_path' => 'produtos/thumbs/x.jpg', 'hash' => $hash]);
+    \Illuminate\Support\Facades\Cache::forget('blurhash:'.sha1($hash));
+
+    $html = $this->get('/')->assertOk()->getContent();
+    $img = \Illuminate\Support\Facades\Cache::get('blurhash:'.sha1($hash));
+    expect($img)->toBeString()->not->toBeEmpty()
+        ->and(base64_decode($img, true))->toStartWith("\xFF\xD8") // JPEG
+        ->and($html)->toContain('data:image/png;base64,'.$img);
+});
