@@ -86,3 +86,8 @@
 @include smallest
     .produtos__list
         grid-template-columns: 1fr
+
+    // Abaixo de 375 px não cabem os dois na linha: Ordenar por desce.
+    .produtos__acoes
+        flex-wrap: wrap
+        justify-content: flex-start
