@@ -1,4 +1,5 @@
 @use '@sass/variables' as *
+@use '@sass/responsive' as *
 
 .compra__container
     display: grid
@@ -164,3 +165,14 @@
     font-size: 0.75rem
     font-weight: 600
     color: $grey-600
+
+// Até o tablet, uma coluna só: a coluna fixa de 350 px (identificação/resumo) estourava a tela do celular.
+@include medium
+    .compra__container
+        grid-template-columns: minmax(0, 1fr)
+        grid-template-areas: 'produtos' 'identificacao' 'resumo'
+
+@include smalle
+    .compra__identificacao,
+    .compra__resumo
+        padding: 20px

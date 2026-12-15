@@ -38,7 +38,7 @@ export function SortRow({
         <Text size="md" weight="bold">
           {count}
         </Text>{' '}
-        produtos
+        {count === 1 ? 'produto' : 'produtos'}
       </Text>
       <ActionPill ref={sortRef} label={sortLabel} icon="updown" on={sortActive} onPress={onSort} />
       {/* Sem onFilter (tipo sem cilindrada, cor, acabamento nem tema), o botão some: sobra só a ordenação. */}
