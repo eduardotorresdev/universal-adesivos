@@ -40,35 +40,7 @@ class ProdutosController extends Controller
         return view('site.home')->with(compact('produtos', 'banners', 'filtros'))->with([
             'contexto' => array_filter(['categoria_slug' => $slug]),
             'ativos' => $this->ativos($arvore, $filtros),
-            'navegacao' => $slug === null ? null : $this->navegacao($arvore, $slug, $filtros),
         ]);
-    }
-
-    /**
-     * Links de marca e modelo na página do tipo, no formato do drawer (`filtros[marca_moto][]`): mesma regra, mesma URL.
-     * Sem contagem no rótulo: quem conta é o drawer (a contagem da navegação usa outra derivação e não bateria).
-     *
-     * @return array{marcas: array, modelos: array, todas: string}|null
-     */
-    private function navegacao(CategoriaArvoreService $arvore, string $slug, array $filtros): ?array
-    {
-        $tipoIds = Categoria::where('slug', $slug)->whereNull('parent_id')->pluck('id');
-        if ($tipoIds->isEmpty()) {
-            return null;
-        }
-        $marcas = collect($arvore->navegacao(Auth::user()))->whereIn('id', $tipoIds)->flatMap(fn ($t) => $t['marcas'])->unique('id')->values();
-        $query = Arr::except(request()->query(), ['filtros', 'pagina']);
-        $url = fn (array $f) => url()->current().(($q = http_build_query($query + ($f ? ['filtros' => $f] : []))) ? '?'.$q : '');
-        $escolhidas = $filtros['marca_moto'] ?? [];
-        $marca = count($escolhidas) === 1 ? $marcas->firstWhere('slug', $escolhidas[0]) : null;
-        $link = fn (string $faceta, array $no, array $base) => ['title' => $no['title'], 'url' => $url(self::podar([$faceta => [$no['slug']]] + $base)),
-            'ativo' => ($filtros[$faceta] ?? []) === [$no['slug']]];
-
-        return [
-            'todas' => $url(self::podar(Arr::except($filtros, 'marca_moto'))),
-            'marcas' => $marcas->map(fn ($m) => $link('marca_moto', $m, $filtros))->all(),
-            'modelos' => $marca ? collect($marca['modelos'])->map(fn ($m) => $link('modelo_moto', $m, $filtros))->all() : [],
-        ];
     }
 
     /**

@@ -2,9 +2,6 @@
 
 @section('pre-container')
 <x-categorias />
-@if (! empty($navegacao))
-@include('site.partials.navegacao-arvore', ['nav' => $navegacao])
-@endif
 @endsection
 
 @section('content')
