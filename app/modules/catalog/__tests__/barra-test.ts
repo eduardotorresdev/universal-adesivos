@@ -14,6 +14,7 @@ describe('barra Marca › Modelo › Ano', () => {
 
   it('trocar de tipo zera a barra; o badge do Filtros não conta marca, modelo nem ano', () => {
     expect(semBarra(f)).toEqual({ tipo_produto: ['protetores'], cor: ['preto'] });
-    expect(contarFiltrosDoDrawer(f)).toBe(3); // tipo, cilindrada, cor
+    expect(contarFiltrosDoDrawer(f)).toBe(2); // cilindrada e cor (o tipo único está na barra de categorias)
+    expect(contarFiltrosDoDrawer({ tipo_produto: ['protetores', 'kits'] })).toBe(2); // vários tipos vêm do drawer
   });
 });

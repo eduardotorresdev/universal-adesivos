@@ -99,9 +99,9 @@ describe('useCatalogProducts', () => {
     act(() => result.current.applyFiltros({ tipo_produto: ['protetores'], marca_moto: ['honda'], modelo_moto: ['biz'], cor: ['preto'] }));
     await waitFor(() => expect(result.current.barra).toEqual(barra));
     expect(mockGetBarras).toHaveBeenLastCalledWith(expect.objectContaining({ filtros: { tipo_produto: ['protetores'], marca_moto: ['honda'], modelo_moto: ['biz'], cor: ['preto'] } }));
-    // Sem cilindrada, cor, acabamento nem tema no tipo: sem botão Filtros. Badge: tipo + cor (marca e modelo são da barra).
+    // Sem cilindrada, cor, acabamento nem tema no tipo: sem botão Filtros. Badge: só a cor (tipo, marca e modelo estão nas barras).
     expect(result.current.temFiltros).toBe(false);
-    expect(result.current.filterCount).toBe(2);
+    expect(result.current.filterCount).toBe(1);
 
     act(() => result.current.escolherNaBarra('marca_moto', 'yamaha'));
     expect(result.current.filtros).toEqual({ tipo_produto: ['protetores'], cor: ['preto'], marca_moto: ['yamaha'] });

@@ -30,7 +30,10 @@ export function semBarra(filtros: FiltrosDraft): FiltrosDraft {
 
 export const daBarra = (faceta: string) => (BARRA as readonly string[]).includes(faceta);
 
-/** Quantas opções estão marcadas fora da barra (o badge do botão Filtros). */
+/**
+ * Quantas opções estão marcadas fora das barras (o badge do botão Filtros): marca, modelo e ano estão na barra, e um
+ * tipo só está na barra de categorias. Vários tipos (escolhidos no drawer) contam.
+ */
 export function contarFiltrosDoDrawer(filtros: FiltrosDraft): number {
-  return Object.entries(filtros).reduce((n, [f, v]) => n + (daBarra(f) ? 0 : v.length), 0);
+  return Object.entries(filtros).reduce((n, [f, v]) => n + (daBarra(f) || (f === 'tipo_produto' && v.length === 1) ? 0 : v.length), 0);
 }
