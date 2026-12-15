@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const get = vi.hoisted(() => vi.fn());
 vi.mock("axios", () => ({ default: { get } }));
 
-import { alternar, iniciarFiltros, parametros, podarCascata, secoesVisiveis, type Faceta } from "./filtros";
+import { alternar, corClara, iniciarFiltros, parametros, podarCascata, secoesVisiveis, type Faceta } from "./filtros";
 
 const op = (slug: string, label: string, parent_slug: string | null = null, hex?: string) => ({
     slug, label, parent_slug, metadata: hex ? { hex } : null,
@@ -26,6 +26,11 @@ describe("regras puras (as mesmas do app)", () => {
     it("seção dependente só aparece com o pai escolhido", () => {
         expect(secoesVisiveis(FACETAS, {}).map((f) => f.slug)).toEqual(["tipo_produto", "marca_moto", "cor"]);
         expect(secoesVisiveis(FACETAS, { marca_moto: ["honda"] }).map((f) => f.slug)).toEqual(["tipo_produto", "marca_moto", "modelo_moto", "cor"]);
+    });
+
+    it("cor clara pela luminância: ✓ escuro em Branco e Dourado, claro em Preto e Vermelho", () => {
+        expect(["#f5f5f5", "#c9a227", "#e8c528", "#ffffff"].map(corClara)).toEqual([true, true, true, true]);
+        expect(["#1a1a1a", "#d92828", "#2367d1", "inválido"].map(corClara)).toEqual([false, false, false, false]);
     });
 
     it("parâmetros seguem o contrato filtros[faceta][]=slug com o contexto da tela", () => {

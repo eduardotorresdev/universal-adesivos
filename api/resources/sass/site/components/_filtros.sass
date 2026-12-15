@@ -166,6 +166,11 @@
         font-size: 1.1rem
         text-shadow: 0 0 2px $black, 0 0 2px $black
 
+// Swatch claro (Branco, Dourado): ✓ escuro, senão some.
+.filtros__cor:has(input:checked) .filtros__amostra--clara::after
+    color: $black
+    text-shadow: none
+
 .filtros__cor:has(input:checked) .filtros__rotulo
     font-weight: 700
 
