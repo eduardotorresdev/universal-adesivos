@@ -6,10 +6,10 @@ import {
   mapProdutoToProduct,
   SORT_PADRAO,
 } from '@/modules/catalog/logic/params';
-import { useArvoreQuery } from '@/modules/catalog/queries/arvore';
-import { listagemDe } from '@/modules/catalog/logic/arvore';
+import { useBarraQuery } from '@/modules/catalog/queries/barra';
+import { contarFiltrosDoDrawer, escolherNaBarra } from '@/modules/catalog/logic/barra';
 import { useCatalogProdutosQuery } from '@/modules/catalog/queries/produtos';
-import type { ArvoreTipo, FiltrosPreviewParams } from '@/types/catalog';
+import type { Barra, FiltrosPreviewParams } from '@/types/catalog';
 
 /**
  * Logic do catálogo: a regra de negócio da listagem.
@@ -33,8 +33,12 @@ export type CatalogProducts = {
   /** Params da seleção comprometida SEM filtros — base p/ o preview do drawer. */
   buildPreviewParams: () => FiltrosPreviewParams;
   loadMore: () => void;
-  /** Árvore Tipo › Marca › Modelo; `null` = servidor sem a árvore (catálogo por filtros). */
-  arvore: ArvoreTipo[] | null;
+  /** Barra Marca › Modelo › Ano da listagem atual; `null` = carregando ou servidor sem a barra. */
+  barra: Barra | null;
+  /** Botão Filtros: some dentro de um tipo sem cilindrada, cor, acabamento nem tema (fora de um tipo, fica). */
+  temFiltros: boolean;
+  /** Toque numa aba da barra (`null` = "Todas/Todos"): troca o nível e limpa os de baixo. */
+  escolherNaBarra: (faceta: string, slug: string | null) => void;
 };
 
 export function useCatalogProducts(): CatalogProducts {
@@ -46,12 +50,7 @@ export function useCatalogProducts(): CatalogProducts {
     [sortLabel, filtros],
   );
 
-  const arvore = useArvoreQuery().data ?? null;
-  const listagem = useMemo(
-    () => listagemDe(filtros, arvore, { lancamentos: sortLabel === 'Lançamentos' }),
-    [filtros, arvore, sortLabel],
-  );
-  const query = useCatalogProdutosQuery(params, listagem);
+  const query = useCatalogProdutosQuery(params);
 
   // Achata as páginas e mapeia Produto (API) → Product (view).
   const products = useMemo(
@@ -59,15 +58,18 @@ export function useCatalogProducts(): CatalogProducts {
     [query.data],
   );
   const count = query.data?.pages[0]?.meta.total ?? 0;
-  const filterCount = useMemo(
-    () => Object.values(filtros).reduce((acc, opcoes) => acc + opcoes.length, 0),
-    [filtros],
-  );
+  // Marca, modelo e ano estão na barra: não contam no badge do Filtros.
+  const filterCount = useMemo(() => contarFiltrosDoDrawer(filtros), [filtros]);
 
   const buildPreviewParams = useCallback((): FiltrosPreviewParams => {
     const { filtros: _filtros, perPage: _perPage, ...rest } = params;
     return rest;
   }, [params]);
+
+  // Barra em toda listagem (um tipo, "Todos tipos" ou vários): o filtro por moto fica sempre nela, nunca no drawer.
+  // Conta sobre a mesma base da listagem.
+  const { filtros: _f, perPage: _p, sort: _s, ...base } = params;
+  const barra = useBarraQuery({ ...base, filtros }).data ?? null;
 
   return {
     products,
@@ -81,7 +83,9 @@ export function useCatalogProducts(): CatalogProducts {
     applyFiltros: setFiltros,
     filterCount,
     buildPreviewParams,
-    arvore,
+    barra,
+    temFiltros: barra?.filtros_extras ?? true,
+    escolherNaBarra: (faceta: string, slug: string | null) => setFiltros((f) => escolherNaBarra(f, faceta, slug)),
     loadMore: () => {
       if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
     },

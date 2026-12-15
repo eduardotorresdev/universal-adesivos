@@ -1,0 +1,104 @@
+@use '@sass/variables' as *
+@use '@sass/responsive' as *
+
+// Barra Marca › Modelo › Ano (partials/barra.blade.php): uma linha por nível, cada uma um tom mais clara.
+.barra
+    margin: -20px 0 25px
+
+.barra__linha
+    background: $grey-800
+
+.barra__linha--2
+    background: $grey-700
+
+.barra__linha--3
+    background: $grey-650
+
+.barra__container
+    display: flex
+    align-items: center
+    gap: 20px
+
+.barra__rotulo
+    flex: 0 0 80px
+    font: 700 .75rem $font-primary
+    letter-spacing: .08em
+    text-transform: uppercase
+    color: $grey-500
+
+.barra__abas
+    display: flex
+    gap: 4px
+    margin: 0
+    padding: 0
+    list-style: none
+    overflow-x: auto
+    scrollbar-width: none
+
+    &::-webkit-scrollbar
+        display: none
+
+.barra__aba
+    display: block
+    padding: 14px 14px 11px
+    border-bottom: 3px solid transparent
+    font: 500 1rem $font-primary
+    color: $grey-400
+    white-space: nowrap
+    text-decoration: none
+
+    &:hover
+        color: $white
+
+    &:focus-visible
+        outline: 2px solid $primary-color
+        outline-offset: -2px
+
+.barra__aba--ativa
+    border-bottom-color: $primary-color
+    color: $white
+    font-weight: 700
+
+.barra__n
+    font-size: .85em
+    color: $grey-500
+
+.caminho__lista
+    display: flex
+    flex-wrap: wrap
+    gap: 6px
+    margin: 0
+    padding: 0
+    list-style: none
+    color: $grey-600
+
+    li + li::before
+        content: '›'
+        margin-right: 6px
+
+    a
+        color: inherit
+
+    [aria-current]
+        color: $black
+        font-weight: 700
+
+@include smalle
+    .barra__container
+        gap: 12px
+        padding-right: 0
+
+    .barra__rotulo
+        flex-basis: 64px
+
+    .barra__aba
+        padding: 12px 10px 9px
+
+    // Degradê na borda direita (como no app): avisa que a linha rola; o padding deixa a última aba sair dele.
+    .barra__abas
+        padding-right: 32px
+        mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent)
+
+// O caminho e a linha Filtros/Ordenar formam um bloco só (o row-gap da .produtos os separava demais).
+.caminho + .produtos__header
+    margin-top: -18px

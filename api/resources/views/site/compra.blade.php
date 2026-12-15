@@ -6,12 +6,11 @@
 
 @section('header')
 <x-header :dark="true" :condensed="true">
-    <x-button :link="url('/')" className="header__action">
-        <i class="fa-solid fa-arrow-left"></i> <span class="header__action-label">Continuar comprando</span>
-    </x-button>
     <h2 class="header__title title">
         minha compra <i class="fa-solid fa-cash-register"></i>
     </h2>
+    {{-- Volta à última lista (caminho e filtros na URL) e à mesma rolagem: continuarComprando.ts troca o href. --}}
+    <a href="{{ url('/') }}" class="header__continuar"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Continuar comprando</a>
 </x-header>
 @endsection
 

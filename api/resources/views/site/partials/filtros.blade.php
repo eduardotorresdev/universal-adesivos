@@ -1,6 +1,7 @@
 {{-- Filtros do catálogo (paridade com o FilterDrawer do app): as seções vêm de /api/categorias/facetas e a contagem
      de /api/categorias/contagens, montadas por resources/ts/filtros.ts; a seleção vai na URL (GET) e o servidor filtra. --}}
-@php($ativos = collect($filtros)->flatten()->count())
+{{-- Marca, modelo e ano ficam na barra: não contam no badge e vão no submit como campos ocultos. --}}
+@php($ativos = collect(\Illuminate\Support\Arr::except($filtros, \App\Services\CategoriaArvoreService::BARRA))->flatten()->count())
 <button type="button" class="filtros__abrir" aria-haspopup="dialog" aria-controls="filtros-painel"
     @if ($ativos) aria-label="Filtros, {{ $ativos }} {{ $ativos > 1 ? 'ativos' : 'ativo' }}" @endif>
     <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
@@ -20,8 +21,13 @@
         @foreach (request()->only(['busca', 'ordenar-por']) as $k => $v)
         <input type="hidden" name="{{ $k }}" value="{{ $v }}">
         @endforeach
+        @foreach (\Illuminate\Support\Arr::only($filtros, \App\Services\CategoriaArvoreService::BARRA) as $faceta => $slugs)
+        @foreach ($slugs as $slug)
+        <input type="hidden" name="filtros[{{ $faceta }}][]" value="{{ $slug }}">
+        @endforeach
+        @endforeach
         <footer class="filtros__rodape">
-            <button type="button" class="button button--default filtros__limpar">Limpar tudo</button>
+            <button type="button" class="button button--default filtros__limpar">Limpar filtros</button>
             <button type="submit" class="button filtros__ver">Ver produtos</button>
         </footer>
     </form>

@@ -6,7 +6,7 @@ import {
   type TipoProduto,
 } from '@/modules/catalog/logic/useTiposProduto';
 import type { FiltrosDraft } from '@/modules/catalog/logic/filtros';
-import { semMarcaEModelo } from '@/modules/catalog/logic/arvore';
+import { semBarra } from '@/modules/catalog/logic/barra';
 
 /**
  * Logic da CategoryBar: ponte entre a barra (label-driven) e o filtro de mais
@@ -35,7 +35,7 @@ export function selectTipo(tipos: TipoProduto[], filtros: FiltrosDraft, label: s
   const { [TIPO_PRODUTO]: _atual, ...resto } = filtros;
   const slug = tipos.find((t) => t.label === label)?.slug;
   // Marca/modelo pertencem ao tipo: trocar de tipo zera os dois.
-  return label === RESET_LABEL || !slug ? semMarcaEModelo(resto) : semMarcaEModelo({ ...resto, [TIPO_PRODUTO]: [slug] });
+  return label === RESET_LABEL || !slug ? semBarra(resto) : semBarra({ ...resto, [TIPO_PRODUTO]: [slug] });
 }
 
 export function useCatalogCategorias(

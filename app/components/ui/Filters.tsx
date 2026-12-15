@@ -167,26 +167,30 @@ export const ActionPill = React.forwardRef<View, {
   icon?: IconName;
   on?: boolean;
   count?: number;
+  /** Pílula pequena (o Filtros, menor que o Ordenar, como no site). */
+  small?: boolean;
   onPress?: () => void;
-}>(function ActionPill({ label, icon, on = false, count, onPress }, ref) {
+}>(function ActionPill({ label, icon, on = false, count, small = false, onPress }, ref) {
   return (
     <Pressable
       ref={ref}
       onPress={onPress}
+      accessibilityRole="button"
+      hitSlop={small ? 6 : undefined}
       style={{
-        height: 34,
+        height: small ? 28 : 34,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 7,
-        paddingHorizontal: 12,
-        borderRadius: radius.btn,
+        gap: small ? 5 : 7,
+        paddingHorizontal: small ? 10 : 12,
+        borderRadius: small ? 999 : radius.btn,
         borderWidth: 1,
         borderColor: on ? colors.primary : colors.border,
         backgroundColor: on ? colors.primarySubtle : colors.surface,
       }}
     >
-      {icon ? <Icon name={icon} size={16} color={on ? colors.primary : colors.fg} /> : null}
-      <Text size="md" weight="medium" color={on ? colors.primary : colors.fg}>
+      {icon ? <Icon name={icon} size={small ? 14 : 16} color={on ? colors.primary : colors.fg} /> : null}
+      <Text size={small ? 'sm' : 'md'} weight={small ? 'semibold' : 'medium'} color={on ? colors.primary : colors.fg}>
         {label}
       </Text>
       {count != null && count > 0 ? (

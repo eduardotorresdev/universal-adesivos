@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
-  countSelected,
   dependsOnMap,
   pruneCascade,
   toggleOpcao,
   visibleSections,
   type FiltrosDraft,
 } from '@/modules/catalog/logic/filtros';
+import { contarFiltrosDoDrawer, daBarra } from '@/modules/catalog/logic/barra';
 import {
   useFiltrosPreviewQuery,
   useFiltrosQuery,
@@ -78,8 +78,9 @@ export function useCatalogFilters(opts: {
     return map;
   }, [previewQuery.data]);
 
-  const sections = useMemo(() => visibleSections(defs, draft), [defs, draft]);
-  const filterCount = useMemo(() => countSelected(draft), [draft]);
+  // Marca, modelo e ano ficam na barra (categorização v2): fora do drawer, mas seguem no draft (contexto da contagem).
+  const sections = useMemo(() => visibleSections(defs, draft).filter((f) => !daBarra(f.slug)), [defs, draft]);
+  const filterCount = useMemo(() => contarFiltrosDoDrawer(draft), [draft]);
 
   const toggle = useCallback(
     (filtroSlug: string, opcaoSlug: string) => {
@@ -100,7 +101,7 @@ export function useCatalogFilters(opts: {
     [previewIndex],
   );
 
-  const clearAll = useCallback(() => setDraft({}), []);
+  const clearAll = useCallback(() => setDraft((d) => Object.fromEntries(Object.entries(d).filter(([f]) => daBarra(f)))), []);
 
   return {
     sections,

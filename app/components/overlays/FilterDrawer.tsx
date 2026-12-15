@@ -152,7 +152,7 @@ export function FilterDrawer({
     return renderChips(section.slug, section.options);
   };
 
-  const footerLabel = total != null ? `Ver ${total} produtos` : 'Ver produtos';
+  const footerLabel = total != null ? `Ver ${total} ${total === 1 ? 'produto' : 'produtos'}` : 'Ver produtos';
 
   return (
     <BottomSheet

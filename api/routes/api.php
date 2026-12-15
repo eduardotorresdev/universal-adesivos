@@ -54,6 +54,7 @@ Route::get('banners', [VitrinesController::class, 'banners']);
 Route::get('categorias/arvores', [CategoriasArvoresController::class, 'index']);
 Route::get('categorias/facetas', [CategoriasArvoresController::class, 'facetas']);
 Route::get('categorias/contagens', [CategoriasArvoresController::class, 'contagens']);
+Route::get('categorias/barras', [CategoriasArvoresController::class, 'barras']);
 Route::get('categorias/{id}/produtos', [CategoriasArvoresController::class, 'produtos'])->whereNumber('id');
 Route::get('produtos', [VitrinesController::class, 'produtos']);
 Route::get('produtos/{id}', [VitrinesController::class, 'produto'])->whereNumber('id');

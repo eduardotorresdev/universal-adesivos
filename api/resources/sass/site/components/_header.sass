@@ -29,6 +29,23 @@
 .header__action
     justify-self: start
 
+// Minha compra: título logo após o logo e "← Continuar comprando" na ponta direita da mesma linha.
+.header__container:has(.header__continuar)
+    .header__title
+        grid-column: 2 / 3
+        justify-self: start
+
+.header__continuar
+    grid-column: -2 / -1
+    justify-self: end
+    color: $primary-color
+    font-weight: 700
+    white-space: nowrap
+    text-decoration: none
+
+    &:hover
+        text-decoration: underline
+
 .header__logo
     max-width: 150px
 
@@ -161,3 +178,10 @@
 
             i
                 display: none
+
+        // Não cabe ao lado do título: desce para uma linha própria, à direita.
+        .header__continuar
+            grid-row: 2
+            grid-column: 1 / -1
+            margin-top: 8px
+            font-size: .875rem

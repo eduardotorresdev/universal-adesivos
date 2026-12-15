@@ -1,9 +1,9 @@
 import store from "./store";
 import carrinho from "./slices/carrinhoSlice";
-import { delay } from "lodash";
 import { embalagemPadrao, rotuloAdicionar, rotulosCurtosEmbalagem } from "./precoUnitario";
 import { createApp } from "vue";
 import { Variante, varianteDaOpcao } from "./variantes";
+import { avisarAdicionado } from "./noCarrinho";
 
 export interface Foto {
     id: number;
@@ -56,14 +56,6 @@ export function combinacoesDe(grupos: Produto["variacoes"], variantes?: Produto[
 
 const produtos = document.querySelector(".produtos__list");
 const { addItem } = carrinho.actions;
-
-const adicionadoListener = function (this: HTMLButtonElement) {
-    delay(() => {
-        this.classList.remove("produto__action--adicionado");
-
-        this.removeEventListener("transitionend", adicionadoListener);
-    }, 1000);
-};
 
 const modalApp = createApp({
     data() {
@@ -118,7 +110,6 @@ produtos?.addEventListener("click", async (e: Event) => {
 
     if (!element.classList.contains("produto__action")) return;
 
-    element.classList.remove("produto__action--adicionado");
     const modal = document.querySelector(".modal");
     const dataProduto = element.parentElement?.getAttribute("data-produto");
     const produto = JSON.parse(dataProduto as any) as Produto;
@@ -162,6 +153,6 @@ produtos?.addEventListener("click", async (e: Event) => {
         };
     });
 
-    element.addEventListener("transitionend", adicionadoListener);
-    element.classList.add("produto__action--adicionado");
+    // Fica na lista: o aviso oferece o carrinho e o card passa a "✓ No carrinho (n)" (noCarrinho.ts).
+    avisarAdicionado();
 });

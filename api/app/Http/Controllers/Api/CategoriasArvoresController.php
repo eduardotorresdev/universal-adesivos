@@ -7,7 +7,9 @@ use App\Models\Categoria;
 use App\Models\Foto;
 use App\Models\Produto;
 use App\Services\CategoriaArvoreService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -72,10 +74,34 @@ class CategoriasArvoresController extends Controller
     /** Contagens ao vivo do drawer: total, amostra e quantos produtos cada opção daria, para a seleção `filtros[faceta][]=slug`. */
     public function contagens(Request $request)
     {
+        $base = $this->baseDaTela($request)->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo']);
+
+        return response()->json(['data' => $this->arvore->contagens($base, $request->input('filtros', []), min(max($request->integer('preview_limit', 8), 1), 20))]);
+    }
+
+    /**
+     * Barra Marca › Modelo › Ano do catálogo (categorização v2): linhas com a contagem de cada aba, o caminho escolhido e
+     * se há cilindrada/cor/acabamento/tema para o botão Filtros. Mesma base (tela) e mesmos filtros de /contagens.
+     */
+    public function barras(Request $request)
+    {
+        $filtros = $request->input('filtros', []);
+        $this->arvore->selecao($filtros); // faceta ou slug inválido: 422, como /contagens
+        $filtros = collect($filtros)->map(fn ($v) => array_values(array_map('strval', Arr::flatten(Arr::wrap($v)))))->filter()->all();
+
+        $barra = $this->arvore->barra($this->baseDaTela($request), $filtros);
+        // Fora de um tipo (nenhum ou vários), o drawer tem o tipo: o botão Filtros fica, como no site.
+        $umTipo = $request->filled('categoria_id') || $request->filled('categoria_slug') || count($filtros['tipo_produto'] ?? []) === 1;
+        $barra['filtros_extras'] = $barra['filtros_extras'] || ! $umTipo;
+
+        return response()->json(['data' => $barra]);
+    }
+
+    /** Produtos vivos visíveis + o contexto da tela (categoria, busca, promoções), antes dos filtros. */
+    private function baseDaTela(Request $request): Builder
+    {
         $request->validate(['categoria_id' => ['sometimes', 'integer'], 'preview_limit' => ['sometimes', 'integer']]);
-        $base = Produto::query()
-            ->with(['Categoria', 'Fotos', 'Quantidades.QuantidadeTipo', 'Quantidade.QuantidadeTipo'])
-            ->vivo()
+        $base = Produto::query()->vivo()
             ->visivelPara($request->user('sanctum')); // mesmo gate da listagem (ADR 0015): contagem não revela exclusivo
         if ($request->filled('categoria_id')) {
             $this->arvore->filtrarPorCategoria($base, $request->integer('categoria_id'), null);
@@ -90,7 +116,7 @@ class CategoriasArvoresController extends Controller
             $base->whereHas('Quantidade', fn ($q) => $q->whereNotNull('prev_price'));
         }
 
-        return response()->json(['data' => $this->arvore->contagens($base, $request->input('filtros', []), min(max($request->integer('preview_limit', 8), 1), 20))]);
+        return $base;
     }
 
     /** Admin: todos os nós (lista plana por `parent_id`) com a explicação de visibilidade (T3: "N produtos, todos exclusivos de X"). */

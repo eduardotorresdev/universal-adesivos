@@ -7,10 +7,10 @@
  * `Produto → Product` (forma da view). Trocar a fonte de dados é trocar só este
  * arquivo — query e logic não mudam.
  */
-import { getArvores, getProdutos, getProdutosDoNo } from '@/services/catalog';
+import { getBarras, getProdutos } from '@/services/catalog';
 import type { ProdutosPage, ProdutosParams } from '@/types/catalog';
 
-export { getArvores, getProdutosDoNo };
+export { getBarras };
 
 export function getCatalogProdutos(params: ProdutosParams): Promise<ProdutosPage> {
   return getProdutos(params);

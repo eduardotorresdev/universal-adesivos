@@ -8,15 +8,13 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useCatalogProducts } from '@/modules/catalog';
-import { useCatalogProdutosQuery } from '@/modules/catalog/queries/produtos';
-import type { Produto, ProdutosPage } from '@/types/catalog';
+import type { Barra, Produto, ProdutosPage } from '@/types/catalog';
 
 const mockGetCatalogProdutos = jest.fn();
-const mockGetProdutosDoNo = jest.fn();
+const mockGetBarras = jest.fn();
 jest.mock('@/modules/catalog/services/produtos', () => ({
   getCatalogProdutos: (params: unknown) => mockGetCatalogProdutos(params),
-  getProdutosDoNo: (id: number, params: unknown) => mockGetProdutosDoNo(id, params),
-  getArvores: async () => null, // servidor sem árvore: catálogo por filtros
+  getBarras: (params: unknown) => mockGetBarras(params),
 }));
 
 const produto = (id: number, overrides: Partial<Produto> = {}): Produto => ({
@@ -89,20 +87,27 @@ describe('useCatalogProducts', () => {
     await waitFor(() => expect(mockGetCatalogProdutos).toHaveBeenLastCalledWith(expect.objectContaining({ sort: 'preco' })));
   });
 
-  it('a listagem do nó da árvore também manda a ordenação e separa o cache por ela', async () => {
-    mockGetProdutosDoNo.mockResolvedValue(page([produto(1)]));
-    const listagem = { kind: 'no' as const, id: 7, tipoId: 3 };
-    type Props = { sort?: 'preco' | '-preco' };
-    const { rerender } = renderHook(({ sort }: Props) => useCatalogProdutosQuery({ perPage: 20, sort }, listagem), {
-      wrapper,
-      initialProps: {} as Props,
-    });
-    await waitFor(() => expect(mockGetProdutosDoNo).toHaveBeenCalledTimes(1));
+  it('barra em "Todos tipos" e dentro do tipo, na mesma base da listagem; a aba troca o nível e limpa os de baixo', async () => {
+    const todos: Barra = { linhas: [{ faceta: 'marca_moto', rotulo: 'Marca', opcoes: [{ slug: null, label: 'Todas', total: 9, ativo: true }] }], caminho: [], filtros_extras: true };
+    const barra: Barra = { linhas: [{ faceta: 'marca_moto', rotulo: 'Marca', opcoes: [{ slug: null, label: 'Todas', total: 3, ativo: true }] }], caminho: [], filtros_extras: false };
+    mockGetBarras.mockResolvedValue(todos);
+    const { result } = renderHook(() => useCatalogProducts(), { wrapper });
+    // "Todos tipos": a barra também aparece (o filtro por moto nunca vai para o drawer).
+    await waitFor(() => expect(result.current.barra).toEqual(todos), { timeout: 5000 });
+    expect(mockGetBarras).toHaveBeenLastCalledWith(expect.objectContaining({ filtros: {} }));
+    expect(result.current.temFiltros).toBe(true);
 
-    rerender({ sort: '-preco' });
+    mockGetBarras.mockResolvedValue(barra);
 
-    await waitFor(() => expect(mockGetProdutosDoNo).toHaveBeenCalledTimes(2));
-    expect(mockGetProdutosDoNo).toHaveBeenLastCalledWith(7, expect.objectContaining({ tipoId: 3, sort: '-preco' }));
+    act(() => result.current.applyFiltros({ tipo_produto: ['protetores'], marca_moto: ['honda'], modelo_moto: ['biz'], cor: ['preto'] }));
+    await waitFor(() => expect(result.current.barra).toEqual(barra));
+    expect(mockGetBarras).toHaveBeenLastCalledWith(expect.objectContaining({ filtros: { tipo_produto: ['protetores'], marca_moto: ['honda'], modelo_moto: ['biz'], cor: ['preto'] } }));
+    // Sem cilindrada, cor, acabamento nem tema no tipo: sem botão Filtros. Badge: só a cor (tipo, marca e modelo estão nas barras).
+    expect(result.current.temFiltros).toBe(false);
+    expect(result.current.filterCount).toBe(1);
+
+    act(() => result.current.escolherNaBarra('marca_moto', 'yamaha'));
+    expect(result.current.filtros).toEqual({ tipo_produto: ['protetores'], cor: ['preto'], marca_moto: ['yamaha'] });
   });
 });
 

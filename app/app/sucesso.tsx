@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { irParaAba } from '@/lib/navigation';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '@/theme';
@@ -97,7 +98,7 @@ export default function SucessoScreen() {
                 onPress={() => router.replace(`/pedido/${id}`)}
               />
             ) : null}
-            <Button label="Voltar para o catálogo" variant="ghost" block height={48} onPress={() => router.replace('/(tabs)')} />
+            <Button label="Voltar para o catálogo" variant="ghost" block height={48} onPress={() => irParaAba('/(tabs)')} />
           </View>
         </View>
       </SafeAreaView>

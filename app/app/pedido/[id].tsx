@@ -2,7 +2,7 @@
 import { hexesDe, resumoDe } from '@/lib/variacoes';
 import React, { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { colors, radius, shadows } from '@/theme';
@@ -10,7 +10,7 @@ import { Header, Text, Button, OrderPipeline, ReviewRow, GiftRow, Skeleton, Icon
 import { useCart } from '@/modules/cart';
 import { useOrderDetail, useRepeatOrder } from '@/modules/orders';
 import { contarItens } from '@/lib/plural';
-import { goBack } from '@/lib/navigation';
+import { goBack, irParaAba } from '@/lib/navigation';
 
 export default function PedidoDetalheScreen() {
   const insets = useSafeAreaInsets();
@@ -39,11 +39,12 @@ export default function PedidoDetalheScreen() {
         setToastMessage('Nenhum item deste pedido está mais disponível');
         return;
       }
-      router.push({
+      irParaAba({
         pathname: '/(tabs)/carrinho',
         params: {
           repeatSkipped: String(result.skippedCount),
           repeatChanged: result.changedProductIds.join(','),
+          repeatAt: String(Date.now()),
         },
       });
     } catch {

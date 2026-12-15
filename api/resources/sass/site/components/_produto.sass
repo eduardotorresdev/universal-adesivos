@@ -183,7 +183,7 @@
     overflow: hidden
 
 .produto__action-label,
-.produto__action-feedback
+.produto__action-no-carrinho
     display: flex
     flex-direction: column
     justify-content: center
@@ -203,18 +203,49 @@
     font-size: 0.75rem
     line-height: 1.1
 
-.produto__action--adicionado
-    background: $black
-    color: $primary-color
+.produto__action-no-carrinho
+    visibility: hidden
+
+// Já no carrinho: o botão fica verde com "✓ No carrinho (n)"; tocar de novo abre o modal para somar mais.
+.produto--no-carrinho .produto__action
+    background: #e6f6ea
+    color: #1b7a34
 
     .produto__action-label
-        transform: translateY(-100%)
+        visibility: hidden
 
-    .produto__action-feedback
-        transform: translateY(0%)
+    .produto__action-no-carrinho
+        visibility: visible
+        font-weight: 700
 
-.produto__action-feedback
-    transform: translateY(100%)
+.aviso-carrinho
+    position: fixed
+    left: 50%
+    bottom: 24px
+    z-index: 50
+    display: flex
+    align-items: center
+    gap: 24px
+    width: max-content
+    max-width: calc(100% - 32px)
+    padding: 14px 20px
+    border-radius: 12px
+    background: $grey-800
+    color: $white
+    font: 500 1rem $font-primary
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25)
+    transform: translateX(-50%)
+
+    &[hidden]
+        display: none
+
+.aviso-carrinho__ver
+    border: 0
+    background: none
+    color: $primary-color
+    font: 700 1rem $font-primary
+    cursor: pointer
+    padding: 4px
 
 .produto__quantidade
     display: flex

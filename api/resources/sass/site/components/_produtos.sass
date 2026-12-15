@@ -12,11 +12,19 @@
     column-gap: 20px
     row-gap: 20px
 
+.produtos__header .banners
+    grid-column: 1/-1
+
+// Total à esquerda, Filtros e Ordenar à direita, numa linha só.
 .produtos__acoes
-    justify-self: end
+    grid-column: 1/-1
     display: flex
     align-items: center
+    justify-content: flex-end
     gap: 20px
+
+    .filtros-ativos__total
+        margin: 0 auto 0 0
 
     .select__label
         font-weight: 700
@@ -60,12 +68,15 @@
     .produtos__header
         row-gap: 15px
 
-    // Filtros e Ordenar por na mesma linha.
+    // Filtros e Ordenar por na mesma linha; o total desce para a linha de baixo.
     .produtos__acoes
-        grid-column: 1/-1
-        justify-self: stretch
+        flex-wrap: wrap
         justify-content: space-between
         gap: 10px
+
+        .filtros-ativos__total
+            order: 1
+            flex-basis: 100%
 
         .select__label
             margin-right: 6px
@@ -78,10 +89,6 @@
 
         .select__field
             padding: 8px 34px 8px 12px
-
-        .filtros__abrir
-            padding: 8px 12px
-            font-size: 0.9rem
 
 @include smallest
     .produtos__list

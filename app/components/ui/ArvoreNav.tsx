@@ -1,49 +1,72 @@
-/** Navegação Tipo › Marca › Modelo (ADR 0022): chips de marca do tipo escolhido e, escolhida a marca, de modelo. */
+/**
+ * Barra Marca › Modelo › Ano (categorização v2, ADR 0022): abas em cascata abaixo da barra de tipo, uma linha por
+ * nível (cada uma um tom mais clara), rótulo à esquerda, contagem por aba e sublinhado laranja na ativa. Embaixo, o
+ * caminho "Tipo › Marca › Modelo › Ano". Os dados vêm de `GET /api/categorias/barras` (mesma regra do site).
+ */
 import React from 'react';
-import { ScrollView, View } from 'react-native';
-import { FilterChip } from './Filters';
-import { MARCA, caminhoDe, escolherMarca, escolherModelo } from '@/modules/catalog/logic/arvore';
-import type { FiltrosDraft } from '@/modules/catalog/logic/filtros';
-import type { ArvoreTipo } from '@/types/catalog';
+import { Pressable, ScrollView, View } from 'react-native';
+import { colors, neutral } from '@/theme';
+import { Text } from './Text';
+import type { Barra } from '@/types/catalog';
 
-function Linha({ children }: { children: React.ReactNode }) {
-  return (
-    // Folga de 3 px p/ a moldura de toque do FilterChip (#93) não ser cortada pelo scroll; a margem negativa mantém o layout.
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: -3 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 3 }}>
-      {children}
-    </ScrollView>
-  );
-}
+const FUNDOS = [neutral[900], neutral[800], '#3A3A3F'];
 
 export function ArvoreNav({
-  arvore,
-  filtros,
-  onChange,
+  barra,
+  tipo,
+  onEscolher,
 }: {
-  arvore: ArvoreTipo[] | null;
-  filtros: FiltrosDraft;
-  onChange: (next: FiltrosDraft) => void;
+  barra: Barra | null;
+  /** Rótulo do tipo escolhido, início do caminho. */
+  tipo?: string;
+  onEscolher: (faceta: string, slug: string | null) => void;
 }) {
-  const { tipo, marca, modelo } = caminhoDe(filtros, arvore);
-  if (!tipo || tipo.marcas.length === 0) return null;
-  // Várias marcas marcadas na gaveta: nenhuma isolada, mas "Todas" também não vale.
-  const semMarca = !filtros[MARCA]?.length;
+  if (!barra?.linhas.length) return null;
 
   return (
-    <View testID="arvore-nav" style={{ gap: 8, paddingTop: 12 }}>
-      <Linha>
-        <FilterChip label="Todas as marcas" on={semMarca} onPress={() => onChange(escolherMarca(filtros, null))} />
-        {tipo.marcas.map((m) => (
-          <FilterChip key={m.id} label={m.title} count={m.produtos} on={marca?.id === m.id} onPress={() => onChange(escolherMarca(filtros, m.slug))} />
-        ))}
-      </Linha>
-      {marca && marca.modelos.length > 0 ? (
-        <Linha>
-          <FilterChip label="Todos os modelos" on={!modelo} onPress={() => onChange(escolherModelo(filtros, null))} />
-          {marca.modelos.map((m) => (
-            <FilterChip key={m.id} label={m.title} count={m.produtos} on={modelo?.id === m.id} onPress={() => onChange(escolherModelo(filtros, m.slug))} />
+    <View testID="arvore-nav">
+      {barra.linhas.map((linha, i) => (
+        <View key={linha.faceta} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: FUNDOS[i] ?? FUNDOS[2] }}>
+          <Text size={11} weight="bold" color={neutral[500]} style={{ width: 76, paddingLeft: 16, letterSpacing: 0.8 }}>
+            {linha.rotulo.toUpperCase()}
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 16 }}>
+            {linha.opcoes.map((o) => (
+              <Pressable
+                key={o.slug ?? '*'}
+                testID={`barra-${linha.faceta}-${o.slug ?? 'todos'}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: o.ativo }}
+                accessibilityLabel={`${linha.rotulo} ${o.label}, ${o.total} ${o.total === 1 ? 'produto' : 'produtos'}`}
+                onPress={() => onEscolher(linha.faceta, o.slug)}
+                style={{
+                  minHeight: 44,
+                  justifyContent: 'center',
+                  paddingHorizontal: 10,
+                  borderBottomWidth: 3,
+                  borderBottomColor: o.ativo ? colors.primary : 'transparent',
+                }}
+              >
+                <Text size="md" weight={o.ativo ? 'bold' : 'regular'} color={o.ativo ? colors.fgOnInverse : neutral[300]}>
+                  {o.label}{' '}
+                  <Text size="sm" color={neutral[500]}>
+                    {o.total}
+                  </Text>
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ))}
+      {tipo ? (
+        <Text testID="arvore-caminho" size="sm" color={colors.fgMuted} style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+          {[tipo, ...barra.caminho.map((c) => c.label)].map((rotulo, i, todos) => (
+            <Text key={i} size="sm" weight={i === todos.length - 1 ? 'bold' : 'regular'} color={i === todos.length - 1 ? colors.fg : colors.fgMuted}>
+              {i ? ' › ' : ''}
+              {rotulo}
+            </Text>
           ))}
-        </Linha>
+        </Text>
       ) : null}
     </View>
   );

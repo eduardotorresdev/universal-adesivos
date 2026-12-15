@@ -48,7 +48,9 @@ export default function CatalogoScreen() {
     applyFiltros,
     filterCount,
     buildPreviewParams,
-    arvore,
+    barra,
+    temFiltros,
+    escolherNaBarra,
     loadMore,
   } = useCatalogProducts();
 
@@ -166,14 +168,18 @@ export default function CatalogoScreen() {
           contentContainerStyle={{ gap: 12, paddingTop: headerH, paddingBottom: 24 }}
           ListHeaderComponent={
             <>
-              <ArvoreNav arvore={arvore} filtros={filtros} onChange={applyFiltros} />
+              <ArvoreNav
+                barra={barra}
+                tipo={categorias.activeLabel}
+                onEscolher={escolherNaBarra}
+              />
               <SortRow
                 count={count}
                 sortLabel={sortLabel}
                 sortActive={sortOpen}
                 filterCount={filterCount}
                 onSort={() => setSortOpen(true)}
-                onFilter={() => setFilterOpen(true)}
+                onFilter={temFiltros ? () => setFilterOpen(true) : undefined}
                 sortRef={sortRef}
               />
             </>

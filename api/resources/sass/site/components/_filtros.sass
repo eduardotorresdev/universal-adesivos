@@ -5,13 +5,14 @@
 .filtros__abrir
     display: inline-flex
     align-items: center
-    gap: 8px
-    font: 700 1rem $font-primary
+    gap: 6px
+    font: 700 .875rem $font-primary
     color: $black
     background: $grey-300
     border: 0
     border-radius: 20px
-    padding: 10px 15px
+    padding: 7px 12px
+    min-height: 34px
     cursor: pointer
 
     &:hover
@@ -178,38 +179,9 @@
     outline: 2px solid $primary-color
     outline-offset: 6px
 
-.filtros__chip--off, .filtros__cor--off, .filtros__linha--off
+.filtros__chip--off, .filtros__cor--off
     opacity: 0.4
     cursor: not-allowed
-
-.filtros__busca
-    width: 100%
-    padding: 10px 14px
-    border: 1px solid $grey-400
-    border-radius: 20px
-    font: 1rem $font-primary
-
-.filtros__linhas
-    display: flex
-    flex-direction: column
-    margin-top: 8px
-    max-height: 244px // ~6 modelos; o resto rola
-    overflow-y: auto
-
-.filtros__linha
-    display: flex
-    align-items: center
-    gap: 10px
-    padding: 8px 0
-    cursor: pointer
-
-    input
-        width: 18px
-        height: 18px
-        accent-color: $black
-
-    &[hidden]
-        display: none
 
 .filtros__aviso
     padding: 16px 0
