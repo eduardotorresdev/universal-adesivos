@@ -89,6 +89,9 @@ it('1º uso: e-mail sem Cliente vai para o cadastro da loja (cadastro com aprova
         ->assertJsonPath('code', 'cadastro_necessario')
         ->assertJsonPath('email', 'ninguem@example.test')
         ->assertJsonPath('nome', 'Nina Souza')
+        // App antigo nas lojas (sem `code`): só lê `confirmacao_pendente` e mostra a mensagem; sem a chave gravaria sessão vazia.
+        ->assertJsonPath('confirmacao_pendente', true)
+        ->assertJsonPath('message', fn ($m) => str_contains($m, 'universaladesivos.com.br/cadastro'))
         ->assertJsonMissingPath('token');
 
     Mail::assertNothingSent();

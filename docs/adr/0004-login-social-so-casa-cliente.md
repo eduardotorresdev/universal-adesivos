@@ -40,6 +40,8 @@ equipe aprova no painel. Com isso o login social deixa de ser só "casar Cliente
   `id_token`** no `POST /api/cadastros`, no lugar da senha. O servidor verifica o token de
   novo, usa o e-mail **do token** (não o do corpo) e cria o Cliente pendente com a Conta
   social já ligada (sem senha). Identidade já ligada a um Cliente → `422`.
+  A resposta leva também `confirmacao_pendente: true` e uma `message` que se basta (aponta o
+  cadastro no site): o app antigo das lojas não conhece `code` e só mostra a mensagem.
 - **E-mail com Cliente** → igual a antes: link de confirmação ao e-mail do cadastro.
 - **Anti-enumeração (#160):** a diferença entre as duas respostas revela se o e-mail tem
   conta, mas o próprio `POST /api/cadastros` já responde "Já existe uma conta com este
