@@ -814,6 +814,12 @@ class CategoriaArvoreService
             $escolhido = count($filtros[$faceta] ?? []) === 1 ? $filtros[$faceta][0] : null;
             $nos = $this->nosDaFaceta($faceta)->where('status_id', 1)
                 ->filter(fn (Categoria $n) => $faceta !== 'modelo_moto' || $this->nos()->get($n->parent_id)?->slug === $filtros['marca_moto'][0]);
+            // Ano: a aba só existe com produto ligado direto àquela faixa. Pelo "cruza", faixas sobrepostas viravam abas
+            // repetidas com os mesmos produtos. O número e o clique seguem o "cruza", então a aba bate com a lista.
+            if ($faceta === 'ano') {
+                $contexto = $this->selecao($sem);
+                $nos = $nos->filter(fn (Categoria $n) => $n->slug === $escolhido || $contar(['ano' => ['ids' => [$n->id], 'universal' => false]] + $contexto) > 0);
+            }
             $opcoes = $nos->map(fn (Categoria $n) => ['slug' => $n->slug, 'label' => $this->rotulo($n), 'total' => $total($sem + [$faceta => [$n->slug]]), 'ativo' => $n->slug === $escolhido])
                 ->filter(fn ($o) => $o['total'] > 0 || $o['ativo'])->unique('slug')->values()->all();
             if (! $opcoes) {
