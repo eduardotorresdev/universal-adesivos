@@ -84,7 +84,8 @@ class ClienteSessionsController extends Controller
         return response()->json($this->sessao($usuario));
     }
 
-    private function sessao(Usuario $usuario): array
+    /** Também abre a sessão do autocadastro (CadastrosController). */
+    public function sessao(Usuario $usuario): array
     {
         $sessao = Usuario::novaSessao();
 
@@ -145,6 +146,7 @@ class ClienteSessionsController extends Controller
             'nome' => $usuario->nome,
             'nome_curto' => $usuario->nome_curto,
             'email' => $usuario->email,
+            'aprovacao' => $usuario->aprovacao,
             'dados' => $usuario->Dados,
             'endereco' => $usuario->Endereco ? [
                 ...$usuario->Endereco->toArray(),

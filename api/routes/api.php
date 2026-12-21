@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AtendimentoCanaisController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannersController;
 use App\Http\Controllers\Api\BrindesController;
+use App\Http\Controllers\Api\CadastrosController;
 use App\Http\Controllers\Api\CampanhasController;
 use App\Http\Controllers\Api\CargosController;
 use App\Http\Controllers\Api\CarrinhoBrindesController;
@@ -81,6 +82,8 @@ Route::post('preferencias', [PreferenciasController::class, 'store']);
 
 // Autoinscrição de testadores do novo app (/novo-app). Público, com limiter próprio.
 Route::post('testadores', [TestadoresController::class, 'store'])->middleware('throttle:testadores');
+// Autocadastro do lojista (cadastro com aprovação antes do preço). Público, com o limiter dos testadores.
+Route::post('cadastros', [CadastrosController::class, 'store'])->middleware('throttle:testadores');
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('perfis', [ClientePerfisController::class, 'show']);
@@ -127,6 +130,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::delete('pedidos/{id}', [PedidosController::class, 'destroy']);
 
         Route::get('produtos/cadastros/{id}', [ProdutosController::class, 'show']);
+
+        Route::get('cadastros', [CadastrosController::class, 'index']);
+        Route::post('clientes/{id}/aprovacoes', [CadastrosController::class, 'aprovar'])->whereNumber('id');
+        Route::post('clientes/{id}/recusas', [CadastrosController::class, 'recusar'])->whereNumber('id');
 
         Route::get('banners/table', [BannersController::class, 'table']);
         Route::get('banners/{id}', [BannersController::class, 'show']);

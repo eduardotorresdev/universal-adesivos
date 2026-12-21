@@ -16,11 +16,19 @@ class UsuarioDado extends Model
      */
     protected $fillable = [
         'tipo_pessoa',
+        'nome_loja',
         'cpf_cnpj',
         'rg_ie',
         'contato',
         'telefone',
         'whatsapp',
+        'cidade_id',
         'usuario_id',
     ];
+
+    /** Cidade informada no autocadastro (o endereço completo vem no primeiro pedido). */
+    public function Cidade()
+    {
+        return $this->belongsTo(Cidade::class);
+    }
 }
