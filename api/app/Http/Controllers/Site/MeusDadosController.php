@@ -21,15 +21,16 @@ class MeusDadosController extends Controller
             'dados',
             'endereco',
             'cidade',
-            'cidade.estado'
+            'cidade.estado',
+            'dados.cidade'
         )->find($usuario_id);
 
+        // Autocadastro (cadastro com aprovação) não tem endereço até o 1º pedido: vale a cidade informada no cadastro.
+        $cidadeAtual = $usuario->cidade ?? $usuario->dados?->cidade;
         $estados = Estado::orderBy('nome', 'asc')->get();
-        $cidades = Cidade::orderBy('nome', 'asc')
-            ->where('estado_id', $usuario->cidade->estado->id)
-            ->get();
+        $cidades = $cidadeAtual ? Cidade::orderBy('nome', 'asc')->where('estado_id', $cidadeAtual->estado_id)->get() : collect();
 
-        return view('site.meus-dados', compact('usuario', 'estados', 'cidades'));
+        return view('site.meus-dados', compact('usuario', 'estados', 'cidades', 'cidadeAtual'));
     }
 
     public function update(ClienteRequest $request)
@@ -59,7 +60,7 @@ class MeusDadosController extends Controller
             'usuario_id' => $usuario->id,
         ]);
 
-        $usuario->endereco->update([
+        $usuario->endereco()->updateOrCreate([], [
             'cep' => $dados['cep'] ?? null,
             'logradouro' => $dados['logradouro'],
             'numero' => $dados['numero'] ?? null,

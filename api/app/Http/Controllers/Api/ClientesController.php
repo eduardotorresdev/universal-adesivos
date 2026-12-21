@@ -44,8 +44,9 @@ class ClientesController extends ApiController
     {
         $model->where('tipo_id', 2);
         $model->Dados;
-        $model->Endereco;
-        $model->Endereco->Cidade;
+        // Autocadastro (cadastro com aprovação) não tem endereço até o 1º pedido: só a cidade em `dados`.
+        $model->Endereco?->Cidade;
+        $model->Dados?->Cidade;
 
         return $model;
     }

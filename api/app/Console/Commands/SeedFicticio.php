@@ -250,8 +250,11 @@ class SeedFicticio extends Command
             $t = $this->ts(-$k);
             $fone = sprintf('(11) 99%03d-%04d', $id, 1000 + $id);
             DB::table('usuarios')->insert(['id' => $id, 'nome' => $nome, 'email' => $email, 'senha' => $senha, 'telefone' => $fone, 'telefone_normalizado' => preg_replace('/\D/', '', $fone),
-                'status_id' => 1, 'tipo_id' => $tipo, 'aprovacao' => $aprovacao[$id] ?? 'aprovado', 'created_at' => $t, 'updated_at' => $t]);
-            DB::table('usuario_dados')->insert(['tipo_pessoa' => 1, 'cpf_cnpj' => $this->cpf($id), 'whatsapp' => $fone, 'telefone' => $fone, 'contato' => $nome, 'usuario_id' => $id, 'created_at' => $t, 'updated_at' => $t]);
+                'status_id' => 1, 'tipo_id' => $tipo, 'aprovacao' => $aprovacao[$id] ?? 'aprovado',
+                'aprovacao_motivo' => ($aprovacao[$id] ?? null) === 'recusado' ? 'Vendemos só para lojas com CNPJ.' : null, 'created_at' => $t, 'updated_at' => $t]);
+            DB::table('usuario_dados')->insert(['tipo_pessoa' => 1, 'cpf_cnpj' => $this->cpf($id), 'whatsapp' => $fone, 'telefone' => $fone, 'contato' => $nome, 'usuario_id' => $id, 'created_at' => $t, 'updated_at' => $t,
+                // Autocadastro (aguardando/recusado): loja e cidade, como vêm do formulário.
+                'nome_loja' => isset($aprovacao[$id]) ? 'Moto Peças '.self::SOBRENOMES[$id % 10] : null, 'cidade_id' => isset($aprovacao[$id]) ? $cidades[$id % count($cidades)] : null]);
             DB::table('usuario_enderecos')->insert(['cep' => sprintf('01%03d-000', $id), 'logradouro' => 'Rua das Palmeiras', 'bairro' => 'Centro', 'numero' => (string) (10 + $id),
                 'complemento' => null, 'cidade_id' => $cidades[$id % count($cidades)], 'usuario_id' => $id, 'created_at' => $t, 'updated_at' => $t]);
             if ($tipo === 1) {
