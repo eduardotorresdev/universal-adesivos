@@ -80,4 +80,15 @@ describe('loginClienteSocial', () => {
     expect(result).toEqual({ status: 'confirmacao_pendente', message: 'Se houver uma conta…' });
     expect(mockSetSession).not.toHaveBeenCalled();
   });
+  it('e-mail sem cadastro (202 com code e confirmacao_pendente, que o app antigo usa): abre o cadastro, sem sessão', async () => {
+    mockPost.mockResolvedValue({
+      status: 202,
+      data: { message: 'Ainda não há cadastro…', code: 'cadastro_necessario', confirmacao_pendente: true, email: 'nina@example.test', nome: 'Nina' },
+    });
+
+    const result = await loginClienteSocial({ provedor: 'google', id_token: 'jwt' });
+
+    expect(result).toEqual({ status: 'cadastro_necessario', email: 'nina@example.test', nome: 'Nina' });
+    expect(mockSetSession).not.toHaveBeenCalled();
+  });
 });

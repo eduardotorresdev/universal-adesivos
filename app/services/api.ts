@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 import { clearSession, getAccessToken, getRefreshToken, setAccessToken } from '@/lib/session';
+import { lerHeaderPreco } from '@/lib/precoVisivel';
 import { serializeParams } from '@/services/serializeParams';
 
 /** Origem do Laravel (`api/`): serve a API JSON (`/api/...`) e o site (páginas públicas). */
@@ -18,6 +19,13 @@ const defaultConfig = {
 
 export const rawApi = axios.create(defaultConfig);
 export const api = axios.create(defaultConfig);
+
+// Cadastro com aprovação: cada resposta diz se o preço sai para quem pediu (lib/precoVisivel). Só o `api`:
+// o `rawApi` (login, cadastro, refresh) responde com o header resolvido antes de autenticar (visitante).
+api.interceptors.response.use((response) => {
+  lerHeaderPreco(response.headers);
+  return response;
+});
 
 /** Status 4xx transitórios: o refresh pode funcionar na próxima tentativa, então não deslogam. */
 const TRANSIENT_STATUSES = [408, 429];

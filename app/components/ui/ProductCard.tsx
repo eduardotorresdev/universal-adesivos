@@ -7,6 +7,7 @@ import { colors, radius, shadows } from '@/theme';
 import { Text } from './Text';
 import { AnimatedPrice } from './Price';
 import { precoUnitario } from '@/lib/precoUnitario';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import { FavButton } from './FavButton';
 import { HighlightBadge } from './Badge';
 import { AddToCart } from './Stepper';
@@ -46,6 +47,7 @@ export function ProductCard({
   hero?: HeroController;
 }) {
   const dark = !!product.lanc;
+  const precoVisivel = usePrecoVisivel();
   const exclusivo = !!product.exclusivo;
   const pk = product.pkgs[pkgIndex] ?? product.pkgs[0];
   const anyPrev = product.pkgs.some((p) => p.prev != null);
@@ -121,6 +123,8 @@ export function ProductCard({
           />
         </View>
 
+        {/* Cadastro com aprovação: visitante/pendente vê o card sem preço e sem "Adicionar". */}
+        {precoVisivel ? (<>
         <View style={{ minHeight: 40, justifyContent: 'flex-end' }}>
           <AnimatedPrice
             value={pk.price}
@@ -141,6 +145,7 @@ export function ProductCard({
             total={(pk?.quantidade ?? 1) > 1 ? `R$ ${brl(pk!.price)}` : undefined}
           />
         </View>
+        </>) : null}
       </View>
     </View>
   );

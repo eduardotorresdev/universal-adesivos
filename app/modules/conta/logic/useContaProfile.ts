@@ -52,7 +52,8 @@ export function buildContaProfile(cliente: ClienteProfile): Extract<ContaProfile
 
   const acesso: ContaRow[] = [
     { label: 'E-mail', value: cliente.email },
-    { label: 'Senha', value: '••••••••' },
+    // Cadastro pelo login social não tem senha (a troca exige a atual): cria pela recuperação.
+    { label: 'Senha', value: cliente.tem_senha === false ? 'Não criada' : '••••••••' },
   ];
 
   const sections: ContaSection[] = [

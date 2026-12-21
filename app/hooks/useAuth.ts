@@ -7,6 +7,7 @@ import { ordersKeys } from '@/modules/orders';
 import { excluirConta } from '@/services/customer';
 import {
   atualizarSenha,
+  cadastrarCliente,
   loginCliente,
   loginClienteSocial,
   logoutCliente,
@@ -53,6 +54,15 @@ export function useLoginCliente() {
 
   return useMutation({
     mutationFn: loginCliente,
+    onSuccess: aposCriarSessao,
+  });
+}
+
+export function useCadastrarCliente() {
+  const aposCriarSessao = useAposCriarSessao();
+
+  return useMutation({
+    mutationFn: cadastrarCliente,
     onSuccess: aposCriarSessao,
   });
 }

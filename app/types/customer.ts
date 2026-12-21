@@ -24,6 +24,10 @@ export type ClienteProfile = {
   nome: string;
   nome_curto?: string;
   email: string;
+  /** Cadastro pelo login social não tem senha: "Alterar senha" vira "Criar senha" (recuperação). */
+  tem_senha?: boolean;
+  /** Cadastro com aprovação: só `aprovado` vê preço quando a trava está ligada. */
+  aprovacao?: 'pendente' | 'aprovado' | 'recusado';
   dados?: ClienteDados | null;
   endereco?: ClienteEndereco | null;
 };

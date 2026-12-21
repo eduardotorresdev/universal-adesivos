@@ -6,6 +6,7 @@ import { Text, Icon } from '@/components/ui';
 import { dropdownShadow } from '@/components/ui/DropdownMenu';
 import { Popover } from '@/components/overlays/Popover';
 import { sortOptions } from '@/mocks';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 
 export function SortMenu({
   visible,
@@ -20,6 +21,9 @@ export function SortMenu({
   onClose: () => void;
   anchorRef?: React.RefObject<View | null>;
 }) {
+  // Sem preço (cadastro com aprovação), ordenar por preço não faz sentido (e a API ignora).
+  const precoVisivel = usePrecoVisivel();
+  const opcoes = precoVisivel ? sortOptions : sortOptions.filter((o) => !/preço/i.test(o));
   return (
     <Popover visible={visible} onClose={onClose} anchorRef={anchorRef} align="end" side="bottom">
       <View
@@ -28,7 +32,7 @@ export function SortMenu({
           dropdownShadow,
         ]}
       >
-        {sortOptions.map((opt) => {
+        {opcoes.map((opt) => {
           const on = opt === selected;
           return (
             <Pressable

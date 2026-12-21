@@ -13,7 +13,11 @@ class VisibilidadePreco
     {
         Preco::ocultarPara($request->user('sanctum'));
         try {
-            return $next($request);
+            $resposta = $next($request);
+            // O app decide franja, preço e "Adicionar" por este header (1 = vê preço), sem endpoint próprio.
+            $resposta->headers->set('X-Preco-Visivel', Preco::oculto() ? '0' : '1');
+
+            return $resposta;
         } finally {
             Preco::mostrar();
         }

@@ -24,6 +24,7 @@ export default function MinhaContaScreen() {
 
   const [editing, setEditing] = useState(false);
   const [senhaOpen, setSenhaOpen] = useState(false);
+  const semSenha = cliente?.tem_senha === false;
   const [excluirOpen, setExcluirOpen] = useState(false);
 
   // Header escuro (scope) → status bar com elementos claros enquanto a tela está
@@ -131,8 +132,14 @@ export default function MinhaContaScreen() {
                       label={row.label}
                       value={row.value}
                       last={i === sec.rows.length - 1}
-                      action={isSenha ? 'Alterar' : undefined}
-                      onAction={isSenha ? () => setSenhaOpen(true) : undefined}
+                      action={isSenha ? (semSenha ? 'Criar' : 'Alterar') : undefined}
+                      onAction={
+                        isSenha
+                          ? semSenha
+                            ? () => router.push({ pathname: '/esqueci-senha', params: { email: cliente?.email } })
+                            : () => setSenhaOpen(true)
+                          : undefined
+                      }
                     />
                   );
                 })}

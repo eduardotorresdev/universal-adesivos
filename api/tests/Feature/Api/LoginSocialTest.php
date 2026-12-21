@@ -288,3 +288,14 @@ it('login social respeita o limite de tentativas', function () {
 });
 
 afterEach(fn () => RateLimiter::clear('login'));
+
+it('sessão e perfil dizem se o cliente tem senha (cadastro pelo social não tem) e a aprovação', function () {
+    $token = idTokenGoogle(['sub' => 'sem-senha', 'email' => 'nina@example.test']);
+    $r = $this->postJson('/api/cadastros', dadosLoja(['provedor' => 'google', 'id_token' => $token]))->assertCreated()
+        ->assertJsonPath('user.tem_senha', false);
+    $this->withToken($r->json('token'))->getJson('/api/perfis')->assertOk()
+        ->assertJsonPath('data.tem_senha', false)->assertJsonPath('data.aprovacao', 'pendente');
+
+    $this->postJson('/api/cadastros', dadosLoja(['email' => 'com.senha@example.test', 'senha' => 'segredo123', 'cpf_cnpj' => '52998224725']))
+        ->assertCreated()->assertJsonPath('user.tem_senha', true);
+});

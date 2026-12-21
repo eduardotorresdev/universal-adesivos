@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 
 import { goBack } from '@/lib/navigation';
 import { useAuth } from '@/providers/AuthProvider';
 import type { LoginSocialInput } from '@/types/auth';
 
 import { extractApiError } from './apiError';
+import { guardarIdentidadeSocial } from './identidadeSocial';
 
 /**
  * Logic comum do login social: credencial nativa → sessão na API. Com Conta social já
@@ -34,6 +36,12 @@ export function useSocialLogin(
       const result = await loginSocial(input);
       if (result.status === 'confirmacao_pendente') {
         setInfo(result.message);
+        return;
+      }
+      if (result.status === 'cadastro_necessario') {
+        // E-mail sem Cliente: completa o cadastro da loja com a mesma credencial (sem senha).
+        guardarIdentidadeSocial({ ...input, email: result.email, nome: result.nome });
+        router.push('/cadastro');
         return;
       }
       // Volta para onde o login foi aberto (Pedidos, avatar…); sem histórico, catálogo.

@@ -9,6 +9,7 @@ import { colors, radius } from '@/theme';
 import { Text, Button, FormField, Input, PasswordInput, SocialButton, Icon } from '@/components/ui';
 import { useAppleLogin, useGoogleLogin, useLoginForm } from '@/modules/auth';
 import { useAuth } from '@/providers/AuthProvider';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 
 export default function LoginScreen() {
   const { variant, nome: nomeParam } = useLocalSearchParams<{ variant?: string; nome?: string }>();
@@ -23,6 +24,8 @@ export default function LoginScreen() {
   const apple = useAppleLogin();
 
   const goCatalog = () => router.replace('/(tabs)');
+  // Trava de preço ligada: quem ainda não tem conta se cadastra (a loja é atacado, com aprovação).
+  const precoVisivel = usePrecoVisivel();
 
   // Saudação: nome do logout vem do param (capturado antes de limpar a sessão); no
   // default usamos o cliente já hidratado, se houver.
@@ -183,6 +186,22 @@ export default function LoginScreen() {
             </Text>
           ) : null}
         </View>
+
+        {precoVisivel ? null : (
+          <Pressable
+            testID="login-cadastrar"
+            accessibilityRole="link"
+            onPress={() => router.push('/cadastro')}
+            style={{ minHeight: 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text size="md" color={colors.fgMuted}>
+              Ainda não tem cadastro?{' '}
+            </Text>
+            <Text size="md" weight="semibold" color={colors.primaryStrong}>
+              Cadastre a sua loja
+            </Text>
+          </Pressable>
+        )}
 
         <View style={{ flex: 1 }} />
 

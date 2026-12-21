@@ -1,7 +1,8 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { act, render, fireEvent } from '@testing-library/react-native';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { productById } from '@/mocks/products';
+import { setPrecoVisivel } from '@/lib/precoVisivel';
 
 const product = productById(764)!; // Adesivo Aranha G Preta, promo
 
@@ -66,5 +67,18 @@ describe('ProductCard', () => {
     const { getByText, queryByText } = render(<ProductCard product={product} />);
     expect(getByText('Promoção')).toBeTruthy();
     expect(queryByText('Exclusivo')).toBeNull();
+  });
+});
+
+describe('cadastro com aprovação (preço oculto pela API)', () => {
+  afterEach(() => act(() => setPrecoVisivel(true)));
+
+  it('sem preço e sem "Adicionar": o card fica só vitrine', () => {
+    setPrecoVisivel(false);
+    const { queryByText, queryByTestId, getByText } = render(<ProductCard product={product} qty={0} />);
+    expect(getByText(product.title)).toBeTruthy();
+    expect(queryByText('Adicionar')).toBeNull();
+    expect(queryByText(/R\$/)).toBeNull();
+    expect(queryByTestId('product-card-acao')).toBeNull();
   });
 });

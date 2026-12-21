@@ -15,6 +15,8 @@ import { useRecommendations } from '@/modules/recommendations';
 import { useBrindeVista, brindeCartSignature } from '@/modules/brinde';
 import { brl } from '@/mocks';
 import { contarItens } from '@/lib/plural';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
+import { useAuth } from '@/providers/AuthProvider';
 
 export default function CarrinhoScreen() {
   const {
@@ -81,6 +83,11 @@ export default function CarrinhoScreen() {
   }, [repeatSkipped, repeatAt]);
 
   const hideToast = useCallback(() => setToastMessage(null), []);
+  const precoVisivel = usePrecoVisivel();
+  const { status } = useAuth();
+
+  // Cadastro com aprovação: sem preço não há carrinho (a API recusa o pedido); os itens ficam guardados.
+  if (!precoVisivel) return <CarrinhoBloqueado pendente={status === 'authenticated'} />;
 
   if (isLoading) return <CartSkeleton />;
 
@@ -250,6 +257,37 @@ function CartSkeleton() {
           ))}
         </View>
       </ScrollView>
+    </View>
+  );
+}
+
+function CarrinhoBloqueado({ pendente }: { pendente: boolean }) {
+  return (
+    <View testID="carrinho-bloqueado" style={{ flex: 1, backgroundColor: colors.bg }}>
+      <AppHeader title="Carrinho" showAccount={false} />
+      <View style={{ flex: 1, paddingHorizontal: 32 }}>
+        <View style={{ flex: 1 }} />
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <Icon name="cart" size={48} color={colors.borderStrong} />
+          <Text size="lg" weight="bold" style={{ textAlign: 'center' }}>
+            {pendente ? 'Seu cadastro está a caminho' : 'Preços para lojistas cadastrados'}
+          </Text>
+          <Text size="md" color={colors.fgMuted} style={{ textAlign: 'center' }}>
+            {pendente
+              ? 'Os preços e os pedidos ficam liberados assim que o seu cadastro for aprovado. A resposta chega por e-mail.'
+              : 'Vendemos no atacado. Cadastre a sua loja para ver os preços e fazer pedidos.'}
+          </Text>
+          {pendente ? (
+            <Button label="Ver catálogo" onPress={() => router.navigate('/(tabs)')} style={{ alignSelf: 'center' }} />
+          ) : (
+            <>
+              <Button testID="carrinho-cadastrar" label="Quero me cadastrar" onPress={() => router.push('/cadastro')} style={{ alignSelf: 'center' }} />
+              <Button label="Já tenho cadastro: Entrar" variant="ghost" onPress={() => router.push('/login')} style={{ alignSelf: 'center' }} />
+            </>
+          )}
+        </View>
+        <View style={{ flex: 2 }} />
+      </View>
     </View>
   );
 }

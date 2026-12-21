@@ -33,6 +33,8 @@ export default function RootLayout() {
                 <Stack.Screen name="index" />
                 <Stack.Screen name="login" />
                 <Stack.Screen name="esqueci-senha" />
+                <Stack.Screen name="cadastro" />
+                <Stack.Screen name="cadastro-enviado" options={{ gestureEnabled: false }} />
                 <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="produto/[id]" />

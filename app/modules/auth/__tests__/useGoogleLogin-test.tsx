@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { useGoogleLogin } from '@/modules/auth';
+import { identidadeSocialPendente } from '@/modules/auth/logic/identidadeSocial';
 
 const mockLoginSocial = jest.fn();
 jest.mock('@/providers/AuthProvider', () => ({
@@ -13,11 +14,13 @@ jest.mock('@/services/googleSignIn', () => ({
 }));
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockCanGoBack = jest.fn(() => false);
 jest.mock('expo-router', () => ({
   router: {
     replace: (...args: unknown[]) => mockReplace(...args),
+    push: (...args: unknown[]) => mockPush(...args),
     back: () => mockBack(),
     canGoBack: () => mockCanGoBack(),
   },
@@ -89,5 +92,23 @@ describe('useGoogleLogin', () => {
     const result = await entrar();
 
     expect(result.current.error).toBe('Não foi possível entrar com o Google. Tente novamente.');
+  });
+});
+
+describe('e-mail sem cadastro (cadastro com aprovação)', () => {
+  it('guarda a credencial só na memória e abre o cadastro da loja', async () => {
+    mockObterIdToken.mockResolvedValue('id-token-google');
+    mockLoginSocial.mockResolvedValue({ status: 'cadastro_necessario', email: 'nina@example.test', nome: 'Nina Souza' });
+
+    const result = await entrar();
+
+    expect(mockPush).toHaveBeenCalledWith('/cadastro');
+    expect(identidadeSocialPendente()).toEqual({
+      provedor: 'google',
+      id_token: 'id-token-google',
+      email: 'nina@example.test',
+      nome: 'Nina Souza',
+    });
+    expect(result.current.error).toBeNull();
   });
 });

@@ -16,6 +16,7 @@ import {
   confirmPkgChangeResetQty,
 } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
+import { FranjaCadastro, useMostraFranja } from '@/components/FranjaCadastro';
 import { useHeroTransition, ImageRect } from '@/components/heroTransition';
 import { useScrollCompress, CompressController, THRESHOLD_VH } from '@/components/scrollCompress';
 import { SortMenu } from '@/components/overlays/SortMenu';
@@ -81,6 +82,10 @@ export default function CatalogoScreen() {
   const [headerH, setHeaderH] = useState(0);
   // Altura só do header (sem a barra de categorias) → onde o painel de busca encosta.
   const [searchHeaderH, setSearchHeaderH] = useState(0);
+  // A franja de cadastro entra/sai com a 1ª resposta da API (ou login): mede o overlay de novo.
+  // shortcut: se mudar com a grade rolada (header comprimido), mede comprimido; só acontece fora do catálogo (login/logout).
+  const mostraFranja = useMostraFranja();
+  useEffect(() => setHeaderH(0), [mostraFranja]);
 
   // Busca: o campo do header vira o input real e o conteúdo da tela de busca
   // (recentes → resultados) aparece num painel ao redor dele. A regra (debounce,
@@ -277,6 +282,7 @@ export default function CatalogoScreen() {
             )}
           </AppHeader>
         </View>
+        {searchOpen ? null : <FranjaCadastro />}
         {searchOpen ? null : (
           <CategoryBar
             items={categorias.items}
