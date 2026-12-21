@@ -74,6 +74,8 @@ class ClienteSessionsController extends Controller
             return response()->json([
                 'message' => CadastroNecessario::MENSAGEM,
                 'code' => 'cadastro_necessario',
+                // App antigo (sem `code`) cai no ramo de mensagem; sem esta chave ele gravaria uma sessão vazia.
+                'confirmacao_pendente' => true,
                 'email' => $usuario->email,
                 'nome' => $usuario->nome,
             ], 202);
