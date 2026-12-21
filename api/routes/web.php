@@ -3,6 +3,7 @@
 use App\Http\Controllers\Site\AreaDoClienteController;
 use App\Http\Controllers\Site\AtendimentoController;
 use App\Http\Controllers\Site\AuthController;
+use App\Http\Controllers\Site\CadastrosController;
 use App\Http\Controllers\Site\CompraController;
 use App\Http\Controllers\Site\ContasSociaisController;
 use App\Http\Controllers\Site\InstitucionalController;
@@ -42,6 +43,9 @@ Route::post('/atualizar-senha', [AuthController::class, 'atualizarSenha'])->name
 
 Route::get('/login', [AuthController::class, 'index'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:login');
+Route::get('/cadastro', [CadastrosController::class, 'create'])->name('cadastro');
+Route::post('/cadastro', [CadastrosController::class, 'store'])->name('cadastro.store')->middleware('throttle:cadastros');
+Route::get('/cadastro/enviado', [CadastrosController::class, 'enviado'])->name('cadastro.enviado')->middleware('auth');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/pedido-realizado', [PedidosController::class, 'realizado']);

@@ -30,5 +30,8 @@
     <x-button className="login__action" type="submit">
         Entrar <i class="fa-solid fa-right-to-bracket"></i>
     </x-button>
+    @if (config('aprovacao.preco'))
+    <p class="login__info">Ainda não tem cadastro? <a href="{{ route('cadastro') }}" class="login__link">Cadastre-se</a></p>
+    @endif
 </form>
 @endsection

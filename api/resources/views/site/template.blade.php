@@ -25,6 +25,11 @@
     <x-header />
     @show
 
+    @if(($nav ?? true) && config('aprovacao.preco') && auth()->guest())
+    {{-- Cadastro com aprovação: a franja inteira é o link de cadastro; fixa ao rolar e some para quem já entrou. --}}
+    <a href="{{ route('cadastro') }}" class="franja-cadastro">Quero me cadastrar para receber promoções <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+    @endif
+
     @if($nav ?? true)
     <x-nav />
     @endif
