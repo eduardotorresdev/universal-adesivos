@@ -33,6 +33,7 @@ import { ProdutosListagem } from "@cms/pages/Produtos/ProdutosListagem";
 import { CargosListagem } from "@cms/pages/Cargos/CargosListagem";
 import { UsuariosListagem } from "@cms/pages/Usuarios/UsuariosListagem";
 import { ClientesListagem } from "@cms/pages/Clientes/ClientesListagem";
+import { ClientesAprovacao } from "@cms/pages/Clientes/ClientesAprovacao";
 import { Layout } from "@cms/components";
 import { CriarSenha } from "@cms/pages/Login/CriarSenha";
 import { PedidosListagem } from "@cms/pages/Pedidos/PedidosListagem";
@@ -115,6 +116,15 @@ const Routes = () => {
                                         <PermissionRoute
                                             permissions={["edit clientes"]}
                                             Component={<ClientesCadastro />}
+                                        />
+                                    }
+                                />
+                                <Route
+                                    path="/clientes/aprovacoes"
+                                    element={
+                                        <PermissionRoute
+                                            permissions={["edit clientes"]}
+                                            Component={<ClientesAprovacao />}
                                         />
                                     }
                                 />

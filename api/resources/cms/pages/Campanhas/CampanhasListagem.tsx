@@ -36,7 +36,7 @@ export const CampanhasListagem = () => {
 
     const removerCampanha = async (row: CampanhaRow) => {
         Swal.fire({
-            title: `Remover a campanha "${row.titulo}"?`,
+            titleText: `Remover a campanha "${row.titulo}"?`,
             html: row.status === "falhou" ? "O envio desta campanha falhou; ela sairá da lista." : "Esta campanha é um rascunho e será removida.",
             icon: "warning",
             showCancelButton: true,

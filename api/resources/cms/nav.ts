@@ -58,7 +58,15 @@ export const nav = [
         title: "Clientes",
         icon: faPeopleGroup,
         permissions: ['view clientes', 'create clientes'],
+        // Contador de cadastros aguardando aprovação (menu e subitem).
+        badge: 'pendentes',
         list: [
+            {
+                title: "Aguardando aprovação",
+                permission: 'edit clientes',
+                to: '/clientes/aprovacoes',
+                badge: 'pendentes',
+            },
             {
                 title: "Listagem",
                 permission: 'view clientes',

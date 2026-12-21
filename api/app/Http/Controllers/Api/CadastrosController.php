@@ -71,6 +71,11 @@ class CadastrosController extends Controller
     public function index(Request $request): JsonResponse
     {
         $aprovacao = $request->validate(['aprovacao' => 'nullable|in:pendente,recusado'])['aprovacao'] ?? Usuario::APROVACAO_PENDENTE;
+        $pendentes = Usuario::where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', Usuario::APROVACAO_PENDENTE)->count();
+        // ?contagem=1: só o contador (menu e Página Inicial, em toda página do painel), sem baixar a fila.
+        if ($request->boolean('contagem')) {
+            return response()->json(['data' => [], 'meta' => ['pendentes' => $pendentes]]);
+        }
         $clientes = Usuario::query()->with('Dados.Cidade.Estado')
             ->where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', $aprovacao)
             ->orderBy($aprovacao === Usuario::APROVACAO_PENDENTE ? 'created_at' : 'updated_at', $aprovacao === Usuario::APROVACAO_PENDENTE ? 'asc' : 'desc')
@@ -89,7 +94,7 @@ class CadastrosController extends Controller
                 'motivo' => $u->aprovacao_motivo,
                 'created_at' => $u->created_at,
             ])->values(),
-            'meta' => ['pendentes' => Usuario::where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', Usuario::APROVACAO_PENDENTE)->count()],
+            'meta' => ['pendentes' => $pendentes],
         ]);
     }
 
@@ -111,8 +116,11 @@ class CadastrosController extends Controller
     {
         $motivo = $request->validate(['motivo' => 'nullable|string|max:500'])['motivo'] ?? null;
         $usuario = $this->cliente($id);
-        $usuario->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => $motivo ?: null])->save();
-        $this->avisar(fn () => Mail::to($usuario)->send(new AvisoCadastro('recusado', $usuario)));
+        // Clique duplo no painel não manda dois e-mails: só avisa se mudou algo.
+        if ($usuario->aprovacao !== Usuario::APROVACAO_RECUSADO || $usuario->aprovacao_motivo !== ($motivo ?: null)) {
+            $usuario->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => $motivo ?: null])->save();
+            $this->avisar(fn () => Mail::to($usuario)->send(new AvisoCadastro('recusado', $usuario)));
+        }
 
         return response()->json(['aprovacao' => $usuario->aprovacao]);
     }
