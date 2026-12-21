@@ -3,6 +3,8 @@ import { clearSession, getAccessToken, setSession } from '@/lib/session';
 import { ApiMessageResponse } from '@/types/api';
 import {
   AtualizarSenhaInput,
+  CadastroInput,
+  CadastroNecessarioResponse,
   ClienteSession,
   ClienteSessionResponse,
   ConfirmacaoPendenteResponse,
@@ -37,19 +39,30 @@ export async function loginCliente(input: LoginInput) {
  * 202 e manda o link de confirmação ao e-mail do Cliente (ADR 0004).
  */
 export async function loginClienteSocial(input: LoginSocialInput): Promise<LoginSocialResult> {
-  const response = await rawApi.post<ClienteSessionResponse | ConfirmacaoPendenteResponse>(
-    '/api/clientes/sessoes',
-    input,
-  );
+  const response = await rawApi.post<
+    ClienteSessionResponse | ConfirmacaoPendenteResponse | CadastroNecessarioResponse
+  >('/api/clientes/sessoes', input);
 
+  if ('code' in response.data && response.data.code === 'cadastro_necessario') {
+    return { status: 'cadastro_necessario', email: response.data.email, nome: response.data.nome };
+  }
   if ('confirmacao_pendente' in response.data) {
     return { status: 'confirmacao_pendente', message: response.data.message };
   }
 
-  const session = normalizeSession(response.data);
+  const session = normalizeSession(response.data as ClienteSessionResponse);
   await setSession(session);
 
   return { status: 'sessao', session };
+}
+
+/** Cadastro da loja (pendente de aprovação): já volta com a sessão, como o login. */
+export async function cadastrarCliente(input: CadastroInput) {
+  const response = await rawApi.post<ClienteSessionResponse>('/api/cadastros', input);
+  const session = normalizeSession(response.data);
+  await setSession(session);
+
+  return session;
 }
 
 export async function logoutCliente() {

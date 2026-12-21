@@ -7,9 +7,11 @@
  * Precisa estar **dentro** do QueryProvider (usa React Query).
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { QueryClient, useQueryClient } from '@tanstack/react-query';
 
 import {
+  useCadastrarCliente,
   useExcluirContaCliente,
   useLoginCliente,
   useLoginClienteSocial,
@@ -17,7 +19,9 @@ import {
 } from '@/hooks/useAuth';
 import { getSession, onSessionCleared, onSessionRefreshed, updateSessionUser } from '@/lib/session';
 import { useFavoritesMerge, useFavoritesReset } from '@/modules/favorites/logic/merge';
-import { ClienteSession, LoginInput, LoginSocialInput, LoginSocialResult } from '@/types/auth';
+import { getPrecoVisivel, onPrecoVisivelChange } from '@/lib/precoVisivel';
+import { getClienteMe } from '@/services/customer';
+import { CadastroInput, ClienteSession, LoginInput, LoginSocialInput, LoginSocialResult } from '@/types/auth';
 import { ClienteProfile } from '@/types/customer';
 
 type AuthStatus = 'loading' | 'authenticated' | 'guest';
@@ -29,6 +33,8 @@ type AuthState = {
   login: (input: LoginInput) => Promise<void>;
   /** Login social: só abre sessão se a Conta social já existe (senão, confirmação por e-mail). */
   loginSocial: (input: LoginSocialInput) => Promise<LoginSocialResult>;
+  /** Cadastro da loja (pendente de aprovação): entra na hora, como o login. */
+  cadastrar: (input: CadastroInput) => Promise<void>;
   logout: () => Promise<void>;
   /**
    * Exclui a conta na API e encerra a sessão local como o logout, sem chamar o
@@ -66,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginMutation = useLoginCliente();
   const loginSocialMutation = useLoginClienteSocial();
+  const cadastrarMutation = useCadastrarCliente();
   const logoutMutation = useLogoutCliente();
   const excluirContaMutation = useExcluirContaCliente();
   const mergeFavorites = useFavoritesMerge();
@@ -110,6 +117,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Token renovado: o que saiu com o token vencido veio como anônimo (sem o exclusivo do Segmento).
   useEffect(() => onSessionRefreshed(() => descartarCatalogo(queryClientRef.current)), []);
 
+  // Cadastro aprovado (ou trava ligada/desligada): o catálogo em cache veio com/sem preço; busca de novo.
+  useEffect(() => onPrecoVisivelChange(() => descartarCatalogo(queryClientRef.current)), []);
+
+  // Pendente voltando ao app (ex.: tocou no push "Cadastro aprovado!"): o perfil traz o header novo
+  // e, se aprovou, o catálogo volta com preço. Só enquanto o preço está oculto para um Cliente logado.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active' || status !== 'authenticated' || getPrecoVisivel()) return;
+      getClienteMe()
+        .then((user) => {
+          setCliente(user);
+          return updateSessionUser(user);
+        })
+        .catch(() => {});
+    });
+    return () => sub.remove();
+  }, [status]);
+
   const entrar = useCallback(
     async (session: ClienteSession) => {
       setCliente(session.user);
@@ -135,6 +160,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return result;
     },
     [loginSocialMutation, entrar],
+  );
+
+  const cadastrar = useCallback(
+    async (input: CadastroInput) => {
+      await entrar(await cadastrarMutation.mutateAsync(input));
+    },
+    [cadastrarMutation, entrar],
   );
 
   const sair = useCallback(async () => {
@@ -172,11 +204,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: status === 'authenticated' && cliente !== null,
       login,
       loginSocial,
+      cadastrar,
       logout,
       excluirConta,
       updateCliente,
     }),
-    [cliente, status, login, loginSocial, logout, excluirConta, updateCliente],
+    [cliente, status, login, loginSocial, cadastrar, logout, excluirConta, updateCliente],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

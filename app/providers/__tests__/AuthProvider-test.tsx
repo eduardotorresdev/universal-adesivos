@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { lerHeaderPreco } from '@/lib/precoVisivel';
 import { ClienteProfile } from '@/types/customer';
 import { ClienteSession } from '@/types/auth';
 
@@ -23,9 +24,11 @@ const mockLoginMutate = jest.fn();
 const mockLogoutMutate = jest.fn();
 const mockLoginSocialMutate = jest.fn();
 const mockExcluirContaMutate = jest.fn();
+const mockCadastrarMutate = jest.fn();
 jest.mock('@/hooks/useAuth', () => ({
   useLoginCliente: () => ({ mutateAsync: (...args: unknown[]) => mockLoginMutate(...args) }),
   useLoginClienteSocial: () => ({ mutateAsync: (...args: unknown[]) => mockLoginSocialMutate(...args) }),
+  useCadastrarCliente: () => ({ mutateAsync: (...args: unknown[]) => mockCadastrarMutate(...args) }),
   useLogoutCliente: () => ({ mutateAsync: (...args: unknown[]) => mockLogoutMutate(...args) }),
   useExcluirContaCliente: () => ({ mutateAsync: (...args: unknown[]) => mockExcluirContaMutate(...args) }),
 }));
@@ -299,5 +302,33 @@ describe('AuthProvider', () => {
 
       expectCacheDoClienteDescartado();
     });
+
+    it('quando o preço passa a sair ou some (cadastro aprovado, trava ligada)', async () => {
+      mockGetSession.mockResolvedValue(null);
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.status).toBe('guest'));
+      popularCache();
+
+      act(() => lerHeaderPreco({ 'x-preco-visivel': '0' }));
+
+      expectCacheDoClienteDescartado();
+      act(() => lerHeaderPreco({ 'x-preco-visivel': '1' }));
+    });
+  });
+
+  it('cadastro da loja: entra na hora (pendente), como o login', async () => {
+    mockGetSession.mockResolvedValue(null);
+    mockCadastrarMutate.mockResolvedValue(session);
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('guest'));
+
+    await act(async () => {
+      await result.current.cadastrar({
+        nome_loja: 'Loja', cpf_cnpj: '52998224725', nome: 'Nina', whatsapp: '99900000000', cidade_id: 1, email: cliente.email, senha: 'segredo1',
+      });
+    });
+
+    expect(result.current.status).toBe('authenticated');
+    expect(result.current.cliente).toEqual(cliente);
   });
 });

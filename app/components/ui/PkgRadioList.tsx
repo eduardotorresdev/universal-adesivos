@@ -2,6 +2,7 @@
  *  Reutilizado na tela de Produto e no drawer de pacote do carrinho. */
 import React from 'react';
 import { Pressable, View } from 'react-native';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import { colors } from '@/theme';
 import { Text } from './Text';
 import { Pkg, brl } from '@/mocks/products';
@@ -18,7 +19,7 @@ export function PkgRadioList({
   selected: number;
   onSelect: (i: number) => void;
 }) {
-
+  const precoVisivel = usePrecoVisivel();
   return (
     <View style={{ gap: 10 }}>
       {pkgs.map((pk, i) => {
@@ -61,17 +62,18 @@ export function PkgRadioList({
                 {pkgLabel(pk.label)}
               </Text>
               {/* #156: o unitário e a economia (o antigo "Melhor preço" marcava o menor total, não o melhor unitário). */}
-              {unidade ? (
+              {precoVisivel && unidade ? (
                 <Text size="xs" weight="semibold" color={colors.fgMuted} style={{ marginTop: 1 }}>
                   R$ {brl(unidade.unitario)} {textosDaUnidade(unidade.unidade).cada}
                 </Text>
               ) : null}
-              {unidade?.economia ? (
+              {precoVisivel && unidade?.economia ? (
                 <View style={{ marginTop: 3 }}>
                   <EconomiaSelo pct={unidade.economia.pct} unidade={unidade.unidade} />
                 </View>
               ) : null}
             </View>
+            {precoVisivel ? (
             <View style={{ alignItems: 'flex-end' }}>
               {pk.prev ? (
                 <Text size="xs" color={colors.fgSubtle} style={{ textDecorationLine: 'line-through' }}>
@@ -82,6 +84,7 @@ export function PkgRadioList({
                 R$ {brl(pk.price)}
               </Text>
             </View>
+            ) : null}
           </Pressable>
         );
       })}

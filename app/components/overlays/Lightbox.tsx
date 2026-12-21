@@ -1,6 +1,7 @@
 /** Lightbox de visualização rápida do produto (overlay sobre o catálogo). */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Image, ImageSourcePropType, Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native';
+import { getPrecoVisivel } from '@/lib/precoVisivel';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -721,9 +722,11 @@ export function Lightbox({
             ctaStyle,
           ]}
         >
-          <View style={{ flex: 1 }}>
-            <Button label="Adicionar" icon="cart" block height={48} onPress={onAdd} />
-          </View>
+          {getPrecoVisivel() ? (
+            <View style={{ flex: 1 }}>
+              <Button label="Adicionar" icon="cart" block height={48} onPress={onAdd} />
+            </View>
+          ) : null}
           <View style={{ flex: 1 }}>
             <Button
               label="Ver detalhes"

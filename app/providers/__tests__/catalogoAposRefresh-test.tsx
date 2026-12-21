@@ -24,6 +24,7 @@ jest.mock('@/lib/sessionStorage', () => ({
 jest.mock('@/hooks/useAuth', () => ({
   useLoginCliente: () => ({ mutateAsync: jest.fn() }),
   useLoginClienteSocial: () => ({ mutateAsync: jest.fn() }),
+  useCadastrarCliente: () => ({ mutateAsync: jest.fn() }),
   useLogoutCliente: () => ({ mutateAsync: jest.fn() }),
   useExcluirContaCliente: () => ({ mutateAsync: jest.fn() }),
 }));

@@ -33,6 +33,19 @@
       "params": { "email": "e-mail digitado no login (pré-preenche o campo)" },
       "summary": "Pede o link de nova senha (POST /api/clientes/senhas/recuperacoes); mensagem genérica (#160). A senha nova é definida na página web do site."
     },
+    "cadastro": {
+      "route": "/cadastro",
+      "file": "app/cadastro.tsx",
+      "auth": "guest",
+      "summary": "Cadastro da loja (cadastro com aprovação antes do preço): loja, CPF/CNPJ, nome, WhatsApp, estado/cidade, e-mail e senha (POST /api/cadastros). Vindo do login social (cadastro_necessario), o e-mail vem do Google/Apple e não há senha; token vencido pede 'Entrar de novo'."
+    },
+    "cadastro-enviado": {
+      "route": "/cadastro-enviado",
+      "file": "app/cadastro-enviado.tsx",
+      "auth": "authenticated",
+      "params": { "nome": "primeiro nome", "email": "e-mail do cadastro" },
+      "summary": "Cadastro enviado: resposta por e-mail em até 1 dia útil; 'Ver o catálogo'. Sem estado 'em análise'."
+    },
     "tabs.home": {
       "route": "/(tabs)",
       "file": "app/(tabs)/index.tsx",
@@ -179,10 +192,22 @@
 
     { "from": "login", "to": "@back", "kind": "back", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "canGoBack" },
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login e-mail/senha OK", "src": "modules/auth/logic/useLoginForm.ts:56", "when": "!canGoBack" },
-    { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:40", "when": "canGoBack" },
-    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:40", "when": "!canGoBack" },
+    { "from": "login", "to": "@back", "kind": "back", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:48", "when": "canGoBack" },
+    { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "login Google/Apple OK", "src": "modules/auth/logic/useSocialLogin.ts:48", "when": "!canGoBack" },
     { "from": "login", "to": "tabs.home", "kind": "replace", "trigger": "continuar sem conta (goCatalog)", "src": "app/login.tsx:169" },
     { "from": "login", "to": "esqueci-senha", "kind": "push", "trigger": "Esqueci a senha", "params": { "email": "e-mail digitado" }, "src": "app/login.tsx:111" },
+    {"from":  "tabs.home", "to":  "cadastro", "kind":  "push", "trigger":  "Franja \"Quero me cadastrar para receber promoções\"", "when":  "visitante com a trava de preço ligada", "src":  "components/FranjaCadastro.tsx:29"},
+    {"from":  "produto", "to":  "cadastro", "kind":  "push", "trigger":  "Franja \"Quero me cadastrar para receber promoções\"", "when":  "visitante com a trava de preço ligada", "src":  "components/FranjaCadastro.tsx:29"},
+    {"from":  "tabs.carrinho", "to":  "cadastro", "kind":  "push", "trigger":  "Quero me cadastrar", "when":  "visitante com a trava de preço ligada", "src":  "app/(tabs)/carrinho.tsx:284"},
+    {"from":  "tabs.carrinho", "to":  "login", "kind":  "push", "trigger":  "Já tenho cadastro: Entrar", "when":  "visitante com a trava de preço ligada", "src":  "app/(tabs)/carrinho.tsx:285"},
+    {"from":  "login", "to":  "cadastro", "kind":  "push", "trigger":  "Cadastre a sua loja", "when":  "trava de preço ligada", "src":  "app/login.tsx:194"},
+    {"from":  "login", "to":  "cadastro", "kind":  "push", "trigger":  "login Google/Apple com e-mail sem cadastro (cadastro_necessario)", "src":  "modules/auth/logic/useSocialLogin.ts:44"},
+    {"from":  "cadastro", "to":  "cadastro-enviado", "kind":  "replace", "trigger":  "Enviar cadastro (OK)", "params":  {"nome":  "primeiro nome", "email":  "e-mail"}, "src":  "modules/auth/logic/useCadastroForm.ts:88"},
+    {"from":  "cadastro", "to":  "login", "kind":  "replace", "trigger":  "Já tem cadastro? Entrar / Entrar de novo (token vencido)", "src":  "app/cadastro.tsx:155"},
+    {"from":  "cadastro", "to":  "@back", "kind":  "back", "trigger":  "header voltar", "src":  "app/cadastro.tsx:52", "when":  "canGoBack"},
+    {"from":  "cadastro", "to":  "tabs.home", "kind":  "replace", "trigger":  "header voltar", "src":  "app/cadastro.tsx:52", "when":  "!canGoBack"},
+    {"from":  "cadastro-enviado", "to":  "tabs.home", "kind":  "replace", "trigger":  "Ver o catálogo", "src":  "app/cadastro-enviado.tsx:26"},
+    {"from":  "conta.minha-conta", "to":  "esqueci-senha", "kind":  "push", "trigger":  "Senha › Criar", "when":  "cadastro pelo login social (tem_senha = false)", "params":  {"email":  "e-mail do Cliente"}, "src":  "app/conta/minha-conta.tsx:139"},
     { "from": "esqueci-senha", "to": "@back", "kind": "back", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "canGoBack" },
     { "from": "esqueci-senha", "to": "login", "kind": "replace", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "!canGoBack" },
 

@@ -28,6 +28,8 @@ import { larguraTextoDoBotao, rotuloAdicionar } from '@/lib/precoUnitario';
 import { brl } from '@/mocks';
 import { chaveDe, detalhar, quantidadesDe, rotuloDe, totalDe } from '@/lib/variacoes';
 import { AppHeader } from '@/components/AppHeader';
+import { FranjaCadastro } from '@/components/FranjaCadastro';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import { FotoViewer } from '@/components/overlays/FotoViewer';
 
 export default function ProdutoScreen() {
@@ -54,6 +56,8 @@ export default function ProdutoScreen() {
   const quantidades = editadas ?? quantidadesDe(linha?.variacoes);
   const detalhamento = detalhar(grupos, quantidades);
   const totalVariacoes = totalDe(detalhamento);
+  // Cadastro com aprovação: sem preço, o produto vira só vitrine (sem quantidade, sem "Adicionar").
+  const precoVisivel = usePrecoVisivel();
 
   if (p.notFound) {
     return (
@@ -80,6 +84,7 @@ export default function ProdutoScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <AppHeader title="Produto" variant="primary" onBack={() => goBack()} />
+      <FranjaCadastro />
 
       {p.isLoading || !product ? (
         <ProdutoSkeleton />
@@ -148,7 +153,7 @@ export default function ProdutoScreen() {
             </View>
           ) : null}
 
-          {comVariacoes ? (
+          {comVariacoes && precoVisivel ? (
             <VariacaoGrid
               grupos={grupos}
               variantes={product.variantes}
@@ -174,7 +179,7 @@ export default function ProdutoScreen() {
       )}
 
       {/* Footer: subtotal + adicionar */}
-      {!p.isLoading && product && comVariacoes ? (
+      {!p.isLoading && product && precoVisivel && comVariacoes ? (
         <View onLayout={(e) => setRodapeH(e.nativeEvent.layout.height)} style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text size="md" color={colors.fgMuted}>
@@ -237,7 +242,7 @@ export default function ProdutoScreen() {
           </View>
         </View>
       ) : null}
-      {!p.isLoading && product && !comVariacoes ? (
+      {!p.isLoading && product && precoVisivel && !comVariacoes ? (
         <View onLayout={(e) => setRodapeH(e.nativeEvent.layout.height)} style={{ backgroundColor: colors.surface, padding: 16, paddingBottom: 16 + insets.bottom, gap: 12, borderTopWidth: 1, borderTopColor: colors.separator }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text size="md" color={colors.fgMuted}>

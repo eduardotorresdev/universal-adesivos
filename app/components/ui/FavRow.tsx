@@ -4,6 +4,7 @@
 import { embalagemPadrao, precoUnitario, textosDaUnidade } from '@/lib/precoUnitario';
 import React from 'react';
 import { Pressable, View } from 'react-native';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import { colors } from '@/theme';
 import { Text } from './Text';
 import { AddToCart } from './Stepper';
@@ -28,6 +29,7 @@ export function FavRow({
   const i = embalagemPadrao(product.pkgs); // a mesma que o Adicionar põe no carrinho (#156)
   const pk = product.pkgs[i];
   const unidade = precoUnitario(product.pkgs, i);
+  const precoVisivel = usePrecoVisivel();
   return (
     <Pressable
       onPress={onPress}
@@ -45,10 +47,12 @@ export function FavRow({
           <Text size="md" weight="bold" leading="snug">
             {product.title}
           </Text>
+          {precoVisivel ? (
           <Text size="lg" weight="extrabold">
             R$ {brl(pk.price)}
           </Text>
-          {unidade ? (
+          ) : null}
+          {precoVisivel && unidade ? (
             <Text size="xs" color={colors.fgMuted}>
               R$ {brl(unidade.unitario)} {textosDaUnidade(unidade.unidade).cada}
               {unidade.economia ? ` · -${unidade.economia.pct}% ${textosDaUnidade(unidade.unidade).por}` : ''}
@@ -64,6 +68,7 @@ export function FavRow({
             Remover
           </Text>
         </Pressable>
+        {precoVisivel ? (
         <View style={{ width: 150 }}>
           <AddToCart
             value={qty ?? 0}
@@ -72,6 +77,7 @@ export function FavRow({
             total={(pk.quantidade ?? 1) > 1 ? `R$ ${brl(pk.price)}` : undefined}
           />
         </View>
+        ) : null}
       </View>
     </Pressable>
   );
