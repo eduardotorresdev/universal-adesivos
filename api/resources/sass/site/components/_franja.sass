@@ -1,0 +1,28 @@
+@use '@sass/variables' as *
+
+// Franja de cadastro (cadastro com aprovação antes do preço): a faixa toda é o link, ≥ 44 px de toque, fixa ao rolar.
+.franja-cadastro
+    position: sticky
+    top: 0
+    z-index: 50
+    display: flex
+    align-items: center
+    justify-content: center
+    gap: 10px
+    min-height: 44px
+    padding: 10px 16px
+    background: $grey-900
+    color: $white
+    font-weight: 700
+    text-align: center
+    text-decoration: none
+
+    i
+        color: $primary-color
+
+    &:hover, &:focus-visible
+        text-decoration: underline
+
+    &:focus-visible
+        outline: 3px solid $primary-color
+        outline-offset: -3px
