@@ -62,3 +62,16 @@ it('franja: só com a trava ligada e para visitante; leva ao cadastro; o login o
 
     $this->actingAs(createCliente())->get('/')->assertOk()->assertDontSee('franja-cadastro', false);
 });
+
+it('limite de cadastro: cota própria por IP (não a dos testadores), 10 por minuto, com aviso no formulário', function () {
+    $this->withoutVite();
+    Mail::fake();
+
+    for ($i = 0; $i < 10; $i++) {
+        $this->from('/cadastro')->post('/cadastro', formCadastroSite(['cpf_cnpj' => '1']))->assertSessionHasErrors('cpf_cnpj');
+    }
+    $this->from('/cadastro')->post('/cadastro', formCadastroSite())->assertRedirect('/cadastro')
+        ->assertSessionHasErrors(['email' => 'Muitas tentativas. Aguarde um minuto e tente novamente.']);
+    $this->postJson('/api/cadastros', formCadastroSite())->assertStatus(429); // app e site dividem a cota
+    $this->postJson('/api/testadores', ['email' => 'x@example.test'])->assertStatus(422); // testadores seguem livres
+});

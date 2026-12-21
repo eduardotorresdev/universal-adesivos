@@ -44,7 +44,7 @@ Route::post('/atualizar-senha', [AuthController::class, 'atualizarSenha'])->name
 Route::get('/login', [AuthController::class, 'index'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('throttle:login');
 Route::get('/cadastro', [CadastrosController::class, 'create'])->name('cadastro');
-Route::post('/cadastro', [CadastrosController::class, 'store'])->name('cadastro.store')->middleware('throttle:login');
+Route::post('/cadastro', [CadastrosController::class, 'store'])->name('cadastro.store')->middleware('throttle:cadastros');
 Route::get('/cadastro/enviado', [CadastrosController::class, 'enviado'])->name('cadastro.enviado')->middleware('auth');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 

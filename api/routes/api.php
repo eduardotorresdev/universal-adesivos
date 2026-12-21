@@ -83,7 +83,7 @@ Route::post('preferencias', [PreferenciasController::class, 'store']);
 // Autoinscrição de testadores do novo app (/novo-app). Público, com limiter próprio.
 Route::post('testadores', [TestadoresController::class, 'store'])->middleware('throttle:testadores');
 // Autocadastro do lojista (cadastro com aprovação antes do preço). Público, com o limiter dos testadores.
-Route::post('cadastros', [CadastrosController::class, 'store'])->middleware('throttle:testadores');
+Route::post('cadastros', [CadastrosController::class, 'store'])->middleware('throttle:cadastros');
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('perfis', [ClientePerfisController::class, 'show']);

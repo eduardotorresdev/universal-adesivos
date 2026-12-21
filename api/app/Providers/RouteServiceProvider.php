@@ -76,6 +76,17 @@ class RouteServiceProvider extends ServiceProvider
                 Limit::perHour(20)->by('testadores-hora|'.$request->ip())->response($resposta),
             ];
         });
+
+        // Autocadastro do lojista (app e site): público e dispara e-mail. Por IP, mas com cota própria
+        // (não divide a dos testadores) e folga para vários balconistas atrás do mesmo IP da loja.
+        RateLimiter::for('cadastros', function (Request $request) {
+            $resposta = fn (Request $request, array $headers) => self::respostaThrottle($request, $headers, 'email');
+
+            return [
+                Limit::perMinute(10)->by('cadastros-minuto|'.$request->ip())->response($resposta),
+                Limit::perHour(30)->by('cadastros-hora|'.$request->ip())->response($resposta),
+            ];
+        });
     }
 
     private static function chaveTentativa(Request $request): string
