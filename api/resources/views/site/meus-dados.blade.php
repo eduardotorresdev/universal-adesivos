@@ -61,21 +61,21 @@
         </div>
         <h4 class="title">Endereço</h4>
         <div class="form__group">
-            <x-text-input name="cep" className="form__field--35" classNameInput="cep" maxlength="9" label="CEP" :validators="['required', 'cep']" :value="$usuario->endereco->cep" />
-            <x-text-input name="logradouro" className="form__field--75" label="Logradouro" :validators="['required']" :value="$usuario->endereco->logradouro" />
-            <x-text-input name="numero" label="Número" :value="$usuario->endereco->numero" />
-            <x-text-input name="bairro" label="Bairro" className="form__field--45" :value="$usuario->endereco->bairro" :validators="['required']" />
-            <x-text-input name="complemento" label="Complemento" :value="$usuario->endereco->complemento" />
+            <x-text-input name="cep" className="form__field--35" classNameInput="cep" maxlength="9" label="CEP" :validators="['required', 'cep']" :value="$usuario->endereco?->cep" />
+            <x-text-input name="logradouro" className="form__field--75" label="Logradouro" :validators="['required']" :value="$usuario->endereco?->logradouro" />
+            <x-text-input name="numero" label="Número" :value="$usuario->endereco?->numero" />
+            <x-text-input name="bairro" label="Bairro" className="form__field--45" :value="$usuario->endereco?->bairro" :validators="['required']" />
+            <x-text-input name="complemento" label="Complemento" :value="$usuario->endereco?->complemento" />
             <x-select name="estado_id" className="form__field--25" label="Estado" :validators="['selected']">
                 <option value="0">Selecionar</option>
                 @foreach($estados as $estado)
-                <option value="{{ $estado->id }}" {{ $estado->id === $usuario->cidade->estado->id ? 'selected' : '' }}>{{ $estado->nome }}</option>
+                <option value="{{ $estado->id }}" {{ $estado->id === $cidadeAtual?->estado_id ? 'selected' : '' }}>{{ $estado->nome }}</option>
                 @endforeach
             </x-select>
             <x-select name="cidade_id" className="form__field--25" label="Cidade" :validators="['selected']">
                 <option value="0">Selecionar</option>
                 @foreach($cidades as $cidade)
-                <option value="{{ $cidade->id }}" {{ $cidade->id === $usuario->cidade->id ? 'selected' : '' }}>
+                <option value="{{ $cidade->id }}" {{ $cidade->id === $cidadeAtual?->id ? 'selected' : '' }}>
                     {{ $cidade->nome }}
                 </option>
                 @endforeach
