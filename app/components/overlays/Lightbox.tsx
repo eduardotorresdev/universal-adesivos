@@ -1,7 +1,7 @@
 /** Lightbox de visualização rápida do produto (overlay sobre o catálogo). */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Image, ImageSourcePropType, Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native';
-import { getPrecoVisivel } from '@/lib/precoVisivel';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -115,6 +115,7 @@ export function Lightbox({
   onAdd: () => void;
   onDetails: () => void;
 }) {
+  const precoVisivel = usePrecoVisivel();
   const insets = useSafeAreaInsets();
   const { width: screenW, height: screenH } = useWindowDimensions();
   // Altura da barra de CTAs (paddingTop 14 + botão 48 + paddingBottom inset+20).
@@ -722,7 +723,7 @@ export function Lightbox({
             ctaStyle,
           ]}
         >
-          {getPrecoVisivel() ? (
+          {precoVisivel ? (
             <View style={{ flex: 1 }}>
               <Button label="Adicionar" icon="cart" block height={48} onPress={onAdd} />
             </View>

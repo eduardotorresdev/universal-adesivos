@@ -9,7 +9,7 @@
  */
 import React from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
-import { getPrecoVisivel } from '@/lib/precoVisivel';
+import { usePrecoVisivel } from '@/lib/precoVisivel';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, runOnJS, Easing } from 'react-native-reanimated';
 import { useEffect, useState } from 'react';
 import { colors } from '@/theme';
@@ -188,6 +188,7 @@ function Section({
 }
 
 function ResultRow({ product, onPress }: { product: Product; onPress: () => void }) {
+  const precoVisivel = usePrecoVisivel();
   return (
     <Pressable
       onPress={onPress}
@@ -212,7 +213,7 @@ function ResultRow({ product, onPress }: { product: Product; onPress: () => void
           {product.pkgs.map((pk) => (
             <View key={pk.label} style={{ borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, borderRadius: 6, paddingVertical: 2, paddingHorizontal: 7 }}>
               <Text size={11} color={colors.fgMuted}>
-                {pkgLabel(pk.label)}{getPrecoVisivel() ? ` · R$ ${brl(pk.price)}` : ''}
+                {pkgLabel(pk.label)}{precoVisivel ? ` · R$ ${brl(pk.price)}` : ''}
               </Text>
             </View>
           ))}

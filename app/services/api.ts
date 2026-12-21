@@ -20,13 +20,12 @@ const defaultConfig = {
 export const rawApi = axios.create(defaultConfig);
 export const api = axios.create(defaultConfig);
 
-// Cadastro com aprovação: toda resposta diz se o preço sai para quem pediu (lib/precoVisivel).
-for (const cliente of [rawApi, api]) {
-  cliente.interceptors.response.use((response) => {
-    lerHeaderPreco(response.headers);
-    return response;
-  });
-}
+// Cadastro com aprovação: cada resposta diz se o preço sai para quem pediu (lib/precoVisivel). Só o `api`:
+// o `rawApi` (login, cadastro, refresh) responde com o header resolvido antes de autenticar (visitante).
+api.interceptors.response.use((response) => {
+  lerHeaderPreco(response.headers);
+  return response;
+});
 
 /** Status 4xx transitórios: o refresh pode funcionar na próxima tentativa, então não deslogam. */
 const TRANSIENT_STATUSES = [408, 429];
