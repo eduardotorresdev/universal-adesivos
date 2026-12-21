@@ -5,7 +5,7 @@
     <td style="padding: 10px 25px">
         <h2 style="text-align: center">Um novo pedido acabou de ser criado🥳</h2>
 
-        <p>O cliente {{ $pedido->nomeCurto }} acabou de criar um pedido. Confira agora mesmo os produtos que
+        <p>O cliente {{ $pedido->nome_completo }} acabou de criar um pedido. Confira agora mesmo os produtos que
             foram
             requisitados.</p>
 
