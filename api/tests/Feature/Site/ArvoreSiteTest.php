@@ -418,3 +418,23 @@ it('o placeholder do blurhash é decodificado uma vez e sai do cache nas visitas
         ->and(base64_decode($img, true))->toStartWith("\xFF\xD8") // JPEG
         ->and($html)->toContain('data:image/png;base64,'.$img);
 });
+
+it('ano na barra: só faixas com produto ligado direto viram aba; o clique segue pelo "cruza"', function () use ($abas) {
+    arvoreComAnos(); // Biz: "Até 2017" e "2018 a 2021", cada uma com 1 produto ligado direto
+    $ano = function (string $slug, string $titulo, ?int $inicio, ?int $fim) {
+        noArvore('ano', $slug, $titulo)->forceFill(['metadata' => array_filter(['ano_inicio' => $inicio, 'ano_fim' => $fim])])->save();
+    };
+    // Faixas que cruzam com as dos produtos, mas sem produto ligado: antes viravam abas repetidas.
+    $ano('2009-a-2013', '2009 a 2013', 2009, 2013);
+    $ano('2015-a-2019', '2015 a 2019', 2015, 2019);
+
+    $url = '/categorias/protetores?filtros[marca_moto][]=honda&filtros[modelo_moto][]=biz';
+    $linha = collect($this->get($url)->assertOk()->viewData('barra')['linhas'])->firstWhere('faceta', 'ano');
+    expect($abas($linha))->toBe([['Todos', 4, true], ['2018 a 2021', 1, false], ['Até 2017', 1, false]]);
+
+    // Por URL (ou pelo drawer), a faixa sem produto direto continua filtrando pelo "cruza", e a barra a mostra ativa.
+    $r = $this->get($url.'&filtros[ano][]=2015-a-2019')->assertOk();
+    expect($r->viewData('produtos')->pluck('title')->sort()->values()->all())->toBe(['Protetor Biz antigo', 'Protetor Biz novo'])
+        ->and($abas(collect($r->viewData('barra')['linhas'])->firstWhere('faceta', 'ano')))
+        ->toBe([['Todos', 4, false], ['2015 a 2019', 2, true], ['2018 a 2021', 1, false], ['Até 2017', 1, false]]);
+});
