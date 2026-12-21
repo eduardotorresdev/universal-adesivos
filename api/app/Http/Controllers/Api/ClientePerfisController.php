@@ -111,6 +111,9 @@ class ClientePerfisController extends Controller
             'nome' => $usuario->nome,
             'nome_curto' => $usuario->nome_curto,
             'email' => $usuario->email,
+            // Cadastro pelo login social não tem senha: o app troca "Alterar senha" por "Criar senha" (recuperação).
+            'tem_senha' => $usuario->getAuthPassword() !== null,
+            'aprovacao' => $usuario->aprovacao,
             'dados' => $usuario->Dados,
             'endereco' => $usuario->Endereco ? [
                 ...$usuario->Endereco->toArray(),

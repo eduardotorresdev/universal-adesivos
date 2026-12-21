@@ -218,3 +218,13 @@ it('o refresh token não sai no JSON da Conta social', function () {
 
     expect($conta->toArray())->not->toHaveKey('refresh_token');
 });
+
+it('cadastro pelo social com e-mail ocultado (relay): recusado também no POST /api/cadastros, como no login', function () {
+    $this->postJson('/api/cadastros', [
+        'nome_loja' => 'Moto Peças Horizonte', 'cpf_cnpj' => '11.222.333/0001-81', 'nome' => 'Nina Souza',
+        'whatsapp' => '(99) 90000-0000', 'cidade_id' => createEstadoCidade()['cidade']->id,
+        'provedor' => 'apple', 'id_token' => idTokenApple(['sub' => 'relay-sub', 'email' => 'abc123@privaterelay.appleid.com']),
+    ])->assertStatus(422)->assertJsonValidationErrors('id_token');
+
+    expect(\App\Models\Usuario::where('email', 'abc123@privaterelay.appleid.com')->exists())->toBeFalse();
+});

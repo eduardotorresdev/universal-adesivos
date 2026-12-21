@@ -113,6 +113,10 @@ class CriarCadastro
         if ($identidade['email'] === '') {
             throw $erro('A conta '.LoginSocial::NOMES[$provedor].' não informou o e-mail. Cadastre-se com e-mail e senha.');
         }
+        // Apple com e-mail oculto (relay) não cadastra, como no login (ADR 0004): evita um 2º Cliente para quem já tem conta.
+        if (str_ends_with($identidade['email'], LoginSocial::DOMINIO_RELAY_APPLE)) {
+            throw $erro(LoginSocial::MENSAGEM_RELAY_APPLE);
+        }
         // Identidade já ligada a um Cliente: é login, não cadastro (e não pode ser tomada).
         if (UsuarioContaSocial::where('provedor', $provedor)->where('provedor_sub', $identidade['sub'])->whereHas('Usuario')->exists()) {
             throw $erro('Esta conta '.LoginSocial::NOMES[$provedor].' já tem cadastro. Entre com ela.');
