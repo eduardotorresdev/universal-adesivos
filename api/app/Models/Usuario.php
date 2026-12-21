@@ -24,6 +24,13 @@ class Usuario extends Authenticatable
     /** Contato (ADR 0016): pessoa mensageável sem acesso, nasce no guest checkout. */
     const TIPO_CONTATO = 3;
 
+    /** Cadastro com aprovação: só `aprovado` vê preço com a trava `aprovacao.preco` (App\Support\Preco). */
+    const APROVACAO_PENDENTE = 'pendente';
+
+    const APROVACAO_APROVADO = 'aprovado';
+
+    const APROVACAO_RECUSADO = 'recusado';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -37,6 +44,7 @@ class Usuario extends Authenticatable
         'telefone',
         'telefone_normalizado',
         'status_id',
+        'aprovacao',
         'usuario_id',
     ];
 

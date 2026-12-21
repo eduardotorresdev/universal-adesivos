@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Preco;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -44,6 +45,12 @@ class QuantidadeProduto extends Model
      * @var array
      */
     protected $appends = ['label', 'unidade'];
+
+    /** Preço fora do JSON para quem não vê preço (trava `aprovacao.preco`): cobre todo endpoint que serializa embalagem. */
+    public function getHidden()
+    {
+        return Preco::oculto() ? [...parent::getHidden(), 'price', 'prev_price'] : parent::getHidden();
+    }
 
     public function QuantidadeTipo()
     {

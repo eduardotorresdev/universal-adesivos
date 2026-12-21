@@ -6773,7 +6773,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=76 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=77 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6857,6 +6857,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (72,'2026_12_14_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (73,'2026_12_14_000002_add_segmento_to_brindes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (74,'2026_12_14_000003_add_limite_por_cliente_periodo_to_brindes',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (75,'2026_12_14_000004_create_alteracoes_precos',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (76,'2026_12_21_000001_add_aprovacao_to_usuarios',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -7992,7 +7993,7 @@ CREATE TABLE `usuario_dados` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8015,6 +8016,10 @@ INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp
 INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (12,1,'90000006530',NULL,'(11) 99065-1065','(11) 99065-1065','Fábio Farias',65,'2025-02-27 09:00:00','2025-02-27 09:00:00',NULL);
 INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (13,1,'90000000418',NULL,'(11) 99004-1004','(11) 99004-1004','Elisa Esteves',4,'2025-02-26 09:00:00','2025-02-26 09:00:00',NULL);
 INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (14,1,'90000000507',NULL,'(11) 99005-1005','(11) 99005-1005','Fábio Farias',5,'2025-02-25 09:00:00','2025-02-25 09:00:00',NULL);
+INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (15,1,'90000008079',NULL,'(11) 99080-1080','(11) 99080-1080','Irene Almeida',80,'2025-02-24 09:00:00','2025-02-24 09:00:00',NULL);
+INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (16,1,'90000008150',NULL,'(11) 99081-1081','(11) 99081-1081','Jonas Barros',81,'2025-02-23 09:00:00','2025-02-23 09:00:00',NULL);
+INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (17,1,'90000008230',NULL,'(11) 99082-1082','(11) 99082-1082','Kátia Cardoso',82,'2025-02-22 09:00:00','2025-02-22 09:00:00',NULL);
+INSERT INTO `usuario_dados` (`id`, `tipo_pessoa`, `cpf_cnpj`, `rg_ie`, `whatsapp`, `telefone`, `contato`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (18,1,'90000008311',NULL,'(11) 99083-1083','(11) 99083-1083','Leo Duarte',83,'2025-02-21 09:00:00','2025-02-21 09:00:00',NULL);
 /*!40000 ALTER TABLE `usuario_dados` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8038,7 +8043,7 @@ CREATE TABLE `usuario_enderecos` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8061,6 +8066,10 @@ INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, 
 INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (12,'01065-000','Rua das Palmeiras','Centro','75',NULL,26,65,'2025-02-27 09:00:00','2025-02-27 09:00:00',NULL);
 INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (13,'01004-000','Rua das Palmeiras','Centro','14',NULL,5,4,'2025-02-26 09:00:00','2025-02-26 09:00:00',NULL);
 INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (14,'01005-000','Rua das Palmeiras','Centro','15',NULL,6,5,'2025-02-25 09:00:00','2025-02-25 09:00:00',NULL);
+INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (15,'01080-000','Rua das Palmeiras','Centro','90',NULL,1,80,'2025-02-24 09:00:00','2025-02-24 09:00:00',NULL);
+INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (16,'01081-000','Rua das Palmeiras','Centro','91',NULL,2,81,'2025-02-23 09:00:00','2025-02-23 09:00:00',NULL);
+INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (17,'01082-000','Rua das Palmeiras','Centro','92',NULL,3,82,'2025-02-22 09:00:00','2025-02-22 09:00:00',NULL);
+INSERT INTO `usuario_enderecos` (`id`, `cep`, `logradouro`, `bairro`, `numero`, `complemento`, `cidade_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (18,'01083-000','Rua das Palmeiras','Centro','93',NULL,4,83,'2025-02-21 09:00:00','2025-02-21 09:00:00',NULL);
 /*!40000 ALTER TABLE `usuario_enderecos` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8110,6 +8119,7 @@ CREATE TABLE `usuarios` (
   `telefone` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `telefone_normalizado` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `status_id` bigint unsigned NOT NULL,
+  `aprovacao` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pendente',
   `tipo_id` bigint unsigned NOT NULL,
   `usuario_id` bigint unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -8117,8 +8127,9 @@ CREATE TABLE `usuarios` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `usuarios_telefone_normalizado_tipo_id_unique` (`telefone_normalizado`,`tipo_id`),
-  UNIQUE KEY `usuarios_email_ativo_tipo_id_unique` (`email_ativo`,`tipo_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  UNIQUE KEY `usuarios_email_ativo_tipo_id_unique` (`email_ativo`,`tipo_id`),
+  KEY `usuarios_aprovacao_index` (`aprovacao`)
+) ENGINE=InnoDB AUTO_INCREMENT=84 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8127,20 +8138,24 @@ CREATE TABLE `usuarios` (
 
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Admin','admin@local.test','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99001-1001','11990011001',1,1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (2,'Gerente Demo','user2@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99002-1002','11990021002',1,1,NULL,'2025-03-09 09:00:00','2025-03-09 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (3,'Diego Duarte','user3@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99003-1003','11990031003',1,2,NULL,'2025-03-08 09:00:00','2025-03-08 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (4,'Elisa Esteves','user4@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99004-1004','11990041004',1,2,NULL,'2025-02-26 09:00:00','2025-02-26 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (5,'Fábio Farias','user5@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99005-1005','11990051005',1,2,NULL,'2025-02-25 09:00:00','2025-02-25 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (13,'Bruno Duarte','user13@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99013-1013','11990131013',1,2,NULL,'2025-03-07 09:00:00','2025-03-07 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (23,'Leo Duarte','user23@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99023-1023','11990231023',1,2,NULL,'2025-03-06 09:00:00','2025-03-06 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (47,'Leo Holanda','user47@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99047-1047','11990471047',1,2,NULL,'2025-03-05 09:00:00','2025-03-05 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (54,'Gabi Esteves','user54@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99054-1054','11990541054',1,2,NULL,'2025-03-04 09:00:00','2025-03-04 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (55,'Hugo Farias','user55@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99055-1055','11990551055',1,2,NULL,'2025-03-03 09:00:00','2025-03-03 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (57,'Jonas Holanda','user57@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99057-1057','11990571057',1,2,NULL,'2025-03-02 09:00:00','2025-03-02 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (62,'Carla Cardoso','user62@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99062-1062','11990621062',1,2,NULL,'2025-03-01 09:00:00','2025-03-01 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (63,'Diego Duarte','user63@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99063-1063','11990631063',1,2,NULL,'2025-02-28 09:00:00','2025-02-28 09:00:00',NULL);
-INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (65,'Fábio Farias','user65@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99065-1065','11990651065',1,2,NULL,'2025-02-27 09:00:00','2025-02-27 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (1,'Admin','admin@local.test','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99001-1001','11990011001',1,'aprovado',1,NULL,'2025-03-10 09:00:00','2025-03-10 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (2,'Gerente Demo','user2@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99002-1002','11990021002',1,'aprovado',1,NULL,'2025-03-09 09:00:00','2025-03-09 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (3,'Diego Duarte','user3@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99003-1003','11990031003',1,'aprovado',2,NULL,'2025-03-08 09:00:00','2025-03-08 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (4,'Elisa Esteves','user4@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99004-1004','11990041004',1,'aprovado',2,NULL,'2025-02-26 09:00:00','2025-02-26 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (5,'Fábio Farias','user5@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99005-1005','11990051005',1,'aprovado',2,NULL,'2025-02-25 09:00:00','2025-02-25 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (13,'Bruno Duarte','user13@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99013-1013','11990131013',1,'aprovado',2,NULL,'2025-03-07 09:00:00','2025-03-07 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (23,'Leo Duarte','user23@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99023-1023','11990231023',1,'aprovado',2,NULL,'2025-03-06 09:00:00','2025-03-06 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (47,'Leo Holanda','user47@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99047-1047','11990471047',1,'aprovado',2,NULL,'2025-03-05 09:00:00','2025-03-05 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (54,'Gabi Esteves','user54@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99054-1054','11990541054',1,'aprovado',2,NULL,'2025-03-04 09:00:00','2025-03-04 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (55,'Hugo Farias','user55@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99055-1055','11990551055',1,'aprovado',2,NULL,'2025-03-03 09:00:00','2025-03-03 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (57,'Jonas Holanda','user57@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99057-1057','11990571057',1,'aprovado',2,NULL,'2025-03-02 09:00:00','2025-03-02 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (62,'Carla Cardoso','user62@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99062-1062','11990621062',1,'aprovado',2,NULL,'2025-03-01 09:00:00','2025-03-01 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (63,'Diego Duarte','user63@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99063-1063','11990631063',1,'aprovado',2,NULL,'2025-02-28 09:00:00','2025-02-28 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (65,'Fábio Farias','user65@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99065-1065','11990651065',1,'aprovado',2,NULL,'2025-02-27 09:00:00','2025-02-27 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (80,'Irene Almeida','user80@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99080-1080','11990801080',1,'pendente',2,NULL,'2025-02-24 09:00:00','2025-02-24 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (81,'Jonas Barros','user81@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99081-1081','11990811081',1,'pendente',2,NULL,'2025-02-23 09:00:00','2025-02-23 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (82,'Kátia Cardoso','user82@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99082-1082','11990821082',1,'pendente',2,NULL,'2025-02-22 09:00:00','2025-02-22 09:00:00',NULL);
+INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `telefone`, `telefone_normalizado`, `status_id`, `aprovacao`, `tipo_id`, `usuario_id`, `created_at`, `updated_at`, `deleted_at`) VALUES (83,'Leo Duarte','user83@example.com','$2y$10$PEQjdAFbQy5B0k2Tzy1f6eovsfP.aeO0pT42a6yqnGQ/g9pL/7aym','(11) 99083-1083','11990831083',1,'recusado',2,NULL,'2025-02-21 09:00:00','2025-02-21 09:00:00',NULL);
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -8153,4 +8168,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-14 17:28:23
+-- Dump completed on 2026-12-21 15:13:27
