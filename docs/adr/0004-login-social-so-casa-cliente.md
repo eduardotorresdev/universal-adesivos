@@ -1,6 +1,6 @@
 # Login social só casa Cliente existente (sem auto-provisão)
 
-**Status:** accepted
+**Status:** accepted (revisado em 2026-12-21: cadastro com aprovação, ver abaixo)
 
 A loja **não tem cadastro aberto**: quem cria **Cliente** (`tipo_id=2`) é o admin. O
 **login social** (Google/Apple) preserva essa regra — ele **só autentica um Cliente que
@@ -29,6 +29,28 @@ Cliente. Agora, quando o `sub` ainda não tem Conta social:
 - Mais de um Cliente ativo com o e-mail (não deveria acontecer depois de #159) →
   nada é enviado e fica um aviso no log.
 
+## Revisão 2026-12-21: cadastro com aprovação antes do preço
+
+A loja passou a ter **cadastro aberto com aprovação**: o lojista se cadastra
+(`POST /api/cadastros`, `/cadastro` no site), nasce `pendente` e só vê preço depois que a
+equipe aprova no painel. Com isso o login social deixa de ser só "casar Cliente existente":
+
+- **E-mail verificado sem Cliente** → `202` com `code: cadastro_necessario`, `email` e
+  `nome` (Google). O app abre o cadastro da loja já preenchido e reenvia o **mesmo
+  `id_token`** no `POST /api/cadastros`, no lugar da senha. O servidor verifica o token de
+  novo, usa o e-mail **do token** (não o do corpo) e cria o Cliente pendente com a Conta
+  social já ligada (sem senha). Identidade já ligada a um Cliente → `422`.
+  A resposta leva também `confirmacao_pendente: true` e uma `message` que se basta (aponta o
+  cadastro no site): o app antigo das lojas não conhece `code` e só mostra a mensagem.
+- **E-mail com Cliente** → igual a antes: link de confirmação ao e-mail do cadastro.
+- **Anti-enumeração (#160):** a diferença entre as duas respostas revela se o e-mail tem
+  conta, mas o próprio `POST /api/cadastros` já responde "Já existe uma conta com este
+  e-mail"; o social não revela nada a mais (decisão do PO). O login por e-mail/senha segue
+  sem revelar.
+- **Apple com e-mail oculto (relay)** segue como abaixo: não casa nem cadastra (evita um
+  segundo Cliente para quem já tem conta com o e-mail real); quem quiser ocultar o e-mail
+  se cadastra com e-mail e senha.
+
 ## O problema do Apple
 
 O Google sempre devolve e-mail verificado. O **Apple** devolve o e-mail **só na
@@ -55,7 +77,9 @@ na Apple. (O Apple ficou para a rodada da App Store — ver ADR 0005.) Aceitamos
 
 ## Alternativas rejeitadas
 
-- **Auto-provisionar** o Cliente no primeiro login social: viola "sem cadastro aberto".
+- **Auto-provisionar** o Cliente no primeiro login social, sem os dados da loja: viola
+  "sem cadastro aberto" (até 2026-12) e, depois, deixaria na fila do painel um cadastro sem
+  loja, documento e cidade para decidir.
 - **Allowlist por domínio** para criar contas: ainda é cadastro aberto, só que velado.
 - **Criar a Conta social direto no primeiro login** (versão original deste ADR): ver
   "Primeira vez" acima.

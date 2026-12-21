@@ -62,6 +62,8 @@ class VerificadorIdToken
         return [
             'sub' => (string) $claims->sub,
             'email' => mb_strtolower(trim((string) ($claims->email ?? ''))),
+            // Só o Google manda o nome no token (a Apple manda ao app, na 1ª autorização): pré-preenche o cadastro.
+            'nome' => trim((string) ($claims->name ?? '')),
         ];
     }
 

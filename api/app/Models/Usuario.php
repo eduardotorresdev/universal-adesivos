@@ -82,7 +82,8 @@ class Usuario extends Authenticatable
 
     public function setSenhaAttribute($value)
     {
-        $this->attributes['senha'] = bcrypt($value);
+        // Sem senha (cliente criado no painel antes de ativar, cadastro pelo login social) fica null, não o hash de ''.
+        $this->attributes['senha'] = $value === null || $value === '' ? null : bcrypt($value);
     }
 
     public function segmentos()

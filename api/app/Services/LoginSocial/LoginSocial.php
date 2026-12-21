@@ -51,7 +51,7 @@ class LoginSocial
      *
      * @throws IdTokenInvalido
      */
-    public function autenticar(string $provedor, string $idToken): Usuario|string
+    public function autenticar(string $provedor, string $idToken): Usuario|string|CadastroNecessario
     {
         $identidade = $this->verificador->verificar($provedor, $idToken);
 
@@ -69,9 +69,17 @@ class LoginSocial
             return self::MENSAGEM_RELAY_APPLE;
         }
 
-        if ($identidade['email'] !== '') {
-            $this->solicitarConfirmacao($provedor, $identidade);
+        if ($identidade['email'] === '') {
+            return self::mensagemConfirmacao($provedor);
         }
+
+        // Cadastro com aprovação (revisão do ADR 0004): e-mail sem Cliente vai para o cadastro da loja. Revelar
+        // isso não abre vazamento novo: o POST /api/cadastros já diz "Já existe uma conta com este e-mail".
+        if (! Usuario::where('tipo_id', Usuario::TIPO_CLIENTE)->where('email_ativo', $identidade['email'])->exists()) {
+            return new CadastroNecessario($identidade['email'], $identidade['nome'] ?? '');
+        }
+
+        $this->solicitarConfirmacao($provedor, $identidade);
 
         return self::mensagemConfirmacao($provedor);
     }
