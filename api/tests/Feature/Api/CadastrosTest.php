@@ -89,7 +89,8 @@ it('aprovar: e-mail e push uma vez só; recusar com motivo; recusado pode ser ap
 
     $this->postJson("/api/clientes/{$u->id}/recusas", ['motivo' => 'vendemos só para lojas com CNPJ'])->assertOk()->assertJsonPath('aprovacao', 'recusado');
     expect($u->fresh()->aprovacao_motivo)->toBe('vendemos só para lojas com CNPJ');
-    Mail::assertSent(AvisoCadastro::class, fn ($m) => $m->tipo === 'recusado');
+    $this->postJson("/api/clientes/{$u->id}/recusas", ['motivo' => 'vendemos só para lojas com CNPJ'])->assertOk(); // clique duplo
+    Mail::assertSent(AvisoCadastro::class, fn ($m) => $m->tipo === 'recusado', 1);
     expect(collect($this->getJson('/api/cadastros?aprovacao=recusado')->json('data'))->pluck('motivo')->all())->toBe(['vendemos só para lojas com CNPJ']);
 
     $this->postJson("/api/clientes/{$u->id}/aprovacoes")->assertOk()->assertJsonPath('aprovacao', 'aprovado');
