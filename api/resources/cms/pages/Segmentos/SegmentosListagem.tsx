@@ -45,7 +45,7 @@ export const SegmentosListagem = () => {
     // e o admin precisa de um CTA claro: desvincular os produtos antes.
     const removerSegmento = (row: SegmentoRow) => {
         Swal.fire({
-            title: `Remover o segmento ${row.nome}?`,
+            titleText: `Remover o segmento ${row.nome}?`,
             html: "Os clientes do roster serão desvinculados. Segmentos com produtos ou categorias exclusivas vinculados não podem ser removidos.",
             icon: "warning",
             showCancelButton: true,

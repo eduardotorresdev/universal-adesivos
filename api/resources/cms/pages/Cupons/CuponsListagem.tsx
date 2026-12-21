@@ -57,7 +57,7 @@ export const CuponsListagem = () => {
         }
 
         Swal.fire({
-            title: `Remover o cupom ${row.codigo}?`,
+            titleText: `Remover o cupom ${row.codigo}?`,
             html:
                 totalResgates > 0
                     ? `Este cupom já tem <strong>${totalResgates} resgate${
