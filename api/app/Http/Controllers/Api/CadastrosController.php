@@ -111,8 +111,11 @@ class CadastrosController extends Controller
     {
         $motivo = $request->validate(['motivo' => 'nullable|string|max:500'])['motivo'] ?? null;
         $usuario = $this->cliente($id);
-        $usuario->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => $motivo ?: null])->save();
-        $this->avisar(fn () => Mail::to($usuario)->send(new AvisoCadastro('recusado', $usuario)));
+        // Clique duplo no painel não manda dois e-mails: só avisa se mudou algo.
+        if ($usuario->aprovacao !== Usuario::APROVACAO_RECUSADO || $usuario->aprovacao_motivo !== ($motivo ?: null)) {
+            $usuario->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => $motivo ?: null])->save();
+            $this->avisar(fn () => Mail::to($usuario)->send(new AvisoCadastro('recusado', $usuario)));
+        }
 
         return response()->json(['aprovacao' => $usuario->aprovacao]);
     }
