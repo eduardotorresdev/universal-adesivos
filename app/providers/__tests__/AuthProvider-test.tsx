@@ -16,6 +16,7 @@ jest.mock('@/lib/session', () => ({
     mockClearedListener = listener;
     return () => {};
   },
+  onSessionRefreshed: () => () => {},
 }));
 
 const mockLoginMutate = jest.fn();

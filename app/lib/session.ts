@@ -21,6 +21,19 @@ export function onSessionCleared(listener: () => void) {
   };
 }
 
+const refreshedListeners = new Set<() => void>();
+
+/**
+ * Avisa quando o access token é renovado. Rotas públicas (facetas, barras) respondem como anônimo a um
+ * token vencido, sem 401: o que foi buscado antes do refresh precisa ser refeito com o token novo.
+ */
+export function onSessionRefreshed(listener: () => void) {
+  refreshedListeners.add(listener);
+  return () => {
+    refreshedListeners.delete(listener);
+  };
+}
+
 let sessionCache: ClienteSession | null | undefined;
 
 async function ensureLoaded() {
@@ -92,4 +105,5 @@ export async function setAccessToken(token: string) {
   // Só o access token muda — perfil e refresh token ficam intactos no storage.
   sessionCache = { ...session, token };
   await writeAccessToken(token);
+  refreshedListeners.forEach((listener) => listener());
 }
