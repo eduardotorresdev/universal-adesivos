@@ -64,11 +64,11 @@ Route::post('login', [AuthController::class, 'login'])->middleware('throttle:log
 Route::post('usuarios/senhas/recuperar', [AuthController::class, 'recuperarSenha'])->middleware('throttle:recuperacao-senha');
 Route::patch('usuarios/senhas', [AuthController::class, 'atualizarSenha']);
 
-Route::post('carrinhos/validacoes', [PedidosController::class, 'validateCart']);
+Route::post('carrinhos/validacoes', [PedidosController::class, 'validateCart'])->middleware('aprovado');
 Route::post('carrinhos/recomendacoes', [CarrinhoRecomendacoesController::class, 'store']);
 Route::post('carrinhos/recomendacoes/impressoes', [CarrinhoRecomendacoesController::class, 'impressoes']);
 Route::post('carrinhos/brindes/impressoes', [CarrinhoBrindesController::class, 'impressoes']);
-Route::post('pedidos', [PedidosController::class, 'create']);
+Route::post('pedidos', [PedidosController::class, 'create'])->middleware('aprovado');
 Route::get('estados', [EstadosController::class, 'index']);
 Route::get('estados/{estado_id}/cidades', [CidadesController::class, 'porEstado']);
 Route::get('atendimentos/canais', [AtendimentoCanaisController::class, 'index']);
@@ -90,14 +90,16 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('clientes/sessoes/atualizacoes', [ClienteSessionsController::class, 'refresh']);
     Route::delete('clientes/sessoes', [ClienteSessionsController::class, 'destroy']);
 
-    Route::get('carrinhos', [CarrinhosController::class, 'show']);
-    Route::post('carrinhos/sincronizacoes', [CarrinhosController::class, 'sync']);
-    Route::delete('carrinhos/itens', [CarrinhoItensController::class, 'clear']);
-    Route::post('carrinhos/itens', [CarrinhoItensController::class, 'store']);
-    Route::patch('carrinhos/itens/{produto_id}', [CarrinhoItensController::class, 'update']);
-    Route::delete('carrinhos/itens/{produto_id}', [CarrinhoItensController::class, 'destroy']);
-    Route::post('carrinhos/cupons', [CarrinhoCuponsController::class, 'store']);
-    Route::delete('carrinhos/cupons', [CarrinhoCuponsController::class, 'destroy']);
+    Route::middleware('aprovado')->group(function () {
+        Route::get('carrinhos', [CarrinhosController::class, 'show']);
+        Route::post('carrinhos/sincronizacoes', [CarrinhosController::class, 'sync']);
+        Route::delete('carrinhos/itens', [CarrinhoItensController::class, 'clear']);
+        Route::post('carrinhos/itens', [CarrinhoItensController::class, 'store']);
+        Route::patch('carrinhos/itens/{produto_id}', [CarrinhoItensController::class, 'update']);
+        Route::delete('carrinhos/itens/{produto_id}', [CarrinhoItensController::class, 'destroy']);
+        Route::post('carrinhos/cupons', [CarrinhoCuponsController::class, 'store']);
+        Route::delete('carrinhos/cupons', [CarrinhoCuponsController::class, 'destroy']);
+    });
 
     Route::get('pedidos', [ClientePedidosController::class, 'index']);
     // whereNumber: registrada antes de `pedidos/table` (grupo admin), não pode capturá-la.

@@ -62,6 +62,8 @@ class ClientesController extends ApiController
                 $usuario = Usuario::create([
                     'tipo_id' => 2,
                     'status_id' => $dados['status_id'],
+                    // Cadastrado pela loja no painel: já nasce aprovado (a fila é para o autocadastro).
+                    'aprovacao' => Usuario::APROVACAO_APROVADO,
                     'nome' => $dados['nome'],
                     'email' => $dados['email'],
                     'senha' => null,

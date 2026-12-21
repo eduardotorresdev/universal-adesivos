@@ -61,7 +61,7 @@ class Produto extends Model
         if ($sort === 'codigo') {
             return $query->orderBy('produtos.id');
         }
-        if ($sort !== 'preco' && $sort !== '-preco') {
+        if (($sort !== 'preco' && $sort !== '-preco') || \App\Support\Preco::oculto()) {
             return $query->orderBy('produtos.title');
         }
         if ($query->getQuery()->columns === null) {

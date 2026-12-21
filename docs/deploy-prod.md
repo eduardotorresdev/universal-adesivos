@@ -14,6 +14,18 @@
 - **Secrets de deploy:** `PROD_DEPLOY_HOST` (`br250.hostgator.com.br`), `PROD_DEPLOY_PORT` (22), `PROD_DEPLOY_USER`, `PROD_DEPLOY_PATH`, `PROD_DEPLOY_KEY` + `PROD_DEPLOY_PASS` (chave `deploy_ci`, só do CI, autorizada em cPanel → SSH Access); app: `EXPO_TOKEN`, `GOOGLE_SERVICES_JSON`, `PLAY_SERVICE_ACCOUNT_JSON`, `ASC_API_KEY_P8`, `IOS_DIST_P12_BASE64`, `IOS_DIST_P12_PASSWORD` (se houver), `IOS_PROVISIONING_PROFILE_BASE64`. A variável `IOS_ENABLED` fica no repositório (não é secret).
 - **Não há QA.** O deploy do repo `universal-adesivos-legado` está **desativado** (ele apontava para o br1032); não reative.
 
+### Trava "cadastro com aprovação antes do preço" (`APROVACAO_PRECO`)
+
+- **O que faz, ligada:** visitante e cliente não aprovado veem o catálogo **sem preço** (o preço sai da resposta da API e do site), não têm carrinho e não fecham pedido (`POST /api/pedidos` exige cliente aprovado: o checkout de convidado deixa de existir). Admin e cliente aprovado seguem como hoje.
+- **Desligada (padrão):** tudo exatamente como antes da feature, inclusive o checkout de convidado. O cadastro e a fila de aprovação do painel funcionam com ela desligada.
+- **Ordem para ligar** (o app antigo mostra "R$ NaN" e erra no carrinho com a trava ligada):
+  1. todos os PRs da feature em prod (site) e o **build novo do app publicado nas lojas** (Android alpha e TestFlight/App Store);
+  2. ligar a trava no servidor.
+- **Ligar:** no `.env` do servidor (`PROD_DEPLOY_PATH`), `APROVACAO_PRECO=true`, depois `php artisan config:clear` (PHP do CLI acima; o deploy não cacheia a config). Não precisa de deploy.
+- **Desligar:** `APROVACAO_PRECO=false` (ou apagar a linha) e `php artisan config:clear`.
+- Conferir: como visitante, `curl -s https://universaladesivos.com.br/api/produtos | grep -c '"price"'` dá `0` com a trava ligada e mais que `0` desligada.
+- Conferir o site também: `curl -s https://universaladesivos.com.br/ | grep -c 'R\$'` dá `0` com a trava ligada (a vitrine do visitante não mostra nem o preço "de" das promoções).
+
 ### Mover as secrets do repositório para o `production-deploy` (DevOps, uma vez)
 
 Até o passo 3, os jobs já rodam no `production-deploy` e leem as secrets **do repositório** (o GitHub cai nelas quando o environment não tem a sua). Nada quebra entre o merge e a mudança; a proteção só passa a valer no passo 4.

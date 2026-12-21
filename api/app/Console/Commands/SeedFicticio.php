@@ -240,12 +240,17 @@ class SeedFicticio extends Command
         foreach (array_merge(self::CLIENTES, [4, 5]) as $n) {
             $usuarios[] = [$n, self::NOMES[$n % 12].' '.self::SOBRENOMES[$n % 10], "user$n@example.com", 2];
         }
+        // Cadastro com aprovação: 80–82 aguardando, 83 recusado (sem pedidos); os demais, aprovados.
+        $aprovacao = [80 => 'pendente', 81 => 'pendente', 82 => 'pendente', 83 => 'recusado'];
+        foreach (array_keys($aprovacao) as $n) {
+            $usuarios[] = [$n, self::NOMES[$n % 12].' '.self::SOBRENOMES[$n % 10], "user$n@example.com", 2];
+        }
         $roleId = DB::table('roles')->value('id');
         foreach ($usuarios as $k => [$id, $nome, $email, $tipo]) {
             $t = $this->ts(-$k);
             $fone = sprintf('(11) 99%03d-%04d', $id, 1000 + $id);
             DB::table('usuarios')->insert(['id' => $id, 'nome' => $nome, 'email' => $email, 'senha' => $senha, 'telefone' => $fone, 'telefone_normalizado' => preg_replace('/\D/', '', $fone),
-                'status_id' => 1, 'tipo_id' => $tipo, 'created_at' => $t, 'updated_at' => $t]);
+                'status_id' => 1, 'tipo_id' => $tipo, 'aprovacao' => $aprovacao[$id] ?? 'aprovado', 'created_at' => $t, 'updated_at' => $t]);
             DB::table('usuario_dados')->insert(['tipo_pessoa' => 1, 'cpf_cnpj' => $this->cpf($id), 'whatsapp' => $fone, 'telefone' => $fone, 'contato' => $nome, 'usuario_id' => $id, 'created_at' => $t, 'updated_at' => $t]);
             DB::table('usuario_enderecos')->insert(['cep' => sprintf('01%03d-000', $id), 'logradouro' => 'Rua das Palmeiras', 'bairro' => 'Centro', 'numero' => (string) (10 + $id),
                 'complemento' => null, 'cidade_id' => $cidades[$id % count($cidades)], 'usuario_id' => $id, 'created_at' => $t, 'updated_at' => $t]);
