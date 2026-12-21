@@ -134,14 +134,15 @@ export const ClientesCadastro = () => {
                         contato: cliente.dados.contato,
                         telefone: cliente.dados.telefone,
                         whatsapp: cliente.dados.whatsapp,
-                        cep: cliente.endereco.cep,
-                        logradouro: cliente.endereco.logradouro,
-                        numero: cliente.endereco.numero,
-                        bairro: cliente.endereco.bairro,
-                        complemento: cliente.endereco.complemento,
-                        cidade_id: cliente.endereco.cidade_id,
+                        // Autocadastro não tem endereço até o 1º pedido: só a cidade em `dados`.
+                        cep: cliente.endereco?.cep,
+                        logradouro: cliente.endereco?.logradouro,
+                        numero: cliente.endereco?.numero,
+                        bairro: cliente.endereco?.bairro,
+                        complemento: cliente.endereco?.complemento,
+                        cidade_id: cliente.endereco?.cidade_id ?? cliente.dados.cidade_id ?? 0,
                     });
-                    setEstadoId(cliente.endereco.cidade.estado_id);
+                    setEstadoId(cliente.endereco?.cidade?.estado_id ?? cliente.dados.cidade?.estado_id ?? 0);
                 }
             } catch (e) {
                 console.log(e);

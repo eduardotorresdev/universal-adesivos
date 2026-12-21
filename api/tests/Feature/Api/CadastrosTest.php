@@ -125,3 +125,25 @@ it('os quatro e-mails têm o texto do desenho (loja, prazo, documento, motivo e 
     expect((new AvisoCadastro('aprovado', $u))->render())->toContain('já pode ver os preços de atacado');
     expect((new AvisoCadastro('recusado', $u))->render())->toContain('Motivo: vendemos só para lojas com CNPJ')->toContain('https://wa.me/');
 });
+
+it('autocadastro sem endereço: Meus dados (site) e a ficha do cliente (painel) abrem, e salvar cria o endereço', function () {
+    Mail::fake();
+    $payload = payloadCadastro();
+    $this->postJson('/api/cadastros', $payload)->assertCreated();
+    $u = Usuario::where('email', 'carlos@example.test')->first();
+    expect($u->Endereco)->toBeNull();
+
+    $this->actingAs($u->fresh())->get('/meus-dados')->assertOk()
+        ->assertSee('value="'.$payload['cidade_id'].'" selected', false);
+    $this->actingAs($u->fresh())->put('/meus-dados', [
+        'tipo_pessoa' => 2, 'nome' => 'Carlos Andrade', 'email' => 'carlos@example.test', 'cpf_cnpj' => '11.222.333/0001-81',
+        'cep' => '65930-000', 'logradouro' => 'Rua Fictícia', 'bairro' => 'Centro', 'cidade_id' => $payload['cidade_id'],
+    ])->assertRedirect('/meus-dados');
+    expect($u->fresh()->Endereco?->logradouro)->toBe('Rua Fictícia');
+
+    // ficha no painel de um autocadastro ainda sem endereço
+    $outro = Usuario::find($this->postJson('/api/cadastros', payloadCadastro(['email' => 'outro@example.test', 'cpf_cnpj' => '52998224725']))->json('user.id'));
+    actingAsAdmin();
+    $this->getJson("/api/clientes/{$outro->id}")->assertOk()->assertJsonPath('endereco', null)
+        ->assertJsonPath('dados.cidade.id', $payload['cidade_id']);
+});
