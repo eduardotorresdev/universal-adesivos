@@ -25,7 +25,8 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // X-Preco-Visivel: o app web (Expo web, dev) lê para esconder preço/Adicionar (cadastro com aprovação).
+    'exposed_headers' => ['X-Preco-Visivel'],
 
     'max_age' => 0,
 

@@ -229,3 +229,12 @@ it('site, trava desligada: igual a hoje (visitante vê o "de" e Adicionar e cheg
     $this->get('/minha-compra')->assertOk();
     $this->actingAs(createCliente())->get($categoria)->assertOk()->assertSee('R$ 123,45', false);
 });
+
+it('header X-Preco-Visivel diz ao app se o preço sai (franja, preço e Adicionar)', function () {
+    $this->getJson('/api/produtos')->assertHeader('X-Preco-Visivel', '1');
+
+    config(['aprovacao.preco' => true]);
+    $this->getJson('/api/produtos')->assertHeader('X-Preco-Visivel', '0');
+    \Laravel\Sanctum\Sanctum::actingAs(aprovado());
+    $this->getJson('/api/produtos')->assertHeader('X-Preco-Visivel', '1');
+});
