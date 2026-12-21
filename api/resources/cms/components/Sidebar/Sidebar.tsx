@@ -8,6 +8,8 @@ import "./Sidebar.sass";
 import { useContext } from "react";
 import { LayoutContext } from "@cms/contexts";
 import { useSession } from "@cms/hooks";
+import { usePendentes } from "@cms/pages/Clientes/pendentes";
+import "@cms/pages/Clientes/Clientes.sass";
 
 interface SidebarProps {
     className?: string;
@@ -17,6 +19,11 @@ export const Sidebar = ({ className }: SidebarProps) => {
     const location = useLocation();
     const { sidebarShow } = useContext(LayoutContext);
     const { hasPermission } = useSession();
+    const pendentes = usePendentes(hasPermission(["edit clientes"]));
+    const badge = (chave?: string) =>
+        chave === "pendentes" && pendentes > 0 ? (
+            <span className="sidebar__badge" aria-label={`${pendentes} aguardando aprovação`}>{pendentes}</span>
+        ) : null;
 
     return (
         <ScrollArea
@@ -50,6 +57,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
                                     active={active !== undefined}
                                     icon={item.icon}
                                     title={item.title}
+                                    badge={badge("badge" in item ? item.badge : undefined)}
                                 >
                                     {item.list?.map((subitem, j) => {
                                         if (item.permissions)
@@ -64,6 +72,7 @@ export const Sidebar = ({ className }: SidebarProps) => {
                                                 to={subitem.to}
                                             >
                                                 {subitem.title}
+                                                {badge("badge" in subitem ? subitem.badge : undefined)}
                                             </SidebarItem>
                                         );
                                     })}

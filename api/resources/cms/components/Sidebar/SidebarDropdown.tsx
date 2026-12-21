@@ -7,14 +7,16 @@ interface SidebarItemProps {
     children?: ReactNode,
     icon: IconProp,
     title: string,
-    active?: boolean
+    active?: boolean,
+    badge?: ReactNode
 }
 
 export const SidebarDropdown = ({
     children,
     icon,
     title,
-    active = false
+    active = false,
+    badge
 }: SidebarItemProps) => {
     const ref = useRef<HTMLUListElement | null>(null);
     const [open, setOpen] = useState(active);
@@ -32,7 +34,7 @@ export const SidebarDropdown = ({
         <li
             className={`sidebar__item sidebar__item--dropdown ${open && 'sidebar__item--active'}`}
             onClick={(e) => toggle(e)}>
-            <FontAwesomeIcon className="sidebar__icon" icon={icon} /> {title}
+            <FontAwesomeIcon className="sidebar__icon" icon={icon} /> {title}{badge}
             <FontAwesomeIcon className="sidebar__icon sidebar__icon--list" icon={faChevronDown} />
             <ul
                 ref={ref}
