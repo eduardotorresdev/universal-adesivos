@@ -55,10 +55,15 @@
     @if(count($produtos) === 0)
     <p>Ops! No momento não há produto para ser mostrado 😢</p>
     @endif
+    @php
+        // Cadastro com aprovação: com a trava ligada, visitante e pendente/recusado não veem preço nem compram (App\Support\Preco).
+        $vePreco = ! \App\Support\Preco::oculto();
+        $comPreco = auth()->check() && $vePreco;
+    @endphp
     <ul class="produtos__list">
         @foreach ($produtos as $produto)
-        <li data-produto="{{ $produto->makeHidden(['codigo', 'categoria'])->toJson() }}" data-produto-id="{{ $produto->id }}" class="produtos__item produto produto--{{ $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
-            @if ($produto['prev_price'] && $produto['status'])
+        <li data-produto="{{ $produto->makeHidden(['codigo', 'categoria'])->toJson() }}" data-produto-id="{{ $produto->id }}" class="produtos__item produto produto--{{ $vePreco && $produto['prev_price'] && $produto['status'] ? 'promo' : 'default' }}">
+            @if ($vePreco && $produto['prev_price'] && $produto['status'])
             <span class="produto__promo">promoção</span>
             @endif
             <div class="produtos__fotos fotos splide">
@@ -102,12 +107,12 @@
                 $outra = $principal ? ($produto->Quantidades[$padrao === 0 ? 1 : 0] ?? null) : null;
             @endphp
             @if($principal)
-            @if ($principal->prev_price)
+            @if ($principal->prev_price && $vePreco)
             <span class="produto__preco--prev produto__preco">
-                R$ {{ number_format($unidade && auth()->check() ? $principal->prev_price / $unidade['quantidade'] : $principal->prev_price, 2, ',', '.') }}
+                R$ {{ number_format($unidade && $comPreco ? $principal->prev_price / $unidade['quantidade'] : $principal->prev_price, 2, ',', '.') }}
             </span>
             @endif
-            @auth
+            @if ($comPreco)
             <span class="produto__preco">
                 R$ {{ number_format($unidade ? $unidade['unitario'] : $principal->price, 2, ',', '.') }}@if ($unidade)<small class="produto__cada"> {{ $unidade['unidade'] === 'par' ? 'cada par' : 'cada' }}</small>@endif
             </span>
@@ -117,39 +122,39 @@
             <span class="produto__economia">-{{ $unidade['economia']['pct'] }}% {{ $unidade['unidade'] === 'par' ? 'por par' : 'por unidade' }}</span>
             @endif
             @endif
-            @endauth
+            @endif
             {{-- logado com pacote: a quantidade já está em "o pacote com N un." --}}
-            @if (! $unidade || ! auth()->check())
+            @if (! $unidade || ! $comPreco)
             <span class="produto__pacote">
                 {{ $principal->label }}
             </span>
             @endif
             @endif
             @if ($outra)
-            @auth
+            @if ($comPreco)
             <span class="produto__collection">
                 ou R$ {{ number_format($outra->price, 2, ',', '.') }}
             </span>
-            @endauth
+            @endif
             <span class="produto__pacote produto__pacote--collection">
-                @guest ou @endguest {{ $outra->label }}
+                @unless ($comPreco) ou @endunless {{ $outra->label }}
             </span>
             @endif
             <a href="{{ route('categoria', $produto->Categoria->slug) }}" class="produto__categoria">{{ $produto->Categoria->title }}</a>
             @endif
+            @if ($vePreco)
             <x-button className="produto__action" :disabled="$produto->status_id == 2">
                 <span class="produto__action-label">
                     <span>Adicionar <i class="fa-solid fa-cart-plus"></i></span>
                     {{-- Pacote: o total numa 2ª linha, sem cortar no card estreito. --}}
-                    @auth
-                    @if ($unidade)
+                    @if ($comPreco && $unidade)
                     <small class="produto__action-total">R$ {{ number_format($principal->price, 2, ',', '.') }}</small>
                     @endif
-                    @endauth
                 </span>
                 {{-- Preenchido por noCarrinho.ts: "✓ No carrinho (n)". --}}
                 <span class="produto__action-no-carrinho"></span>
             </x-button>
+            @endif
         </li>
         @endforeach
     </ul>

@@ -10,7 +10,7 @@
     <div class="carrinho__body">
         <ul class="carrinho__list">
             <li class="carrinho__item produto" :class="{ 'produto--desatualizado': item.desatualizado }" v-for="(item, i) in carrinho.itens" :key="item.id + '-' + (item.quantidade_produto?.id ?? 'x')">
-                <span class="produto__promo" v-show="item.quantidade_produto?.prev_price !== null">promoção</span>
+                <span class="produto__promo" v-show="item.quantidade_produto?.prev_price != null">promoção</span>
                 <div class="produto__media">
                     <div style="display: contents;" v-if="item.foto">
                     <img v-bind:src="item.foto?.thumb_url" alt="" class="produto__img">
@@ -31,12 +31,12 @@
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
-                @auth
+                @auth @vepreco
                 <span class="produto__preco">
                     @{{ formatPrice((item.quantidade_produto?.price || 0) * item.quantidade) }}
                 </span>
                 <span class="produto__unitario" v-if="unitarioDe(item.quantidade_produto)">@{{ unitarioDe(item.quantidade_produto) }}</span>
-                @endauth
+                @endvepreco @endauth
                 <span class="produto__pacote">
                     <strong>Pacote:</strong> @{{ item.quantidade_produto?.label || 'Pacote indisponível' }}
                     <span class="produto__variacoes" v-if="item.variacoes?.length">
@@ -78,9 +78,9 @@
         <span class="carrinho__quantidade">
             Quantidade de itens: @{{ carrinho.itens.length }}
         </span>
-        @auth
+        @auth @vepreco
         <span class="carrinho__total" v-html="total"></span>
-        @endauth
+        @endvepreco @endauth
         <x-button :link="url('minha-compra')" className="carrinho__action">
             Finalizar compra <i class="fa-solid fa-cash-register"></i>
         </x-button>
