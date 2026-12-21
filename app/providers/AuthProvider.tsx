@@ -15,7 +15,7 @@ import {
   useLoginClienteSocial,
   useLogoutCliente,
 } from '@/hooks/useAuth';
-import { getSession, onSessionCleared, updateSessionUser } from '@/lib/session';
+import { getSession, onSessionCleared, onSessionRefreshed, updateSessionUser } from '@/lib/session';
 import { useFavoritesMerge, useFavoritesReset } from '@/modules/favorites/logic/merge';
 import { ClienteSession, LoginInput, LoginSocialInput, LoginSocialResult } from '@/types/auth';
 import { ClienteProfile } from '@/types/customer';
@@ -44,7 +44,7 @@ const Ctx = createContext<AuthState | null>(null);
 
 /**
  * Raízes de query cuja resposta o servidor filtra pelo Cliente (exclusivos de Segmento, ADR 0015).
- * As chaves não levam o Cliente, então a troca de sessão precisa descartá-las (#89); `produtos` é
+ * As chaves não levam o Cliente, então a troca de sessão (login, logout, refresh do token) precisa descartá-las (#89); `produtos` é
  * `queryKeys.produto` (favoritos do convidado). Fonte única: `hooks/useAuth` não mexe no catálogo.
  * Mudança de Segmento com a sessão aberta não passa por aqui: aparece quando o cache vence (até 5 min).
  */
@@ -106,6 +106,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }),
     [],
   );
+
+  // Token renovado: o que saiu com o token vencido veio como anônimo (sem o exclusivo do Segmento).
+  useEffect(() => onSessionRefreshed(() => descartarCatalogo(queryClientRef.current)), []);
 
   const entrar = useCallback(
     async (session: ClienteSession) => {
