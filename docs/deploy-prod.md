@@ -24,6 +24,7 @@
 - **Ligar:** no `.env` do servidor (`PROD_DEPLOY_PATH`), `APROVACAO_PRECO=true`, depois `php artisan config:clear` (PHP do CLI acima; o deploy não cacheia a config). Não precisa de deploy.
 - **Desligar:** `APROVACAO_PRECO=false` (ou apagar a linha) e `php artisan config:clear`.
 - Conferir: como visitante, `curl -s https://universaladesivos.com.br/api/produtos | grep -c '"price"'` dá `0` com a trava ligada e mais que `0` desligada.
+- Conferir o site também: `curl -s https://universaladesivos.com.br/ | grep -c 'R\$'` dá `0` com a trava ligada (a vitrine do visitante não mostra nem o preço "de" das promoções).
 
 ### Mover as secrets do repositório para o `production-deploy` (DevOps, uma vez)
 

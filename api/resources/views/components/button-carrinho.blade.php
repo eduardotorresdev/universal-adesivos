@@ -5,9 +5,9 @@
             0
         </span>
     </x-button>
-    @auth
+    @auth @vepreco
     <span class="button-carrinho__price" v-html="total">
         Total: R$ 0,00
     </span>
-    @endauth
+    @endvepreco @endauth
 </div>
