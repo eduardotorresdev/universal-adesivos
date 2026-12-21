@@ -69,7 +69,8 @@ export const ClientesAprovacao = () => {
 
     const recusar = (c: Cadastro) => {
         Swal.fire({
-            title: `Recusar o cadastro de ${c.loja ?? c.nome}?`,
+            // titleText, não title: o title do SweetAlert é HTML e loja/nome vêm do cadastro público (XSS).
+            titleText: `Recusar o cadastro de ${c.loja ?? c.nome}?`,
             html: "Ele recebe um e-mail dizendo que o cadastro não foi aprovado, com o WhatsApp da Universal para conversar. Continua vendo o catálogo, sem preço.",
             input: "textarea",
             inputLabel: "Motivo (opcional, vai no e-mail)",

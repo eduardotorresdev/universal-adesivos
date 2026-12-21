@@ -29,6 +29,11 @@ class CadastrosController extends Controller
     public function index(Request $request): JsonResponse
     {
         $aprovacao = $request->validate(['aprovacao' => 'nullable|in:pendente,recusado'])['aprovacao'] ?? Usuario::APROVACAO_PENDENTE;
+        $pendentes = Usuario::where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', Usuario::APROVACAO_PENDENTE)->count();
+        // ?contagem=1: só o contador (menu e Página Inicial, em toda página do painel), sem baixar a fila.
+        if ($request->boolean('contagem')) {
+            return response()->json(['data' => [], 'meta' => ['pendentes' => $pendentes]]);
+        }
         $clientes = Usuario::query()->with('Dados.Cidade.Estado')
             ->where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', $aprovacao)
             ->orderBy($aprovacao === Usuario::APROVACAO_PENDENTE ? 'created_at' : 'updated_at', $aprovacao === Usuario::APROVACAO_PENDENTE ? 'asc' : 'desc')
@@ -47,7 +52,7 @@ class CadastrosController extends Controller
                 'motivo' => $u->aprovacao_motivo,
                 'created_at' => $u->created_at,
             ])->values(),
-            'meta' => ['pendentes' => Usuario::where('tipo_id', Usuario::TIPO_CLIENTE)->where('aprovacao', Usuario::APROVACAO_PENDENTE)->count()],
+            'meta' => ['pendentes' => $pendentes],
         ]);
     }
 

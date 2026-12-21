@@ -12,7 +12,7 @@ export function usePendentes(ativo = true) {
         if (!ativo) return;
         const contar = () =>
             api
-                .get("cadastros", { params: { aprovacao: "pendente" } })
+                .get("cadastros", { params: { contagem: 1 } })
                 .then((r) => setPendentes(r.data.meta?.pendentes ?? 0))
                 .catch(() => {});
         contar();

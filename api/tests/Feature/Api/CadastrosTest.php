@@ -75,6 +75,7 @@ it('fila do painel: só admin; pendentes com loja, documento, cidade, WhatsApp e
         'whatsapp' => '(99) 90000-0000', 'whatsapp_link' => 'https://wa.me/5599900000000',
     ])->and($carlos['cidade'])->toContain('/')->and($carlos['created_at'])->not->toBeNull();
     expect($this->getJson('/api/cadastros?aprovacao=recusado')->json('data'))->toBe([]);
+    $this->getJson('/api/cadastros?contagem=1')->assertOk()->assertJsonPath('meta.pendentes', 2)->assertJsonCount(0, 'data');
 });
 
 it('aprovar: e-mail e push uma vez só; recusar com motivo; recusado pode ser aprovado depois', function () {
