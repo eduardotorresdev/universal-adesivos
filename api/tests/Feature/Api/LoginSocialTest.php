@@ -83,14 +83,53 @@ it('1º uso: Cliente existente recebe e-mail de confirmação e o app recebe 202
     expect(UsuarioContaSocial::count())->toBe(0);
 });
 
-it('1º uso: e-mail sem Cliente tem a mesma resposta e não envia nada', function () {
-    $comConta = loginGoogle($this, idTokenGoogle(['sub' => 'a']));
-    createCliente(['email' => 'outra@example.test']);
-    $semConta = loginGoogle($this, idTokenGoogle(['sub' => 'b', 'email' => 'ninguem@example.test']));
+it('1º uso: e-mail sem Cliente vai para o cadastro da loja (cadastro com aprovação), sem enviar nada nem criar conta', function () {
+    loginGoogle($this, idTokenGoogle(['sub' => 'b', 'email' => 'Ninguem@Example.test', 'name' => 'Nina Souza']))
+        ->assertStatus(202)
+        ->assertJsonPath('code', 'cadastro_necessario')
+        ->assertJsonPath('email', 'ninguem@example.test')
+        ->assertJsonPath('nome', 'Nina Souza')
+        ->assertJsonMissingPath('token');
 
-    expect($semConta->status())->toBe(202)
-        ->and($semConta->json())->toBe($comConta->json());
     Mail::assertNothingSent();
+    expect(UsuarioContaSocial::count())->toBe(0)->and(\App\Models\Usuario::where('email', 'ninguem@example.test')->exists())->toBeFalse();
+});
+
+function dadosLoja(array $extra = []): array
+{
+    return array_merge([
+        'nome_loja' => 'Moto Peças Horizonte', 'cpf_cnpj' => '11.222.333/0001-81', 'nome' => 'Nina Souza',
+        'whatsapp' => '(99) 90000-0000', 'cidade_id' => createEstadoCidade()['cidade']->id,
+    ], $extra);
+}
+
+it('cadastro pelo social: o id_token substitui a senha, o e-mail vem do token e a Conta social já nasce ligada', function () {
+    createAdminRecipient();
+    $token = idTokenGoogle(['sub' => 'novo-sub', 'email' => 'nina@example.test']);
+
+    $this->postJson('/api/cadastros', dadosLoja(['provedor' => 'google', 'id_token' => $token, 'email' => 'outro@example.test']))
+        ->assertCreated()->assertJsonPath('user.aprovacao', 'pendente')->assertJsonPath('user.email', 'nina@example.test');
+
+    $u = \App\Models\Usuario::where('email', 'nina@example.test')->first();
+    expect($u->senha)->toBeNull()->and($u->Dados->nome_loja)->toBe('Moto Peças Horizonte')
+        ->and(UsuarioContaSocial::where('usuario_id', $u->id)->where('provedor_sub', 'novo-sub')->exists())->toBeTrue();
+    Mail::assertSent(\App\Mail\AvisoCadastro::class, fn ($m) => $m->tipo === 'novo');
+
+    loginGoogle($this, $token)->assertOk()->assertJsonPath('user.aprovacao', 'pendente'); // depois, entra direto
+});
+
+it('cadastro pelo social: token inválido, identidade já ligada e e-mail já cadastrado são recusados', function () {
+    $this->postJson('/api/cadastros', dadosLoja(['provedor' => 'google', 'id_token' => idTokenGoogle(['aud' => 'outro'])]))
+        ->assertStatus(422)->assertJsonValidationErrors('id_token');
+
+    $cliente = createCliente(['email' => 'dona@example.test']);
+    UsuarioContaSocial::create(['usuario_id' => $cliente->id, 'provedor' => 'google', 'provedor_sub' => 'sub-ligado', 'email_provedor' => 'dona@example.test']);
+    $this->postJson('/api/cadastros', dadosLoja(['provedor' => 'google', 'id_token' => idTokenGoogle(['sub' => 'sub-ligado', 'email' => 'nova@example.test'])]))
+        ->assertStatus(422)->assertJsonValidationErrors('id_token');
+
+    $this->postJson('/api/cadastros', dadosLoja(['provedor' => 'google', 'id_token' => idTokenGoogle(['sub' => 'x', 'email' => 'dona@example.test'])]))
+        ->assertStatus(422)->assertJsonValidationErrors('email');
+    expect(\App\Models\Usuario::where('email', 'nova@example.test')->exists())->toBeFalse();
 });
 
 it('não casa admin nem Contato', function () {

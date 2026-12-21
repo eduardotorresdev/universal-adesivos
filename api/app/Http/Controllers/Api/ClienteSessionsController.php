@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\ClienteSessionRequest;
 use App\Models\Usuario;
 use App\Services\LoginSocial\AppleTokens;
+use App\Services\LoginSocial\CadastroNecessario;
 use App\Services\LoginSocial\IdTokenInvalido;
 use App\Services\LoginSocial\LoginSocial;
 use Carbon\Carbon;
@@ -50,9 +51,9 @@ class ClienteSessionsController extends Controller
     }
 
     /**
-     * Login social (ADR 0004/0005). Identidade com Conta social → sessão (200). Primeira vez
-     * → 202 com a mesma mensagem exista ou não o Cliente; a Conta social nasce quando ele
-     * confirma pelo link enviado ao e-mail do cadastro.
+     * Login social (ADR 0004/0005). Identidade com Conta social → sessão (200). Primeira vez de
+     * um Cliente existente → 202 `confirmacao_pendente`; a Conta social nasce quando ele confirma
+     * pelo link enviado ao e-mail do cadastro. E-mail sem Cliente → 202 `cadastro_necessario`.
      */
     private function storeSocial(ClienteSessionRequest $request, LoginSocial $loginSocial, AppleTokens $appleTokens)
     {
@@ -66,6 +67,16 @@ class ClienteSessionsController extends Controller
             return response()->json([
                 'message' => 'Não foi possível entrar '.($dados['provedor'] === 'apple' ? 'com a Apple' : 'com o Google').'. Tente novamente.',
             ], 400);
+        }
+
+        if ($usuario instanceof CadastroNecessario) {
+            // O app abre o cadastro e reenvia o mesmo id_token no POST /api/cadastros, no lugar da senha.
+            return response()->json([
+                'message' => CadastroNecessario::MENSAGEM,
+                'code' => 'cadastro_necessario',
+                'email' => $usuario->email,
+                'nome' => $usuario->nome,
+            ], 202);
         }
 
         if (is_string($usuario)) {
