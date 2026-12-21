@@ -184,3 +184,48 @@ it('cadastro novo nasce pendente; cliente criado no painel nasce aprovado', func
     ])->assertSuccessful();
     expect(Usuario::where('email', 'loja@example.test')->value('aprovacao'))->toBe(Usuario::APROVACAO_APROVADO);
 });
+
+/** Site (Blade): a vitrine lê o preço direto do model, então o `getHidden` não basta: a view consulta `Preco::oculto()`. */
+function vitrineComPromo(): string
+{
+    test()->withoutVite();
+    $produto = makeCatalogProduct(['title' => 'Capa Vitrine', 'quantidades' => [
+        ['prev_price' => 150.0, 'price' => 123.45, 'quantidade' => 1],
+    ]])['produto'];
+
+    return '/categorias/'.$produto->Categoria->slug;
+}
+
+it('site, trava ligada: visitante e pendente veem a vitrine sem preço, sem "de" da promoção e sem Adicionar', function () {
+    config(['aprovacao.preco' => true]);
+    $categoria = vitrineComPromo();
+
+    foreach (['/', $categoria, '/?busca=Vitrine'] as $url) {
+        $this->get($url)->assertOk()->assertSee('Capa Vitrine')
+            ->assertDontSee('R$', false)->assertDontSee('produto__action-label', false)->assertDontSee('produtos__item produto produto--promo', false);
+    }
+    $this->actingAs(createCliente())->get($categoria)->assertOk()->assertSee('Capa Vitrine')
+        ->assertDontSee('R$', false)->assertDontSee('produto__action-label', false)->assertDontSee('button-carrinho__price', false);
+});
+
+it('site, trava ligada: aprovado vê preço e compra; visitante e pendente não chegam ao checkout', function () {
+    config(['aprovacao.preco' => true]);
+    $categoria = vitrineComPromo();
+
+    $this->get('/minha-compra')->assertRedirect(route('login', ['voltar' => url('minha-compra')]));
+    $this->actingAs(createCliente())->get('/minha-compra')->assertRedirect(route('home'));
+
+    app('auth')->forgetGuards(); // o guard sanctum guarda o 1º usuário entre requisições do mesmo teste
+    $this->actingAs(aprovado())->get($categoria)->assertOk()
+        ->assertSee('R$ 123,45', false)->assertSee('R$ 150,00', false)->assertSee('produto__action-label', false);
+    $this->get('/minha-compra')->assertOk();
+});
+
+it('site, trava desligada: igual a hoje (visitante vê o "de" e Adicionar e chega ao checkout; logado vê o preço)', function () {
+    $categoria = vitrineComPromo();
+
+    $this->get($categoria)->assertOk()->assertSee('R$ 150,00', false)->assertDontSee('R$ 123,45', false)
+        ->assertSee('produto__action-label', false);
+    $this->get('/minha-compra')->assertOk();
+    $this->actingAs(createCliente())->get($categoria)->assertOk()->assertSee('R$ 123,45', false);
+});
