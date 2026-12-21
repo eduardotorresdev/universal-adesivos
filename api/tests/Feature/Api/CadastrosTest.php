@@ -127,6 +127,7 @@ it('os quatro e-mails têm o texto do desenho (loja, prazo, documento, motivo e 
 });
 
 it('autocadastro sem endereço: Meus dados (site) e a ficha do cliente (painel) abrem, e salvar cria o endereço', function () {
+    $this->withoutVite();
     Mail::fake();
     $payload = payloadCadastro();
     $this->postJson('/api/cadastros', $payload)->assertCreated();
