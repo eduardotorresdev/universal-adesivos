@@ -415,7 +415,8 @@ function Table(
                                         e.preventDefault();
 
                                         Swal.fire({
-                                            title: dialog.title ??
+                                            // titleText: o deleteDialog pode citar o registro (ex.: título do produto), e o title do SweetAlert é HTML.
+                                            titleText: dialog.title ??
                                                 "Você tem certeza que deseja remover esse registro?",
                                             text: dialog.text,
                                             icon: "warning",
@@ -451,12 +452,12 @@ function Table(
                                                 !Swal.isLoading(),
                                         }).then((result) => {
                                             if (result.isConfirmed) {
-                                                Swal.fire(
-                                                    dialog.successTitle ??
+                                                Swal.fire({
+                                                    titleText:
+                                                        dialog.successTitle ??
                                                         "Registro removido com sucesso",
-                                                    "",
-                                                    "success"
-                                                );
+                                                    icon: "success",
+                                                });
                                             }
                                         });
                                     }}
