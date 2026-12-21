@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Actions\CriarCadastro;
 use App\Http\Controllers\Controller;
 use App\Mail\AvisoCadastro;
 use App\Models\DeviceToken;
 use App\Models\Usuario;
-use App\Models\UsuarioDado;
-use App\Rules\CpfCnpj;
 use App\Services\Campanha\ExpoPush;
 use App\Support\Documento;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\Rule;
 
 /**
  * Cadastro com aprovação antes do preço: o lojista se cadastra (nasce pendente e já sai logado, vendo como
@@ -23,48 +20,9 @@ use Illuminate\Validation\Rule;
 class CadastrosController extends Controller
 {
     /** POST /api/cadastros (público): cria o cliente pendente e devolve a sessão, como o login. */
-    public function store(Request $request, ClienteSessionsController $sessoes): JsonResponse
+    public function store(Request $request, ClienteSessionsController $sessoes, CriarCadastro $criar): JsonResponse
     {
-        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
-        $dados = $request->validate([
-            'nome_loja' => 'required|string|max:120',
-            'cpf_cnpj' => ['required', 'string', new CpfCnpj()],
-            'nome' => 'required|string|max:255',
-            'whatsapp' => ['required', 'string', 'regex:/^\D*(\d\D*){10,11}$/'],
-            'cidade_id' => 'required|integer|exists:cidades,id',
-            // email_ativo (#159): conta excluída libera o e-mail.
-            'email' => ['required', 'email', 'max:255', Rule::unique('usuarios', 'email_ativo')->where('tipo_id', Usuario::TIPO_CLIENTE)],
-            'senha' => 'required|string|min:6|max:255',
-        ], ['whatsapp.regex' => 'WhatsApp inválido.', 'email.unique' => 'Já existe uma conta com este e-mail.']);
-
-        $usuario = DB::transaction(function () use ($dados) {
-            $usuario = Usuario::create([
-                'tipo_id' => Usuario::TIPO_CLIENTE,
-                'status_id' => 1,
-                'aprovacao' => Usuario::APROVACAO_PENDENTE,
-                'nome' => $dados['nome'],
-                'email' => $dados['email'],
-                'senha' => $dados['senha'],
-                'telefone' => $dados['whatsapp'],
-            ]);
-            UsuarioDado::create([
-                'tipo_pessoa' => strlen(preg_replace('/\D+/', '', $dados['cpf_cnpj'])) === 14 ? 2 : 1,
-                'nome_loja' => $dados['nome_loja'],
-                'cpf_cnpj' => Documento::formatar($dados['cpf_cnpj']),
-                'contato' => $dados['nome'],
-                'whatsapp' => $dados['whatsapp'],
-                'cidade_id' => $dados['cidade_id'],
-                'usuario_id' => $usuario->id,
-            ]);
-
-            return $usuario->fresh(['Dados.Cidade.Estado', 'Endereco']);
-        });
-
-        // Avisos são efeito colateral: o cadastro já existe; SMTP fora do ar não pode virar erro (o lojista recadastraria).
-        $this->avisar(fn () => Mail::to($usuario)->send(new AvisoCadastro('recebido', $usuario)));
-        $this->avisar(fn () => Mail::bcc(Usuario::where('tipo_id', Usuario::TIPO_ADMIN)->get())->send(new AvisoCadastro('novo', $usuario)));
-
-        return response()->json($sessoes->sessao($usuario), 201);
+        return response()->json($sessoes->sessao($criar->executar($request)), 201);
     }
 
     /** GET /api/cadastros?aprovacao=pendente|recusado (painel): a fila, mais antigos primeiro, e o total pendente (contador do menu). */
