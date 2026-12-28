@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Model;
 class DeviceToken extends Model
 {
     protected $fillable = [
-        'usuario_id', 'token', 'plataforma',
+        'usuario_id', 'token', 'plataforma', 'aceite_ofertas_em',
     ];
+
+    protected $casts = ['aceite_ofertas_em' => 'datetime', 'usuario_id' => 'integer'];
 
     public function Usuario()
     {

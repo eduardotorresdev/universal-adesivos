@@ -4,7 +4,8 @@
      Testador, Segmento e os eventos de recomendação/brinde; app: SecureStore, AsyncStorage,
      expo-notifications, login com Google/Apple; terceiros: ViaCEP, Expo/FCM/APNs, Sentry,
      SMTP). Campanhas saem só por notificação no app (WhatsApp não é enviado pelo sistema)
-     e só o opt-in de WhatsApp vira registro de Consentimento. A exclusão pelo app, pelo
+     e viram registro de Consentimento o
+     opt-in de WhatsApp e o interruptor de ofertas por notificação (device_tokens.aceite_ofertas_em). A exclusão pelo app, pelo
      site e a feita pelo admin no CMS seguem a mesma rotina App\Actions\ExcluirConta.
      Ao mudar qualquer coleta, revise este texto e a `vigencia_privacidade` em
      config/empresa.php. --}}
@@ -49,8 +50,8 @@
 <h3>2.2. Dados gerados pelo uso da Loja</h3>
 <ul>
     <li><strong>Carrinho e favoritos:</strong> os produtos que você adiciona ao carrinho ou marca como favoritos.</li>
-    <li><strong>Registro de consentimentos:</strong> quando você aceitou ou recusou receber mensagens pelo WhatsApp e em que ponto da Loja fez a escolha. Guardamos o histórico para comprovar sua escolha, como exige a LGPD.</li>
-    <li><strong>Notificações no aplicativo:</strong> o identificador (token) de notificação do seu aparelho e a plataforma (Android ou iOS), gerados apenas se você permitir notificações, e o registro das notificações de campanha enviadas a ele.</li>
+    <li><strong>Registro de consentimentos:</strong> quando você aceitou ou recusou receber mensagens pelo WhatsApp ou ofertas por notificação e em que ponto da Loja fez a escolha. Guardamos o histórico para comprovar sua escolha, como exige a LGPD.</li>
+    <li><strong>Notificações no aplicativo:</strong> o identificador (token) de notificação do seu aparelho e a plataforma (Android ou iOS), gerados apenas se você permitir notificações, e o registro das notificações de campanha enviadas a ele. Se você ligar “Ofertas por notificação”, guardamos também esse aceite e a data.</li>
     <li><strong>Identificador do aparelho no aplicativo:</strong> um código aleatório criado pelo próprio aplicativo na instalação. Não é o identificador de publicidade do aparelho e não é usado para rastrear você em outros apps ou sites.</li>
     <li><strong>Interações com ofertas:</strong> exibições de recomendações de produtos e brindes, e as compras e os brindes resgatados a partir deles, ligados à sua conta ou ao identificador do aparelho, usados para medir o que é relevante para você.</li>
     <li><strong>Segmento de cliente:</strong> nossa equipe pode classificar sua conta em segmentos comerciais (por exemplo, por ramo de atividade), o que define quais produtos e condições aparecem para você.</li>
@@ -70,7 +71,7 @@
     <li><strong>Guardar registros de acesso ao site e ao aplicativo:</strong> cumprimento de obrigação legal (art. 15 do Marco Civil da Internet).</li>
     <li><strong>Atendimento, prevenção a fraudes, segurança da conta e correção de erros:</strong> legítimo interesse (art. 7º, IX) e exercício regular de direitos (art. 7º, VI).</li>
     <li><strong>Inscrever você no teste do novo aplicativo e enviar as instruções de acesso:</strong> consentimento (art. 7º, I), dado ao se inscrever. Você pode pedir a exclusão da inscrição a qualquer momento pelos canais desta política.</li>
-    <li><strong>Enviar ofertas, cupons e novidades por WhatsApp ou por notificações no aplicativo:</strong> consentimento (art. 7º, I). Só enviamos se você autorizar (no caso das notificações, permitindo-as no aparelho), e você pode retirar a autorização a qualquer momento, sem custo e sem prejuízo dos seus pedidos.</li>
+    <li><strong>Enviar ofertas, cupons e novidades por WhatsApp ou por notificações no aplicativo:</strong> consentimento (art. 7º, I). Só enviamos se você autorizar (no caso das notificações, ligando “Ofertas por notificação” em “Minha conta” no aplicativo, desligado por padrão), e você pode retirar a autorização a qualquer momento, sem custo e sem prejuízo dos seus pedidos.</li>
     <li><strong>Personalizar a vitrine e as recomendações, definir segmentos de cliente e medir resultados de ofertas:</strong> legítimo interesse (art. 7º, IX, e art. 10), usando apenas dados que você esperaria que usássemos (compras, favoritos, carrinho e interações na Loja). Você pode se opor a esse uso.</li>
 </ul>
 
@@ -127,7 +128,7 @@
     Para exercer esses direitos, fale com o encarregado pelo e-mail {{ $empresa['dpo_email'] }}
     ou pelos nossos <a href="{{ route('atendimento') }}">canais de atendimento</a>. Podemos pedir
     informações para confirmar que o pedido é seu. Respondemos em até 15 dias. Para deixar de
-    receber notificações no aplicativo, você também pode desativá-las nas configurações do aparelho.
+    receber notificações no aplicativo, você também pode desligar só as ofertas em “Minha conta” ou desativar todas as notificações nas configurações do aparelho.
     Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
 </p>
 

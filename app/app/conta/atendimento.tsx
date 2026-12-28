@@ -1,7 +1,7 @@
 /** Atendimento — canais de contato reais (API) com deep links (+ skeleton/empty). */
 import React, { useCallback } from 'react';
 import { Alert, Linking, ScrollView, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { colors, radius, shadows } from '@/theme';
@@ -10,6 +10,7 @@ import { hapticLight } from '@/components/ui';
 import { IconName } from '@/components/ui/icons';
 import { CanalAtendimento, canalUrl, useCanaisAtendimento } from '@/modules/atendimento';
 import { goBack } from '@/lib/navigation';
+import { useAuth } from '@/providers/AuthProvider';
 
 const ICON_BY_TIPO: Record<CanalAtendimento['tipo'], IconName> = {
   whatsapp: 'messageCircle',
@@ -32,6 +33,7 @@ async function abrirCanal(canal: CanalAtendimento) {
 export default function AtendimentoScreen() {
   const insets = useSafeAreaInsets();
   const { data: canais, isLoading } = useCanaisAtendimento();
+  const { status, isAuthenticated } = useAuth();
 
   // Header escuro (scope) → status bar com elementos claros enquanto a tela está
   // em foco; restaura o padrão escuro ao sair (mesmo padrão de pedido/[id].tsx).
@@ -106,6 +108,21 @@ export default function AtendimentoScreen() {
             ) : null}
           </>
         )}
+
+        {/* Sem login não há menu de conta: é por aqui que o visitante chega às ofertas e aos links legais. */}
+        {status !== 'loading' && !isAuthenticated ? (
+          <View style={[{ backgroundColor: colors.surface, borderRadius: radius.card, overflow: 'hidden' }, shadows.card]}>
+            <ChannelRow
+              icon="user"
+              tileBg={colors.surfaceMuted}
+              tileColor={colors.fg}
+              label="Minha conta"
+              value="Ofertas por notificação e privacidade"
+              onPress={() => router.push('/conta/minha-conta')}
+              last
+            />
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );

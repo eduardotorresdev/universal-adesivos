@@ -40,6 +40,7 @@ function token(?int $usuarioId = null, ?string $token = null): DeviceToken
         'usuario_id' => $usuarioId,
         'token' => $token ?? 'ExponentPushToken['.uniqid().']',
         'plataforma' => 'android',
+        'aceite_ofertas_em' => now(),
     ]);
 }
 
@@ -47,7 +48,7 @@ function tokensSemUsuario(int $n): void
 {
     $agora = now();
     DeviceToken::insert(array_map(fn ($i) => [
-        'token' => "ExponentPushToken[lote-$i]", 'plataforma' => 'ios', 'created_at' => $agora, 'updated_at' => $agora,
+        'token' => "ExponentPushToken[lote-$i]", 'plataforma' => 'ios', 'aceite_ofertas_em' => $agora, 'created_at' => $agora, 'updated_at' => $agora,
     ], range(1, $n)));
 }
 
@@ -101,6 +102,16 @@ it('leaves out whoever last opted out of notificacoes', function () {
 
     expect(idsDoPublico(campanhaPush()))->toBe([$tVoltou->id])
         ->and(idsDoPublico(campanhaPush()))->not->toContain($tSaiu->id);
+});
+
+it('leaves out devices that never accepted offers, logged in or not', function () {
+    $cliente = createCliente(['email' => 'sem-aceite@example.com']);
+    DeviceToken::create(['usuario_id' => $cliente->id, 'token' => 'ExponentPushToken[antigo]', 'plataforma' => 'ios']);
+    DeviceToken::create(['token' => 'ExponentPushToken[anonimo]', 'plataforma' => 'android']);
+    $aceitou = token();
+
+    expect(idsDoPublico(campanhaPush()))->toBe([$aceitou->id])
+        ->and(CampanhaPublico::doCliente($cliente->id)->count())->toBe(0);
 });
 
 it('returns the device count for the confirmation', function () {
@@ -444,7 +455,7 @@ it('validates the test e-mail and its devices', function () {
 
     $this->postJson("/api/campanhas/$id/testes")->assertStatus(422)->assertJsonValidationErrors('email');
     $this->postJson("/api/campanhas/$id/testes", ['email' => 'sem-app@example.com'])
-        ->assertStatus(422)->assertJsonPath('message', 'Nenhum aparelho com o app registrado para este e-mail.');
+        ->assertStatus(422)->assertJsonPath('message', 'Nenhum aparelho deste e-mail recebe ofertas. No app, ligue “Ofertas por notificação” em Minha conta.');
     $this->postJson("/api/campanhas/$id/testes", ['email' => 'ninguem@example.com'])->assertStatus(422);
 
     Http::assertNothingSent();

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\DispositivoTokenRequest;
+use App\Models\Consentimento;
 use App\Models\DeviceToken;
 use App\Models\Usuario;
+use App\Services\Campanha\CampanhaPublico;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Registro do device token do canal "notificação no app" (ADR 0017).
@@ -47,11 +50,17 @@ class DispositivoTokensController extends Controller
             $deviceToken->save();
         }
 
+        if (array_key_exists('ofertas', $dados)) {
+            $this->gravarAceite($deviceToken, (bool) $dados['ofertas'], $usuario);
+        }
+
         return response()->json([
             'data' => [
                 'id' => $deviceToken->id,
                 'usuario_id' => $deviceToken->usuario_id,
                 'plataforma' => $deviceToken->plataforma,
+                // Se este aparelho recebe campanha: aceite gravado e sem opt-out da conta.
+                'ofertas' => CampanhaPublico::recebeOfertas($deviceToken->id),
             ],
         ], $wasNew ? 201 : 200);
     }
@@ -65,8 +74,33 @@ class DispositivoTokensController extends Controller
         $deviceToken->plataforma = $plataforma;
 
         if ($usuario) {
+            // O aceite é de quem ligou: outra conta no mesmo aparelho começa desligada. Visitante que entra mantém.
+            if ($deviceToken->usuario_id && $deviceToken->usuario_id !== $usuario->id) {
+                $deviceToken->aceite_ofertas_em = null;
+            }
+
             $deviceToken->usuario_id = $usuario->id;
         }
+    }
+
+    /**
+     * Aceite do aparelho e, logado, a trilha de consentimento da conta. Sem sessão vale só para este
+     * aparelho: o opt-out de uma conta só muda com a pessoa logada nela.
+     */
+    private function gravarAceite(DeviceToken $deviceToken, bool $aceita, ?Usuario $usuario): void
+    {
+        DB::transaction(function () use ($deviceToken, $aceita, $usuario) {
+            $deviceToken->update(['aceite_ofertas_em' => $aceita ? ($deviceToken->aceite_ofertas_em ?? now()) : null]);
+
+            if ($usuario) {
+                Consentimento::create([
+                    'usuario_id' => $usuario->id,
+                    'canal' => 'notificacoes',
+                    'acao' => $aceita ? 'optin' : 'optout',
+                    'origem' => 'app',
+                ]);
+            }
+        });
     }
 
     private function isUniqueViolation(QueryException $e): bool

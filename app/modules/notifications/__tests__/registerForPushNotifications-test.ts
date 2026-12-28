@@ -70,3 +70,12 @@ it('pede a permissão por padrão e só consulta com prompt: false (launch/login
   await registerForPushNotifications({ prompt: false });
   expect(mockRequestPermission).toHaveBeenLastCalledWith(false);
 });
+
+it('manda o aceite de ofertas só quando o interruptor é usado', async () => {
+  mockRequestPermission.mockResolvedValue(true);
+  mockGetExpoPushToken.mockResolvedValue('ExponentPushToken[of]');
+
+  await registerForPushNotifications({ prompt: false, ofertas: false });
+
+  expect(mockRegisterDeviceToken).toHaveBeenCalledWith({ token: 'ExponentPushToken[of]', plataforma: 'ios', ofertas: false });
+});

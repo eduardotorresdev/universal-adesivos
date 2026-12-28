@@ -18,7 +18,10 @@ import { registerDeviceToken } from '@/modules/notifications/services/deviceToke
 import { getExpoPushToken, requestPermission } from '@/modules/notifications/services/pushNotifications';
 
 /** Devolve o token registrado, ou `null` se não registrou. */
-export async function registerForPushNotifications({ prompt = true }: { prompt?: boolean } = {}): Promise<string | null> {
+export async function registerForPushNotifications({
+  prompt = true,
+  ofertas,
+}: { prompt?: boolean; ofertas?: boolean } = {}): Promise<string | null> {
   const granted = await requestPermission(prompt);
   if (!granted) {
     console.log('[notifications] permissão negada — device token não registrado');
@@ -32,7 +35,7 @@ export async function registerForPushNotifications({ prompt = true }: { prompt?:
     return null;
   }
 
-  await registerDeviceToken(payload);
+  await registerDeviceToken(ofertas === undefined ? payload : { ...payload, ofertas });
   console.log(
     `[notifications] device token registrado (${payload.plataforma}) via POST /api/dispositivos/tokens: ${payload.token}`,
   );
