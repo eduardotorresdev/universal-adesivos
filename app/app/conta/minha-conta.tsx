@@ -53,25 +53,28 @@ export default function MinhaContaScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <Header title="Minha conta" variant="scope" showAccount={false} onBack={() => goBack()} />
-        <View testID="conta-guest" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 14 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primarySubtle, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="user" size={30} color={colors.primary} />
+        {/* Rola em tela baixa ou com fonte grande; cabendo, o `flexGrow` mantém o convite centralizado. */}
+        <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom }}>
+          <View testID="conta-guest" style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 14 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primarySubtle, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="user" size={30} color={colors.primary} />
+            </View>
+            <Text size="xl" weight="extrabold" style={{ textAlign: 'center' }}>
+              Entre para ver sua conta
+            </Text>
+            <Text size="base" color={colors.fgMuted} style={{ textAlign: 'center' }}>
+              Faça login para acessar seus dados cadastrais, contato e endereço.
+            </Text>
+            <Button label="Entrar" block height={48} onPress={() => router.replace('/login')} />
           </View>
-          <Text size="xl" weight="extrabold" style={{ textAlign: 'center' }}>
-            Entre para ver sua conta
-          </Text>
-          <Text size="base" color={colors.fgMuted} style={{ textAlign: 'center' }}>
-            Faça login para acessar seus dados cadastrais, contato e endereço.
-          </Text>
-          <Button label="Entrar" block height={48} onPress={() => router.replace('/login')} />
-        </View>
-        <View style={{ paddingHorizontal: 16 }}>
-          <OfertasSwitch />
-        </View>
-        {/* Lojas exigem acesso à política de privacidade no app, inclusive sem login. */}
-        <View style={{ padding: 16 }}>
-          <LegalLinks />
-        </View>
+          <View style={{ paddingHorizontal: 16 }}>
+            <OfertasSwitch />
+          </View>
+          {/* Lojas exigem acesso à política de privacidade no app, inclusive sem login. */}
+          <View style={{ padding: 16 }}>
+            <LegalLinks />
+          </View>
+        </ScrollView>
       </View>
     );
   }

@@ -455,7 +455,7 @@ it('validates the test e-mail and its devices', function () {
 
     $this->postJson("/api/campanhas/$id/testes")->assertStatus(422)->assertJsonValidationErrors('email');
     $this->postJson("/api/campanhas/$id/testes", ['email' => 'sem-app@example.com'])
-        ->assertStatus(422)->assertJsonPath('message', 'Nenhum aparelho com o app registrado para este e-mail.');
+        ->assertStatus(422)->assertJsonPath('message', 'Nenhum aparelho deste e-mail recebe ofertas. No app, ligue “Ofertas por notificação” em Minha conta.');
     $this->postJson("/api/campanhas/$id/testes", ['email' => 'ninguem@example.com'])->assertStatus(422);
 
     Http::assertNothingSent();

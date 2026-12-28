@@ -148,7 +148,7 @@ class CampanhasController extends ApiController
         $usuario = Usuario::where('email', $dados['email'])->first();
         $tokens = $usuario ? CampanhaPublico::doCliente($usuario->id)->get() : collect();
 
-        abort_if($tokens->isEmpty(), 422, 'Nenhum aparelho com o app registrado para este e-mail.');
+        abort_if($tokens->isEmpty(), 422, 'Nenhum aparelho deste e-mail recebe ofertas. No app, ligue “Ofertas por notificação” em Minha conta.');
 
         try {
             return response()->json($envio->testar($campanha, $tokens));

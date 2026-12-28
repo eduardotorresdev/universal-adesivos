@@ -15,7 +15,7 @@ class DeviceToken extends Model
         'usuario_id', 'token', 'plataforma', 'aceite_ofertas_em',
     ];
 
-    protected $casts = ['aceite_ofertas_em' => 'datetime'];
+    protected $casts = ['aceite_ofertas_em' => 'datetime', 'usuario_id' => 'integer'];
 
     public function Usuario()
     {

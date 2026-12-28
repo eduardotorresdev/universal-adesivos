@@ -33,7 +33,7 @@ export const CampanhaEnvio = ({
     const enviarTeste = () =>
         Swal.fire({
             title: "Enviar teste",
-            text: "A notificação vai só para os aparelhos onde este cliente entrou no app. A campanha continua em rascunho.",
+            text: "A notificação vai só para os aparelhos onde este cliente entrou no app e ligou “Ofertas por notificação”. A campanha continua em rascunho.",
             input: "email",
             inputLabel: "E-mail do cliente no app",
             inputPlaceholder: "nome@exemplo.com",

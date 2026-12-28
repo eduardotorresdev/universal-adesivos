@@ -3,6 +3,7 @@
 use App\Models\Consentimento;
 use App\Models\DeviceToken;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\Sanctum;
 
 it('inserts a new device token without auth as usuario_id null and persists plataforma', function () {
     $this->postJson('/api/dispositivos/tokens', [
@@ -141,4 +142,24 @@ it('grava o consentimento de notificacoes do Cliente ao ligar e desligar', funct
     $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => false])->assertJsonPath('data.ofertas', false);
 
     expect(Consentimento::where('usuario_id', $cliente->id)->pluck('acao')->all())->toBe(['optin', 'optout']);
+});
+
+it('não passa o aceite de uma conta para outra no mesmo aparelho', function () {
+    $corpo = ['token' => 'ExponentPushToken[troca]', 'plataforma' => 'ios'];
+    actingAsCliente();
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => true])->assertJsonPath('data.ofertas', true);
+    $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', true);
+
+    Sanctum::actingAs(createCliente(['email' => 'outra@example.com']));
+    $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', false);
+
+    expect(DeviceToken::sole()->aceite_ofertas_em)->toBeNull();
+});
+
+it('mantém o aceite do visitante que depois entra na conta', function () {
+    $corpo = ['token' => 'ExponentPushToken[entra]', 'plataforma' => 'ios'];
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => true])->assertJsonPath('data.ofertas', true);
+
+    actingAsCliente();
+    $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', true);
 });

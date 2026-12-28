@@ -74,6 +74,11 @@ class DispositivoTokensController extends Controller
         $deviceToken->plataforma = $plataforma;
 
         if ($usuario) {
+            // O aceite é de quem ligou: outra conta no mesmo aparelho começa desligada. Visitante que entra mantém.
+            if ($deviceToken->usuario_id && $deviceToken->usuario_id !== $usuario->id) {
+                $deviceToken->aceite_ofertas_em = null;
+            }
+
             $deviceToken->usuario_id = $usuario->id;
         }
     }
