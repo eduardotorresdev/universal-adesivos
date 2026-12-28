@@ -99,7 +99,7 @@ it('exclui a conta com o mesmo efeito do app, encerra a sessão e confirma', fun
 it('apaga as preferências e o motivo de recusa', function () {
     $cliente = createCliente();
     $cliente->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => 'Documento de Maria não confere'])->save();
-    Preferencia::create(['usuario_id' => $cliente->id, 'dispositivo_id' => 'aparelho-1', 'optin_whatsapp' => true, 'origem' => 'onboarding']);
+    Preferencia::create(['usuario_id' => $cliente->id, 'dispositivo_id' => 'aparelho-1', 'categoria_ids' => [], 'interesses' => [], 'optin_whatsapp' => true, 'origem' => 'onboarding']);
 
     app(ExcluirConta::class)->executar($cliente);
 
