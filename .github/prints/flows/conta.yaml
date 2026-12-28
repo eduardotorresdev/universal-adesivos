@@ -1,0 +1,43 @@
+# Tela 5: Minha conta com a loja inventada do servidor local.
+appId: com.universaladesivos.app
+---
+- runFlow: _abrir.yaml
+- tapOn:
+    id: "login-email"
+- inputText: contato@example.com
+- tapOn:
+    id: "login-senha"
+- inputText: exemplo123
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+- runFlow:
+    when:
+      visible: "Salvar Senha\\?|Save Password\\?"
+    commands:
+      - tapOn: "Agora Não|Not Now"
+# A conta recém-entrada pode abrir o onboarding de novo.
+- runFlow:
+    when:
+      visible:
+        id: "onboarding-pular"
+    commands:
+      - tapOn:
+          id: "onboarding-pular"
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-minha-conta"
+    timeout: 10000
+- tapOn:
+    id: "conta-minha-conta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-identidade-nome"
+    timeout: 30000
+- waitForAnimationToEnd

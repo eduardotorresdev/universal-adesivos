@@ -1,0 +1,16 @@
+# Primeira abertura limpa (o keychain do iOS sobrevive ao clearState) → pula o onboarding → login.
+appId: com.universaladesivos.app
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-pular"
+    timeout: 90000
+- tapOn:
+    id: "onboarding-pular"
+- extendedWaitUntil:
+    visible:
+      id: "login-guest"
+    timeout: 30000

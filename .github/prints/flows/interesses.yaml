@@ -1,0 +1,19 @@
+# Tela 4 (reserva, só iPhone): "O que te interessa?".
+appId: com.universaladesivos.app
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-continuar"
+    timeout: 90000
+- tapOn:
+    id: "onboarding-continuar"
+- extendedWaitUntil:
+    visible: "Capas"
+    timeout: 30000
+- tapOn: "Capas"
+- tapOn: "Adesivos"
+- tapOn: "Manetes"
+- waitForAnimationToEnd

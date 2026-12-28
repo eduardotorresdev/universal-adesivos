@@ -1,0 +1,19 @@
+appId: com.universaladesivos.app
+---
+- runFlow: _abrir.yaml
+- tapOn:
+    id: "login-guest"
+- runFlow:
+    when:
+      visible:
+        id: "onboarding-pular"
+    commands:
+      - tapOn:
+          id: "onboarding-pular"
+      - tapOn:
+          id: "login-guest"
+          optional: true
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000

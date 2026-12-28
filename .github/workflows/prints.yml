@@ -1,0 +1,96 @@
+name: Prints da loja
+
+# Prints da App Store a partir do código do build 10, contra o servidor local (.github/prints/servidor-prints.js:
+# catálogo público só leitura, conta inventada). Sem secrets. Feito para iterar pelo próprio PR.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/prints.yml'
+      - '.github/prints/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prints-loja
+  cancel-in-progress: true
+
+jobs:
+  prints:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: http://localhost:18787
+      MAESTRO_VERSION: 2.14.0
+      MAESTRO_CLI_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: 32b6b57bb6f1e318395f4e75b7bc6a54fa9ca756
+          path: loja
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: loja/app/package-lock.json
+      - name: Xcode 26.6
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+      - name: DNS do CDN do CocoaPods
+        # O DNS do runner macOS não resolve cdn.jsdelivr.net (podspecs do GoogleSignIn) e o pod install falha.
+        run: |
+          set -euo pipefail
+          host cdn.jsdelivr.net >/dev/null 2>&1 && exit 0
+          ip=$( (dig +short @1.1.1.1 cdn.jsdelivr.net; dig +short @8.8.8.8 cdn.jsdelivr.net) | grep -E '^[0-9.]+$' | head -1)
+          [ -n "$ip" ] || { echo "cdn.jsdelivr.net não resolve nem por DNS público" >&2; exit 1; }
+          echo "$ip cdn.jsdelivr.net" | sudo tee -a /etc/hosts
+      - name: Projeto iOS
+        working-directory: loja/app
+        run: |
+          set -euo pipefail
+          npm ci
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+      - name: Build para o simulador
+        working-directory: loja/app/ios
+        # Sem CODE_SIGNING_ALLOWED=NO: a assinatura local dá o acesso ao keychain que o login usa.
+        run: |
+          set -euo pipefail
+          ws=$(ls -d *.xcworkspace)
+          xcodebuild -quiet -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+      - name: Maestro e ImageMagick
+        run: |
+          set -euo pipefail
+          base="https://github.com/mobile-dev-inc/Maestro/releases/download/cli-$MAESTRO_VERSION"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/maestro.zip"
+          curl -fsSL "$base/checksums_sha256.txt" | grep ' maestro.zip$' | shasum -a 256 -c -
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          command -v magick || brew install imagemagick
+      - name: Servidor local
+        run: |
+          set -euo pipefail
+          nohup node .github/prints/servidor-prints.js > "$RUNNER_TEMP/servidor.log" 2>&1 &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:18787/api/produtos/402
+      - name: Prints
+        run: |
+          set -euo pipefail
+          .github/prints/tirar.sh "$(ls -d "$PWD"/loja/app/ios/build/Build/Products/Release-iphonesimulator/*.app)" "$PWD/saida"
+      - name: Tamanhos e log do servidor
+        if: always()
+        run: |
+          for f in saida/iphone/*.png saida/ipad/*.png; do [ -f "$f" ] && magick identify -format '%i %wx%h %[channels]\n' "$f"; done
+          cp "$RUNNER_TEMP/servidor.log" saida/ 2>/dev/null || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: prints-loja-${{ github.run_number }}
+          path: saida/
