@@ -1,0 +1,26 @@
+# Tela 2: filtro aberto (Capas > Honda > Biz). Não rolar o painel: no fim há faixa de preço.
+appId: com.universaladesivos.app
+---
+- runFlow: _visitante.yaml
+- extendedWaitUntil:
+    visible: "Capas"
+    timeout: 30000
+- tapOn: "Capas"
+- extendedWaitUntil:
+    visible:
+      id: "barra-marca_moto-honda"
+    timeout: 30000
+- tapOn:
+    id: "barra-marca_moto-honda"
+- extendedWaitUntil:
+    visible:
+      id: "barra-modelo_moto-biz"
+    timeout: 30000
+- tapOn:
+    id: "barra-modelo_moto-biz"
+- waitForAnimationToEnd
+- tapOn: "Filtros"
+- extendedWaitUntil:
+    visible: "Ver .*produtos?"
+    timeout: 30000
+- waitForAnimationToEnd

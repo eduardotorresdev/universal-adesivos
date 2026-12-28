@@ -1,0 +1,64 @@
+# Tela 5: Minha conta com a loja inventada do servidor local.
+appId: com.universaladesivos.app
+---
+- runFlow: _abrir.yaml
+- tapOn:
+    id: "login-email"
+- inputText: contato@example.com
+- tapOn:
+    id: "login-senha"
+- inputText: exemplo123
+- hideKeyboard
+- tapOn:
+    id: "login-submit"
+# O iOS oferece salvar a senha alguns segundos depois do login; no iPad chega a cobrir a próxima tela.
+- extendedWaitUntil:
+    visible: "Salvar Senha\\?|Save Password\\?"
+    timeout: 15000
+    optional: true
+# Alerta e onboarding podem chegar atrasados e em qualquer ordem: repete até a loja aparecer.
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: "account-cta"
+    commands:
+      - runFlow:
+          when:
+            visible: "Salvar Senha\\?|Save Password\\?"
+          commands:
+            - tapOn: "Agora Não|Not Now"
+      # No iPad o alerta não aparece na árvore de acessibilidade (só o nome do app e a barra de status):
+      # sem loja nem onboarding à vista, toca onde fica o "Not Now". Sem alerta, o ponto é área vazia.
+      - runFlow:
+          when:
+            notVisible:
+              id: "onboarding-pular"
+          commands:
+            - tapOn:
+                point: "43%,57%"
+      - runFlow:
+          when:
+            visible:
+              id: "onboarding-pular"
+          commands:
+            - tapOn:
+                id: "onboarding-pular"
+                optional: true
+- extendedWaitUntil:
+    visible:
+      id: "account-cta"
+    timeout: 30000
+- tapOn:
+    id: "account-cta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-minha-conta"
+    timeout: 10000
+- tapOn:
+    id: "conta-minha-conta"
+- extendedWaitUntil:
+    visible:
+      id: "conta-identidade-nome"
+    timeout: 30000
+- waitForAnimationToEnd
