@@ -257,6 +257,8 @@ class ProdutosController extends ApiController
         $titulos = Produto::whereIn('id', array_unique(array_column($plano['mudancas'], 'produto_id')))->pluck('title', 'id');
         $itens = collect($plano['mudancas'])
             ->map(fn ($m) => [
+                'novo' => $m['quantidade_produto_id'] === null,
+                'outras' => $m['outras'] ?? [],
                 'produto_id' => $m['produto_id'],
                 'title' => $titulos[$m['produto_id']] ?? '',
                 'embalagem' => $m['embalagem'],
@@ -265,8 +267,9 @@ class ProdutosController extends ApiController
                 'riscado_antes' => $m['prev_price_antes'],
                 'riscado_depois' => $m['prev_price_depois'],
             ])
+            // Primeiro quem muda, depois quem ganha (os que já têm outra embalagem na frente).
             // Sem acento e sem caixa: "Águia" antes de "Zebra", "Faixa de" antes de "Faixa Kit".
-            ->sortBy([fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
+            ->sortBy([['novo', 'asc'], fn ($a, $b) => ($b['outras'] !== []) <=> ($a['outras'] !== []), fn ($a, $b) => strcmp(Str::ascii(mb_strtolower($a['title'])), Str::ascii(mb_strtolower($b['title']))), ['produto_id', 'asc']])
             ->values();
         $porPagina = 5;
         $ultima = max(1, (int) ceil($itens->count() / $porPagina));
@@ -274,6 +277,9 @@ class ProdutosController extends ApiController
 
         return response()->json($resposta + [
             'alterar' => $plano['alterar'],
+            'criar' => $itens->where('novo', true)->count(),
+            'criar_com_outra' => $itens->where('novo', true)->filter(fn ($i) => $i['outras'] !== [])->count(),
+            'podem_criar' => $plano['podem_criar'],
             'fora' => $plano['fora'],
             'itens' => $itens->forPage($pagina, $porPagina)->values(),
             'paginacao' => ['pagina' => $pagina, 'ultima_pagina' => $ultima, 'por_pagina' => $porPagina, 'total' => $itens->count()],
@@ -288,14 +294,18 @@ class ProdutosController extends ApiController
     {
         $selecao = $this->selecaoEmMassa($request);
         $this->validarAlteracaoDePreco($request);
-        $request->validate(['esperado' => ['required', 'integer', 'min:1']]);
+        $request->validate([
+            'esperado' => ['required', 'integer', 'min:1'],
+            'esperado_criar' => ['sometimes', 'integer', 'min:0'],
+        ]);
 
         return DB::transaction(function () use ($request, $selecao) {
             $selecionados = (clone $selecao)->count();
             $linhas = $this->embalagensDaSelecao($selecao)->lockForUpdate()->get();
             $plano = $this->planoDePreco($request, $selecionados, $linhas);
 
-            if ($plano['alterar'] !== $request->integer('esperado')) {
+            $criadas = count(array_filter($plano['mudancas'], fn ($m) => $m['quantidade_produto_id'] === null));
+            if ($plano['alterar'] !== $request->integer('esperado') || $criadas !== $request->integer('esperado_criar')) {
                 return response()->json([
                     'message' => 'A seleção mudou desde a prévia. Confira de novo antes de alterar.',
                     'alterar' => $plano['alterar'],
@@ -309,26 +319,44 @@ class ProdutosController extends ApiController
                 'valor' => (float) $request->input('preco'),
                 'embalagem' => $request->input('embalagem'),
                 'riscado' => $request->filled('prev_price'),
-                'selecao' => json_encode($request->only(['ids', 'todos', 'search', 'categoria_no', 'categoria_nos', 'ativo', 'exclusivo', 'segmento'])),
+                'selecao' => json_encode($request->only(['ids', 'todos', 'search', 'categoria_no', 'categoria_nos', 'ativo', 'exclusivo', 'segmento', 'criar'])),
                 'produtos' => $plano['alterar'],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            foreach ($plano['mudancas'] as $m) {
-                QuantidadeProduto::whereKey($m['quantidade_produto_id'])
-                    ->update(['price' => $m['price_depois'], 'prev_price' => $m['prev_price_depois']]);
+            foreach ($plano['mudancas'] as &$m) {
+                $valores = ['price' => $m['price_depois'], 'prev_price' => $m['prev_price_depois']];
+                if ($m['quantidade_produto_id'] !== null) {
+                    QuantidadeProduto::whereKey($m['quantidade_produto_id'])->update($valores);
+
+                    continue;
+                }
+                $m['quantidade_produto_id'] = QuantidadeProduto::forceCreate($valores + [
+                    'produto_id' => $m['produto_id'],
+                    'produto_type' => (new Produto())->getMorphClass(),
+                    'quantidade_tipo_id' => $m['quantidade_tipo_id'],
+                    'quantidade' => $m['quantidade'],
+                ])->id;
             }
+            unset($m);
             foreach (array_chunk($plano['mudancas'], 500) as $bloco) {
                 DB::table('alteracoes_precos_itens')->insert(array_map(
-                    fn ($m) => ['alteracao_preco_id' => $lote] + collect($m)->except('embalagem')->all(),
+                    fn ($m) => ['alteracao_preco_id' => $lote] + collect($m)->except(['embalagem', 'quantidade_tipo_id', 'quantidade', 'outras'])->all(),
                     $bloco
                 ));
             }
 
             $n = $plano['alterar'];
 
+            $alterados = $n - $criadas;
+            $partes = array_filter([
+                $alterados ? ($alterados === 1 ? '1 produto com o preço alterado' : "$alterados produtos com o preço alterado") : null,
+                $criadas ? ($criadas === 1 ? '1 produto com a embalagem criada' : "$criadas produtos com a embalagem criada") : null,
+            ]);
+
             return response()->json([
-                'message' => $n === 1 ? '1 produto com o preço alterado' : "$n produtos com o preço alterado",
+                'message' => implode(' e ', $partes),
+                'criados' => $criadas,
                 'alterados' => $n,
                 'lote' => $lote,
             ]);
@@ -338,6 +366,7 @@ class ProdutosController extends ApiController
     private function validarAlteracaoDePreco(Request $request): void
     {
         $request->validate([
+            'criar' => ['sometimes', 'boolean'],
             'embalagem' => ['required', 'string', 'regex:/^\d+-(un|par)(-(cartela|pacote))?$/'],
             'preco' => ['required', 'numeric', 'gt:0', 'max:'.PrecoEmMassa::MAXIMO],
             // Promocional: o preço antigo aparece riscado, então tem de ser maior que o novo.
@@ -365,6 +394,7 @@ class ProdutosController extends ApiController
             $request->input('embalagem'),
             round((float) $request->input('preco'), 2),
             $request->filled('prev_price') ? round((float) $request->input('prev_price'), 2) : null,
+            $request->boolean('criar'),
         );
     }
 

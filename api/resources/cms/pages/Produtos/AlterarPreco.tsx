@@ -1,6 +1,6 @@
 import api from "@cms/api";
 import { Button, Select, Switch } from "@components";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import {
     brl,
@@ -39,9 +39,10 @@ const Linha = ({ item }: { item: ItemPrevia }) => (
         <td>
             {item.title}
             <small>{item.embalagem}</small>
+            {!!item.outras?.length && <small className="preco-massa__outra">Já tem: {item.outras.join(", ")}</small>}
         </td>
         <td className="preco-massa__antes">
-            <DePara riscado={item.riscado_antes} preco={item.antes} />
+            {item.antes === null ? "Nova" : <DePara riscado={item.riscado_antes} preco={item.antes} />}
         </td>
         <td aria-hidden="true">→</td>
         <td className="preco-massa__depois">
@@ -59,6 +60,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const [textoPreco, setTextoPreco] = useState("");
     const [promocional, setPromocional] = useState(false);
     const [textoAntigo, setTextoAntigo] = useState("");
+    const [criar, setCriar] = useState(false);
     const [pagina, setPagina] = useState(1);
     // `de`: os parâmetros com que a prévia foi calculada. O botão só libera se forem os do formulário agora.
     const [previa, setPrevia] = useState<(Previa & { de?: string }) | null>(null);
@@ -71,7 +73,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const antigo = promocional ? lerValor(textoAntigo) : null;
     const erro = erroDoPreco(preco, antigo, promocional);
     const valido = !erro && embalagem !== "";
-    const parametros = valido ? JSON.stringify({ embalagem, preco, antigo }) : undefined;
+    const parametros = valido ? JSON.stringify({ embalagem, preco, antigo, criar }) : undefined;
     const grupo = previa?.grupos.find((g) => g.chave === embalagem);
 
     // Mudou o formulário: volta para a 1ª página da lista.
@@ -81,7 +83,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
         const atual = ++pedido.current;
         // Os grupos não dependem do preço: com o formulário incompleto, basta a 1ª prévia.
         if (!valido && previa) return;
-        const corpo = valido ? { ...selecao, embalagem, preco, prev_price: antigo, pagina } : selecao;
+        const corpo = valido ? { ...selecao, embalagem, preco, prev_price: antigo, criar, pagina } : selecao;
         // Só a mudança de parâmetro espera a digitação; trocar de página (ou refazer) é imediato.
         const espera = valido && parametros !== parametrosPedidos.current ? 300 : 0;
         parametrosPedidos.current = parametros;
@@ -99,7 +101,10 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     }, [parametros, pagina, versao]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Mexeu no formulário: o aviso anterior (erro, 409) não vale mais.
-    useEffect(() => setAviso(""), [embalagem, textoPreco, promocional, textoAntigo]);
+    useEffect(() => setAviso(""), [embalagem, textoPreco, promocional, textoAntigo, criar]);
+
+    // A opção vale para a embalagem em que foi ligada: trocou, desliga.
+    useEffect(() => setCriar(false), [embalagem]);
 
     useEffect(() => {
         const esc = (e: KeyboardEvent) => e.key === "Escape" && !Swal.isVisible() && onFechar();
@@ -110,14 +115,19 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const pronta = valido && previa?.de === parametros && previa?.alterar !== undefined;
     const calculando = valido && !pronta && !aviso;
     const n = pronta ? previa!.alterar! : 0;
-    const motivos = pronta ? motivosDeFora(previa!.fora!, grupo?.label ?? "") : "";
+    const unitaria = embalagem.split("-")[1] === "par" ? "1 par" : "1 un.";
+    const motivos = pronta ? motivosDeFora(previa!.fora!, grupo?.label ?? "", unitaria) : "";
+    const novas = pronta ? (previa!.criar ?? 0) : 0;
+    const comOutra = pronta ? (previa!.criar_com_outra ?? 0) : 0;
+    // Vem da última prévia desta embalagem: a opção não some enquanto a nova é calculada.
+    const podemCriar = previa?.de?.includes(`"embalagem":"${embalagem}"`) ? (previa.podem_criar ?? 0) : 0;
     // Erro só depois de digitar algo: o campo vazio não precisa de bronca.
     const mostrarErro = erro && (textoPreco.trim() !== "" || (promocional && textoAntigo.trim() !== ""));
 
     const alterar = () => {
         const titulo = tituloDaConfirmacao(preco!, antigo);
         const lojaInteira = todosDoFiltro && filtros.length === 0 && n === previa!.selecionados;
-        const texto = textoDaConfirmacao(n, grupo?.label ?? "", lojaInteira);
+        const texto = textoDaConfirmacao(n, grupo?.label ?? "", lojaInteira && novas === 0, novas);
         Swal.fire({
             ...(precisaDigitar(n, todosDoFiltro)
                 ? confirmacaoDigitada(n, titulo, texto, todosDoFiltro ? filtros : [])
@@ -125,7 +135,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
             preConfirm: async () => {
                 try {
                     const { data } = await api.post("produtos/precos/alteracoes", {
-                        ...selecao, embalagem, preco, prev_price: antigo, esperado: n,
+                        ...selecao, embalagem, preco, prev_price: antigo, criar, esperado: n, esperado_criar: novas,
                     });
                     return data;
                 } catch (error: any) {
@@ -220,6 +230,17 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                 </div>
 
 
+                {podemCriar > 0 && (
+                    <Switch
+                        className="preco-massa__promocional preco-massa__criar"
+                        checked={criar}
+                        onChange={() => setCriar((c) => !c)}
+                        showStatus={false}
+                    >
+                        Criar "{grupo?.label}" {podemCriar === 1 ? "no 1 que não tem" : `nos ${podemCriar} que não têm`}
+                    </Switch>
+                )}
+
                 {aviso && <p className="preco-massa__aviso">{aviso}</p>}
 
                 {valido && (
@@ -227,6 +248,13 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                         {pronta ? (
                             <>
                                 <p className="preco-massa__contagem">{contagem(n, previa!.selecionados)}</p>
+                                {novas > 0 && (
+                                    <p className="preco-massa__fora">
+                                        {n - novas} {n - novas === 1 ? "muda" : "mudam"} de preço; {novas}{" "}
+                                        {novas === 1 ? "ganha" : "ganham"} a embalagem
+                                        {comOutra > 0 && ` (${comOutra} já ${comOutra === 1 ? "tem" : "têm"} outra além da de ${unitaria})`}
+                                    </p>
+                                )}
                                 {motivos && <p className="preco-massa__fora">{motivos}</p>}
                                 {previa!.itens!.length > 0 && (
                                     <div className="preco-massa__lista">
@@ -240,8 +268,15 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {previa!.itens!.map((item) => (
-                                                    <Linha key={`${item.produto_id}-${item.embalagem}`} item={item} />
+                                                {previa!.itens!.map((item, i) => (
+                                                    <Fragment key={`${item.produto_id}-${item.embalagem}-${i}`}>
+                                                        {novas > 0 && (i === 0 || item.novo !== previa!.itens![i - 1].novo) && (
+                                                            <tr className="preco-massa__grupo">
+                                                                <th colSpan={4}>{item.novo ? "Ganham a embalagem" : "Mudam de preço"}</th>
+                                                            </tr>
+                                                        )}
+                                                        <Linha item={item} />
+                                                    </Fragment>
                                                 ))}
                                             </tbody>
                                         </table>

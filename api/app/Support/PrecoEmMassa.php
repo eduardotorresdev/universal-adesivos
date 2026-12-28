@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
  * quem fica de fora, e por quê). O dono simplificou: um preço absoluto por embalagem e, opcional, o
  * preço antigo (riscado, `prev_price`); sem ele o riscado é apagado. A prévia e a alteração usam o
  * mesmo plano, então a contagem da prévia é a que o POST confere (`esperado`).
+ *
+ * Com `criar`, quem não tem a embalagem escolhida mas vende a de 1 (mesma unidade) a ganha; quem só tem
+ * outras (ex.: kit de 24) fica de fora. A criada entra nas mudanças com `price_antes` nulo.
  */
 final class PrecoEmMassa
 {
@@ -63,12 +66,13 @@ final class PrecoEmMassa
     /**
      * @param  int  $selecionados  produtos da seleção
      * @param  Collection  $linhas  embalagens (quantidade_produtos) dos produtos selecionados, com `label`
-     * @return array{alterar: int, fora: array<string, int>, mudancas: list<array>}
+     * @return array{alterar: int, podem_criar: int, fora: array<string, int>, mudancas: list<array>}
      */
-    public static function plano(int $selecionados, Collection $linhas, string $embalagem, float $preco, ?float $precoAntigo): array
+    public static function plano(int $selecionados, Collection $linhas, string $embalagem, float $preco, ?float $precoAntigo, bool $criar = false): array
     {
         $alvo = $linhas->filter(fn ($l) => self::chave($l) === $embalagem);
-        $fora = ['sem_embalagem' => $selecionados - $alvo->pluck('produto_id')->unique()->count(), 'sem_mudanca' => 0];
+        $comAlvo = $alvo->pluck('produto_id')->unique();
+        $fora = ['sem_embalagem' => $selecionados - $comAlvo->count(), 'sem_mudanca' => 0, 'sem_unidade' => 0];
         $mudancas = [];
 
         foreach ($alvo->groupBy('produto_id') as $doProduto) {
@@ -95,6 +99,39 @@ final class PrecoEmMassa
             }
         }
 
-        return ['alterar' => count(array_unique(array_column($mudancas, 'produto_id'))), 'fora' => $fora, 'mudancas' => $mudancas];
+        // Só há o que copiar (tipo e quantidade) se alguém da seleção já tem a embalagem, e acima de 1.
+        [$quantidade, $unidade] = explode('-', $embalagem) + [1 => 'un'];
+        $novos = collect();
+        if ((int) $quantidade > 1 && $alvo->isNotEmpty()) {
+            $novos = $linhas->groupBy('produto_id')->reject(fn ($p, $id) => $comAlvo->contains($id))
+                ->filter(fn (Collection $p) => $p->contains(fn ($l) => self::chave($l) === "1-$unidade"));
+        }
+        if ($criar) {
+            // O tipo mais usado entre quem já tem.
+            $modelo = $alvo->groupBy('quantidade_tipo_id')->sortByDesc(fn (Collection $g) => $g->count())->first()?->first();
+            foreach ($novos as $produtoId => $doProduto) {
+                $mudancas[] = [
+                    'quantidade_produto_id' => null,
+                    'produto_id' => $produtoId,
+                    'embalagem' => Str::ucfirst($modelo->label),
+                    'quantidade_tipo_id' => $modelo->quantidade_tipo_id,
+                    'quantidade' => (int) $modelo->quantidade,
+                    'outras' => $doProduto->filter(fn ($l) => (int) $l->quantidade > 1)->map(fn ($l) => Str::ucfirst($l->label))->values()->all(),
+                    'price_antes' => null,
+                    'prev_price_antes' => null,
+                    'price_depois' => $preco,
+                    'prev_price_depois' => $precoAntigo,
+                ];
+            }
+            $fora['sem_unidade'] = $fora['sem_embalagem'] - $novos->count();
+            $fora['sem_embalagem'] = 0;
+        }
+
+        return [
+            'alterar' => count(array_unique(array_column($mudancas, 'produto_id'))),
+            'podem_criar' => $novos->count(),
+            'fora' => $fora,
+            'mudancas' => $mudancas,
+        ];
     }
 }

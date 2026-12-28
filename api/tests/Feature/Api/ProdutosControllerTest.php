@@ -122,6 +122,26 @@ it('updates a produto and both quantidades survive due to stale collection bug',
     $this->assertDatabaseCount('quantidade_produtos', 2);
 });
 
+it('salvar mantém a 3ª embalagem (a que o preço em massa pode criar)', function () {
+    seedOrderStatuses();
+    actingAsAdmin();
+
+    $cat = Categoria::create(['title' => 'Cat', 'slug' => 'cat', 'status_id' => 1]);
+    $tipo = QuantidadeTipo::create(['title' => 'Un', 'template' => '1 un', 'template_plural' => '{n}', 'slug' => 'un4-'.uniqid()]);
+    $produto = Produto::create(['title' => 'Três', 'status_id' => 1, 'categoria_id' => $cat->id]);
+
+    $this->putJson("/api/produtos/{$produto->id}", [
+        'title' => 'Três', 'description' => null, 'status_id' => 1, 'categoria_id' => $cat->id,
+        'fotos' => [['id' => createFoto()->id]],
+        'quantidades' => array_map(
+            fn ($q) => ['quantidade_tipo_id' => $tipo->id, 'quantidade' => $q, 'prev_price' => null, 'price' => '10,00'],
+            [1, 5, 10],
+        ),
+    ])->assertOk();
+
+    expect($produto->quantidades()->count())->toBe(3);
+});
+
 it('returns 404 when updating a missing produto', function () {
     seedOrderStatuses();
     actingAsAdmin();
