@@ -716,7 +716,9 @@ export const ProdutosCadastro = () => {
                                                     ? "Carregando..."
                                                     : index === 0
                                                     ? "Escolha"
-                                                    : "Não tem segunda embalagem"}
+                                                    : index === 1
+                                                    ? "Não tem segunda embalagem"
+                                                    : "Remover esta embalagem"}
                                             </option>
                                             {quantidadeTipos.map((tipo) => (
                                                 <option
