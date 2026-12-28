@@ -49,6 +49,6 @@ return [
     ],
 
     // Data de vigência dos textos legais: atualize ao alterar a política/termos.
-    'vigencia_privacidade' => '2026-10-02',
+    'vigencia_privacidade' => '2026-12-28',
     'vigencia_termos' => '2026-10-02',
 ];
