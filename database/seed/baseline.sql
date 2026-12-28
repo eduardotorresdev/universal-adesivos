@@ -6473,6 +6473,7 @@ CREATE TABLE `device_tokens` (
   `usuario_id` bigint unsigned DEFAULT NULL,
   `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `plataforma` enum('ios','android') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `aceite_ofertas_em` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -6488,11 +6489,11 @@ CREATE TABLE `device_tokens` (
 
 LOCK TABLES `device_tokens` WRITE;
 /*!40000 ALTER TABLE `device_tokens` DISABLE KEYS */;
-INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (1,3,'ExponentPushToken[ficticio-01]','android','2025-03-10 09:00:00','2025-03-10 09:00:00');
-INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (2,3,'ExponentPushToken[ficticio-02]','ios','2025-03-11 09:00:00','2025-03-11 09:00:00');
-INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (3,13,'ExponentPushToken[ficticio-03]','android','2025-03-12 09:00:00','2025-03-12 09:00:00');
-INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (4,NULL,'ExponentPushToken[ficticio-04]','android','2025-03-13 09:00:00','2025-03-13 09:00:00');
-INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `created_at`, `updated_at`) VALUES (5,NULL,'ExponentPushToken[ficticio-05]','ios','2025-03-14 09:00:00','2025-03-14 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `aceite_ofertas_em`, `created_at`, `updated_at`) VALUES (1,3,'ExponentPushToken[ficticio-01]','android','2025-03-10 09:00:00','2025-03-10 09:00:00','2025-03-10 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `aceite_ofertas_em`, `created_at`, `updated_at`) VALUES (2,3,'ExponentPushToken[ficticio-02]','ios',NULL,'2025-03-11 09:00:00','2025-03-11 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `aceite_ofertas_em`, `created_at`, `updated_at`) VALUES (3,13,'ExponentPushToken[ficticio-03]','android','2025-03-12 09:00:00','2025-03-12 09:00:00','2025-03-12 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `aceite_ofertas_em`, `created_at`, `updated_at`) VALUES (4,NULL,'ExponentPushToken[ficticio-04]','android',NULL,'2025-03-13 09:00:00','2025-03-13 09:00:00');
+INSERT INTO `device_tokens` (`id`, `usuario_id`, `token`, `plataforma`, `aceite_ofertas_em`, `created_at`, `updated_at`) VALUES (5,NULL,'ExponentPushToken[ficticio-05]','ios','2025-03-14 09:00:00','2025-03-14 09:00:00','2025-03-14 09:00:00');
 /*!40000 ALTER TABLE `device_tokens` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -6773,7 +6774,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=79 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=80 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6860,6 +6861,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (75,'2026_12_14_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (76,'2026_12_21_000001_add_aprovacao_to_usuarios',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (77,'2026_12_21_000002_add_cadastro_loja_to_usuarios',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (78,'2026_12_28_000001_price_antes_nulo_em_alteracoes_precos_itens',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (79,'2026_12_28_000002_add_aceite_ofertas_to_device_tokens',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8173,4 +8175,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-28 13:27:43
+-- Dump completed on 2026-12-28 19:02:29

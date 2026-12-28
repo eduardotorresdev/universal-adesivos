@@ -113,7 +113,7 @@
       "route": "/conta/minha-conta",
       "file": "app/conta/minha-conta.tsx",
       "auth": "any",
-      "summary": "Dados da conta (logado) ou CTA 'Entrar' (visitante). Links legais sempre visíveis.",
+      "summary": "Dados da conta (logado) ou CTA 'Entrar' (visitante). Interruptor de ofertas por notificação e links legais sempre visíveis.",
       "overlays": ["AlterarSenhaSheet", "ExcluirContaSheet", "LegalLinks (WebBrowser externo)"]
     },
     "conta.atendimento": {
@@ -207,7 +207,7 @@
     {"from":  "cadastro", "to":  "@back", "kind":  "back", "trigger":  "header voltar", "src":  "app/cadastro.tsx:52", "when":  "canGoBack"},
     {"from":  "cadastro", "to":  "tabs.home", "kind":  "replace", "trigger":  "header voltar", "src":  "app/cadastro.tsx:52", "when":  "!canGoBack"},
     {"from":  "cadastro-enviado", "to":  "tabs.home", "kind":  "replace", "trigger":  "Ver o catálogo", "src":  "app/cadastro-enviado.tsx:26"},
-    {"from":  "conta.minha-conta", "to":  "esqueci-senha", "kind":  "push", "trigger":  "Senha › Criar", "when":  "cadastro pelo login social (tem_senha = false)", "params":  {"email":  "e-mail do Cliente"}, "src":  "app/conta/minha-conta.tsx:139"},
+    {"from":  "conta.minha-conta", "to":  "esqueci-senha", "kind":  "push", "trigger":  "Senha › Criar", "when":  "cadastro pelo login social (tem_senha = false)", "params":  {"email":  "e-mail do Cliente"}, "src":  "app/conta/minha-conta.tsx:143"},
     { "from": "esqueci-senha", "to": "@back", "kind": "back", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "canGoBack" },
     { "from": "esqueci-senha", "to": "login", "kind": "replace", "trigger": "voltar (header) / Voltar ao login", "src": "app/esqueci-senha.tsx:33", "when": "!canGoBack" },
 
@@ -255,15 +255,16 @@
     { "from": "pedido", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/pedido/[id].tsx:56", "when": "canGoBack" },
     { "from": "pedido", "to": "tabs.pedidos", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/pedido/[id].tsx:56" },
 
-    { "from": "conta.minha-conta", "to": "@back", "kind": "back", "trigger": "voltar", "when": "canGoBack", "src": "app/conta/minha-conta.tsx:72" },
-    { "from": "conta.minha-conta", "to": "tabs.home", "kind": "replace", "trigger": "voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/minha-conta.tsx:72" },
-    { "from": "conta.minha-conta", "to": "login", "kind": "replace", "trigger": "Entrar", "when": "visitante", "src": "app/conta/minha-conta.tsx:50" },
+    { "from": "conta.minha-conta", "to": "@back", "kind": "back", "trigger": "voltar", "when": "canGoBack", "src": "app/conta/minha-conta.tsx:55" },
+    { "from": "conta.minha-conta", "to": "tabs.home", "kind": "replace", "trigger": "voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/minha-conta.tsx:55" },
+    { "from": "conta.minha-conta", "to": "login", "kind": "replace", "trigger": "Entrar", "when": "visitante", "src": "app/conta/minha-conta.tsx:66" },
     { "from": "conta.minha-conta", "to": "login", "kind": "replace", "trigger": "ExcluirContaSheet: confirmar exclusão", "params": { "variant": "excluida" }, "src": "modules/conta/logic/useExcluirContaForm.ts:45" },
     { "from": "conta.minha-conta", "to": "external", "kind": "external", "trigger": "LegalLinks (termos/privacidade)", "src": "modules/conta/components/LegalLinks.tsx:13" },
 
-    { "from": "conta.atendimento", "to": "external", "kind": "external", "trigger": "canal de atendimento", "src": "app/conta/atendimento.tsx:25" },
-    { "from": "conta.atendimento", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/conta/atendimento.tsx:49", "when": "canGoBack" },
-    { "from": "conta.atendimento", "to": "tabs.home", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/atendimento.tsx:49" },
+    { "from": "conta.atendimento", "to": "conta.minha-conta", "kind": "push", "trigger": "linha Minha conta (ofertas e privacidade)", "when": "visitante", "src": "app/conta/atendimento.tsx:121" },
+    { "from": "conta.atendimento", "to": "external", "kind": "external", "trigger": "canal de atendimento", "src": "app/conta/atendimento.tsx:27" },
+    { "from": "conta.atendimento", "to": "@back", "kind": "back", "trigger": "header voltar", "src": "app/conta/atendimento.tsx:53", "when": "canGoBack" },
+    { "from": "conta.atendimento", "to": "tabs.home", "kind": "replace", "trigger": "header voltar", "when": "!canGoBack (deep link; lib/navigation.ts goBack)", "src": "app/conta/atendimento.tsx:53" },
 
     { "from": "not-found", "to": "splash", "kind": "link", "trigger": "Link para /", "src": "app/+not-found.tsx:15" }
   ]

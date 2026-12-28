@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Consentimento;
 use App\Models\DeviceToken;
 use Illuminate\Support\Carbon;
 
@@ -118,4 +119,26 @@ it('reconverges on a concurrent insert of the same new token via re-fetch, witho
     expect($rows->first()->plataforma)->toBe('ios');
 
     DeviceToken::flushEventListeners();
+});
+
+it('grava o aceite de ofertas do aparelho sem login e não o mexe no registro comum', function () {
+    $corpo = ['token' => 'ExponentPushToken[of]', 'plataforma' => 'ios'];
+
+    $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', false);
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => true])->assertJsonPath('data.ofertas', true);
+    $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', true);
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => false])->assertJsonPath('data.ofertas', false);
+
+    expect(DeviceToken::sole()->aceite_ofertas_em)->toBeNull()
+        ->and(Consentimento::count())->toBe(0);
+});
+
+it('grava o consentimento de notificacoes do Cliente ao ligar e desligar', function () {
+    $cliente = actingAsCliente();
+    $corpo = ['token' => 'ExponentPushToken[of2]', 'plataforma' => 'android'];
+
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => true])->assertJsonPath('data.ofertas', true);
+    $this->postJson('/api/dispositivos/tokens', $corpo + ['ofertas' => false])->assertJsonPath('data.ofertas', false);
+
+    expect(Consentimento::where('usuario_id', $cliente->id)->pluck('acao')->all())->toBe(['optin', 'optout']);
 });

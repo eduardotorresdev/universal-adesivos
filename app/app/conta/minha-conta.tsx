@@ -14,6 +14,7 @@ import { ContaEditForm } from '@/modules/conta/components/ContaEditForm';
 import { AlterarSenhaSheet } from '@/modules/conta/components/AlterarSenhaSheet';
 import { ExcluirContaSheet } from '@/modules/conta/components/ExcluirContaSheet';
 import { LegalLinks } from '@/modules/conta/components/LegalLinks';
+import { OfertasSwitch } from '@/modules/notifications';
 import { goBack } from '@/lib/navigation';
 
 export default function MinhaContaScreen() {
@@ -63,6 +64,9 @@ export default function MinhaContaScreen() {
             Faça login para acessar seus dados cadastrais, contato e endereço.
           </Text>
           <Button label="Entrar" block height={48} onPress={() => router.replace('/login')} />
+        </View>
+        <View style={{ paddingHorizontal: 16 }}>
+          <OfertasSwitch />
         </View>
         {/* Lojas exigem acesso à política de privacidade no app, inclusive sem login. */}
         <View style={{ padding: 16 }}>
@@ -146,6 +150,8 @@ export default function MinhaContaScreen() {
               </AcctSection>
             ))
           : null}
+
+        {!loading ? <OfertasSwitch /> : null}
 
         <LegalLinks />
 

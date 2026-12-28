@@ -16,6 +16,8 @@ class DispositivoTokenRequest extends FormRequest
         return [
             'token' => 'required|string|max:255',
             'plataforma' => 'required|in:ios,android',
+            // Só vem quando a pessoa mexe no interruptor; o registro do launch/login não muda o aceite.
+            'ofertas' => 'sometimes|boolean',
         ];
     }
 }

@@ -301,6 +301,8 @@ class SeedFicticio extends Command
     {
         foreach ([[3, 'android'], [3, 'ios'], [13, 'android'], [null, 'android'], [null, 'ios']] as $i => [$uid, $plataforma]) {
             DB::table('device_tokens')->insert(['usuario_id' => $uid, 'token' => sprintf('ExponentPushToken[ficticio-%02d]', $i + 1), 'plataforma' => $plataforma,
+                // Os pares aceitaram ofertas: há quem receba a campanha e quem não.
+                'aceite_ofertas_em' => $i % 2 ? null : $this->ts($i),
                 'created_at' => $this->ts($i), 'updated_at' => $this->ts($i)]);
         }
     }

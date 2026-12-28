@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\DispositivoTokenRequest;
+use App\Models\Consentimento;
 use App\Models\DeviceToken;
 use App\Models\Usuario;
+use App\Services\Campanha\CampanhaPublico;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Registro do device token do canal "notificação no app" (ADR 0017).
@@ -47,11 +50,17 @@ class DispositivoTokensController extends Controller
             $deviceToken->save();
         }
 
+        if (array_key_exists('ofertas', $dados)) {
+            $this->gravarAceite($deviceToken, (bool) $dados['ofertas'], $usuario);
+        }
+
         return response()->json([
             'data' => [
                 'id' => $deviceToken->id,
                 'usuario_id' => $deviceToken->usuario_id,
                 'plataforma' => $deviceToken->plataforma,
+                // Se este aparelho recebe campanha: aceite gravado e sem opt-out da conta.
+                'ofertas' => CampanhaPublico::recebeOfertas($deviceToken->id),
             ],
         ], $wasNew ? 201 : 200);
     }
@@ -67,6 +76,26 @@ class DispositivoTokensController extends Controller
         if ($usuario) {
             $deviceToken->usuario_id = $usuario->id;
         }
+    }
+
+    /**
+     * Aceite do aparelho e, com Cliente associado, a trilha de consentimento. Sem sessão o registro vai
+     * para o dono do aparelho (com origem própria): senão um opt-out antigo dele anularia o interruptor.
+     */
+    private function gravarAceite(DeviceToken $deviceToken, bool $aceita, ?Usuario $usuario): void
+    {
+        DB::transaction(function () use ($deviceToken, $aceita, $usuario) {
+            $deviceToken->update(['aceite_ofertas_em' => $aceita ? ($deviceToken->aceite_ofertas_em ?? now()) : null]);
+
+            if ($deviceToken->usuario_id) {
+                Consentimento::create([
+                    'usuario_id' => $deviceToken->usuario_id,
+                    'canal' => 'notificacoes',
+                    'acao' => $aceita ? 'optin' : 'optout',
+                    'origem' => $usuario ? 'app' : 'app-sem-login',
+                ]);
+            }
+        });
     }
 
     private function isUniqueViolation(QueryException $e): bool

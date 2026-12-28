@@ -31,13 +31,18 @@ class CampanhaPublico
                 ->orWhereNotIn('device_tokens.usuario_id', self::membrosDeSegmentoAtivo())),
         };
 
-        return self::semOptout($query);
+        return self::comAceite($query);
     }
 
     /** Aparelhos de um Cliente (envio de teste). */
     public static function doCliente(int $usuarioId): Builder
     {
-        return self::semOptout(DeviceToken::query()->where('device_tokens.usuario_id', $usuarioId));
+        return self::comAceite(DeviceToken::query()->where('device_tokens.usuario_id', $usuarioId));
+    }
+
+    public static function recebeOfertas(int $deviceTokenId): bool
+    {
+        return self::comAceite(DeviceToken::query()->where('device_tokens.id', $deviceTokenId))->exists();
     }
 
     /** Segmento inativo ou apagado não conta (ADR 0015). */
@@ -50,10 +55,10 @@ class CampanhaPublico
             ->select('segmento_usuario.usuario_id');
     }
 
-    /** Fora quem tem como ÚLTIMO consentimento de `notificacoes` um optout (MySQL 5.7: sem window function). */
-    private static function semOptout(Builder $query): Builder
+    /** Só aparelho que aceitou ofertas, e fora quem tem como ÚLTIMO consentimento de `notificacoes` um optout (MySQL 5.7: sem window function). */
+    private static function comAceite(Builder $query): Builder
     {
-        return $query->whereNotExists(fn ($q) => $q
+        return $query->whereNotNull('device_tokens.aceite_ofertas_em')->whereNotExists(fn ($q) => $q
             ->from('consentimentos as c')
             ->whereColumn('c.usuario_id', 'device_tokens.usuario_id')
             ->where('c.canal', 'notificacoes')

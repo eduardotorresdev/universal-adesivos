@@ -5,4 +5,6 @@ export type DevicePlataforma = 'ios' | 'android';
 export type DeviceTokenPayload = {
   token: string;
   plataforma: DevicePlataforma;
+  /** Só quando a pessoa mexe no interruptor de ofertas; sem ele o backend mantém o aceite. */
+  ofertas?: boolean;
 };
