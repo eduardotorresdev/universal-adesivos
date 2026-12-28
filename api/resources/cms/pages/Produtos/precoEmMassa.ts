@@ -11,17 +11,23 @@ export type ItemPrevia = {
     produto_id: number;
     title: string;
     embalagem: string;
-    antes: number;
+    antes: number | null;
     depois: number;
     riscado_antes: number | null;
     riscado_depois: number | null;
+    /** Embalagem que será criada; `outras` = as demais (além da de 1) que o produto já tem. */
+    novo?: boolean;
+    outras?: string[];
 };
 
 export type Previa = {
     selecionados: number;
     grupos: Grupo[];
     alterar?: number;
-    fora?: { sem_embalagem: number; sem_mudanca: number };
+    fora?: { sem_embalagem: number; sem_mudanca: number; sem_unidade?: number };
+    criar?: number;
+    criar_com_outra?: number;
+    podem_criar?: number;
     itens?: ItemPrevia[];
     paginacao?: { pagina: number; ultima_pagina: number; por_pagina: number; total: number };
 };
@@ -65,10 +71,12 @@ export function contagem(n: number, selecionados: number): string {
 }
 
 /** "47 não têm Pacote 10 un.; 3 já estão com esse preço"; vazio quando ninguém fica de fora. */
-export function motivosDeFora(fora: NonNullable<Previa["fora"]>, embalagem: string): string {
-    const { sem_embalagem: sem, sem_mudanca: iguais } = fora;
+export function motivosDeFora(fora: NonNullable<Previa["fora"]>, embalagem: string, unitaria = "1 un."): string {
+    const { sem_embalagem: sem, sem_mudanca: iguais, sem_unidade: semUnidade = 0 } = fora;
+    const naoTem = (n: number) => `${n} ${n === 1 ? "não tem" : "não têm"}`;
     return [
-        sem > 0 && `${sem} ${sem === 1 ? "não tem" : "não têm"} ${embalagem}`,
+        sem > 0 && `${naoTem(sem)} ${embalagem}`,
+        semUnidade > 0 && `${naoTem(semUnidade)} ${unitaria}`,
         iguais > 0 && `${iguais} ${iguais === 1 ? "já está" : "já estão"} com esse preço`,
     ]
         .filter(Boolean)
@@ -119,7 +127,12 @@ export function tituloDaConfirmacao(preco: number, antigo: number | null): HTMLE
  * 'Vai modificar o preço de 12 produtos, na opção "Embalagem com 5 unidades".' "Todos os produtos da loja"
  * só quando é verdade: sem filtro E todos os selecionados mudam (N exclui quem não tem a embalagem).
  */
-export function textoDaConfirmacao(n: number, embalagem: string, lojaInteira: boolean): string {
+export function textoDaConfirmacao(n: number, embalagem: string, lojaInteira: boolean, criar = 0): string {
+    if (criar > 0) {
+        const mudam = n - criar;
+        const nova = `criar a embalagem "${embalagem}" em ${produtos(criar)}`;
+        return mudam > 0 ? `Vai modificar o preço de ${produtos(mudam)} e ${nova}.` : `Vai ${nova}.`;
+    }
     const quem = lojaInteira ? "todos os produtos da loja" : produtos(n);
     return `Vai modificar o preço de ${quem}, na opção "${embalagem}".`;
 }

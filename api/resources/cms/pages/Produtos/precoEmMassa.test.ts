@@ -133,6 +133,16 @@ describe("helpers do preço em massa", () => {
         expect(motivosDeFora({ sem_embalagem: 0, sem_mudanca: 0 }, "1 un.")).toBe("");
     });
 
+    it("diz o que será criado e quem não tem a de 1", () => {
+        expect(textoDaConfirmacao(49, "Pacote 10 un.", false, 46)).toBe(
+            'Vai modificar o preço de 3 produtos e criar a embalagem "Pacote 10 un." em 46 produtos.'
+        );
+        expect(textoDaConfirmacao(46, "Pacote 10 un.", false, 46)).toBe('Vai criar a embalagem "Pacote 10 un." em 46 produtos.');
+        expect(motivosDeFora({ sem_embalagem: 0, sem_mudanca: 3, sem_unidade: 1 }, "Pacote 10 un.")).toBe(
+            "1 não tem 1 un.; 3 já estão com esse preço"
+        );
+    });
+
     it("descreve os filtros ativos; sem filtro, nenhum", () => {
         const nomes = { categorias: [{ id: 3, rotulo: "Tanques" }], segmentos: [{ id: 7, nome: "Lojistas" }] };
         expect(descreverFiltros({ search: "faixa", categoria_no: "3", ativo: "true", segmento: 7 }, nomes)).toEqual([

@@ -55,10 +55,11 @@ class ProdutoRequest extends FormRequest
             'quantidades.0.quantidade' => 'required|integer',
             'quantidades.0.prev_price' => ['nullable', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
             'quantidades.0.price' => ['required', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
-            'quantidades.1.quantidade_tipo_id' => 'nullable|integer|exists:quantidade_tipos,id',
-            'quantidades.1.quantidade' => 'required_with:quantidade_tipo_id|integer',
-            'quantidades.1.prev_price' => ['nullable', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
-            'quantidades.1.price' => ['required_with:quantidade_tipo_id', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
+            // `*`, não `1`: sem regra, a 3ª embalagem (criada em massa) sumia do `validated()` e era apagada ao salvar.
+            'quantidades.*.quantidade_tipo_id' => 'nullable|integer|exists:quantidade_tipos,id',
+            'quantidades.*.quantidade' => 'required_with:quantidade_tipo_id|integer',
+            'quantidades.*.prev_price' => ['nullable', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
+            'quantidades.*.price' => ['required_with:quantidade_tipo_id', 'regex:/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/'],
         ];
     }
 

@@ -58,7 +58,7 @@ CREATE TABLE `alteracoes_precos_itens` (
   `alteracao_preco_id` bigint unsigned NOT NULL,
   `quantidade_produto_id` bigint unsigned NOT NULL,
   `produto_id` bigint unsigned NOT NULL,
-  `price_antes` double(8,2) NOT NULL,
+  `price_antes` double(8,2) DEFAULT NULL,
   `prev_price_antes` double(8,2) DEFAULT NULL,
   `price_depois` double(8,2) NOT NULL,
   `prev_price_depois` double(8,2) DEFAULT NULL,
@@ -6773,7 +6773,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `batch` int NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=78 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=79 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -6859,6 +6859,7 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (74,'2026_12_14_000
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (75,'2026_12_14_000004_create_alteracoes_precos',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (76,'2026_12_21_000001_add_aprovacao_to_usuarios',1);
 INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (77,'2026_12_21_000002_add_cadastro_loja_to_usuarios',1);
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES (78,'2026_12_28_000001_price_antes_nulo_em_alteracoes_precos_itens',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -8172,4 +8173,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-21 15:19:48
+-- Dump completed on 2026-12-28 13:27:43

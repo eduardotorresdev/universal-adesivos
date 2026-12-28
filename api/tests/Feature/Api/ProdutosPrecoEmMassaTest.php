@@ -251,3 +251,54 @@ it('é só para admin', function () {
     $this->postJson('/api/produtos/precos/alteracoes', $corpo)->assertForbidden();
     expect(precoDe($a, 1))->toBe([10.0, null]);
 });
+
+// Criar a embalagem em quem não tem (só em quem vende a de 1).
+function selecaoParaCriar(): array
+{
+    $tem = produtoComPrecos('Tem', [['unidade', 1, 10, null], ['embalagem', 10, 90, null]]);
+    $falta = produtoComPrecos('Falta', [['unidade', 1, 10, null]]);
+    $outra = produtoComPrecos('Outra', [['unidade', 1, 10, null], ['embalagem', 5, 45, null]]);
+    $kit = produtoComPrecos('Kit', [['embalagem', 24, 250, null]]);
+
+    return [$tem, $falta, $outra, $kit, ['ids' => [$tem->id, $falta->id, $outra->id, $kit->id], 'embalagem' => '10-un-pacote', 'preco' => 80]];
+}
+
+it('com a opção desligada não cria nada, só diz quantos podem ganhar', function () {
+    [, $falta, , , $corpo] = selecaoParaCriar();
+    actingAsAdmin();
+
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
+        ->assertJson(['alterar' => 1, 'criar' => 0, 'podem_criar' => 2, 'fora' => ['sem_embalagem' => 3]]);
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 1])->assertOk();
+    expect($falta->quantidades()->count())->toBe(1);
+});
+
+it('cria nos que não têm, deixa de fora o kit sem 1 un. e não duplica a existente', function () {
+    [$tem, $falta, $outra, $kit, $corpo] = selecaoParaCriar();
+    actingAsAdmin();
+    $corpo['criar'] = true;
+
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
+        ->assertJson(['alterar' => 3, 'criar' => 2, 'criar_com_outra' => 1, 'fora' => ['sem_unidade' => 1, 'sem_embalagem' => 0]]);
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 3, 'esperado_criar' => 2])
+        ->assertOk()->assertJson(['criados' => 2]);
+
+    expect($tem->quantidades()->count())->toBe(2)
+        ->and($kit->quantidades()->count())->toBe(1)
+        ->and($outra->quantidades()->count())->toBe(3);
+    $nova = $falta->quantidades()->orderByDesc('id')->first();
+    expect([(int) $nova->quantidade, (float) $nova->price])->toBe([10, 80.0])
+        ->and($falta->quantidades()->orderBy('id')->first()->quantidade)->toEqual(1)
+        ->and(DB::table('alteracoes_precos_itens')->whereNull('price_antes')->count())->toBe(2);
+
+    // De novo: nada a criar nem a mudar.
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()->assertJson(['alterar' => 0, 'criar' => 0]);
+});
+
+it('409 se o que seria criado não é o que a prévia mostrou', function () {
+    [, , , , $corpo] = selecaoParaCriar();
+
+    actingAsAdmin();
+
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['criar' => true, 'esperado' => 3])->assertStatus(409);
+});
