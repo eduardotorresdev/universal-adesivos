@@ -39,18 +39,27 @@ const toSupportedImage = async (file: File): Promise<File> => {
 
     const bitmap = await createImageBitmap(file);
     const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+    // Lado maior até 2000 px (o maior destino do servidor tem 885): foto de câmera também cabe nos 5 MB.
+    const escala = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * escala);
+    canvas.height = Math.round(bitmap.height * escala);
+    // JPEG, não PNG: o PNG de uma foto passa dos 5 MB do servidor. A transparência ganha o mesmo fundo
+    // que o FotosController usa (sem isso o JPEG a deixaria preta).
+    const contexto = canvas.getContext("2d");
+    if (contexto) {
+        contexto.fillStyle = "#F2F2F2";
+        contexto.fillRect(0, 0, canvas.width, canvas.height);
+        contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    }
     bitmap.close();
 
     const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/png")
+        canvas.toBlob(resolve, "image/jpeg", 0.92)
     );
     if (!blob) throw new Error("Não foi possível converter a imagem");
 
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".png", {
-        type: "image/png",
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
+        type: "image/jpeg",
     });
 };
 
