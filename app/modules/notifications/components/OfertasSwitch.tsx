@@ -39,6 +39,11 @@ export function OfertasSwitch() {
           </Text>
         </Pressable>
       ) : null}
+      {erro === 'conta' ? (
+        <Text size="sm" color={colors.fgMuted}>
+          A conta usada neste aparelho desligou as ofertas. Entre nela para ligar.
+        </Text>
+      ) : null}
       {erro === 'falha' ? (
         <Text size="sm" color={colors.danger}>
           Não foi possível salvar. Tente de novo.

@@ -2,6 +2,7 @@
 
 use App\Models\Consentimento;
 use App\Models\DeviceToken;
+use App\Services\Campanha\CampanhaPublico;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 
@@ -162,4 +163,18 @@ it('mantém o aceite do visitante que depois entra na conta', function () {
 
     actingAsCliente();
     $this->postJson('/api/dispositivos/tokens', $corpo)->assertJsonPath('data.ofertas', true);
+});
+
+it('sem login não desfaz o opt-out da conta dona do aparelho nem reativa os outros', function () {
+    $cliente = createCliente(['email' => 'saiu@example.com']);
+    foreach (['x', 'y'] as $nome) {
+        DeviceToken::create(['usuario_id' => $cliente->id, 'token' => "ExponentPushToken[$nome]", 'plataforma' => 'ios', 'aceite_ofertas_em' => now()]);
+    }
+    Consentimento::create(['usuario_id' => $cliente->id, 'canal' => 'notificacoes', 'acao' => 'optout', 'origem' => 'app']);
+
+    $this->postJson('/api/dispositivos/tokens', ['token' => 'ExponentPushToken[x]', 'plataforma' => 'ios', 'ofertas' => true])
+        ->assertJsonPath('data.ofertas', false);
+
+    expect(Consentimento::count())->toBe(1)
+        ->and(CampanhaPublico::doCliente($cliente->id)->count())->toBe(0);
 });

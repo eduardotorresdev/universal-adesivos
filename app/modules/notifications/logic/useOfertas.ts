@@ -10,7 +10,7 @@ import { registerForPushNotifications } from '@/modules/notifications/logic/regi
 import { readOfertas } from '@/modules/notifications/services/ofertasStorage';
 import { requestPermission } from '@/modules/notifications/services/pushNotifications';
 
-export type OfertasErro = 'permissao' | 'falha' | null;
+export type OfertasErro = 'permissao' | 'conta' | 'falha' | null;
 
 async function estadoAtual(): Promise<boolean> {
   return (await readOfertas()) && (await requestPermission(false));
@@ -37,13 +37,18 @@ export function useOfertas() {
     setSalvando(true);
     setErro(null);
     setLigado(ofertas);
+    let salvo = false;
     try {
       const token = await registerForPushNotifications({ prompt: ofertas, ofertas });
+      salvo = Boolean(token);
       if (!token) setErro(ofertas && !(await requestPermission(false)) ? 'permissao' : 'falha');
     } catch {
       setErro('falha');
     }
-    setLigado(await estadoAtual().catch(() => false));
+    const estado = await estadoAtual().catch(() => false);
+    // Salvou e mesmo assim não recebe: a conta dona do aparelho recusou, e só logado nela isso muda.
+    if (salvo && ofertas && !estado) setErro('conta');
+    setLigado(estado);
     setSalvando(false);
   }, []);
 

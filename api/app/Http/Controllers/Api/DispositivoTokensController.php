@@ -84,20 +84,20 @@ class DispositivoTokensController extends Controller
     }
 
     /**
-     * Aceite do aparelho e, com Cliente associado, a trilha de consentimento. Sem sessão o registro vai
-     * para o dono do aparelho (com origem própria): senão um opt-out antigo dele anularia o interruptor.
+     * Aceite do aparelho e, logado, a trilha de consentimento da conta. Sem sessão vale só para este
+     * aparelho: o opt-out de uma conta só muda com a pessoa logada nela.
      */
     private function gravarAceite(DeviceToken $deviceToken, bool $aceita, ?Usuario $usuario): void
     {
         DB::transaction(function () use ($deviceToken, $aceita, $usuario) {
             $deviceToken->update(['aceite_ofertas_em' => $aceita ? ($deviceToken->aceite_ofertas_em ?? now()) : null]);
 
-            if ($deviceToken->usuario_id) {
+            if ($usuario) {
                 Consentimento::create([
-                    'usuario_id' => $deviceToken->usuario_id,
+                    'usuario_id' => $usuario->id,
                     'canal' => 'notificacoes',
                     'acao' => $aceita ? 'optin' : 'optout',
-                    'origem' => $usuario ? 'app' : 'app-sem-login',
+                    'origem' => 'app',
                 ]);
             }
         });
