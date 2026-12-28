@@ -16,19 +16,26 @@ appId: com.universaladesivos.app
     visible: "Salvar Senha\\?|Save Password\\?"
     timeout: 15000
     optional: true
-- runFlow:
-    when:
-      visible: "Salvar Senha\\?|Save Password\\?"
+# Alerta e onboarding podem chegar atrasados e em qualquer ordem: repete até a loja aparecer.
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: "account-cta"
     commands:
-      - tapOn: "Agora Não|Not Now"
-# A conta recém-entrada pode abrir o onboarding de novo.
-- runFlow:
-    when:
-      visible:
-        id: "onboarding-pular"
-    commands:
-      - tapOn:
-          id: "onboarding-pular"
+      - runFlow:
+          when:
+            visible: "Salvar Senha\\?|Save Password\\?"
+          commands:
+            - tapOn: "Agora Não|Not Now"
+      - runFlow:
+          when:
+            visible:
+              id: "onboarding-pular"
+          commands:
+            - tapOn:
+                id: "onboarding-pular"
+                optional: true
 - extendedWaitUntil:
     visible:
       id: "account-cta"
