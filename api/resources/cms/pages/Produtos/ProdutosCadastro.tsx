@@ -605,7 +605,7 @@ export const ProdutosCadastro = () => {
                             </div>
                             <span className="input__label">Fotos</span>
                             <p className="produtos__dica">
-                                A primeira é a capa. JPG, PNG ou WEBP até 5 MB.
+                                A primeira é a capa. JPG, PNG, WEBP ou AVIF até 5 MB.
                             </p>
                             <div className="produtos__fotos">
                                 {fotos.map((field, index) => (

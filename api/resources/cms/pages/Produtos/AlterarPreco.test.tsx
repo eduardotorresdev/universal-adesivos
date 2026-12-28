@@ -21,7 +21,7 @@ vi.mock("@cms/api", () => ({
                 data: {
                     ...base,
                     alterar: servidor.alterar,
-                    fora: { sem_embalagem: 0, sem_mudanca: 0 },
+                    fora: { sem_embalagem: 3 - servidor.alterar, sem_mudanca: 0 },
                     itens: [{ produto_id: pagina, title: `Produto da página ${pagina}`, embalagem: "Unidade", antes: 20, depois: corpo.preco, riscado_antes: 25, riscado_depois: corpo.prev_price }],
                     paginacao: { pagina, ultima_pagina: 2, por_pagina: 10, total: 11 },
                 },
@@ -79,12 +79,12 @@ describe("<AlterarPreco /> (#166)", () => {
         expect(promocional().checked).toBe(true);
     });
 
-    it("contagem numa linha só, com a seleção como base e sem a linha de fora", async () => {
+    it("contagem numa linha só, com a seleção como base e o motivo de quem fica de fora", async () => {
         servidor.alterar = 2;
         digitar("Novo preço (R$)", "12");
         await esperarPrevia();
         expect(host.querySelector(".preco-massa__contagem")?.textContent).toBe("2 de 3 produtos serão alterados");
-        expect(host.textContent).not.toContain("de fora");
+        expect(host.querySelector(".preco-massa__fora")?.textContent).toBe("1 não tem Unidade");
         servidor.alterar = 3;
     });
 

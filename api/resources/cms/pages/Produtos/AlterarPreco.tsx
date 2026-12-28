@@ -10,6 +10,7 @@ import {
     erroDoPreco,
     ItemPrevia,
     lerValor,
+    motivosDeFora,
     precisaDigitar,
     textoDaConfirmacao,
     Previa,
@@ -109,6 +110,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
     const pronta = valido && previa?.de === parametros && previa?.alterar !== undefined;
     const calculando = valido && !pronta && !aviso;
     const n = pronta ? previa!.alterar! : 0;
+    const motivos = pronta ? motivosDeFora(previa!.fora!, grupo?.label ?? "") : "";
     // Erro só depois de digitar algo: o campo vazio não precisa de bronca.
     const mostrarErro = erro && (textoPreco.trim() !== "" || (promocional && textoAntigo.trim() !== ""));
 
@@ -225,6 +227,7 @@ export const AlterarPreco = ({ selecao, todosDoFiltro, filtros, onFechar, onAlte
                         {pronta ? (
                             <>
                                 <p className="preco-massa__contagem">{contagem(n, previa!.selecionados)}</p>
+                                {motivos && <p className="preco-massa__fora">{motivos}</p>}
                                 {previa!.itens!.length > 0 && (
                                     <div className="preco-massa__lista">
                                         <table>
