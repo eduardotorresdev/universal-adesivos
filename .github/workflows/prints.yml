@@ -32,10 +32,17 @@ jobs:
           ref: 32b6b57bb6f1e318395f4e75b7bc6a54fa9ca756
           path: loja
           persist-credentials: false
+      # O .app do build 10 não muda entre rodadas; mude o sufixo da chave se mudar o build (URL, Xcode, flags).
+      - name: App já compilado
+        id: app
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: loja/app/ios/build/Build/Products/Release-iphonesimulator/*.app
+          key: app-sim-32b6b57-xcode26.6-v1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-          cache: npm
+          cache: ${{ steps.app.outputs.cache-hit != 'true' && 'npm' || '' }}
           cache-dependency-path: loja/app/package-lock.json
       - name: Xcode 26.6
         run: |
@@ -43,6 +50,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version
       - name: DNS do CDN do CocoaPods
+        if: steps.app.outputs.cache-hit != 'true'
         # O DNS do runner macOS não resolve cdn.jsdelivr.net (podspecs do GoogleSignIn) e o pod install falha.
         run: |
           set -euo pipefail
@@ -51,6 +59,7 @@ jobs:
           [ -n "$ip" ] || { echo "cdn.jsdelivr.net não resolve nem por DNS público" >&2; exit 1; }
           echo "$ip cdn.jsdelivr.net" | sudo tee -a /etc/hosts
       - name: Projeto iOS
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: loja/app
         run: |
           set -euo pipefail
@@ -58,6 +67,7 @@ jobs:
           npx expo prebuild --platform ios --no-install
           cd ios && pod install
       - name: Build para o simulador
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: loja/app/ios
         # Sem CODE_SIGNING_ALLOWED=NO: a assinatura local dá o acesso ao keychain que o login usa.
         run: |
@@ -65,6 +75,12 @@ jobs:
           ws=$(ls -d *.xcworkspace)
           xcodebuild -quiet -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build
+      - name: Guarda o app compilado
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: loja/app/ios/build/Build/Products/Release-iphonesimulator/*.app
+          key: app-sim-32b6b57-xcode26.6-v1
       - name: Maestro e ImageMagick
         run: |
           set -euo pipefail
@@ -81,6 +97,7 @@ jobs:
           nohup node .github/prints/servidor-prints.js > "$RUNNER_TEMP/servidor.log" 2>&1 &
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:18787/api/produtos/402
       - name: Prints
+        timeout-minutes: 60
         run: |
           set -euo pipefail
           .github/prints/tirar.sh "$(ls -d "$PWD"/loja/app/ios/build/Build/Products/Release-iphonesimulator/*.app)" "$PWD/saida"
@@ -94,3 +111,4 @@ jobs:
         with:
           name: prints-loja-${{ github.run_number }}
           path: saida/
+          include-hidden-files: true # o debug do Maestro fica em .maestro/

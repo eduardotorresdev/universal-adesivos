@@ -11,6 +11,11 @@ appId: com.universaladesivos.app
 - hideKeyboard
 - tapOn:
     id: "login-submit"
+# O iOS oferece salvar a senha alguns segundos depois do login; no iPad chega a cobrir a próxima tela.
+- extendedWaitUntil:
+    visible: "Salvar Senha\\?|Save Password\\?"
+    timeout: 15000
+    optional: true
 - runFlow:
     when:
       visible: "Salvar Senha\\?|Save Password\\?"
