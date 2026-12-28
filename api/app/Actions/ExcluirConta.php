@@ -61,6 +61,7 @@ class ExcluirConta
                 'senha' => Str::random(64),
                 'telefone' => null,
                 'telefone_normalizado' => null,
+                'aprovacao_motivo' => null,
             ])->save();
             $usuario->delete();
 
@@ -97,6 +98,7 @@ class ExcluirConta
         DB::table('usuario_tokens')->where('usuario_id', $usuarioId)->delete();
         DB::table('usuario_contas_sociais')->where('usuario_id', $usuarioId)->delete();
         DB::table('favoritos')->where('usuario_id', $usuarioId)->delete();
+        DB::table('preferencias')->where('usuario_id', $usuarioId)->delete();
         DB::table('device_tokens')->where('usuario_id', $usuarioId)->delete();
         DB::table('segmento_usuario')->where('usuario_id', $usuarioId)->delete();
 

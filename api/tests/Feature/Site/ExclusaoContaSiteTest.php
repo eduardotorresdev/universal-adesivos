@@ -2,6 +2,7 @@
 
 use App\Actions\ExcluirConta;
 use App\Mail\ExclusaoConta;
+use App\Models\Preferencia;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -93,6 +94,17 @@ it('exclui a conta com o mesmo efeito do app, encerra a sessão e confirma', fun
         ->get(route('exclusao-de-conta'))
         ->assertOk()
         ->assertSee('Sua conta foi excluída');
+});
+
+it('apaga as preferências e o motivo de recusa', function () {
+    $cliente = createCliente();
+    $cliente->forceFill(['aprovacao' => Usuario::APROVACAO_RECUSADO, 'aprovacao_motivo' => 'Documento de Maria não confere'])->save();
+    Preferencia::create(['usuario_id' => $cliente->id, 'dispositivo_id' => 'aparelho-1', 'categoria_ids' => [], 'interesses' => [], 'optin_whatsapp' => true, 'origem' => 'onboarding']);
+
+    app(ExcluirConta::class)->executar($cliente);
+
+    expect(Preferencia::where('usuario_id', $cliente->id)->count())->toBe(0)
+        ->and(Usuario::withTrashed()->find($cliente->id)->aprovacao_motivo)->toBeNull();
 });
 
 it('não deixa entrar de novo com o e-mail e a senha antigos', function () {

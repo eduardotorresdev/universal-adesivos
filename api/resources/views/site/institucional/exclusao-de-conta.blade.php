@@ -45,7 +45,7 @@
     <h2 id="o-que-e-apagado">O que é apagado</h2>
     <ul>
         <li>Dados de cadastro (CPF/CNPJ, RG/IE, telefones) e endereço.</li>
-        <li>Carrinho, favoritos e tokens de notificação.</li>
+        <li>Carrinho, favoritos, preferências do primeiro acesso ao aplicativo e tokens de notificação.</li>
         <li>Logins com Google ou Apple vinculados à conta.</li>
         <li>Seu nome e e-mail são anonimizados, todas as sessões são encerradas e você perde o acesso à Loja.</li>
     </ul>
