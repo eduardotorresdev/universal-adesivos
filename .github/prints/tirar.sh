@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tira os prints nos dois aparelhos. Cada tela é independente: a falha de uma não derruba as outras.
-# Uso: tirar.sh <App.app> <pasta de saída>   (PAUSA=segundos de espera pelas fotos, padrão 8; SO=iphone|ipad roda um só)
+# Uso: tirar.sh <App.app> <pasta de saída>   (PAUSA=segundos de espera pelas fotos, padrão 8; SO=iphone|ipad roda um só; TELAS="conta" só essas)
 set -uo pipefail
 app=$1 saida=$2 aqui=$(cd "$(dirname "$0")" && pwd)
 runtime=com.apple.CoreSimulator.SimRuntime.iOS-26-5
@@ -30,7 +30,7 @@ aparelho() { # nome-da-pasta tipo-do-simulador telas...
     --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 || true
   # Aquecimento: a primeira abertura do driver e do app logo após o boot é a lenta; o resultado não importa.
   limite 600 maestro --device "$udid" test --debug-output "$saida/debug/$pasta-aquecimento" "$aqui/flows/_abrir.yaml" || true
-  for tela in "$@"; do
+  for tela in ${TELAS:-"$@"}; do
     echo "$(date +%T) começando $pasta/$tela"
     # Duas tentativas: no iPad recém-ligado a primeira abertura do app (e do driver) costuma falhar.
     if { fluxo "$udid" "$pasta" "$tela" 1 || fluxo "$udid" "$pasta" "$tela" 2; } &&

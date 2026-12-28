@@ -23,7 +23,9 @@ jobs:
       EXPO_PUBLIC_API_URL: http://localhost:18787
       MAESTRO_VERSION: 2.14.0
       MAESTRO_CLI_NO_ANALYTICS: '1'
-      SO: ipad # os do iPhone já saíram no run 52347221674; vazio roda os dois
+      # Os do iPhone saíram no run 52347221674; filtro e foto do iPad no 52355321412. Vazio roda tudo.
+      SO: ipad
+      TELAS: conta
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

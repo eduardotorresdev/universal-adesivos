@@ -28,6 +28,15 @@ appId: com.universaladesivos.app
             visible: "Salvar Senha\\?|Save Password\\?"
           commands:
             - tapOn: "Agora Não|Not Now"
+      # No iPad o alerta não aparece na árvore de acessibilidade (só o nome do app e a barra de status):
+      # sem loja nem onboarding à vista, toca onde fica o "Not Now". Sem alerta, o ponto é área vazia.
+      - runFlow:
+          when:
+            notVisible:
+              id: "onboarding-pular"
+          commands:
+            - tapOn:
+                point: "43%,57%"
       - runFlow:
           when:
             visible:
