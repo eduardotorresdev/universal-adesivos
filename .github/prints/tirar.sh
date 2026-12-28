@@ -12,6 +12,9 @@ aparelho() { # nome-da-pasta tipo-do-simulador telas...
   udid=$(xcrun simctl create "prints-$pasta" "$tipo" "$runtime") &&
     xcrun simctl bootstatus "$udid" -b &&
     xcrun simctl install "$udid" "$app" || { falhas+=("$pasta: simulador"); return; }
+  # Barra de status padrão de loja: 9:41, bateria e sinal cheios. Se falhar, o print sai mesmo assim.
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 \
+    --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 || true
   for tela in "$@"; do
     if maestro --device "$udid" test --debug-output "$saida/debug/$pasta-$tela" "$aqui/flows/$tela.yaml" &&
       sleep "${PAUSA:-8}" &&
