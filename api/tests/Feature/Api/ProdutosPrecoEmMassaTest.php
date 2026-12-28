@@ -265,22 +265,22 @@ function selecaoParaCriar(): array
 
 it('com a opção desligada não cria nada, só diz quantos podem ganhar', function () {
     [, $falta, , , $corpo] = selecaoParaCriar();
-    $admin = User::factory()->create(['tipo_id' => 1]);
+    actingAsAdmin();
 
-    $this->actingAs($admin)->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
         ->assertJson(['alterar' => 1, 'criar' => 0, 'podem_criar' => 2, 'fora' => ['sem_embalagem' => 3]]);
-    $this->actingAs($admin)->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 1])->assertOk();
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 1])->assertOk();
     expect($falta->quantidades()->count())->toBe(1);
 });
 
 it('cria nos que não têm, deixa de fora o kit sem 1 un. e não duplica a existente', function () {
     [$tem, $falta, $outra, $kit, $corpo] = selecaoParaCriar();
-    $admin = User::factory()->create(['tipo_id' => 1]);
+    actingAsAdmin();
     $corpo['criar'] = true;
 
-    $this->actingAs($admin)->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()
         ->assertJson(['alterar' => 3, 'criar' => 2, 'criar_com_outra' => 1, 'fora' => ['sem_unidade' => 1, 'sem_embalagem' => 0]]);
-    $this->actingAs($admin)->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 3, 'esperado_criar' => 2])
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['esperado' => 3, 'esperado_criar' => 2])
         ->assertOk()->assertJson(['criados' => 2]);
 
     expect($tem->quantidades()->count())->toBe(2)
@@ -292,12 +292,13 @@ it('cria nos que não têm, deixa de fora o kit sem 1 un. e não duplica a exist
         ->and(DB::table('alteracoes_precos_itens')->whereNull('price_antes')->count())->toBe(2);
 
     // De novo: nada a criar nem a mudar.
-    $this->actingAs($admin)->postJson('/api/produtos/precos/previas', $corpo)->assertOk()->assertJson(['alterar' => 0, 'criar' => 0]);
+    $this->postJson('/api/produtos/precos/previas', $corpo)->assertOk()->assertJson(['alterar' => 0, 'criar' => 0]);
 });
 
 it('409 se o que seria criado não é o que a prévia mostrou', function () {
     [, , , , $corpo] = selecaoParaCriar();
 
-    $this->actingAs(User::factory()->create(['tipo_id' => 1]))
-        ->postJson('/api/produtos/precos/alteracoes', $corpo + ['criar' => true, 'esperado' => 3])->assertStatus(409);
+    actingAsAdmin();
+
+    $this->postJson('/api/produtos/precos/alteracoes', $corpo + ['criar' => true, 'esperado' => 3])->assertStatus(409);
 });

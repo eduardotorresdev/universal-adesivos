@@ -72,7 +72,7 @@ final class PrecoEmMassa
     {
         $alvo = $linhas->filter(fn ($l) => self::chave($l) === $embalagem);
         $comAlvo = $alvo->pluck('produto_id')->unique();
-        $fora = ['sem_embalagem' => $selecionados - $comAlvo->count(), 'sem_mudanca' => 0, 'sem_unidade' => 0];
+        $fora = ['sem_embalagem' => $selecionados - $comAlvo->count(), 'sem_mudanca' => 0];
         $mudancas = [];
 
         foreach ($alvo->groupBy('produto_id') as $doProduto) {
