@@ -65,7 +65,7 @@
 
 <h2 id="finalidades">3. Para que usamos seus dados e com qual base legal</h2>
 <ul>
-    <li><strong>Analisar seu cadastro, criar e manter sua conta, receber e atender seus pedidos, combinar pagamento e entrega e enviar avisos sobre a conta e os pedidos (análise do cadastro, ativação, recuperação de senha, andamento do pedido):</strong> execução de contrato e de procedimentos preliminares a ele (art. 7º, V, da LGPD).</li>
+    <li><strong>Analisar seu cadastro, criar e manter sua conta, receber e atender seus pedidos, combinar pagamento e entrega e enviar avisos sobre a conta (análise do cadastro, ativação, recuperação de senha) e falar com você sobre seus pedidos:</strong> execução de contrato e de procedimentos preliminares a ele (art. 7º, V, da LGPD).</li>
     <li><strong>Emitir documentos fiscais e cumprir obrigações contábeis e tributárias (inclusive guardar CPF ou CNPJ e dados dos pedidos):</strong> cumprimento de obrigação legal ou regulatória (art. 7º, II).</li>
     <li><strong>Guardar registros de acesso ao site e ao aplicativo:</strong> cumprimento de obrigação legal (art. 15 do Marco Civil da Internet).</li>
     <li><strong>Atendimento, prevenção a fraudes, segurança da conta e correção de erros:</strong> legítimo interesse (art. 7º, IX) e exercício regular de direitos (art. 7º, VI).</li>
@@ -77,7 +77,7 @@
 <h2 id="compartilhamento">4. Com quem compartilhamos</h2>
 <p>Não vendemos seus dados pessoais. Compartilhamos apenas o necessário com:</p>
 <ul>
-    <li><strong>HostGator Brasil</strong>, empresa de hospedagem onde o site, o aplicativo e o banco de dados funcionam, com servidores no Brasil. Ela também fornece o e-mail que envia avisos da conta e dos pedidos.</li>
+    <li><strong>HostGator Brasil</strong>, empresa de hospedagem onde o site, o aplicativo e o banco de dados funcionam, com servidores no Brasil. Ela também fornece o serviço de e-mail usado pela Loja.</li>
     <li><strong>Expo, Google (Firebase Cloud Messaging) e Apple (Apple Push Notification service)</strong>, para entregar notificações ao aplicativo. Eles recebem o token do aparelho e o conteúdo da notificação.</li>
     <li><strong>Google Fonts</strong>, de onde o site carrega a fonte das páginas; o Google recebe o endereço IP do seu navegador.</li>
     <li><strong>Sentry</strong>, serviço de monitoramento de erros, que pode receber dados técnicos quando uma falha acontece.</li>

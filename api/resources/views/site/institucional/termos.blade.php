@@ -34,8 +34,8 @@
 <h2 id="cadastro">2. Cadastro e conta</h2>
 <ul>
     <li>Você pode fazer pedidos sem conta, informando nome e telefone. A conta serve para acompanhar pedidos, usar cupons restritos a clientes e ver condições exclusivas.</li>
-    <li>A Loja não tem cadastro aberto: a conta de cliente é criada pela nossa equipe, a seu pedido, pelo <a href="{{ route('atendimento') }}">atendimento</a>. Você recebe um link para definir sua senha e também pode entrar com Google ou Apple usando o mesmo e-mail da conta.</li>
-    <li>As informações fornecidas devem ser verdadeiras, completas e atualizadas. Você pode corrigi-las em "Meus dados", no site, ou em "Minha conta", no aplicativo.</li>
+    <li>Você cria a conta de cliente pelo site ou pelo aplicativo, e a loja analisa o cadastro e o aprova ou recusa. Nossa equipe também pode criar a conta, a seu pedido, pelo <a href="{{ route('atendimento') }}">atendimento</a>; nesse caso, você recebe um link para definir sua senha. No aplicativo, você também pode se cadastrar e entrar com Google ou Apple (com Apple, só no iPhone e no iPad).</li>
+    <li>As informações fornecidas devem ser verdadeiras, completas e atualizadas. Você pode corrigir a maior parte delas em "Meus dados", no site, ou em "Minha conta", no aplicativo; para as demais, fale com o atendimento.</li>
     <li>A Loja é destinada a maiores de 18 anos e a pessoas jurídicas, por meio de seus representantes.</li>
     <li>Você deve manter sua senha em sigilo e não compartilhar o acesso. Se suspeitar de uso indevido, avise o <a href="{{ route('atendimento') }}">atendimento</a> imediatamente.</li>
     <li>Você pode excluir sua conta a qualquer momento em "Minha conta", no aplicativo, ou em "Meus dados", no site, como explica a página <a href="{{ route('exclusao-de-conta') }}">Exclusão de conta</a>, ou pedir a exclusão pelos nossos <a href="{{ route('atendimento') }}">canais de atendimento</a>.
