@@ -7,6 +7,7 @@ import {
     descreverFiltros,
     erroDoPreco,
     lerValor,
+    motivosDeFora,
     precisaDigitar,
     textoDaConfirmacao,
     tituloDaConfirmacao,
@@ -122,6 +123,14 @@ describe("helpers do preço em massa", () => {
         expect(contagem(36, 36)).toBe("36 produtos serão alterados");
         expect(contagem(1, 1)).toBe("1 produto será alterado");
         expect(contagem(0, 36)).toBe("Nenhum produto será alterado");
+    });
+
+    it("diz por que os produtos ficam de fora, com singular e plural", () => {
+        expect(motivosDeFora({ sem_embalagem: 47, sem_mudanca: 3 }, "Pacote 10 un.")).toBe(
+            "47 não têm Pacote 10 un.; 3 já estão com esse preço"
+        );
+        expect(motivosDeFora({ sem_embalagem: 1, sem_mudanca: 1 }, "1 un.")).toBe("1 não tem 1 un.; 1 já está com esse preço");
+        expect(motivosDeFora({ sem_embalagem: 0, sem_mudanca: 0 }, "1 un.")).toBe("");
     });
 
     it("descreve os filtros ativos; sem filtro, nenhum", () => {

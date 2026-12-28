@@ -132,7 +132,8 @@ export const BannersCadastro = () => {
                         </li>
                         <li>
                             Formatos aceitos: <code>.jpg</code>,{" "}
-                            <code>.png</code>, <code>.webp</code>
+                            <code>.png</code>, <code>.webp</code>,{" "}
+                            <code>.avif</code>
                         </li>
                         <li>
                             Tamanho máximo: <code>5 MB</code>

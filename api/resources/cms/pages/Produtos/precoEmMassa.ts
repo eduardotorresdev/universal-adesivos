@@ -56,12 +56,23 @@ export function erroDoPreco(preco: number | null, antigo: number | null, promoci
 
 /**
  * "12 de 36 produtos serão alterados", com a seleção como base; "36 produtos serão alterados" quando
- * todos mudam. Os motivos de quem fica de fora seguem no backend, mas não aparecem mais (UX).
+ * todos mudam. O porquê de quem fica de fora vai na linha de `motivosDeFora`.
  */
 export function contagem(n: number, selecionados: number): string {
     if (n === 0) return "Nenhum produto será alterado";
     if (n === selecionados) return n === 1 ? "1 produto será alterado" : `${n} produtos serão alterados`;
     return `${n} de ${selecionados} produtos ${n === 1 ? "será alterado" : "serão alterados"}`;
+}
+
+/** "47 não têm Pacote 10 un.; 3 já estão com esse preço"; vazio quando ninguém fica de fora. */
+export function motivosDeFora(fora: NonNullable<Previa["fora"]>, embalagem: string): string {
+    const { sem_embalagem: sem, sem_mudanca: iguais } = fora;
+    return [
+        sem > 0 && `${sem} ${sem === 1 ? "não tem" : "não têm"} ${embalagem}`,
+        iguais > 0 && `${iguais} ${iguais === 1 ? "já está" : "já estão"} com esse preço`,
+    ]
+        .filter(Boolean)
+        .join("; ");
 }
 
 export const precisaDigitar = (n: number, todosDoFiltro: boolean) => todosDoFiltro || n > LIMITE_CONFIRMACAO_SIMPLES;

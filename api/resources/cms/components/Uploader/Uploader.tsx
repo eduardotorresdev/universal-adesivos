@@ -203,7 +203,7 @@ export const Uploader = ({
                 />
                 <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/jpeg,image/png,image/webp,image/avif,.avif"
                     ref={fileRef}
                     onChange={(e) => previewImage(e)}
                     className="uploader__input"
