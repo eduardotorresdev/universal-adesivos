@@ -127,6 +127,26 @@ it('fechar o pedido no iPhone leva só o visível e o resto continua no carrinho
         ->and(CarrinhoItem::count())->toBe(2);
 });
 
+it('com item escondido, cupom que deixou de valer barra o pedido e sai do carrinho', function () {
+    Mail::fake();
+    [$visivel, $oculto] = doisProdutos();
+    actingAsCliente();
+    addItemAoCarrinho($visivel['produto'], $visivel['quantidades']->first(), 2);
+    addItemAoCarrinho($oculto['produto'], $oculto['quantidades']->first(), 1);
+    $cupom = createCupom();
+    $this->postJson('/api/carrinhos/cupons', ['codigo' => 'MOTO10'])->assertOk();
+
+    $this->withHeader('User-Agent', UA_IOS);
+    $this->getJson('/api/carrinhos')->assertJsonPath('totais.total', 22.5);
+    $cupom->update(['ativo' => false]);
+
+    $this->postJson('/api/pedidos', ['produtos' => [cartPayload($visivel['produto'], $visivel['quantidades']->first())]])
+        ->assertStatus(422)->assertJsonPath('code', 'CUPOM_INATIVO');
+    expect(Pedido::count())->toBe(0);
+    $this->getJson('/api/carrinhos')->assertJsonPath('cupom', null);
+    expect(Carrinho::sole()->cupom_codigo)->toBeNull();
+});
+
 it('pedido antigo continua no histórico do iPhone, sem a foto do produto escondido', function () {
     Mail::fake();
     [, $oculto] = doisProdutos();

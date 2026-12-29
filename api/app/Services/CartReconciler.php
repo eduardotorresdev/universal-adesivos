@@ -112,7 +112,7 @@ class CartReconciler
         }
 
         $totais = $this->totais($linhas);
-        // Com item escondido no iPhone o subtotal é parcial: o cupom não se aplica aqui, mas fica no carrinho.
+        // Com item escondido no iPhone o subtotal é parcial: cupom abaixo do mínimo não se aplica, mas fica no carrinho.
         $cupomResumo = $this->resolveCupomParaView(
             $carrinho,
             $totais['subtotal'],
@@ -186,8 +186,8 @@ class CartReconciler
                 'cupom' => ['codigo' => $resolved->cupom->codigo, 'tipo' => $resolved->cupom->tipo->value],
                 'desconto' => $resolved->desconto,
             ];
-        } catch (CupomInvalidoException) {
-            if (! $manter) {
+        } catch (CupomInvalidoException $e) {
+            if (! $manter || $e->errorCode !== 'CUPOM_ABAIXO_MINIMO') {
                 $carrinho->update(['cupom_codigo' => null, 'cupom_id' => null]);
             }
 

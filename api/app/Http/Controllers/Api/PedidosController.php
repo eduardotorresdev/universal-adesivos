@@ -163,8 +163,9 @@ class PedidosController extends ApiController
                 try {
                     $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user, travar: true);
                 } catch (CupomInvalidoException $e) {
-                    // Com item escondido o app não mostra o cupom (subtotal parcial): segue sem ele.
-                    if (! $ocultos) {
+                    // Com item escondido o subtotal é parcial: só o mínimo não atingido segue sem cupom. Os demais erros
+                    // barram, senão o pedido sairia com um total diferente do que o cliente viu.
+                    if (! $ocultos || $e->errorCode !== 'CUPOM_ABAIXO_MINIMO') {
                         throw $e;
                     }
                 }
