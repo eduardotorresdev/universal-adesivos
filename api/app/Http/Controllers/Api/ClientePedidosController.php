@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pedido;
+use App\Support\CatalogoIos;
 use Illuminate\Http\Request;
 
 class ClientePedidosController extends Controller
@@ -18,6 +19,8 @@ class ClientePedidosController extends Controller
 
         // `codigo` é interno: não vai para o cliente.
         $pedidos->each(fn ($pedido) => $pedido->Produtos->each->makeHidden('codigo'));
+
+        CatalogoIos::semFotosOcultas($pedidos->flatMap->Produtos);
 
         return response()->json([
             'data' => $pedidos,

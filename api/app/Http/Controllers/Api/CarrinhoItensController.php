@@ -11,6 +11,7 @@ use App\Models\Produto;
 use App\Models\Usuario;
 use App\Services\CartReconciler;
 use App\Services\Recomendacao\RecomendacaoService;
+use App\Support\CatalogoIos;
 use App\Support\Variacoes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -120,7 +121,9 @@ class CarrinhoItensController extends Controller
     public function clear(Request $request): JsonResponse
     {
         $carrinho = Carrinho::resolverAbertoPara($request->user()->id);
-        $carrinho->Itens()->delete();
+        // No app do iPhone, "limpar" não apaga o que a pessoa não está vendo.
+        $ocultos = CatalogoIos::ocultosEntre($carrinho->Itens()->pluck('produto_id'));
+        $carrinho->Itens()->whereNotIn('produto_id', $ocultos)->delete();
 
         return $this->respondCart($carrinho);
     }

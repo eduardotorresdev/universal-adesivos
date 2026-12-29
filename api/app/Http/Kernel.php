@@ -46,6 +46,7 @@ class Kernel extends HttpKernel
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\VisibilidadePreco::class,
+            \App\Http\Middleware\CatalogoDoIphone::class,
         ],
     ];
 

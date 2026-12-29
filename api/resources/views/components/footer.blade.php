@@ -1,12 +1,17 @@
+@props(['semLoja' => false])
 @php
 $empresa = config('empresa');
 @endphp
 <footer class="footer">
     <div class="footer__container container">
         <div class="footer__marca">
+            @if($semLoja)
+            <x-logo className="footer__logo" />
+            @else
             <a href="{{ url('/') }}" class="footer__logo-link" aria-label="{{ $empresa['nome_fantasia'] }}">
                 <x-logo className="footer__logo" />
             </a>
+            @endif
             <p class="footer__slogan">Adesivos e acessórios com inovação e qualidade.</p>
         </div>
 
@@ -19,6 +24,7 @@ $empresa = config('empresa');
             </ul>
         </nav>
 
+        @unless($semLoja)
         <nav class="footer__coluna" aria-label="Sua conta">
             <h3 class="footer__titulo">Sua conta</h3>
             <ul class="footer__lista">
@@ -27,8 +33,9 @@ $empresa = config('empresa');
                 <li><a href="{{ route('atendimento') }}" class="footer__link">Atendimento</a></li>
             </ul>
         </nav>
+        @endunless
 
-        <div class="footer__coluna">
+        <div class="footer__coluna" id="contato">
             <h3 class="footer__titulo">Fale com a gente</h3>
             <ul class="footer__lista">
                 @foreach ($empresa['canais'] as $canal)

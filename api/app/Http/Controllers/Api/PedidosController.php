@@ -23,6 +23,7 @@ use App\Services\CartReconciler;
 use App\Services\Cupom\CupomInvalidoException;
 use App\Services\Cupom\CupomResolver;
 use App\Services\Recomendacao\RecomendacaoService;
+use App\Support\CatalogoIos;
 use App\Support\Telefone;
 use App\Support\Variacoes;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -94,6 +95,7 @@ class PedidosController extends ApiController
 
         // `codigo` é interno: não vai para o cliente.
         $pedido->Produtos->each->makeHidden('codigo');
+        CatalogoIos::semFotosOcultas($pedido->Produtos);
 
         return response()->json([
             'data' => $pedido,
@@ -155,8 +157,17 @@ class PedidosController extends ApiController
             // submeter — ver ADR 0010.
             $cupomCodigo = $usuarioId ? $carrinho?->cupom_codigo : ($dados['cupom_codigo'] ?? null);
             $resolvedCupom = null;
+            // Itens que o app do iPhone não mostra: não entram no pedido nem podem sumir do carrinho.
+            $ocultos = CatalogoIos::ocultosEntre($carrinho?->Itens()->pluck('produto_id') ?? []);
             if ($cupomCodigo) {
-                $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user, travar: true);
+                try {
+                    $resolvedCupom = app(CupomResolver::class)->resolve($cupomCodigo, $subtotalBruto, $user, travar: true);
+                } catch (CupomInvalidoException $e) {
+                    // Com item escondido o app não mostra o cupom (subtotal parcial): segue sem ele.
+                    if (! $ocultos) {
+                        throw $e;
+                    }
+                }
             }
 
             // Guest checkout materializa o comprador como Contato (tipo 3), deduped
@@ -305,6 +316,14 @@ class PedidosController extends ApiController
                     'status' => 'convertido',
                     'convertido_pedido_id' => $pedido->id,
                 ]);
+
+                if ($ocultos) {
+                    $novo = Carrinho::resolverAbertoPara($usuarioId);
+                    $carrinho->Itens()->whereIn('produto_id', $ocultos)->update(['carrinho_id' => $novo->id]);
+                    if (! $resolvedCupom) {
+                        $novo->update(['cupom_codigo' => $carrinho->cupom_codigo, 'cupom_id' => $carrinho->cupom_id]);
+                    }
+                }
             }
 
             return [

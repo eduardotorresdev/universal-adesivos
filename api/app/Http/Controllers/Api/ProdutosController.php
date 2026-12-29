@@ -58,7 +58,7 @@ class ProdutosController extends ApiController
         $model->Segmentos->each(fn ($segmento) => $segmento->setAttribute('origem', $segmento->pivot->origem)
             ->setAttribute('via_categoria', $segmento->pivot->origem === 'categoria' ? $this->arvore()->noQueVincula($segmento, $model->id)?->title : null));
 
-        return $model->makeVisible('codigo');
+        return $model->makeVisible(['codigo', 'oculto_ios']);
     }
 
     public function store(ProdutoRequest $request)
@@ -70,6 +70,7 @@ class ProdutosController extends ApiController
             'categoria_id' => $dados['categoria_id'],
             'title' => $dados['title'],
             'description' => $dados['description'],
+            'oculto_ios' => $dados['oculto_ios'] ?? false,
             ...$this->variacoesEVariantes($dados, null),
         ]);
 
@@ -107,6 +108,7 @@ class ProdutosController extends ApiController
                 'categoria_id' => $dados['categoria_id'],
                 'title' => $dados['title'],
                 'description' => $dados['description'],
+                'oculto_ios' => $dados['oculto_ios'] ?? $produto->oculto_ios,
                 ...$this->variacoesEVariantes($dados, $produto),
             ]);
 

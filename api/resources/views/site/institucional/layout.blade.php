@@ -8,6 +8,10 @@
       a partir dos `<h2 id="...">` do próprio texto (sem lista duplicada); ou
     * `corpo`: conteúdo livre.
 --}}
+{{-- Os documentos legais abrem dentro do app (navegador interno): sem caminho para a loja. --}}
+@php
+$semLoja = request()->routeIs('privacidade', 'termos', 'exclusao-de-conta');
+@endphp
 @extends('site.template', [
 'page' => 'pagina',
 'carrinho' => false,
@@ -15,11 +19,15 @@
 ])
 
 @section('header')
-<x-header :dark="true" :condensed="true">
+<x-header :dark="true" :condensed="true" :sem-link="$semLoja">
     <x-button :link="url('/')" className="header__action">
         <i class="fa-solid fa-arrow-left"></i> <span class="header__action-label">Voltar para o site</span>
     </x-button>
 </x-header>
+@endsection
+
+@section('footer')
+<x-footer :sem-loja="$semLoja" />
 @endsection
 
 @php
@@ -79,7 +87,7 @@ if ($texto !== '') {
             </ol>
         </details>
 
-        <a href="{{ route('atendimento') }}" class="legal__ajuda">
+        <a href="#contato" class="legal__ajuda">
             <span class="legal__ajuda-icone"><i class="fa-solid fa-headset"></i></span>
             <span>
                 <strong>Ficou com alguma dúvida?</strong>

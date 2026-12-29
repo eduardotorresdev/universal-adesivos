@@ -34,6 +34,7 @@ class ProdutoRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'status_id' => 'required|integer|in:1,2',
+            'oculto_ios' => 'sometimes|boolean',
             'categoria_id' => ['required', 'integer', Categoria::regraExiste()],
             'quantidades' => 'required|array',
             // Variações (#180): grupos de opção, ex. Modelo [KS, ES] e Cor [Azul, Preto].

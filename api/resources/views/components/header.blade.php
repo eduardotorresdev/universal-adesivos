@@ -1,9 +1,14 @@
 <header class="header {{ $dark ? 'header--dark' : '' }} {{ $condensed ? 'header--condensed' : '' }}">
     <div class="header__container container">
+        @if($semLink)
+        <span class="header__link"><x-logo className="header__logo" /></span>
+        @else
         <a href="{{ url('/') }}" class="header__link">
             <x-logo className="header__logo" />
         </a>
-        @if($slot->isEmpty())
+        @endif
+        @if($semLink)
+        @elseif($slot->isEmpty())
         <form action="{{ url('/') }}" class="header__busca">
             <x-text-input name="busca" :value="request()->input('busca', '')" className="header__input" placeholder="Busque aqui o que você procura" />
             <x-button type="submit" className="header__search">

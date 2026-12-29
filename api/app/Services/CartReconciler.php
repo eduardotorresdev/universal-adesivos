@@ -12,6 +12,7 @@ use App\Services\Brinde\BrindeResolver;
 use App\Services\Catalogo\LiveProdutoLookup;
 use App\Services\Cupom\CupomInvalidoException;
 use App\Services\Cupom\CupomResolver;
+use App\Support\CatalogoIos;
 use App\Support\Variacoes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -111,7 +112,12 @@ class CartReconciler
         }
 
         $totais = $this->totais($linhas);
-        $cupomResumo = $this->resolveCupomParaView($carrinho, $totais['subtotal']);
+        // Com item escondido no iPhone o subtotal é parcial: o cupom não se aplica aqui, mas fica no carrinho.
+        $cupomResumo = $this->resolveCupomParaView(
+            $carrinho,
+            $totais['subtotal'],
+            manter: (bool) CatalogoIos::ocultosEntre($itens->pluck('produto_id')),
+        );
         // Brinde lê o subtotal BRUTO (antes do desconto do cupom) — cupom não derruba
         // o carrinho abaixo da meta do brinde. Ver ADR 0011 §3.
         $brindeResultado = $this->brindeResolver->avaliar(
@@ -167,7 +173,7 @@ class CartReconciler
      * Revalida o cupom persistido no carrinho contra o subtotal/identidade atuais.
      * Inválido → derruba (zera cupom_codigo/cupom_id) e devolve sem desconto.
      */
-    private function resolveCupomParaView(Carrinho $carrinho, float $subtotal): array
+    private function resolveCupomParaView(Carrinho $carrinho, float $subtotal, bool $manter): array
     {
         if (! $carrinho->cupom_codigo) {
             return ['cupom' => null, 'desconto' => 0.0];
@@ -181,7 +187,9 @@ class CartReconciler
                 'desconto' => $resolved->desconto,
             ];
         } catch (CupomInvalidoException) {
-            $carrinho->update(['cupom_codigo' => null, 'cupom_id' => null]);
+            if (! $manter) {
+                $carrinho->update(['cupom_codigo' => null, 'cupom_id' => null]);
+            }
 
             return ['cupom' => null, 'desconto' => 0.0];
         }
@@ -189,7 +197,7 @@ class CartReconciler
 
     /**
      * Persistência da cura (chamada em escritas/checkout, nunca no GET):
-     * - poda linhas de produto morto;
+     * - poda linhas de produto morto (o escondido no iPhone não é morto: fica);
      * - atualiza o FK/snapshot de remapeamentos SILENCIOSOS (match por valor);
      * - NÃO mexe em linhas sinalizadas (fallback) — o sinal fica grudado até o
      *   usuário agir explicitamente naquela linha.
@@ -198,9 +206,14 @@ class CartReconciler
     {
         $itens = $carrinho->Itens()->get();
         $produtos = $this->liveProdutos($itens->pluck('produto_id')->all(), $carrinho->Usuario);
+        $ocultos = CatalogoIos::ocultosEntre($itens->pluck('produto_id'));
 
         foreach ($itens as $item) {
             $produto = $produtos->get($item->produto_id);
+
+            if (! $produto && in_array((int) $item->produto_id, $ocultos, true)) {
+                continue;
+            }
 
             if (! $produto) {
                 // morto/soft-deleted/exclusivo perdido (ADR 0009/0015) → poda a linha.
