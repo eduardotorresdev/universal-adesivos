@@ -39,7 +39,7 @@
         Use <a href="{{ route('esqueci-senha') }}">Esqueci a senha</a> para recuperar o acesso e então exclua a conta.
         Se preferir, envie o pedido ao encarregado pelos dados pessoais pelo e-mail
         <a href="mailto:{{ $empresa['dpo_email'] }}">{{ $empresa['dpo_email'] }}</a>, a partir do e-mail cadastrado
-        na conta, ou fale com os nossos <a href="{{ route('atendimento') }}">canais de atendimento</a>.
+        na conta, ou fale com os nossos <a href="#contato">canais de atendimento</a>.
     </p>
 
     <h2 id="o-que-e-apagado">O que é apagado</h2>

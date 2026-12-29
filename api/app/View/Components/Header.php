@@ -10,6 +10,8 @@ class Header extends Component
 
     public $condensed;
 
+    public $semLink;
+
     /**
      * Create a new component instance.
      *
@@ -17,10 +19,12 @@ class Header extends Component
      */
     public function __construct(
         $dark = false,
-        $condensed = false
+        $condensed = false,
+        $semLink = false
     ) {
         $this->dark = $dark;
         $this->condensed = $condensed;
+        $this->semLink = $semLink;
     }
 
     /**

@@ -125,7 +125,7 @@
 </ul>
 <p>
     Para exercer esses direitos, fale com o encarregado pelo e-mail {{ $empresa['dpo_email'] }}
-    ou pelos nossos <a href="{{ route('atendimento') }}">canais de atendimento</a>. Podemos pedir
+    ou pelos nossos <a href="#contato">canais de atendimento</a>. Podemos pedir
     informações para confirmar que o pedido é seu. Respondemos em até 15 dias. Para deixar de
     receber notificações no aplicativo, você também pode desativá-las nas configurações do aparelho.
     Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
@@ -138,7 +138,7 @@
     No site, acesse "Meus dados" e use "Excluir conta" no fim da página; o passo a passo está em
     <a href="{{ route('exclusao-de-conta') }}">Exclusão de conta</a>.
     Você também pode enviar o pedido ao encarregado pelo e-mail {{ $empresa['dpo_email'] }}, a partir
-    do e-mail cadastrado na conta, ou pelos nossos <a href="{{ route('atendimento') }}">canais de atendimento</a>.
+    do e-mail cadastrado na conta, ou pelos nossos <a href="#contato">canais de atendimento</a>.
     Ao excluir a conta, seus dados de cadastro, endereço, carrinho, favoritos, preferências do primeiro acesso,
     logins com Google ou Apple e tokens de notificação são apagados, seu nome e e-mail são anonimizados, todas as sessões são
     encerradas e você perde o acesso à Loja. Enviamos uma confirmação para o e-mail cadastrado. Os pedidos

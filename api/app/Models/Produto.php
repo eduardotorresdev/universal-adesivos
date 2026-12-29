@@ -19,6 +19,7 @@ class Produto extends Model
     protected $casts = [
         'variacoes' => 'array',
         'variantes' => 'array',
+        'oculto_ios' => 'boolean',
     ];
 
     protected $fillable = [
@@ -30,6 +31,7 @@ class Produto extends Model
         'variacoes',
         'codigo',
         'variantes',
+        'oculto_ios',
     ];
 
     /**
@@ -40,11 +42,21 @@ class Produto extends Model
      * só o booleano `exclusivo` (ADR 0015). Hidden não afeta a leitura via
      * $this->attributes dentro do accessor.
      *
-     * `codigo` é interno: só o admin (ProdutosController) o expõe, com makeVisible.
+     * `codigo` e `oculto_ios` são internos: só o admin (ProdutosController) os expõe, com makeVisible.
      *
      * @var array
      */
-    protected $hidden = ['created_at', 'updated_at', 'deleted_at', 'segmentos_count', 'codigo'];
+    protected $hidden = ['created_at', 'updated_at', 'deleted_at', 'segmentos_count', 'codigo', 'oculto_ios'];
+
+    protected static function booted()
+    {
+        // Global de propósito: vale para lista, detalhe, relações, contagens, carrinho e brindes de uma vez.
+        static::addGlobalScope('ios', function (Builder $query) {
+            if (\App\Support\CatalogoIos::ativo()) {
+                $query->where('produtos.oculto_ios', false);
+            }
+        });
+    }
 
     public function scopeAtivo($query)
     {

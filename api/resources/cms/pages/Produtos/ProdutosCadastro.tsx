@@ -62,6 +62,7 @@ type ProdutoData = {
     description: string;
     status_id: number | string;
     categoria_id: number;
+    oculto_ios: boolean;
     quantidades: {
         title: string;
         quantidade_tipo_id: string;
@@ -326,6 +327,7 @@ export const ProdutosCadastro = () => {
                 description: produto.description,
                 // Texto: o radio do react-hook-form compara com o `value` do input.
                 status_id: String(produto.status_id),
+                oculto_ios: !!produto.oculto_ios,
                 categoria_id: produto.categoria_id,
                 quantidades: [
                     ...produtoQuantidades,
@@ -967,6 +969,17 @@ export const ProdutosCadastro = () => {
                                     </span>
                                 </label>
                             </div>
+                            <label className="checkbox">
+                                <input
+                                    type="checkbox"
+                                    className="checkbox__input"
+                                    {...register("oculto_ios")}
+                                />
+                                <span className="checkbox__text">
+                                    Esconder no app do iPhone. No site e no
+                                    Android continua aparecendo.
+                                </span>
+                            </label>
                         </Card>
                     </div>
 
